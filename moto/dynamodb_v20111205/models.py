@@ -13,8 +13,7 @@ from .comparisons import get_comparison_func
 
 class DynamoJsonEncoder(json.JSONEncoder):
     def default(self, o: Any) -> Optional[str]:  # type: ignore[return]
-        if hasattr(o, "to_json"):
-            return o.to_json()
+        pass
 
 
 def dynamo_json_dump(dynamo_object: Any) -> str:
@@ -123,7 +122,7 @@ class Table(BaseModel):
 
     @property
     def has_range_key(self) -> bool:
-        return self.range_key_attr is not None
+        pass
 
     @property
     def describe(self) -> dict[str, Any]:  # type: ignore[misc]
@@ -201,22 +200,7 @@ class Table(BaseModel):
     def query(
         self, hash_key: DynamoType, range_comparison: str, range_objs: Any
     ) -> tuple[Iterable[Item], bool]:
-        results = []
-        last_page = True  # Once pagination is implemented, change this
-
-        if self.range_key_attr:
-            possible_results = self.items[hash_key].values()  # type: ignore[union-attr]
-        else:
-            possible_results = list(self.all_items())
-
-        if range_comparison:
-            for result in possible_results:
-                if result.range_key.compare(range_comparison, range_objs):  # type: ignore[union-attr]
-                    results.append(result)
-        else:
-            # If we're not filtering on range key, return all values
-            results = possible_results  # type: ignore[assignment]
-        return results, last_page
+        pass
 
     def all_items(self) -> Iterable[Item]:
         for hash_set in self.items.values():
@@ -226,48 +210,12 @@ class Table(BaseModel):
                 yield hash_set  # type: ignore[misc]
 
     def scan(self, filters: dict[str, Any]) -> tuple[list[Item], int, bool]:
-        results = []
-        scanned_count = 0
-        last_page = True  # Once pagination is implemented, change this
-
-        for result in self.all_items():
-            scanned_count += 1
-            passes_all_conditions = True
-            for (
-                attribute_name,
-                (comparison_operator, comparison_objs),
-            ) in filters.items():
-                attribute = result.attrs.get(attribute_name)
-
-                if attribute:
-                    # Attribute found
-                    if not attribute.compare(comparison_operator, comparison_objs):
-                        passes_all_conditions = False
-                        break
-                elif comparison_operator == "NULL":
-                    # Comparison is NULL and we don't have the attribute
-                    continue
-                else:
-                    # No attribute found and comparison is no NULL. This item
-                    # fails
-                    passes_all_conditions = False
-                    break
-
-            if passes_all_conditions:
-                results.append(result)
-
-        return results, scanned_count, last_page
+        pass
 
     def delete_item(
         self, hash_key: DynamoType, range_key: Optional[DynamoType]
     ) -> Optional[Item]:
-        try:
-            if range_key:
-                return self.items[hash_key].pop(range_key)  # type: ignore
-            else:
-                return self.items.pop(hash_key)  # type: ignore
-        except KeyError:
-            return None
+        pass
 
     def update_item(
         self,
@@ -305,10 +253,7 @@ class DynamoDBBackend(BaseBackend):
     def update_table_throughput(
         self, name: str, new_read_units: str, new_write_units: str
     ) -> Table:
-        table = self.tables[name]
-        table.read_capacity = new_read_units
-        table.write_capacity = new_write_units
-        return table
+        pass
 
     def put_item(self, table_name: str, item_attrs: dict[str, Any]) -> Optional[Item]:
         table = self.tables.get(table_name)
@@ -339,28 +284,12 @@ class DynamoDBBackend(BaseBackend):
         range_comparison: str,
         range_value_dicts: list[dict[str, Any]],
     ) -> tuple[Optional[Iterable[Item]], Optional[bool]]:
-        table = self.tables.get(table_name)
-        if not table:
-            return None, None
-
-        hash_key = DynamoType(hash_key_dict)
-        range_values = [DynamoType(range_value) for range_value in range_value_dicts]
-
-        return table.query(hash_key, range_comparison, range_values)
+        pass
 
     def scan(
         self, table_name: str, filters: dict[str, Any]
     ) -> tuple[Optional[list[Item]], Optional[int], Optional[bool]]:
-        table = self.tables.get(table_name)
-        if not table:
-            return None, None, None
-
-        scan_filters = {}
-        for key, (comparison_operator, comparison_values) in filters.items():
-            dynamo_types = [DynamoType(value) for value in comparison_values]
-            scan_filters[key] = (comparison_operator, dynamo_types)
-
-        return table.scan(scan_filters)
+        pass
 
     def delete_item(
         self,
@@ -368,14 +297,7 @@ class DynamoDBBackend(BaseBackend):
         hash_key_dict: dict[str, Any],
         range_key_dict: Optional[dict[str, Any]],
     ) -> Optional[Item]:
-        table = self.tables.get(table_name)
-        if not table:
-            return None
-
-        hash_key = DynamoType(hash_key_dict)
-        range_key = DynamoType(range_key_dict) if range_key_dict else None
-
-        return table.delete_item(hash_key, range_key)
+        pass
 
     def update_item(
         self,

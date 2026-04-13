@@ -148,23 +148,19 @@ class Fleet(TaggedEC2Resource):
 
     @property
     def type(self) -> str:
-        return self.fleet_type
+        pass
 
     @property
     def valid_from_as_string(self) -> str:
-        x = self.valid_from
-        return f"{x.year}-{x.month:02d}-{x.day:02d}T{x.hour:02d}:{x.minute:02d}:{x.second:02d}.000Z"
+        pass
 
     @property
     def valid_until_as_string(self) -> Optional[str]:
-        if self.valid_until is None:
-            return self.valid_until
-        x = self.valid_until
-        return f"{x.year}-{x.month:02d}-{x.day:02d}T{x.hour:02d}:{x.minute:02d}:{x.second:02d}.000Z"
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def instances(self) -> Optional[list[dict[str, Any]]]:
@@ -362,58 +358,18 @@ class FleetsBackend:
         valid_until: Optional[datetime],
         tag_specifications: list[dict[str, Any]],
     ) -> Fleet:
-        fleet_id = random_fleet_id()
-        fleet = Fleet(
-            self,
-            fleet_id,
-            on_demand_options,
-            spot_options,
-            target_capacity_specification,
-            launch_template_configs,
-            excess_capacity_termination_policy,
-            replace_unhealthy_instances,
-            terminate_instances_with_expiration,
-            fleet_type,
-            valid_from,
-            valid_until,
-            tag_specifications,
-        )
-        self.fleets[fleet_id] = fleet
-        return fleet
+        pass
 
     def get_fleet(self, fleet_id: str) -> Optional[Fleet]:
         return self.fleets.get(fleet_id)
 
     def describe_fleet_instances(self, fleet_id: str) -> list[Any]:
-        fleet = self.get_fleet(fleet_id)
-        if not fleet:
-            return []
-        # TODO: These are incompatible types (list[object] + list[dict]) and should be normalized.
-        return fleet.spot_requests + fleet.on_demand_instances
+        pass
 
     def describe_fleets(self, fleet_ids: Optional[list[str]]) -> list[Fleet]:
-        fleets = list(self.fleets.values())
-
-        if fleet_ids:
-            fleets = [fleet for fleet in fleets if fleet.id in fleet_ids]
-
-        return fleets
+        pass
 
     def delete_fleets(
         self, fleet_ids: list[str], terminate_instances: bool
     ) -> list[Fleet]:
-        fleets = []
-        for fleet_id in fleet_ids:
-            fleet = self.fleets[fleet_id]
-            if terminate_instances:
-                # State indicates the fleet is in the process of being terminated
-                # AWS will change the state to `deleted` after a few seconds/minutes
-                # Note that it will stay in the `deleted`-state for at least a few hours
-                fleet.state = "deleted_terminating"
-                fleet.target_capacity = 0
-                fleet.terminate_instances()
-            else:
-                # State is different, and indicates that instances are still running
-                fleet.state = "deleted_running"
-            fleets.append(fleet)
-        return fleets
+        pass

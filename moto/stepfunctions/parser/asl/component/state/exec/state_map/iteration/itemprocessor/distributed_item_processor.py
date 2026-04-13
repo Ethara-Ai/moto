@@ -28,24 +28,7 @@ class DistributedItemProcessorEvalInput(DistributedIterationComponentEvalInput):
 class DistributedItemProcessor(DistributedIterationComponent):
     @classmethod
     def from_props(cls, props: TypedProps) -> DistributedItemProcessor:
-        item_processor = cls(
-            query_language=props.get(QueryLanguage) or QueryLanguage(),
-            start_at=props.get(
-                typ=StartAt,
-                raise_on_missing=ValueError(
-                    f"Missing StartAt declaration in props '{props}'."
-                ),
-            ),
-            states=props.get(
-                typ=States,
-                raise_on_missing=ValueError(
-                    f"Missing States declaration in props '{props}'."
-                ),
-            ),
-            comment=props.get(Comment),
-            processor_config=props.get(ProcessorConfig) or ProcessorConfig(),
-        )
-        return item_processor
+        pass
 
     def _create_worker(
         self,

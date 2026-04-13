@@ -70,15 +70,7 @@ class ExpressionAttributeValueProcessor(DepthFirstTraverser):  # type: ignore[mi
         self, node: ExpressionAttributeValue
     ) -> DDBTypedValue:
         """A node representing an Expression Attribute Value. Resolve and replace value"""
-        assert isinstance(node, ExpressionAttributeValue)
-        attribute_value_name = node.get_value_name()
-        try:
-            target = self.expression_attribute_values[attribute_value_name]
-        except KeyError:
-            raise ExpressionAttributeValueNotDefined(
-                attribute_value=attribute_value_name
-            )
-        return DDBTypedValue(DynamoType(target))
+        pass
 
 
 class ExpressionPathResolver:
@@ -93,8 +85,7 @@ class ExpressionPathResolver:
     def resolve_expression_path(
         self, item: Item, update_expression_path: UpdateExpressionPath
     ) -> Union[NoneExistingPath, DDBTypedValue]:
-        assert isinstance(update_expression_path, UpdateExpressionPath)
-        return self.resolve_expression_path_nodes(item, update_expression_path.children)
+        pass
 
     def resolve_expression_path_nodes(
         self, item: Item, update_expression_path_nodes: list[Node]
@@ -194,30 +185,16 @@ class ExpressionAttributeResolvingProcessor(DepthFirstTraverser):  # type: ignor
                 self.resolving = True
 
     def disable_resolving(self, node: DDBTypedValue) -> DDBTypedValue:
-        self.resolving = False
-        return node
+        pass
 
     def process_expression_path_node(self, node: DDBTypedValue) -> DDBTypedValue:
         """Resolve ExpressionAttribute if not part of a path and resolving is enabled."""
-        if self.resolving:
-            return self.resolve_expression_path(node)
-        else:
-            # Still resolve but return original note to make sure path is correct Just make sure nodes are creatable.
-            result_node = self.resolve_expression_path(node)
-            if (
-                isinstance(result_node, NoneExistingPath)
-                and not result_node.is_creatable()
-            ):
-                raise InvalidUpdateExpressionInvalidDocumentPath()
-
-            return node
+        pass
 
     def resolve_expression_path(
         self, node: DDBTypedValue
     ) -> Union[NoneExistingPath, DDBTypedValue]:
-        return ExpressionPathResolver(
-            self.expression_attribute_names
-        ).resolve_expression_path(self.item, node)
+        pass
 
 
 class UpdateExpressionFunctionEvaluator(DepthFirstTraverser):  # type: ignore[misc]
@@ -237,43 +214,13 @@ class UpdateExpressionFunctionEvaluator(DepthFirstTraverser):  # type: ignore[mi
         return {UpdateExpressionFunction: self.process_function}
 
     def process_function(self, node: UpdateExpressionFunction) -> DDBTypedValue:
-        assert isinstance(node, UpdateExpressionFunction)
-        function_name = node.get_function_name()
-        first_arg = node.get_nth_argument(1)
-        second_arg = node.get_nth_argument(2)
-
-        if function_name == "if_not_exists":
-            if isinstance(first_arg, NoneExistingPath):
-                result = second_arg
-            else:
-                result = first_arg
-            assert isinstance(result, (DDBTypedValue, NoneExistingPath))
-            return result
-        elif function_name == "list_append":
-            if isinstance(first_arg, NoneExistingPath):
-                raise MockValidationException(
-                    "The provided expression refers to an attribute that does not exist in the item"
-                )
-            first_arg = deepcopy(
-                self.get_list_from_ddb_typed_value(first_arg, function_name)
-            )
-            second_arg = self.get_list_from_ddb_typed_value(second_arg, function_name)
-            for list_element in second_arg.value:
-                first_arg.value.append(list_element)
-            return DDBTypedValue(first_arg)
-        else:
-            raise NotImplementedError(f"Unsupported function for moto {function_name}")
+        pass
 
     @classmethod
     def get_list_from_ddb_typed_value(  # type: ignore[misc]
         cls, node: DDBTypedValue, function_name: str
     ) -> DynamoType:
-        assert isinstance(node, DDBTypedValue)
-        dynamo_value = node.get_value()
-        assert isinstance(dynamo_value, DynamoType)
-        if not dynamo_value.is_list():
-            raise IncorrectOperandType(function_name, dynamo_value.type)
-        return dynamo_value
+        pass
 
 
 class NoneExistingPathChecker(DepthFirstTraverser):  # type: ignore[misc]
@@ -304,32 +251,11 @@ class ExecuteOperations(DepthFirstTraverser):  # type: ignore[misc]
         Returns:
             Node: The resulting node of the operation if present or the child.
         """
-        assert isinstance(node, UpdateExpressionValue)
-        if len(node.children) == 1:
-            return node.children[0]
-        elif len(node.children) == 3:
-            operator_node = node.children[1]
-            assert isinstance(operator_node, ExpressionValueOperator)
-            operator = operator_node.get_operator()
-            left_operand = self.get_dynamo_value_from_ddb_typed_value(node.children[0])
-            right_operand = self.get_dynamo_value_from_ddb_typed_value(node.children[2])
-            if operator == "+":
-                return self.get_sum(left_operand, right_operand)
-            elif operator == "-":
-                return self.get_subtraction(left_operand, right_operand)
-            else:
-                raise NotImplementedError(f"Moto does not support operator {operator}")
-        else:
-            raise NotImplementedError(
-                "UpdateExpressionValue only has implementations for 1 or 3 children."
-            )
+        pass
 
     @classmethod
     def get_dynamo_value_from_ddb_typed_value(cls, node: DDBTypedValue) -> DynamoType:  # type: ignore[misc]
-        assert isinstance(node, DDBTypedValue)
-        dynamo_value = node.get_value()
-        assert isinstance(dynamo_value, DynamoType)
-        return dynamo_value
+        pass
 
     @classmethod
     def get_sum(  # type: ignore[misc]
@@ -343,10 +269,7 @@ class ExecuteOperations(DepthFirstTraverser):  # type: ignore[misc]
         Returns:
             DDBTypedValue:
         """
-        try:
-            return DDBTypedValue(left_operand + right_operand)
-        except TypeError:
-            raise IncorrectOperandType("+", left_operand.type)
+        pass
 
     @classmethod
     def get_subtraction(  # type: ignore[misc]
@@ -360,10 +283,7 @@ class ExecuteOperations(DepthFirstTraverser):  # type: ignore[misc]
         Returns:
             DDBTypedValue:
         """
-        try:
-            return DDBTypedValue(left_operand - right_operand)
-        except TypeError:
-            raise IncorrectOperandType("-", left_operand.type)
+        pass
 
 
 class EmptyStringKeyValueValidator(DepthFirstTraverser):  # type: ignore[misc]
@@ -382,17 +302,7 @@ class EmptyStringKeyValueValidator(DepthFirstTraverser):  # type: ignore[misc]
         self, node: UpdateExpressionSetAction
     ) -> UpdateExpressionSetAction:
         """A node representing a SET action. Check that keys are not being assigned empty strings"""
-        assert isinstance(node, UpdateExpressionSetAction)
-        assert len(node.children) == 2
-        key = node.children[0].children[0].children[0]
-        val_node = node.children[1].children[0]
-        if (
-            not val_node.value
-            and val_node.type in ["S", "B"]
-            and key in self.key_attributes
-        ):
-            raise EmptyKeyAttributeException(key_in_index=True)
-        return node
+        pass
 
 
 class TypeMismatchValidator(DepthFirstTraverser):  # type: ignore[misc]
@@ -411,16 +321,7 @@ class TypeMismatchValidator(DepthFirstTraverser):  # type: ignore[misc]
         self, node: UpdateExpressionSetAction
     ) -> UpdateExpressionSetAction:
         """A node representing a SET action. Check that type matches with the definition"""
-        assert isinstance(node, UpdateExpressionSetAction)
-        assert len(node.children) == 2
-        key = node.children[0].children[0].children[0]
-        val_node = node.children[1].children[0]
-        for dct in self.key_attributes_type:
-            if dct["AttributeName"] == key and dct["AttributeType"] != val_node.type:
-                raise InvalidAttributeTypeError(
-                    key, dct["AttributeType"], val_node.type
-                )
-        return node
+        pass
 
 
 class UpdateHashRangeKeyValidator(DepthFirstTraverser):  # type: ignore[misc]
@@ -444,13 +345,7 @@ class UpdateHashRangeKeyValidator(DepthFirstTraverser):  # type: ignore[misc]
         self, node: UpdateExpressionPath
     ) -> UpdateExpressionPath:
         """Check that hash and range keys are not updated"""
-        key_to_update = node.children[0].children[0]
-        key_to_update = self.expression_attribute_names.get(
-            key_to_update, key_to_update
-        )
-        if key_to_update in self.table_key_attributes:
-            raise UpdateHashRangeKeyException(key_to_update)
-        return node
+        pass
 
 
 class OverlappingPathsValidator(DepthFirstTraverser):  # type: ignore[misc]
@@ -466,43 +361,7 @@ class OverlappingPathsValidator(DepthFirstTraverser):  # type: ignore[misc]
         return {UpdateExpression: self.check_for_overlapping_paths}
 
     def check_for_overlapping_paths(self, node: UpdateExpression) -> UpdateExpression:
-        actions = node.find_clauses(
-            [
-                UpdateExpressionSetAction,
-                UpdateExpressionAddAction,
-                UpdateExpressionRemoveAction,
-                UpdateExpressionDeleteAction,
-            ]
-        )
-        expression_attribute_name_paths = []
-        plaintext_paths = []
-        for action in actions:
-            path = action.children[0]
-            path_name = path.children[0]
-            # for some reason, if we only have a root expression ('#path1', '#path2'),
-            # AWS only checks for direct matches, not path overlaps
-            if (
-                isinstance(path_name, ExpressionAttributeName)
-                and len(path.children) == 1
-            ):
-                expression_attribute_name_paths.append(
-                    self.expression_attribute_names[
-                        path_name.get_attribute_name_placeholder()
-                    ]
-                )
-            else:
-                plaintext_paths.append(path.to_str())
-
-        overlapping_paths = find_path_overlaps(plaintext_paths)
-        if overlapping_paths:
-            # There might be more than one attribute duplicated:
-            # they may get mixed up in the Error Message which is inline with actual boto3 Error Messages
-            raise DuplicateUpdateExpression(*overlapping_paths)
-
-        duplicates = find_duplicates(plaintext_paths + expression_attribute_name_paths)
-        if duplicates:
-            raise DuplicateUpdateExpression(*duplicates)
-        return node
+        pass
 
 
 class ActionCountValidator(DepthFirstTraverser):  # type: ignore[misc]
@@ -515,18 +374,7 @@ class ActionCountValidator(DepthFirstTraverser):  # type: ignore[misc]
         return {UpdateExpression: self.verify_action_counts}
 
     def verify_action_counts(self, node: UpdateExpression) -> UpdateExpression:
-        add_clauses = node.find_clauses([UpdateExpressionAddClause])
-        remove_clauses = node.find_clauses([UpdateExpressionRemoveClause])
-        set_clauses = node.find_clauses([UpdateExpressionSetClause])
-
-        # Only allow single ADD/REMOVE clauses
-        if len(add_clauses) > 1:
-            raise TooManyClauses("ADD")
-        if len(remove_clauses) > 1:
-            raise TooManyClauses("REMOVE")
-        if len(set_clauses) > 1:
-            raise TooManyClauses("SET")
-        return node
+        pass
 
 
 class Validator:

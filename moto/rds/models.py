@@ -124,23 +124,7 @@ class SnapshotAttributesMixin:
         values_to_add: Optional[list[str]],
         values_to_remove: Optional[list[str]],
     ) -> None:
-        if not values_to_add:
-            values_to_add = []
-        if not values_to_remove:
-            values_to_remove = []
-        if attribute_name not in self.ALLOWED_ATTRIBUTE_NAMES:
-            raise InvalidParameterValue(f"Invalid snapshot attribute {attribute_name}")
-        common_values = set(values_to_add).intersection(values_to_remove)
-        if common_values:
-            raise InvalidParameterCombination(
-                "A value may not appear in both the add list and remove list. "
-                + f"{list(common_values)}"
-            )
-        add = self.attributes[attribute_name] + values_to_add
-        new_attribute_values = [value for value in add if value not in values_to_remove]
-        if len(new_attribute_values) > int(os.getenv("MAX_SHARED_ACCOUNTS", 20)):
-            raise SharedSnapshotQuotaExceeded()
-        self.attributes[attribute_name] = new_attribute_values
+        pass
 
 
 class ResourceWithEvents(Protocol):
@@ -172,19 +156,15 @@ class TaggingMixin:
 
     @property
     def tags(self) -> list[dict[str, str]]:
-        return self._tags
+        pass
 
     @tags.setter
     def tags(self, value: Optional[list[dict[str, str]]]) -> None:
-        if value is None:
-            value = []
-        # Tags may come in as XFormedDict and we want a regular dict.
-        coerced = [{"Key": tag["Key"], "Value": tag["Value"]} for tag in value]
-        self._tags = coerced
+        pass
 
     @property
     def tag_list(self) -> list[dict[str, str]]:
-        return self.tags
+        pass
 
     def get_tags(self) -> list[dict[str, str]]:
         return self.tags
@@ -199,7 +179,7 @@ class TaggingMixin:
         return self.tags
 
     def remove_tags(self, tag_keys: list[str]) -> None:
-        self.tags = [tag_set for tag_set in self.tags if tag_set["Key"] not in tag_keys]
+        pass
 
 
 class RDSBaseModel(TaggingMixin, BaseModel):
@@ -216,11 +196,11 @@ class RDSBaseModel(TaggingMixin, BaseModel):
 
     @property
     def region(self) -> str:
-        return self.backend.region_name
+        pass
 
     @property
     def account_id(self) -> str:
-        return self.backend.account_id
+        pass
 
     @property
     def partition(self) -> str:
@@ -253,16 +233,11 @@ class DBProxyTarget(RDSBaseModel):
 
     @property
     def registering(self) -> bool:
-        if self._registering is True:
-            self._registering = False
-            return True
-        return self._registering
+        pass
 
     @property
     def target_health(self) -> dict[str, str]:
-        return {
-            "State": "REGISTERING" if self.registering else "AVAILABLE",
-        }
+        pass
 
 
 class DBProxyTargetGroup(RDSBaseModel):
@@ -293,20 +268,15 @@ class DBProxyTargetGroup(RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self._name
+        pass
 
     @property
     def target_group_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def connection_pool_config(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "MaxConnectionsPercent": self.max_connections,
-            "MaxIdleConnectionsPercent": self.max_idle_connections,
-            "ConnectionBorrowTimeout": self.borrow_timeout,
-            "SessionPinningFilters": list(self.session_pinning_filters),
-        }
+        pass
 
 
 class GlobalCluster(RDSBaseModel):
@@ -340,15 +310,15 @@ class GlobalCluster(RDSBaseModel):
 
     @property
     def global_cluster_identifier(self) -> str:
-        return self._global_cluster_identifier
+        pass
 
     @global_cluster_identifier.setter
     def global_cluster_identifier(self, value: str) -> None:
-        self._global_cluster_identifier = value.lower()
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.global_cluster_identifier
+        pass
 
     @property
     def arn(self) -> str:
@@ -357,39 +327,19 @@ class GlobalCluster(RDSBaseModel):
 
     @property
     def endpoint(self) -> str:
-        ep = f"{self.global_cluster_identifier}.global-{self.unique_identifier}.global.rds.amazonaws.com"
-        return ep
+        pass
 
     @property
     def global_cluster_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def readers(self) -> list[str]:
-        readers = [
-            reader.db_cluster_arn for reader in self.members if not reader.is_writer
-        ]
-        return readers
+        pass
 
     @property
     def global_cluster_members(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        members: list[dict[str, Any]] = [
-            {
-                "DBClusterArn": member.db_cluster_arn,
-                "IsWriter": True if member.is_writer else False,
-                "DBClusterParameterGroupStatus": "in-sync",
-                "PromotionTier": 1,
-                # Not sure if this is correct, but current tests assert it being empty for non writers.
-                "Readers": [],
-            }
-            for member in self.members
-        ]
-        for member in members:
-            if member["IsWriter"]:
-                member["Readers"] = self.readers
-            else:
-                member["GlobalWriteForwardingStatus"] = "disabled"
-        return members
+        pass
 
 
 class MasterUserSecret:
@@ -415,21 +365,15 @@ class MasterUserSecret:
 
     @property
     def kms_key_id(self) -> str:
-        assert self.secret.kms_key_id is not None
-        key = self.kms.describe_key(self.secret.kms_key_id)
-        return key.arn
+        pass
 
     @property
     def secret_arn(self) -> str:
-        return self.secret.arn
+        pass
 
     @property
     def secret_status(self) -> str:
-        status_to_return = self._status
-        # Poor man's state manager - look into using moto's state manager.
-        if status_to_return in ["creating", "rotating"]:
-            self._status = "active"
-        return status_to_return
+        pass
 
     def _create_secret(self, kms_key_id: Optional[str]) -> FakeSecret:
         secret = self.secretsmanager.create_managed_secret(
@@ -692,11 +636,11 @@ class DBCluster(RDSBaseModel):
 
     @property
     def db_cluster_identifier(self) -> str:
-        return self._db_cluster_identifier
+        pass
 
     @db_cluster_identifier.setter
     def db_cluster_identifier(self, value: str) -> None:
-        self._db_cluster_identifier = value.lower()
+        pass
 
     @property
     def db_subnet_group(self) -> str:
@@ -704,31 +648,23 @@ class DBCluster(RDSBaseModel):
         # "Information about the subnet group associated with the DB cluster,
         # including the name, description, and subnets in the subnet group."
         # It just returns the name...
-        return self.db_subnet_group_name
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.db_cluster_identifier
+        pass
 
     @property
     def multi_az(self) -> bool:
-        availability_zones = list(
-            {instance.availability_zone for instance in self._members}
-        )
-        multi_az_conditions = [
-            (len(self.read_replica_identifiers) > 0),
-            (self.replication_source_identifier is not None),
-            (len(availability_zones) > 1),
-        ]
-        return any(multi_az_conditions)
+        pass
 
     @property
     def db_cluster_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def latest_restorable_time(self) -> datetime:
-        return utcnow()
+        pass
 
     @property
     def master_user_password(self) -> str:
@@ -736,19 +672,11 @@ class DBCluster(RDSBaseModel):
 
     @master_user_password.setter
     def master_user_password(self, val: str) -> None:
-        if not val:
-            raise InvalidParameterValue(
-                "The parameter MasterUserPassword must be provided and must not be blank."
-            )
-        if len(val) < 8:
-            raise InvalidParameterValue(
-                "The parameter MasterUserPassword is not a valid password because it is shorter than 8 characters."
-            )
-        self._master_user_password = val
+        pass
 
     @property
     def enable_http_endpoint(self) -> bool:
-        return self._enable_http_endpoint
+        pass
 
     @enable_http_endpoint.setter
     def enable_http_endpoint(self, val: Optional[bool]) -> None:
@@ -756,164 +684,93 @@ class DBCluster(RDSBaseModel):
         # incompatible configurations with enable_http_endpoint
         # (e.g. engine_mode is not set to "serverless"), the API
         # automatically sets the enable_http_endpoint parameter to False
-        self._enable_http_endpoint = False
-        if val is not None:
-            if self.engine_mode == "serverless":
-                if self.engine == "aurora-mysql" and self.engine_version in [
-                    "5.6.10a",
-                    "5.6.1",
-                    "2.07.1",
-                    "5.7.2",
-                    "5.7.mysql_aurora.2.07.1",
-                    "5.7.mysql_aurora.2.07.2",
-                    "5.7.mysql_aurora.2.08.3",
-                ]:
-                    self._enable_http_endpoint = val
-                elif self.engine == "aurora-postgresql" and self.engine_version in [
-                    "10.12",
-                    "10.14",
-                    "10.18",
-                    "11.13",
-                ]:
-                    self._enable_http_endpoint = val
-                elif self.engine == "aurora" and self.engine_version in [
-                    "5.6.mysql_aurora.1.22.5"
-                ]:
-                    self._enable_http_endpoint = val
+        pass
 
     @property
     def http_endpoint_enabled(self) -> bool:
-        return True if self.enable_http_endpoint else False
+        pass
 
     @property
     def db_cluster_parameter_group(self) -> str:
-        return self.parameter_group
+        pass
 
     @property
     def status(self) -> str:
-        if self._status == "creating":
-            self._status = "available"
-            return "creating"
-        return self._status
+        pass
 
     @status.setter
     def status(self, value: str) -> None:
-        self._status = value
+        pass
 
     @property
     def _members(self) -> list[DBInstanceClustered]:
-        return [
-            db_instance
-            for db_instance in self.backend.databases.values()
-            if isinstance(db_instance, DBInstanceClustered)
-            and db_instance.db_cluster_identifier == self.resource_id
-        ]
+        pass
 
     @property
     def writer(self) -> Optional[DBInstanceClustered]:
-        return next(
-            (
-                db_instance
-                for db_instance in self._members
-                if db_instance.is_cluster_writer
-            ),
-            None,
-        )
+        pass
 
     @writer.setter
     def writer(self, db_instance: DBInstanceClustered) -> None:
-        db_instance.is_cluster_writer = True
+        pass
 
     @property
     def members(self) -> list[DBInstanceClustered]:
-        self.designate_writer()
-        return self._members
+        pass
 
     @property
     def endpoint(self) -> str:
-        return f"{self.db_cluster_identifier}.cluster-{self.url_identifier}.{self.region}.rds.amazonaws.com"
+        pass
 
     @property
     def reader_endpoint(self) -> str:
-        return f"{self.db_cluster_identifier}.cluster-ro-{self.url_identifier}.{self.region}.rds.amazonaws.com"
+        pass
 
     def designate_writer(self) -> None:
-        if self.writer or not self._members:
-            return
-        promotion_list = sorted(self._members, key=lambda x: x.promotion_tier)
-        self.writer = promotion_list[0]
+        pass
 
     @property
     def associated_roles(self) -> list[AssociatedRole]:  # type: ignore[misc]
-        return self._associated_roles
+        pass
 
     @property
     def scaling_configuration_info(self) -> dict[str, Any]:  # type: ignore[misc]
-        configuration = self.scaling_configuration or {}
-        info = {
-            "MinCapacity": configuration.get("min_capacity"),
-            "MaxCapacity": configuration.get("max_capacity"),
-            "AutoPause": configuration.get("auto_pause"),
-            "SecondsUntilAutoPause": configuration.get("seconds_until_auto_pause"),
-            "TimeoutAction": configuration.get("timeout_action"),
-            "SecondsBeforeTimeout": configuration.get("seconds_before_timeout"),
-        }
-        return info
+        pass
 
     @property
     def vpc_security_groups(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        groups = [
-            {"VpcSecurityGroupId": sg_id, "Status": "active"}
-            for sg_id in self.vpc_security_group_ids
-        ]
-        return groups
+        pass
 
     @property
     def vpc_security_group_ids(self) -> list[str]:
-        return self._vpc_security_group_ids
+        pass
 
     @vpc_security_group_ids.setter
     def vpc_security_group_ids(
         self, vpc_security_group_ids: Optional[list[str]]
     ) -> None:
-        if vpc_security_group_ids is None:
-            vpc_security_group_ids = []
-        self._vpc_security_group_ids = vpc_security_group_ids
+        pass
 
     @property
     def cross_account_clone(self) -> bool:
-        return False
+        pass
 
     @property
     def global_write_forwarding_requested(self) -> bool:
         # This does not appear to be in the standard response for any clusters
         # Docs say it's only for a secondary cluster in aurora global database...
-        return True if self._global_write_forwarding_requested else False
+        pass
 
     @property
     def db_cluster_members(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        members = [
-            {
-                "DBInstanceIdentifier": member.db_instance_identifier,
-                "IsClusterWriter": member.is_cluster_writer,
-                "DBClusterParameterGroupStatus": "in-sync",
-                "PromotionTier": member.promotion_tier,
-            }
-            for member in self.members
-        ]
-        return members
+        pass
 
     @property
     def iam_database_authentication_enabled(self) -> bool:
-        return True if self.iam_auth else False
+        pass
 
     def get_cfg(self) -> dict[str, Any]:
-        cfg = self.__dict__.copy()
-        cfg.pop("backend")
-        cfg["master_user_password"] = cfg.pop("_master_user_password")
-        cfg["enable_http_endpoint"] = cfg.pop("_enable_http_endpoint")
-        cfg["vpc_security_group_ids"] = cfg.pop("_vpc_security_group_ids")
-        return cfg
+        pass
 
     @staticmethod
     def default_engine_version(engine: str) -> str:
@@ -953,9 +810,7 @@ class DBCluster(RDSBaseModel):
         }[engine][storage_type]
 
     def failover(self, target_instance: DBInstanceClustered) -> None:
-        if self.writer is not None:
-            self.writer.is_cluster_writer = False
-        self.writer = target_instance
+        pass
 
     def save_automated_backup(self) -> None:
         time_stamp = utcnow().strftime("%Y-%m-%d-%H-%M")
@@ -1024,23 +879,23 @@ class DBClusterSnapshot(SnapshotAttributesMixin, RDSBaseModel):
 
     @property
     def db_cluster_snapshot_identifier(self) -> str:
-        return self._db_cluster_snapshot_identifier
+        pass
 
     @db_cluster_snapshot_identifier.setter
     def db_cluster_snapshot_identifier(self, value: str) -> None:
-        self._db_cluster_snapshot_identifier = value.lower()
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.db_cluster_snapshot_identifier
+        pass
 
     @property
     def db_cluster_snapshot_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def snapshot_create_time(self) -> datetime:
-        return self.created
+        pass
 
 
 class LogFileManager:
@@ -1054,7 +909,7 @@ class LogFileManager:
 
     @property
     def files(self) -> list[DBLogFile]:
-        return self.log_files
+        pass
 
 
 class DBLogFile:
@@ -1259,11 +1114,11 @@ class DBInstance(EventMixin, CloudFormationModel, RDSBaseModel):
 
     @property
     def db_instance_identifier(self) -> str:
-        return self._db_instance_identifier
+        pass
 
     @db_instance_identifier.setter
     def db_instance_identifier(self, value: str) -> None:
-        self._db_instance_identifier = value.lower()
+        pass
 
     @property
     def db_subnet_group_name(self) -> Optional[str]:
@@ -1271,75 +1126,71 @@ class DBInstance(EventMixin, CloudFormationModel, RDSBaseModel):
 
     @db_subnet_group_name.setter
     def db_subnet_group_name(self, value: Optional[str]) -> None:
-        self._db_subnet_group_name = value
-        if self._db_subnet_group_name is not None:
-            self.db_subnet_group = rds_backends[self.account_id][
-                self.region
-            ].describe_db_subnet_groups(self._db_subnet_group_name)[0]
+        pass
 
     @property
     def allocated_storage(self) -> int:
-        return self._allocated_storage
+        pass
 
     @allocated_storage.setter
     def allocated_storage(self, value: int) -> None:
-        self._allocated_storage = value
+        pass
 
     @property
     def backup_retention_period(self) -> int:
-        return self._backup_retention_period
+        pass
 
     @backup_retention_period.setter
     def backup_retention_period(self, value: int) -> None:
-        self._backup_retention_period = value
+        pass
 
     @property
     def character_set_name(self) -> Optional[str]:
-        return self._character_set_name
+        pass
 
     @character_set_name.setter
     def character_set_name(self, value: Optional[str]) -> None:
-        self._character_set_name = value
+        pass
 
     @property
     def db_name(self) -> Optional[str]:
-        return self._db_name
+        pass
 
     @db_name.setter
     def db_name(self, value: Optional[str]) -> None:
-        self._db_name = value
+        pass
 
     @property
     def engine_version(self) -> str:
-        return self._engine_version
+        pass
 
     @engine_version.setter
     def engine_version(self, value: str) -> None:
-        self._engine_version = value
+        pass
 
     @property
     def kms_key_id(self) -> Optional[str]:
-        return self._kms_key_id
+        pass
 
     @kms_key_id.setter
     def kms_key_id(self, value: Optional[str]) -> None:
-        self._kms_key_id = value
+        pass
 
     @property
     def license_model(self) -> str:
-        return self._license_model
+        pass
 
     @license_model.setter
     def license_model(self, value: str) -> None:
-        self._license_model = value
+        pass
 
     @property
     def master_username(self) -> Optional[str]:
-        return self._master_username
+        pass
 
     @master_username.setter
     def master_username(self, value: Optional[str]) -> None:
-        self._master_username = value
+        pass
 
     @property
     def master_user_password(self) -> Optional[str]:
@@ -1347,186 +1198,124 @@ class DBInstance(EventMixin, CloudFormationModel, RDSBaseModel):
 
     @master_user_password.setter
     def master_user_password(self, value: Optional[str]) -> None:
-        self._master_user_password = value
+        pass
 
     @property
     def max_allocated_storage(self) -> Optional[int]:
-        if self._max_allocated_storage > self.allocated_storage:
-            return self._max_allocated_storage
-        return None
+        pass
 
     @max_allocated_storage.setter
     def max_allocated_storage(self, value: int) -> None:
-        if value < self.allocated_storage:
-            raise InvalidParameterCombination(
-                "Max storage size must be greater than storage size"
-            )
-        self._max_allocated_storage = value
+        pass
 
     @property
     def option_group_name(self) -> str:
-        return self._option_group_name
+        pass
 
     @option_group_name.setter
     def option_group_name(self, value: str) -> None:
-        self._option_group_name = value
+        pass
 
     @property
     def preferred_backup_window(self) -> str:
-        return self._preferred_backup_window
+        pass
 
     @preferred_backup_window.setter
     def preferred_backup_window(self, value: str) -> None:
-        self._preferred_backup_window = value
+        pass
 
     @property
     def storage_encrypted(self) -> bool:
-        return self._storage_encrypted
+        pass
 
     @storage_encrypted.setter
     def storage_encrypted(self, value: bool) -> None:
-        self._storage_encrypted = value
+        pass
 
     @property
     def storage_type(self) -> str:
-        return self._storage_type
+        pass
 
     @storage_type.setter
     def storage_type(self, value: str) -> None:
-        self._storage_type = value
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.db_instance_identifier
+        pass
 
     @property
     def db_instance_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def physical_resource_id(self) -> Optional[str]:
-        return self.db_instance_identifier
+        pass
 
     @property
     def latest_restorable_time(self) -> datetime:
-        return utcnow()
+        pass
 
     @property
     def associated_roles(self) -> list[AssociatedRole]:  # type: ignore[misc]
-        return self._associated_roles
+        pass
 
     def db_parameter_groups(self) -> list[DBParameterGroup]:
-        if not self.db_parameter_group_name or self.is_default_parameter_group(
-            self.db_parameter_group_name
-        ):
-            (
-                db_family,
-                db_parameter_group_name,
-            ) = self.default_db_parameter_group_details()
-            description = f"Default parameter group for {db_family}"
-            if db_parameter_group_name in self.backend.db_parameter_groups:
-                return [self.backend.db_parameter_groups[db_parameter_group_name]]
-            default_group = DBParameterGroup(
-                backend=self.backend,
-                db_parameter_group_name=db_parameter_group_name,
-                db_parameter_group_family=db_family,
-                description=description,
-                tags=[],
-            )
-            self.backend.db_parameter_groups[db_parameter_group_name] = default_group
-            return [default_group]
-
-        return [self.backend.db_parameter_groups[self.db_parameter_group_name]]
+        pass
 
     def is_default_parameter_group(self, param_group_name: str) -> bool:
         return param_group_name.startswith(f"default.{self.engine.lower()}")
 
     def default_db_parameter_group_details(self) -> tuple[str, str]:
-        assert self.engine and self.engine_version
-        minor_engine_version = ".".join(str(self.engine_version).rsplit(".")[:-1])
-        db_family = f"{self.engine.lower()}{minor_engine_version}"
-
-        return db_family, f"default.{db_family}"
+        pass
 
     @property
     def address(self) -> str:
-        return (
-            f"{self.db_instance_identifier}.aaaaaaaaaa.{self.region}.rds.amazonaws.com"
-        )
+        pass
 
     @property
     def vpc_security_group_membership_list(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        groups = [
-            {
-                "Status": "active",
-                "VpcSecurityGroupId": id_,
-            }
-            for id_ in self.vpc_security_group_ids
-        ]
-        return groups
+        pass
 
     @property
     def db_parameter_group_status_list(self) -> Any:  # type: ignore[misc]
-        groups = self.db_parameter_groups()
-        for group in groups:
-            group.ParameterApplyStatus = "in-sync"  # type: ignore[attr-defined]
-        return groups
+        pass
 
     @property
     def db_security_group_membership_list(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        groups = [
-            {
-                "Status": "active",
-                "DBSecurityGroupName": group,
-            }
-            for group in self.db_security_groups
-        ]
-        return groups
+        pass
 
     @property
     def endpoint(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "Address": self.address,
-            "Port": self.port,
-        }
+        pass
 
     @property
     def option_group_memberships(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        groups = [
-            {
-                "OptionGroupName": self.option_group_name,
-                "Status": "in-sync",
-            }
-        ]
-        return groups
+        pass
 
     @property
     def read_replica_db_instance_identifiers(self) -> list[str]:
-        return list(self.replicas)
+        pass
 
     @property
     def db_instance_port(self) -> Optional[int]:
-        return self.port
+        pass
 
     @property
     def read_replica_source_db_instance_identifier(self) -> Optional[str]:
-        return self.source_db_instance_identifier
+        pass
 
     @property
     def iam_database_authentication_enabled(self) -> bool:
-        return self.enable_iam_database_authentication
+        pass
 
     @property
     def storage_throughput(self) -> Optional[int]:
-        return self._storage_throughput
+        pass
 
     @storage_throughput.setter
     def storage_throughput(self, value: Optional[int]) -> None:
-        self._storage_throughput: Optional[int]
-        if value and self.storage_type == "gp3":
-            self._storage_throughput = value
-        else:
-            self._storage_throughput = None
+        pass
 
     def add_replica(self, replica: DBInstance) -> None:
         if self.region != replica.region:
@@ -1731,7 +1520,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def allocated_storage(self) -> int:
-        return self.cluster.allocated_storage
+        pass
 
     @allocated_storage.setter
     def allocated_storage(self, value: int) -> None:
@@ -1739,7 +1528,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def backup_retention_period(self) -> int:
-        return self.cluster.backup_retention_period
+        pass
 
     @backup_retention_period.setter
     def backup_retention_period(self, value: int) -> None:
@@ -1747,7 +1536,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def character_set_name(self) -> Optional[str]:
-        return self.cluster.character_set_name
+        pass
 
     @character_set_name.setter
     def character_set_name(self, value: Optional[str]) -> None:
@@ -1762,15 +1551,15 @@ class DBInstanceClustered(DBInstance):
     # can differ?
     @property
     def db_name(self) -> Optional[str]:
-        return self._db_name or self.cluster.database_name
+        pass
 
     @db_name.setter
     def db_name(self, value: Optional[str]) -> None:
-        self._db_name = value
+        pass
 
     @property
     def engine_version(self) -> str:
-        return self.cluster.engine_version
+        pass
 
     @engine_version.setter
     def engine_version(self, value: str) -> None:
@@ -1778,7 +1567,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def kms_key_id(self) -> Optional[str]:
-        return self.cluster.kms_key_id
+        pass
 
     @kms_key_id.setter
     def kms_key_id(self, value: Optional[str]) -> None:
@@ -1786,7 +1575,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def license_model(self) -> str:
-        return self.cluster.license_model
+        pass
 
     @license_model.setter
     def license_model(self, value: str) -> None:
@@ -1794,7 +1583,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def master_username(self) -> Optional[str]:
-        return self.cluster.master_username
+        pass
 
     @master_username.setter
     def master_username(self, value: Optional[str]) -> None:
@@ -1810,7 +1599,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def max_allocated_storage(self) -> Optional[int]:
-        return None
+        pass
 
     @max_allocated_storage.setter
     def max_allocated_storage(self, value: int) -> None:
@@ -1818,7 +1607,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def option_group_name(self) -> str:
-        return self.cluster.option_group_name
+        pass
 
     @option_group_name.setter
     def option_group_name(self, value: str) -> None:
@@ -1826,7 +1615,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def preferred_backup_window(self) -> str:
-        return self.cluster.preferred_backup_window
+        pass
 
     @preferred_backup_window.setter
     def preferred_backup_window(self, value: str) -> None:
@@ -1834,7 +1623,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def storage_encrypted(self) -> bool:
-        return self.cluster.storage_encrypted
+        pass
 
     @storage_encrypted.setter
     def storage_encrypted(self, value: bool) -> None:
@@ -1842,7 +1631,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def storage_type(self) -> str:
-        return "aurora"
+        pass
 
     @storage_type.setter
     def storage_type(self, value: str) -> None:
@@ -1850,7 +1639,7 @@ class DBInstanceClustered(DBInstance):
 
     @property
     def vpc_security_group_ids(self) -> list[str]:
-        return self.cluster.vpc_security_group_ids
+        pass
 
     @vpc_security_group_ids.setter
     def vpc_security_group_ids(self, value: list[str]) -> None:
@@ -1920,23 +1709,23 @@ class DBSnapshot(EventMixin, SnapshotAttributesMixin, RDSBaseModel):
 
     @property
     def db_snapshot_identifier(self) -> str:
-        return self._db_snapshot_identifier
+        pass
 
     @db_snapshot_identifier.setter
     def db_snapshot_identifier(self, value: str) -> None:
-        self._db_snapshot_identifier = value.lower()
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.db_snapshot_identifier
+        pass
 
     @property
     def db_snapshot_arn(self) -> str:
-        return self.arn
+        pass
 
     @property
     def snapshot_create_time(self) -> datetime:
-        return self.created
+        pass
 
 
 class ExportTask(RDSBaseModel):
@@ -1979,19 +1768,19 @@ class EventSubscription(RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.subscription_name
+        pass
 
     @property
     def cust_subscription_id(self) -> str:
-        return self.subscription_name
+        pass
 
     @property
     def event_categories_list(self) -> list[str]:
-        return self.event_categories
+        pass
 
     @property
     def source_ids_list(self) -> list[str]:
-        return self.source_ids
+        pass
 
 
 class DBSecurityGroup(CloudFormationModel, RDSBaseModel):
@@ -2015,31 +1804,15 @@ class DBSecurityGroup(CloudFormationModel, RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def ec2_security_groups(self) -> list[dict[str, str]]:
-        security_groups = [
-            {
-                "Status": "Active",
-                "EC2SecurityGroupName": sg.name,
-                "EC2SecurityGroupId": sg.id,
-                "EC2SecurityGroupOwnerId": sg.owner_id,
-            }
-            for sg in self._ec2_security_groups
-        ]
-        return security_groups
+        pass
 
     @property
     def ip_ranges(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        ranges = [
-            {
-                "CIDRIP": ip_range,
-                "Status": "authorized",
-            }
-            for ip_range in self._ip_ranges
-        ]
-        return ranges
+        pass
 
     def authorize_cidr(self, cidr_ip: str) -> None:
         self._ip_ranges.append(cidr_ip)
@@ -2122,11 +1895,11 @@ class DBSubnetGroup(CloudFormationModel, RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def db_subnet_group_description(self) -> str:
-        return self.description
+        pass
 
     @property
     def subnets(self) -> list[dict[str, Any]]:  # type: ignore[misc]
@@ -2262,7 +2035,7 @@ class DBProxy(RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.unique_id
+        pass
 
 
 class DBInstanceAutomatedBackup:
@@ -2278,10 +2051,7 @@ class DBInstanceAutomatedBackup:
 
     @property
     def status(self) -> str:
-        status = "active"
-        if self.db_instance_identifier not in self.backend.databases:
-            status = "retained"
-        return status
+        pass
 
 
 class DBShardGroup(RDSBaseModel):
@@ -2328,7 +2098,7 @@ class DBShardGroup(RDSBaseModel):
 class RDSBackend(BaseBackend):
     @property
     def SNAPSHOT_QUOTA(self) -> int:
-        return int(os.environ.get("MOTO_RDS_SNAPSHOT_LIMIT", 1000))
+        pass
 
     def __init__(self, region_name: str, account_id: str):
         super().__init__(region_name, account_id)
@@ -2380,29 +2150,14 @@ class RDSBackend(BaseBackend):
 
     @property
     def kms(self) -> KmsBackend:
-        return kms_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def secretsmanager(self) -> SecretsManagerBackend:
-        return self.get_backend("secretsmanager", self.region_name, self.account_id)
+        pass
 
     def _validate_kms_key(self, kms_key_id: str) -> str:
-        key = kms_key_id
-        kms_backend = self.kms
-        if (match := re.fullmatch(KMS_ARN_PATTERN, kms_key_id)) is not None:
-            region = match.group("region")
-            if region != self.region_name:
-                raise KMSKeyNotAccessibleFault(kms_key_id)
-            account = match.group("account_id")
-            key = match.group("key")
-            kms_backend = self.get_backend("kms", region, account)
-            assert isinstance(kms_backend, KmsBackend)
-        try:
-            kms_key = kms_backend.describe_key(key)
-        except KeyError:
-            raise KMSKeyNotAccessibleFault(kms_key_id)
-        validated_key = kms_key.arn
-        return validated_key
+        pass
 
     @overload
     def get_backend(
@@ -2475,32 +2230,15 @@ class RDSBackend(BaseBackend):
         return snapshots[identifier]
 
     def get_db_snapshot(self, identifier: str) -> DBSnapshot:
-        return self.get_snapshot(
-            identifier,
-            resource_type=DBSnapshot,
-            not_found_exception=DBSnapshotNotFoundFault,
-        )
+        pass
 
     def get_db_cluster_snapshot(self, identifier: str) -> DBClusterSnapshot:
-        return self.get_snapshot(
-            identifier,
-            resource_type=DBClusterSnapshot,
-            not_found_exception=DBClusterSnapshotNotFoundError,
-        )
+        pass
 
     def get_shared_snapshots(
         self, resource_type: type[DBSnapshot] | type[DBClusterSnapshot]
     ) -> list[DBSnapshot | DBClusterSnapshot]:
-        snapshots_shared = []
-        for backend_container in rds_backends.values():
-            for backend in backend_container.values():
-                if backend.region_name != self.region_name:
-                    continue
-                snapshots = backend.resource_map[resource_type].values()
-                for snapshot in snapshots:
-                    if self.account_id in snapshot.attributes["restore"]:
-                        snapshots_shared.append(snapshot)
-        return snapshots_shared
+        pass
 
     get_shared_db_snapshots = partialmethod(
         get_shared_snapshots, resource_type=DBSnapshot
@@ -2511,15 +2249,7 @@ class RDSBackend(BaseBackend):
 
     @lru_cache
     def db_cluster_options(self, engine) -> list[dict[str, Any]]:  # type: ignore
-        from moto.rds.utils import decode_orderable_db_instance
-
-        decoded_options = load_resource(
-            __name__, f"resources/cluster_options/{engine}.json"
-        )
-        self._db_cluster_options = [
-            decode_orderable_db_instance(option) for option in decoded_options
-        ]
-        return self._db_cluster_options
+        pass
 
     def create_db_instance(self, db_kwargs: dict[str, Any]) -> DBInstance:
         database_id = db_kwargs["db_instance_identifier"]
@@ -2601,31 +2331,7 @@ class RDSBackend(BaseBackend):
         copy_tags: Optional[bool] = False,
         **_: Any,
     ) -> DBSnapshot:
-        if source_db_snapshot_identifier.startswith("arn:aws:rds:"):
-            self.extract_snapshot_name_from_arn(source_db_snapshot_identifier)
-        if target_db_snapshot_identifier in self.database_snapshots:
-            raise DBSnapshotAlreadyExistsError(target_db_snapshot_identifier)
-
-        if len(self.database_snapshots) >= self.SNAPSHOT_QUOTA:
-            raise SnapshotQuotaExceededFault()
-        if kms_key_id is not None:
-            kms_key_id = self._validate_kms_key(kms_key_id)
-        source_db_snapshot = self.get_db_snapshot(source_db_snapshot_identifier)
-        # When tags are passed, AWS does NOT copy/merge tags of the
-        # source snapshot, even when copy_tags=True is given.
-        # But when tags=[], AWS does honor copy_tags=True.
-        if copy_tags and not tags:
-            tags = source_db_snapshot.tags or []
-        target_db_snapshot = DBSnapshot(
-            self,
-            source_db_snapshot.database,
-            target_db_snapshot_identifier,
-            tags=tags,
-            kms_key_id=kms_key_id,
-            original_created_at=source_db_snapshot.original_snapshot_create_time,
-        )
-        self.database_snapshots[target_db_snapshot_identifier] = target_db_snapshot
-        return target_db_snapshot
+        pass
 
     def delete_db_snapshot(self, db_snapshot_identifier: str) -> DBSnapshot:
         if db_snapshot_identifier not in self.database_snapshots:
@@ -2634,13 +2340,7 @@ class RDSBackend(BaseBackend):
         return self.database_snapshots.pop(db_snapshot_identifier)
 
     def promote_read_replica(self, db_kwargs: dict[str, Any]) -> DBInstance:
-        database_id = db_kwargs["db_instance_identifier"]
-        database = self.databases[database_id]
-        if database.is_replica:
-            database.is_replica = False
-            database.update(**db_kwargs)
-
-        return database
+        pass
 
     def create_db_instance_read_replica(self, db_kwargs: dict[str, Any]) -> DBInstance:
         database_id = db_kwargs["db_instance_identifier"]
@@ -2710,96 +2410,18 @@ class RDSBackend(BaseBackend):
     def modify_db_instance(
         self, db_instance_identifier: str, db_kwargs: dict[str, Any]
     ) -> DBInstance:
-        database = self.describe_db_instances(db_instance_identifier)[0]
-        if "new_db_instance_identifier" in db_kwargs:
-            del self.databases[db_instance_identifier]
-            db_instance_identifier = db_kwargs["db_instance_identifier"] = (
-                db_kwargs.pop("new_db_instance_identifier")
-            )
-            self.databases[db_instance_identifier] = database
-        if "db_parameter_group_name" in db_kwargs:
-            db_parameter_group_name = db_kwargs["db_parameter_group_name"]
-            if db_parameter_group_name not in self.db_parameter_groups:
-                raise DBParameterGroupNotFoundError(db_parameter_group_name)
-        preferred_backup_window = db_kwargs.get(
-            "preferred_backup_window", database.preferred_backup_window
-        )
-        preferred_maintenance_window = db_kwargs.get(
-            "preferred_maintenance_window", database.preferred_maintenance_window
-        )
-        if preferred_maintenance_window or preferred_backup_window:
-            msg = valid_preferred_maintenance_window(
-                preferred_maintenance_window, preferred_backup_window
-            )
-            if msg:
-                raise RDSClientError("InvalidParameterValue", msg)
-
-        if db_kwargs.get("rotate_master_user_password") and not db_kwargs.get(
-            "apply_immediately"
-        ):
-            raise RDSClientError(
-                "InvalidParameterCombination",
-                "You must specify apply immediately when rotating the master user password.",
-            )
-        database.update(**db_kwargs)
-        return database
+        pass
 
     def reboot_db_instance(self, db_instance_identifier: str) -> DBInstance:
-        return self.describe_db_instances(db_instance_identifier)[0]
+        pass
 
     def extract_snapshot_name_from_arn(self, snapshot_arn: str) -> str:
-        arn_breakdown = snapshot_arn.split(":")
-        region_name, account_id, resource_type, snapshot_name = arn_breakdown[3:7]
-        if resource_type != "snapshot":
-            raise InvalidParameterValue(
-                "The parameter SourceDBSnapshotIdentifier is not a valid identifier. "
-                "Identifiers must begin with a letter; must contain only ASCII "
-                "letters, digits, and hyphens; and must not end with a hyphen or "
-                "contain two consecutive hyphens."
-            )
-        return snapshot_name
+        pass
 
     def restore_db_instance_from_db_snapshot(
         self, from_snapshot_id: str, overrides: dict[str, Any]
     ) -> DBInstance:
-        if from_snapshot_id.startswith("arn:aws:rds:"):
-            from_snapshot_id = self.extract_snapshot_name_from_arn(from_snapshot_id)
-
-        snapshot = self.describe_db_snapshots(
-            db_instance_identifier=None, db_snapshot_identifier=from_snapshot_id
-        )[0]
-        original_database = snapshot.database
-
-        if overrides["db_instance_identifier"] in self.databases:
-            raise DBInstanceAlreadyExists()
-
-        new_instance_props = {}
-        for key, value in original_database.__dict__.items():
-            if key.startswith("_"):
-                key = key[1:]
-            if key not in [
-                "backend",
-                "db_parameter_group_name",
-                "vpc_security_group_ids",
-                "max_allocated_storage",
-            ]:
-                new_instance_props[key] = copy.copy(value)
-        new_instance_props["kms_key_id"] = snapshot.kms_key_id
-        new_instance_props["storage_encrypted"] = snapshot.encrypted
-        if not original_database.option_group_supplied:
-            # If the option group is not supplied originally, the 'option_group_name' will receive a default value
-            # Force this reconstruction, and prevent any validation on the default value
-            del new_instance_props["option_group_name"]
-        if "allocated_storage" in overrides:
-            if overrides["allocated_storage"] < snapshot.allocated_storage:
-                raise InvalidParameterValue(
-                    "The allocated storage size can't be less than the source snapshot or backup size."
-                )
-        for key, value in overrides.items():
-            if value:
-                new_instance_props[key] = value
-
-        return self.create_db_instance(new_instance_props)
+        pass
 
     def restore_db_instance_to_point_in_time(
         self,
@@ -2807,38 +2429,7 @@ class RDSBackend(BaseBackend):
         target_db_identifier: str,
         overrides: dict[str, Any],
     ) -> DBInstance:
-        db_instance = self.describe_db_instances(
-            db_instance_identifier=source_db_identifier
-        )[0]
-
-        new_instance_props = {}
-        for key, value in db_instance.__dict__.items():
-            if key.startswith("_"):
-                key = key[1:]
-            # Remove backend / db subnet group as they cannot be copied
-            # and are not used in the restored instance.
-            if key in ("backend", "db_subnet_group", "max_allocated_storage"):
-                continue
-            new_instance_props[key] = copy.deepcopy(value)
-        new_instance_props["db_name"] = db_instance.db_name
-
-        if not db_instance.option_group_supplied:
-            # If the option group is not supplied originally, the 'option_group_name' will receive a default value
-            # Force this reconstruction, and prevent any validation on the default value
-            del new_instance_props["option_group_name"]
-        if "allocated_storage" in overrides:
-            if overrides["allocated_storage"] < db_instance.allocated_storage:
-                raise InvalidParameterValue(
-                    "Allocated storage size can't be less than the source instance size."
-                )
-        for key, value in overrides.items():
-            if value:
-                new_instance_props[key] = value
-
-        # set the new db instance identifier
-        new_instance_props["db_instance_identifier"] = target_db_identifier
-
-        return self.create_db_instance(new_instance_props)
+        pass
 
     def restore_db_cluster_to_point_in_time(
         self,
@@ -2849,89 +2440,22 @@ class RDSBackend(BaseBackend):
         use_latest_restorable_time: bool = False,
         **overrides: dict[str, Any],
     ) -> DBCluster:
-        db_cluster = self.describe_db_clusters(
-            db_cluster_identifier=source_db_cluster_identifier
-        )[0]
-        new_cluster_props = {}
-        for key, value in db_cluster.__dict__.items():
-            if key.startswith("_"):
-                key = key[1:]
-            # Remove backend / db subnet group as they cannot be copied
-            # and are not used in the restored instance.
-            if key in ("backend", "db_subnet_group", "vpc_security_group_ids"):
-                continue
-            new_cluster_props[key] = copy.copy(value)
-        for key, value in overrides.items():
-            new_cluster_props[key] = value
-        new_cluster_props["db_cluster_identifier"] = db_cluster_identifier
-        return self.create_db_cluster(new_cluster_props)
+        pass
 
     def failover_db_cluster(
         self,
         db_cluster_identifier: str,
         target_db_instance_identifier: Optional[str] = None,
     ) -> DBCluster:
-        target_instance = None
-        if target_db_instance_identifier is not None:
-            if target_db_instance_identifier not in self.databases:
-                raise InvalidParameterValue(
-                    f"Cannot find target instance: {target_db_instance_identifier}"
-                )
-            target_instance = self.databases[target_db_instance_identifier]
-            if target_instance.status != "available":
-                raise InvalidDBInstanceStateFault(
-                    f"Instance {target_db_instance_identifier} should be in valid state for failover."
-                )
-        if db_cluster_identifier not in self.clusters:
-            raise DBClusterNotFoundError(
-                db_cluster_identifier,
-                f"The source cluster could not be found or cannot be accessed: {db_cluster_identifier}",
-            )
-        cluster = self.clusters[db_cluster_identifier]
-        if len(cluster.members) < 2:
-            raise InvalidDBClusterStateFault(
-                f"Database cluster:{cluster.db_cluster_identifier} should have at least two database instances for failover"
-            )
-        if target_instance is None:
-            for instance in cluster.members:
-                if not instance.is_cluster_writer and instance.status == "available":
-                    target_instance = instance
-                    break
-            else:
-                raise InvalidDBClusterStateFault(
-                    f"Database cluster:{db_cluster_identifier} should have at least two database instances in valid states or a valid target instance for failover."
-                )
-        assert isinstance(target_instance, DBInstanceClustered)
-        cluster.failover(target_instance)
-        return cluster
+        pass
 
     def stop_db_instance(
         self, db_instance_identifier: str, db_snapshot_identifier: Optional[str] = None
     ) -> DBInstance:
-        self._validate_db_identifier(db_instance_identifier)
-        database = self.describe_db_instances(db_instance_identifier)[0]
-        # todo: certain rds types not allowed to be stopped at this time.
-        # https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html#USER_StopInstance.Limitations
-        if database.is_replica or (
-            database.multi_az and database.engine.lower().startswith("sqlserver")
-        ):
-            # todo: more db types not supported by stop/start instance api
-            raise InvalidDBClusterStateFaultError(db_instance_identifier)
-        if database.status != "available":
-            raise InvalidDBInstanceStateError(db_instance_identifier, "stop")
-        if db_snapshot_identifier:
-            self.create_db_snapshot(db_instance_identifier, db_snapshot_identifier)
-        database.status = "stopped"
-        return database
+        pass
 
     def start_db_instance(self, db_instance_identifier: str) -> DBInstance:
-        self._validate_db_identifier(db_instance_identifier)
-        database = self.describe_db_instances(db_instance_identifier)[0]
-        # todo: bunch of different error messages to be generated from this api call
-        if database.status != "stopped":
-            raise InvalidDBInstanceStateError(db_instance_identifier, "start")
-        database.status = "available"
-        return database
+        pass
 
     def find_db_from_id(self, db_id: str) -> DBInstance:
         if self.arn_regex.match(db_id):
@@ -2986,48 +2510,12 @@ class RDSBackend(BaseBackend):
     def add_role_to_db_instance(
         self, db_instance_identifier: str, role_arn: str, feature_name: str
     ) -> None:
-        self._validate_db_identifier(db_instance_identifier)
-        database = self.describe_db_instances(db_instance_identifier)[0]
-        if database.status != "available":
-            raise InvalidDBInstanceStateFault(
-                f"Instance {db_instance_identifier} should be in a valid state to add role."
-            )
-        for role in database._associated_roles:
-            if role.feature_name == feature_name:
-                raise DBInstanceRoleAlreadyExists(
-                    f"Feature {feature_name} alreday assigned to Instance {db_instance_identifier}"
-                )
-            if role.role_arn == role_arn:
-                raise DBInstanceRoleAlreadyExists(
-                    f"Role {role_arn} alreday assigned to Instance {db_instance_identifier}"
-                )
-        database._associated_roles.append(
-            AssociatedRole(role_arn=role_arn, feature_name=feature_name)
-        )
+        pass
 
     def add_role_to_db_cluster(
         self, db_cluster_identifier: str, role_arn: str, feature_name: str
     ) -> None:
-        if db_cluster_identifier not in self.clusters:
-            raise DBClusterNotFoundError(db_cluster_identifier)
-        cluster = self.clusters[db_cluster_identifier]
-        if cluster.status != "available":
-            raise InvalidDBClusterStateFault(
-                f"Cluster {db_cluster_identifier} should be in a valid state to add role."
-            )
-        for role in cluster._associated_roles:
-            if role.feature_name == feature_name:
-                raise DBClusterRoleAlreadyExists(
-                    f"Feature {feature_name} alreday assigned to Cluster {db_cluster_identifier}"
-                )
-            if role.role_arn == role_arn:
-                raise DBClusterRoleAlreadyExists(
-                    f"Role {role_arn} alreday assigned to Cluster {db_cluster_identifier}"
-                )
-
-        cluster._associated_roles.append(
-            AssociatedRole(role_arn=role_arn, feature_name=feature_name)
-        )
+        pass
 
     def create_db_security_group(
         self, group_name: str, description: str, tags: list[dict[str, str]]
@@ -3079,24 +2567,12 @@ class RDSBackend(BaseBackend):
         return subnet_group
 
     def describe_db_subnet_groups(self, subnet_group_name: str) -> list[DBSubnetGroup]:
-        if subnet_group_name:
-            if subnet_group_name in self.subnet_groups:
-                return [self.subnet_groups[subnet_group_name]]
-            else:
-                raise DBSubnetGroupNotFoundError(subnet_group_name)
-        return list(self.subnet_groups.values())
+        pass
 
     def modify_db_subnet_group(
         self, subnet_name: str, description: str, subnets: list[Subnet]
     ) -> DBSubnetGroup:
-        subnet_group = self.subnet_groups.pop(subnet_name)
-        if not subnet_group:
-            raise DBSubnetGroupNotFoundError(subnet_name)
-        subnet_group.name = subnet_name
-        subnet_group.subnets = subnets  # type: ignore[assignment]
-        if description is not None:
-            subnet_group.description = description
-        return subnet_group
+        pass
 
     def delete_subnet_group(self, subnet_name: str) -> DBSubnetGroup:
         if subnet_name in self.subnet_groups:
@@ -3105,129 +2581,21 @@ class RDSBackend(BaseBackend):
             raise DBSubnetGroupNotFoundError(subnet_name)
 
     def create_option_group(self, option_group_kwargs: dict[str, Any]) -> OptionGroup:
-        option_group_id = option_group_kwargs["option_group_name"]
-        # This list was verified against the AWS Console on 14 Dec 2022
-        # Having an automated way (using the CLI) would be nice, but AFAICS that's not possible
-        #
-        # Some options that are allowed in the CLI, but that do now show up in the Console:
-        # - Mysql 5.5
-        # - All postgres-versions
-        # - oracle-se and oracle-se1 - I could not deduct the available versions
-        #   `Cannot find major version 19 for oracle-se`
-        #   (The engines do exist, otherwise the error would be `Invalid DB engine`
-        valid_option_group_engines = {
-            "mariadb": ["10.0", "10.1", "10.2", "10.3", "10.4", "10.5", "10.6"],
-            "mysql": ["5.5", "5.6", "5.7", "8.0"],
-            "oracle-ee": ["19"],
-            "oracle-ee-cdb": ["19", "21"],
-            "oracle-se": [],
-            "oracle-se1": [],
-            "oracle-se2": ["19"],
-            "oracle-se2-cdb": ["19", "21"],
-            "postgres": ["10", "11", "12", "13"],
-            "sqlserver-ee": ["11.00", "12.00", "13.00", "14.00", "15.00"],
-            "sqlserver-ex": ["11.00", "12.00", "13.00", "14.00", "15.00"],
-            "sqlserver-se": ["11.00", "12.00", "13.00", "14.00", "15.00"],
-            "sqlserver-web": ["11.00", "12.00", "13.00", "14.00", "15.00"],
-        }
-        if option_group_id in self.option_groups:
-            raise RDSClientError(
-                "OptionGroupAlreadyExistsFault",
-                f"An option group named {option_group_id} already exists.",
-            )
-        if (
-            "option_group_description" not in option_group_kwargs
-            or not option_group_kwargs["option_group_description"]
-        ):
-            raise RDSClientError(
-                "InvalidParameterValue",
-                "The parameter OptionGroupDescription must be provided and must not be blank.",
-            )
-        if option_group_kwargs["engine_name"] not in valid_option_group_engines.keys():
-            raise RDSClientError(
-                "InvalidParameterValue", "Invalid DB engine: non-existent"
-            )
-        if (
-            option_group_kwargs["major_engine_version"]
-            not in valid_option_group_engines[option_group_kwargs["engine_name"]]
-        ):
-            raise RDSClientError(
-                "InvalidParameterCombination",
-                f"Cannot find major version {option_group_kwargs['major_engine_version']} for {option_group_kwargs['engine_name']}",
-            )
-        # AWS also creates default option groups, if they do not yet exist, when creating an option group in the CLI
-        # Maybe we should do the same
-        # {
-        #     "OptionGroupName": "default:postgres-10",
-        #     "OptionGroupDescription": "Default option group for postgres 10",
-        #     "EngineName": "postgres",
-        #     "MajorEngineVersion": "10",
-        #     "Options": [],
-        #     "AllowsVpcAndNonVpcInstanceMemberships": true,
-        #     "OptionGroupArn": "arn:aws:rds:us-east-1:{account}:og:default:postgres-10"
-        # }
-        # The CLI does not allow deletion of default groups
-
-        option_group = OptionGroup(self, **option_group_kwargs)
-        self.option_groups[option_group_id] = option_group
-        return option_group
+        pass
 
     def delete_option_group(self, option_group_name: str) -> OptionGroup:
-        if option_group_name in self.option_groups:
-            return self.option_groups.pop(option_group_name)
-        else:
-            raise OptionGroupNotFoundFaultError(option_group_name)
+        pass
 
     def describe_option_groups(
         self, option_group_kwargs: dict[str, Any]
     ) -> list[OptionGroup]:
-        option_group_list = []
-        for option_group in self.option_groups.values():
-            if (
-                option_group_kwargs["option_group_name"]
-                and option_group.name != option_group_kwargs["option_group_name"]
-            ):
-                continue
-            elif option_group_kwargs.get(
-                "engine_name"
-            ) and option_group.engine_name != option_group_kwargs.get("engine_name"):
-                continue
-            elif option_group_kwargs.get(
-                "major_engine_version"
-            ) and option_group.major_engine_version != option_group_kwargs.get(
-                "major_engine_version"
-            ):
-                continue
-            else:
-                option_group_list.append(option_group)
-        if not len(option_group_list):
-            raise OptionGroupNotFoundFaultError(
-                option_group_kwargs["option_group_name"]
-            )
-        return option_group_list
+        pass
 
     @staticmethod
     def describe_option_group_options(
         engine_name: str, major_engine_version: Optional[str] = None
     ) -> list[dict[str, Any]]:
-        filtered_options = []
-        try:
-            options = load_resource(
-                __name__, f"resources/option_group_options/{engine_name}.json"
-            )
-        except (FileNotFoundError, TypeError):
-            raise InvalidParameterValue(f"Invalid DB engine: {engine_name}")
-        for option in options:
-            if (
-                major_engine_version is None
-                or option["MajorEngineVersion"] == major_engine_version
-            ):
-                filtered_options.append(option)
-        if major_engine_version and not filtered_options:
-            raise InvalidParameterCombination(
-                f"Cannot find major version {major_engine_version} for {engine_name}"
-            )
-        return filtered_options
+        pass
 
     def modify_option_group(
         self,
@@ -3235,18 +2603,7 @@ class RDSBackend(BaseBackend):
         options_to_include: Optional[list[dict[str, Any]]] = None,
         options_to_remove: Optional[list[str]] = None,
     ) -> OptionGroup:
-        if option_group_name not in self.option_groups:
-            raise OptionGroupNotFoundFaultError(option_group_name)
-        if not options_to_include and not options_to_remove:
-            raise RDSClientError(
-                "InvalidParameterValue",
-                "At least one option must be added, modified, or removed.",
-            )
-        if options_to_remove:
-            self.option_groups[option_group_name].remove_options(options_to_remove)
-        if options_to_include:
-            self.option_groups[option_group_name].add_options(options_to_include)
-        return self.option_groups[option_group_name]
+        pass
 
     def create_db_parameter_group(
         self, db_parameter_group_kwargs: dict[str, Any]
@@ -3278,85 +2635,26 @@ class RDSBackend(BaseBackend):
         target_db_parameter_group_description: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> DBParameterGroup:
-        if source_db_parameter_group_identifier.startswith("arn:aws:rds:"):
-            source_db_parameter_group_identifier = (
-                source_db_parameter_group_identifier.split(":")[-1]
-            )
-        if source_db_parameter_group_identifier not in self.db_parameter_groups:
-            raise DBParameterGroupNotFoundError(source_db_parameter_group_identifier)
-        if target_db_parameter_group_identifier in self.db_parameter_groups:
-            raise DBParameterGroupAlreadyExistsError(
-                target_db_parameter_group_identifier
-            )
-        source_db_parameter_group = self.db_parameter_groups[
-            source_db_parameter_group_identifier
-        ]
-
-        target_db_parameter_group = DBParameterGroup(
-            backend=self,
-            db_parameter_group_name=target_db_parameter_group_identifier,
-            db_parameter_group_family=source_db_parameter_group.family,
-            description=target_db_parameter_group_description,
-            tags=tags,
-        )
-        self.db_parameter_groups[target_db_parameter_group_identifier] = (
-            target_db_parameter_group
-        )
-
-        iterable_source_parameters = [
-            {"ParameterName": name, **values}
-            for name, values in source_db_parameter_group.parameters.items()
-        ]
-        self.modify_db_parameter_group(
-            db_parameter_group_name=target_db_parameter_group_identifier,
-            db_parameter_group_parameters=iterable_source_parameters,
-        )
-        return target_db_parameter_group
+        pass
 
     def describe_db_parameter_groups(
         self, db_parameter_group_kwargs: dict[str, Any]
     ) -> list[DBParameterGroup]:
-        db_parameter_group_list = []
-        for db_parameter_group in self.db_parameter_groups.values():
-            if not db_parameter_group_kwargs.get(
-                "db_parameter_group_name"
-            ) or db_parameter_group.name == db_parameter_group_kwargs.get(
-                "db_parameter_group_name"
-            ):
-                db_parameter_group_list.append(db_parameter_group)
-            else:
-                continue
-        return db_parameter_group_list
+        pass
 
     def modify_db_parameter_group(
         self,
         db_parameter_group_name: str,
         db_parameter_group_parameters: Iterable[dict[str, Any]],
     ) -> DBParameterGroup:
-        if db_parameter_group_name not in self.db_parameter_groups:
-            raise DBParameterGroupNotFoundError(db_parameter_group_name)
-
-        db_parameter_group = self.db_parameter_groups[db_parameter_group_name]
-        db_parameter_group.update_parameters(db_parameter_group_parameters)
-
-        return db_parameter_group
+        pass
 
     def modify_db_cluster_parameter_group(
         self,
         db_cluster_parameter_group_name: str,
         db_cluster_parameter_group_parameters: Iterable[dict[str, Any]],
     ) -> DBClusterParameterGroup:
-        if db_cluster_parameter_group_name not in self.db_cluster_parameter_groups:
-            raise DBClusterParameterGroupNotFoundError(db_cluster_parameter_group_name)
-
-        db_cluster_parameter_group = self.db_cluster_parameter_groups[
-            db_cluster_parameter_group_name
-        ]
-        db_cluster_parameter_group.update_cluster_parameters(
-            db_cluster_parameter_group_parameters
-        )
-
-        return db_cluster_parameter_group
+        pass
 
     def copy_db_cluster_parameter_group(
         self,
@@ -3365,63 +2663,12 @@ class RDSBackend(BaseBackend):
         target_db_cluster_parameter_group_description: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> DBClusterParameterGroup:
-        if source_db_cluster_parameter_group_identifier.startswith("arn:aws:rds:"):
-            source_db_cluster_parameter_group_identifier = (
-                source_db_cluster_parameter_group_identifier.split(":")[-1]
-            )
-        if (
-            source_db_cluster_parameter_group_identifier
-            not in self.db_cluster_parameter_groups
-        ):
-            raise DBParameterGroupNotFoundError(
-                source_db_cluster_parameter_group_identifier
-            )
-        if (
-            target_db_cluster_parameter_group_identifier
-            in self.db_cluster_parameter_groups
-        ):
-            raise DBParameterGroupAlreadyExistsError(
-                target_db_cluster_parameter_group_identifier
-            )
-
-        source_db_cluster_parameter_group = self.db_cluster_parameter_groups[
-            source_db_cluster_parameter_group_identifier
-        ]
-
-        target_db_cluster_parameter_group = DBClusterParameterGroup(
-            backend=self,
-            db_cluster_parameter_group_name=target_db_cluster_parameter_group_identifier,
-            db_parameter_group_family=source_db_cluster_parameter_group.db_parameter_group_family,
-            description=target_db_cluster_parameter_group_description,
-            tags=tags,
-        )
-        self.db_cluster_parameter_groups[
-            target_db_cluster_parameter_group_identifier
-        ] = target_db_cluster_parameter_group
-
-        iterable_source_parameters = [
-            {"ParameterName": name, **values}
-            for name, values in source_db_cluster_parameter_group.parameters.items()
-        ]
-        self.modify_db_cluster_parameter_group(
-            db_cluster_parameter_group_name=target_db_cluster_parameter_group_identifier,
-            db_cluster_parameter_group_parameters=iterable_source_parameters,
-        )
-        return target_db_cluster_parameter_group
+        pass
 
     def describe_db_cluster_parameters(
         self, db_cluster_parameter_group_name: str
     ) -> list[dict[str, Any]]:
-        if db_cluster_parameter_group_name not in self.db_cluster_parameter_groups:
-            raise DBClusterParameterGroupNotFoundError(db_cluster_parameter_group_name)
-        db_cluster_parameter_group = self.db_cluster_parameter_groups[
-            db_cluster_parameter_group_name
-        ]
-        parameters = [
-            {"ParameterName": name, **values}
-            for name, values in db_cluster_parameter_group.parameters.items()
-        ]
-        return parameters
+        pass
 
     def create_db_cluster(self, kwargs: dict[str, Any]) -> DBCluster:
         cluster_id = kwargs["db_cluster_identifier"]
@@ -3453,66 +2700,10 @@ class RDSBackend(BaseBackend):
         return cluster
 
     def modify_db_cluster(self, kwargs: dict[str, Any]) -> DBCluster:
-        cluster_id = kwargs["db_cluster_identifier"]
-
-        cluster = self.clusters[cluster_id]
-        del self.clusters[cluster_id]
-
-        if kwargs.get("rotate_master_user_password") and kwargs.get(
-            "apply_immediately"
-        ):
-            cluster.master_user_secret.rotate_secret()
-        elif kwargs.get("rotate_master_user_password") and not kwargs.get(
-            "apply_immediately"
-        ):
-            raise RDSClientError(
-                "InvalidParameterCombination",
-                "You must specify apply immediately when rotating the master user password.",
-            )
-
-        if "manage_master_user_password" in kwargs:
-            manage_master_user_password = kwargs.pop("manage_master_user_password")
-            if manage_master_user_password:
-                kms_key_id = kwargs.pop("master_user_secret_kms_key_id", None)
-                cluster.master_user_secret = MasterUserSecret(cluster, kms_key_id)
-                cluster.manage_master_user_password = True
-            elif not manage_master_user_password and hasattr(
-                cluster, "master_user_secret"
-            ):
-                cluster.master_user_secret.delete_secret()
-                del cluster.master_user_secret
-                cluster.manage_master_user_password = False
-
-        kwargs["db_cluster_identifier"] = kwargs.get("new_db_cluster_identifier", None)
-        for k, v in kwargs.items():
-            if k == "db_cluster_parameter_group_name":
-                k = "parameter_group"
-            if v is not None:
-                setattr(cluster, k, v)
-
-        cwl_exports = kwargs.get("enable_cloudwatch_logs_exports") or {}
-        for exp in cwl_exports.get("DisableLogTypes", []):
-            cluster.enabled_cloudwatch_logs_exports.remove(exp)
-        cluster.enabled_cloudwatch_logs_exports.extend(
-            cwl_exports.get("EnableLogTypes", [])
-        )
-
-        cluster_id = kwargs.get("new_db_cluster_identifier", cluster_id)
-        self.clusters[cluster_id] = cluster
-
-        initial_state = copy.copy(cluster)  # Return status=creating
-
-        # Already set the final status in the background
-        cluster.status = "available"
-
-        return initial_state
+        pass
 
     def promote_read_replica_db_cluster(self, db_cluster_identifier: str) -> DBCluster:
-        cluster = self.clusters[db_cluster_identifier]
-        source_cluster = find_cluster(cluster.replication_source_identifier)  # type: ignore
-        source_cluster.read_replica_identifiers.remove(cluster.db_cluster_arn)
-        cluster.replication_source_identifier = None
-        return cluster
+        pass
 
     def create_auto_cluster_snapshot(
         self, db_cluster_identifier: str, db_snapshot_identifier: str
@@ -3553,40 +2744,12 @@ class RDSBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]] = None,
         **_: Any,
     ) -> DBClusterSnapshot:
-        if target_db_cluster_snapshot_identifier in self.cluster_snapshots:
-            raise DBClusterSnapshotAlreadyExistsError(
-                target_db_cluster_snapshot_identifier
-            )
-
-        if len(self.cluster_snapshots) >= self.SNAPSHOT_QUOTA:
-            raise SnapshotQuotaExceededFault()
-        if kms_key_id is not None:
-            kms_key_id = self._validate_kms_key(kms_key_id)
-        source_db_cluster_snapshot = self.get_db_cluster_snapshot(
-            source_db_cluster_snapshot_identifier
-        )
-        # If tags are supplied, copy_tags is ignored (verified against real AWS backend 2025-02-12).
-        if copy_tags and not tags:
-            tags = source_db_cluster_snapshot.tags or []
-        target_db_cluster_snapshot = DBClusterSnapshot(
-            self,
-            source_db_cluster_snapshot.cluster,
-            target_db_cluster_snapshot_identifier,
-            tags=tags,
-            kms_key_id=kms_key_id,
-        )
-        self.cluster_snapshots[target_db_cluster_snapshot_identifier] = (
-            target_db_cluster_snapshot
-        )
-        return target_db_cluster_snapshot
+        pass
 
     def delete_db_cluster_snapshot(
         self, db_snapshot_identifier: str
     ) -> DBClusterSnapshot:
-        if db_snapshot_identifier not in self.cluster_snapshots:
-            raise DBClusterSnapshotNotFoundError(db_snapshot_identifier)
-
-        return self.cluster_snapshots.pop(db_snapshot_identifier)
+        pass
 
     def describe_db_clusters(
         self, db_cluster_identifier: Optional[str] = None, filters: Any = None
@@ -3607,170 +2770,45 @@ class RDSBackend(BaseBackend):
         snapshot_type: Optional[str] = None,
         filters: Any = None,
     ) -> list[DBClusterSnapshot]:
-        if snapshot_type == "shared":
-            return self.get_shared_db_cluster_snapshots()  # type: ignore[return-value]
-        snapshots = self.cluster_snapshots
-        if db_cluster_identifier:
-            filters = merge_filters(filters, {"db-cluster-id": [db_cluster_identifier]})
-        if db_snapshot_identifier:
-            filters = merge_filters(
-                filters, {"db-cluster-snapshot-id": [db_snapshot_identifier]}
-            )
-        snapshot_types = (
-            ["automated", "manual"]
-            if (
-                snapshot_type is None
-                and (filters is not None and "snapshot-type" not in filters)
-            )
-            else [snapshot_type]
-            if snapshot_type is not None
-            else []
-        )
-        if snapshot_types:
-            filters = merge_filters(filters, {"snapshot-type": snapshot_types})
-        if filters:
-            snapshots = self._filter_resources(snapshots, filters, DBClusterSnapshot)
-        if db_snapshot_identifier and not snapshots and not db_cluster_identifier:
-            raise DBClusterSnapshotNotFoundError(db_snapshot_identifier)
-        return list(snapshots.values())
+        pass
 
     def delete_db_cluster(
         self, cluster_identifier: str, snapshot_name: Optional[str] = None
     ) -> DBCluster:
-        if cluster_identifier in self.clusters:
-            cluster = self.clusters[cluster_identifier]
-            if cluster.deletion_protection:
-                raise InvalidParameterCombination(
-                    "Cannot delete protected Cluster, please disable deletion protection and try again."
-                )
-            if cluster.members:
-                raise DBClusterToBeDeletedHasActiveMembers()
-            global_id = cluster.global_cluster_identifier or ""
-            if global_id in self.global_clusters:
-                self.remove_from_global_cluster(global_id, cluster_identifier)
-            if cluster.manage_master_user_password:
-                cluster.master_user_secret.delete_secret()
-            if snapshot_name:
-                self.create_db_cluster_snapshot(cluster_identifier, snapshot_name)
-            return self.clusters.pop(cluster_identifier)
-        raise DBClusterNotFoundError(cluster_identifier)
+        pass
 
     def start_db_cluster(self, cluster_identifier: str) -> DBCluster:
-        if cluster_identifier not in self.clusters:
-            raise DBClusterNotFoundError(cluster_identifier)
-        cluster = self.clusters[cluster_identifier]
-        if cluster.status != "stopped":
-            raise InvalidDBClusterStateFault(
-                f"DbCluster {cluster_identifier} is in {cluster.status} state "
-                "but expected it to be one of "
-                "stopped,inaccessible-encryption-credentials-recoverable."
-            )
-        temp_state = copy.deepcopy(cluster)
-        temp_state.status = "started"
-        cluster.status = "available"  # This is the final status - already setting it in the background
-        return temp_state
+        pass
 
     def restore_db_cluster_from_snapshot(
         self, from_snapshot_id: str, overrides: dict[str, Any]
     ) -> DBCluster:
-        snapshot = self.describe_db_cluster_snapshots(
-            db_cluster_identifier=None, db_snapshot_identifier=from_snapshot_id
-        )[0]
-        original_cluster = snapshot.cluster
-        new_cluster_props = copy.copy(original_cluster.get_cfg())
-        for key, value in overrides.items():
-            if value:
-                new_cluster_props[key] = value
-
-        return self.create_db_cluster(new_cluster_props)
+        pass
 
     def stop_db_cluster(self, cluster_identifier: str) -> DBCluster:
-        if cluster_identifier not in self.clusters:
-            raise DBClusterNotFoundError(cluster_identifier)
-        cluster = self.clusters[cluster_identifier]
-        if cluster.status not in ["available"]:
-            raise InvalidDBClusterStateFault(
-                f"DbCluster {cluster_identifier} is in {cluster.status} state "
-                "but expected it to be one of available."
-            )
-        previous_state = copy.deepcopy(cluster)
-        cluster.status = "stopped"
-        return previous_state
+        pass
 
     def start_export_task(self, kwargs: dict[str, Any]) -> ExportTask:
-        export_task_id = kwargs["export_task_identifier"]
-        source_arn = kwargs["source_arn"]
-        snapshot_id = source_arn.split(":")[-1]
-        snapshot_type = source_arn.split(":")[-2]
-
-        if export_task_id in self.export_tasks:
-            raise ExportTaskAlreadyExistsError(export_task_id)
-        if snapshot_type == "snapshot" and snapshot_id not in self.database_snapshots:
-            raise DBSnapshotNotFoundFault(snapshot_id)
-        elif (
-            snapshot_type == "cluster-snapshot"
-            and snapshot_id not in self.cluster_snapshots
-        ):
-            raise DBClusterSnapshotNotFoundError(snapshot_id)
-
-        if snapshot_type == "snapshot":
-            snapshot: Union[DBSnapshot, DBClusterSnapshot] = self.database_snapshots[
-                snapshot_id
-            ]
-        else:
-            snapshot = self.cluster_snapshots[snapshot_id]
-
-        if snapshot.status not in ["available"]:
-            raise InvalidExportSourceStateError(snapshot.status)
-
-        export_task = ExportTask(self, snapshot, kwargs)
-        self.export_tasks[export_task_id] = export_task
-
-        return export_task
+        pass
 
     def cancel_export_task(self, export_task_identifier: str) -> ExportTask:
-        if export_task_identifier in self.export_tasks:
-            export_task = self.export_tasks[export_task_identifier]
-            export_task.status = "canceled"
-            self.export_tasks[export_task_identifier] = export_task
-            return export_task
-        raise ExportTaskNotFoundError(export_task_identifier)
+        pass
 
     def describe_export_tasks(
         self, export_task_identifier: str
     ) -> Iterable[ExportTask]:
-        if export_task_identifier:
-            if export_task_identifier in self.export_tasks:
-                return [self.export_tasks[export_task_identifier]]
-            else:
-                raise ExportTaskNotFoundError(export_task_identifier)
-        return self.export_tasks.values()
+        pass
 
     def create_event_subscription(self, kwargs: Any) -> EventSubscription:
-        subscription_name = kwargs["subscription_name"]
-
-        if subscription_name in self.event_subscriptions:
-            raise SubscriptionAlreadyExistError(subscription_name)
-
-        subscription = EventSubscription(self, **kwargs)
-        self.event_subscriptions[subscription_name] = subscription
-
-        return subscription
+        pass
 
     def delete_event_subscription(self, subscription_name: str) -> EventSubscription:
-        if subscription_name in self.event_subscriptions:
-            return self.event_subscriptions.pop(subscription_name)
-        raise SubscriptionNotFoundError(subscription_name)
+        pass
 
     def describe_event_subscriptions(
         self, subscription_name: str
     ) -> Iterable[EventSubscription]:
-        if subscription_name:
-            if subscription_name in self.event_subscriptions:
-                return [self.event_subscriptions[subscription_name]]
-            else:
-                raise SubscriptionNotFoundError(subscription_name)
-        return self.event_subscriptions.values()
+        pass
 
     def _find_resource(self, resource_type: str, resource_name: str) -> Any:
         for resource_class, resources in self.resource_map.items():
@@ -3805,9 +2843,7 @@ class RDSBackend(BaseBackend):
         return []
 
     def remove_tags_from_resource(self, arn: str, tag_keys: list[str]) -> None:
-        resource = self._get_resource_for_tagging(arn)
-        if resource:
-            resource.remove_tags(tag_keys)
+        pass
 
     def add_tags_to_resource(
         self, arn: str, tags: list[dict[str, str]]
@@ -3870,15 +2906,7 @@ class RDSBackend(BaseBackend):
         """
         Only the Aurora-Postgresql and Neptune-engine is currently implemented
         """
-        if engine in ["aurora-postgresql", "neptune"]:
-            if engine_version:
-                return [
-                    option
-                    for option in self.db_cluster_options(engine)
-                    if option["EngineVersion"] == engine_version
-                ]
-            return self.db_cluster_options(engine)
-        return []
+        pass
 
     def create_db_cluster_parameter_group(
         self,
@@ -3887,43 +2915,17 @@ class RDSBackend(BaseBackend):
         description: str,
         tags: Optional[list[dict[str, str]]],
     ) -> DBClusterParameterGroup:
-        if db_cluster_parameter_group_name in self.db_cluster_parameter_groups:
-            raise DBParameterGroupAlreadyExistsError(db_cluster_parameter_group_name)
-        if not description:
-            raise InvalidParameterValue(
-                "The parameter Description must be provided and must not be blank."
-            )
-        if not db_parameter_group_family:
-            raise InvalidParameterValue(
-                "The parameter DBParameterGroupFamily must be provided and must not be blank."
-            )
-        db_cluster_parameter_group = DBClusterParameterGroup(
-            backend=self,
-            db_cluster_parameter_group_name=db_cluster_parameter_group_name,
-            db_parameter_group_family=db_parameter_group_family,
-            description=description,
-            tags=tags,
-        )
-        self.db_cluster_parameter_groups[db_cluster_parameter_group_name] = (
-            db_cluster_parameter_group
-        )
-        return db_cluster_parameter_group
+        pass
 
     def describe_db_cluster_parameter_groups(
         self, group_name: str
     ) -> list[DBClusterParameterGroup]:
-        if group_name is not None:
-            if group_name not in self.db_cluster_parameter_groups:
-                raise DBClusterParameterGroupNotFoundError(group_name)
-            return [self.db_cluster_parameter_groups[group_name]]
-        return list(self.db_cluster_parameter_groups.values())
+        pass
 
     def delete_db_cluster_parameter_group(
         self, db_cluster_parameter_group_name: str
     ) -> None:
-        if db_cluster_parameter_group_name not in self.db_cluster_parameter_groups:
-            raise DBParameterGroupNotFoundError(db_cluster_parameter_group_name)
-        self.db_cluster_parameter_groups.pop(db_cluster_parameter_group_name)
+        pass
 
     def create_global_cluster(
         self,
@@ -3934,69 +2936,23 @@ class RDSBackend(BaseBackend):
         storage_encrypted: Optional[bool],
         deletion_protection: Optional[bool],
     ) -> GlobalCluster:
-        source_cluster = None
-        if source_db_cluster_identifier is not None:
-            # validate our source cluster exists
-            if not re.match(ARN_PARTITION_REGEX + ":rds", source_db_cluster_identifier):
-                raise InvalidParameterValue("Malformed db cluster arn dbci")
-            source_cluster = self.describe_db_clusters(
-                db_cluster_identifier=source_db_cluster_identifier
-            )[0]
-            # We should not specify an engine at the same time, as we'll take it from the source cluster
-            if engine is not None:
-                raise InvalidParameterCombination(
-                    "When creating global cluster from existing db cluster, value for engineName should not be specified since it will be inherited from source cluster"
-                )
-            engine = source_cluster.engine
-            engine_version = source_cluster.engine_version
-        elif engine is None:
-            raise InvalidParameterValue(
-                "When creating standalone global cluster, value for engineName should be specified"
-            )
-        global_cluster = GlobalCluster(
-            backend=self,
-            global_cluster_identifier=global_cluster_identifier,
-            engine=engine,
-            engine_version=engine_version,
-            storage_encrypted=storage_encrypted,
-            deletion_protection=deletion_protection,
-        )
-        self.global_clusters[global_cluster_identifier] = global_cluster
-        if source_cluster is not None:
-            source_cluster.global_cluster_identifier = global_cluster.global_cluster_arn
-            global_cluster.members.append(source_cluster)
-        return global_cluster
+        pass
 
     def describe_global_clusters(self) -> list[GlobalCluster]:
-        return list(self.global_clusters.values())
+        pass
 
     def delete_global_cluster(self, global_cluster_identifier: str) -> GlobalCluster:
-        global_cluster = self.global_clusters[global_cluster_identifier]
-        if global_cluster.members:
-            raise InvalidGlobalClusterStateFault(global_cluster.global_cluster_arn)
-        return self.global_clusters.pop(global_cluster_identifier)
+        pass
 
     def remove_from_global_cluster(
         self, global_cluster_identifier: str, db_cluster_identifier: str
     ) -> Optional[GlobalCluster]:
-        try:
-            global_cluster = self.global_clusters[global_cluster_identifier]
-            cluster = self.describe_db_clusters(
-                db_cluster_identifier=db_cluster_identifier
-            )[0]
-            global_cluster.members.remove(cluster)
-            return global_cluster
-        except:  # noqa: E722 Do not use bare except
-            pass
-        return None
+        pass
 
     def describe_db_snapshot_attributes(
         self, db_snapshot_identifier: str
     ) -> dict[str, list[str]]:
-        snapshot = self.describe_db_snapshots(
-            db_instance_identifier=None, db_snapshot_identifier=db_snapshot_identifier
-        )[0]
-        return snapshot.attributes
+        pass
 
     def modify_db_snapshot_attribute(
         self,
@@ -4005,24 +2961,12 @@ class RDSBackend(BaseBackend):
         values_to_add: Optional[list[str]] = None,
         values_to_remove: Optional[list[str]] = None,
     ) -> dict[str, list[str]]:
-        snapshot = self.describe_db_snapshots(
-            db_instance_identifier=None, db_snapshot_identifier=db_snapshot_identifier
-        )[0]
-        if db_snapshot_identifier.startswith("rds:"):  # automated snapshot
-            raise InvalidParameterValue(
-                "The parameter DBSnapshotIdentifier is not a valid identifier."
-            )
-        snapshot.modify_attribute(attribute_name, values_to_add, values_to_remove)
-        return snapshot.attributes
+        pass
 
     def describe_db_cluster_snapshot_attributes(
         self, db_cluster_snapshot_identifier: str
     ) -> dict[str, list[str]]:
-        snapshot = self.describe_db_cluster_snapshots(
-            db_cluster_identifier=None,
-            db_snapshot_identifier=db_cluster_snapshot_identifier,
-        )[0]
-        return snapshot.attributes
+        pass
 
     def modify_db_cluster_snapshot_attribute(
         self,
@@ -4031,16 +2975,7 @@ class RDSBackend(BaseBackend):
         values_to_add: Optional[list[str]] = None,
         values_to_remove: Optional[list[str]] = None,
     ) -> dict[str, list[str]]:
-        snapshot = self.describe_db_cluster_snapshots(
-            db_cluster_identifier=None,
-            db_snapshot_identifier=db_cluster_snapshot_identifier,
-        )[0]
-        if snapshot.snapshot_type != "manual":
-            raise InvalidDBClusterSnapshotStateFault(
-                "automated snapshots cannot be modified."
-            )
-        snapshot.modify_attribute(attribute_name, values_to_add, values_to_remove)
-        return snapshot.attributes
+        pass
 
     def create_db_proxy(
         self,
@@ -4055,26 +2990,7 @@ class RDSBackend(BaseBackend):
         debug_logging: Optional[bool],
         tags: Optional[list[dict[str, str]]],
     ) -> DBProxy:
-        self._validate_db_identifier(db_proxy_name)
-        if db_proxy_name in self.db_proxies:
-            raise DBProxyAlreadyExistsFault(db_proxy_name)
-        if len(self.db_proxies) >= int(os.environ.get("MOTO_RDS_PROXY_LIMIT", "100")):
-            raise DBProxyQuotaExceededFault()
-        db_proxy = DBProxy(
-            self,
-            db_proxy_name,
-            engine_family,
-            auth,
-            role_arn,
-            vpc_subnet_ids,
-            vpc_security_group_ids,
-            require_tls,
-            idle_client_timeout,
-            debug_logging,
-            tags,
-        )
-        self.db_proxies[db_proxy_name] = db_proxy
-        return db_proxy
+        pass
 
     def describe_db_proxies(
         self,
@@ -4084,12 +3000,7 @@ class RDSBackend(BaseBackend):
         """
         The filters-argument is not yet supported
         """
-        db_proxies = list(self.db_proxies.values())
-        if db_proxy_name and db_proxy_name in self.db_proxies.keys():
-            db_proxies = [self.db_proxies[db_proxy_name]]
-        if db_proxy_name and db_proxy_name not in self.db_proxies.keys():
-            raise DBProxyNotFoundFault(db_proxy_name)
-        return db_proxies
+        pass
 
     def deregister_db_proxy_targets(
         self,
@@ -4098,14 +3009,7 @@ class RDSBackend(BaseBackend):
         db_cluster_identifiers: list[str],
         db_instance_identifiers: list[str],
     ) -> None:
-        db_proxy = self.db_proxies[db_proxy_name]
-        target_group = db_proxy.proxy_target_groups[target_group_name or "default"]
-        target_group.targets = [
-            t
-            for t in target_group.targets
-            if t.rds_resource_id not in db_cluster_identifiers
-            and t.rds_resource_id not in db_instance_identifiers
-        ]
+        pass
 
     def register_db_proxy_targets(
         self,
@@ -4114,82 +3018,30 @@ class RDSBackend(BaseBackend):
         db_cluster_identifiers: list[str],
         db_instance_identifiers: list[str],
     ) -> list[DBProxyTarget]:
-        db_proxy = self.db_proxies[db_proxy_name]
-        target_group = db_proxy.proxy_target_groups[target_group_name or "default"]
-        new_targets = []
-        for cluster_id in db_cluster_identifiers:
-            cluster = self.clusters[cluster_id]
-            target = DBProxyTarget(
-                backend=self,
-                resource_id=cluster_id,
-                endpoint=cluster.endpoint,
-                type="TRACKED_CLUSTER",
-            )
-            new_targets.append(target)
-        for instance_id in db_instance_identifiers:
-            target = DBProxyTarget(
-                backend=self,
-                resource_id=instance_id,
-                endpoint=None,
-                type="RDS_INSTANCE",
-            )
-            new_targets.append(target)
-        target_group.targets.extend(new_targets)
-        return new_targets
+        pass
 
     def delete_db_proxy(self, proxy_name: str) -> DBProxy:
-        return self.db_proxies.pop(proxy_name)
+        pass
 
     def describe_db_proxy_targets(self, proxy_name: str) -> list[DBProxyTarget]:
-        proxy = self.db_proxies[proxy_name]
-        target_group = proxy.proxy_target_groups["default"]
-        return target_group.targets
+        pass
 
     def describe_db_proxy_target_groups(
         self, proxy_name: str
     ) -> list[DBProxyTargetGroup]:
-        proxy = self.db_proxies[proxy_name]
-        return list(proxy.proxy_target_groups.values())
+        pass
 
     def modify_db_proxy_target_group(
         self, proxy_name: str, config: dict[str, Any]
     ) -> DBProxyTargetGroup:
-        proxy = self.db_proxies[proxy_name]
-        target_group = proxy.proxy_target_groups["default"]
-        if max_connections := config.get("MaxConnectionsPercent"):
-            target_group.max_connections = max_connections
-        if max_idle := config.get("MaxIdleConnectionsPercent"):
-            target_group.max_idle_connections = max_idle
-        else:
-            target_group.max_idle_connections = math.floor(
-                int(target_group.max_connections) / 2
-            )
-        target_group.borrow_timeout = config.get(
-            "ConnectionBorrowTimeout", target_group.borrow_timeout
-        )
-        if "SessionPinningFilters" in config:
-            target_group.session_pinning_filters = config["SessionPinningFilters"]
-        return target_group
+        pass
 
     def describe_db_instance_automated_backups(
         self,
         db_instance_identifier: Optional[str] = None,
         **_: Any,
     ) -> list[DBInstanceAutomatedBackup]:
-        snapshots = list(self.database_snapshots.values())
-        if db_instance_identifier is not None:
-            snapshots = [
-                snap
-                for snap in self.database_snapshots.values()
-                if snap.db_instance_identifier == db_instance_identifier
-            ]
-        snapshots_grouped = defaultdict(list)
-        for snapshot in snapshots:
-            if snapshot.snapshot_type == "automated":
-                snapshots_grouped[snapshot.db_instance_identifier].append(snapshot)
-        return [
-            DBInstanceAutomatedBackup(self, k, v) for k, v in snapshots_grouped.items()
-        ]
+        pass
 
     def add_event(self, event_type: str, resource: ResourceWithEvents) -> None:
         event = Event(event_type, resource)
@@ -4201,163 +3053,45 @@ class RDSBackend(BaseBackend):
         source_type: Optional[str] = None,
         **_: Any,
     ) -> list[Event]:
-        if source_identifier is not None and source_type is None:
-            raise InvalidParameterCombination(
-                "Cannot specify source identifier without source type"
-            )
-        events = self.events
-        if source_identifier is not None:
-            events = [e for e in events if e.source_identifier == source_identifier]
-        if source_type is not None:
-            events = [e for e in events if e.source_type == source_type]
-        return events
+        pass
 
     def describe_db_log_files(self, db_instance_identifier: str) -> list[DBLogFile]:
-        if db_instance_identifier not in self.databases:
-            raise DBInstanceNotFoundError(db_instance_identifier)
-        database = self.databases[db_instance_identifier]
-        return database.log_file_manager.files
+        pass
 
     def create_blue_green_deployment(
         self,
         bg_kwargs: dict[str, Any],
     ) -> BlueGreenDeployment:
-        bg_name = bg_kwargs.get("blue_green_deployment_name", "")
-
-        for existing_bg in self.blue_green_deployments.values():
-            if existing_bg.blue_green_deployment_name == bg_name:
-                raise BlueGreenDeploymentAlreadyExistsFault(bg_name)
-        bg_deployment: BlueGreenDeployment = BlueGreenDeployment(self, **bg_kwargs)
-        self.blue_green_deployments[bg_deployment.blue_green_deployment_identifier] = (
-            bg_deployment
-        )
-        # update states only for the response of create command
-        bg_copy = copy.copy(bg_deployment)
-        bg_copy.set_status(bg_deployment.SupportedStates.PROVISIONING)
-
-        return bg_copy
+        pass
 
     def describe_blue_green_deployments(
         self,
         blue_green_deployment_identifier: Optional[str] = None,
         filters: Any = None,
     ) -> list[BlueGreenDeployment]:
-        bg_deployments = self.blue_green_deployments
-        if blue_green_deployment_identifier:
-            filters = merge_filters(
-                filters,
-                {
-                    "blue-green-deployment-identifier": [
-                        blue_green_deployment_identifier
-                    ]
-                },
-            )
-        if filters:
-            bg_deployments = self._filter_resources(
-                bg_deployments, filters, BlueGreenDeployment
-            )
-        if blue_green_deployment_identifier and not bg_deployments:
-            raise BlueGreenDeploymentNotFoundFault(blue_green_deployment_identifier)
-        return list(bg_deployments.values())
+        pass
 
     def switchover_blue_green_deployment(
         self,
         blue_green_deployment_identifier: str,
         switchover_timeout: Optional[int] = 300,
     ) -> BlueGreenDeployment:
-        if blue_green_deployment_identifier not in self.blue_green_deployments:
-            raise BlueGreenDeploymentNotFoundFault(blue_green_deployment_identifier)
-
-        bg_deployment = self.blue_green_deployments[blue_green_deployment_identifier]
-
-        if bg_deployment.status != "AVAILABLE":
-            raise InvalidBlueGreenDeploymentStateFault(blue_green_deployment_identifier)
-
-        bg_deployment_before_switch = copy.copy(bg_deployment)
-
-        bg_deployment.switchover()
-        self.blue_green_deployments[blue_green_deployment_identifier] = bg_deployment
-
-        bg_deployment_before_switch.set_status(
-            bg_deployment.SupportedStates.SWITCHOVER_IN_PROGRESS
-        )
-
-        return bg_deployment_before_switch
+        pass
 
     def delete_blue_green_deployment(
         self, blue_green_deployment_identifier: str, delete_target: bool = False
     ) -> BlueGreenDeployment:
-        if blue_green_deployment_identifier not in self.blue_green_deployments:
-            raise BlueGreenDeploymentNotFoundFault(blue_green_deployment_identifier)
-        bg_deployment = self.blue_green_deployments.pop(
-            blue_green_deployment_identifier
-        )
-
-        if (
-            delete_target
-            and bg_deployment.status
-            != bg_deployment.SupportedStates.SWITCHOVER_COMPLETED.name
-        ):
-            if self._is_cluster(bg_deployment.target):
-                cluster = find_cluster(bg_deployment.target)
-                for member in cluster.members:
-                    self.delete_db_instance(
-                        db_instance_identifier=member.db_instance_identifier
-                    )
-                self.delete_db_cluster(cluster_identifier=cluster.db_cluster_identifier)
-            else:
-                instance = self.find_db_from_id(bg_deployment.target)
-                self.delete_db_instance(
-                    db_instance_identifier=instance.db_instance_identifier
-                )
-
-        bg_deployment.set_status(bg_deployment.SupportedStates.DELETING)
-        bg_deployment.deletion_time = utcnow()
-        return bg_deployment
+        pass
 
     def create_db_shard_group(self, kwargs: dict[str, Any]) -> DBShardGroup:
-        db_shard_group = DBShardGroup(self, **kwargs)
-
-        # Validate
-        db_shard_group_identifier = kwargs["db_shard_group_identifier"]
-        db_cluster_identifier = kwargs["db_cluster_identifier"]
-        compute_redundancy = kwargs.get("compute_redundancy")
-        max_acu = kwargs["max_acu"]
-        min_acu = kwargs.get("min_acu")
-
-        if db_shard_group_identifier in self.shard_groups:
-            raise DBShardGroupAlreadyExistsError(db_shard_group_identifier)
-
-        if db_cluster_identifier not in self.clusters:
-            raise DBClusterNotFoundError(db_cluster_identifier)
-
-        if compute_redundancy not in (None, 0, 1, 2):
-            raise InvalidParameterValue(
-                f"Invalid ComputeRedundancy value: '{compute_redundancy}'. "
-                "Valid values are 0 (no standby), 1 (1 standby AZ), 2 (2 standby AZs)."
-            )
-
-        if "min_acu" in kwargs and min_acu >= max_acu:
-            raise InvalidParameterValue("min_acu cannot be larger than max_acu")
-
-        self.shard_groups[db_shard_group.db_shard_group_identifier] = db_shard_group
-        return db_shard_group
+        pass
 
     def describe_db_shard_groups(
         self,
         db_shard_group_identifier: Optional[str],
         filters: Optional[dict[str, list[str]]],
     ) -> list[DBShardGroup]:
-        shard_groups = self.shard_groups
-        if db_shard_group_identifier:
-            filters = merge_filters(
-                filters, {"db-shard-group-id": [db_shard_group_identifier]}
-            )
-        if filters:
-            shard_groups = self._filter_resources(shard_groups, filters, DBShardGroup)
-        if db_shard_group_identifier and not shard_groups:
-            raise DBShardGroupNotFoundFault(db_shard_group_identifier)
-        return list(shard_groups.values())
+        pass
 
     def _is_cluster(self, arn: str) -> bool:
         return arn.split(":")[-2] == "cluster"
@@ -4395,31 +3129,17 @@ class OptionGroup(RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def options(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        return [
-            {
-                "OptionName": name,
-                "OptionSettings": [
-                    {
-                        "Name": setting.get("Name"),
-                        "Value": setting.get("Value"),
-                    }
-                    for setting in option_settings
-                ],
-            }
-            for name, option_settings in self._options.items()
-        ]
+        pass
 
     def remove_options(self, options_to_remove: list[str]) -> None:
-        for option in options_to_remove:
-            self._options.pop(option, None)
+        pass
 
     def add_options(self, options_to_add: list[dict[str, Any]]) -> None:
-        for option in options_to_add:
-            self._options[option["OptionName"]] = option.get("OptionSettings", {})
+        pass
 
 
 class DBParameterGroup(CloudFormationModel, RDSBaseModel):
@@ -4450,7 +3170,7 @@ class DBParameterGroup(CloudFormationModel, RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
     def update_parameters(self, new_parameters: Iterable[dict[str, Any]]) -> None:
         for new_parameter in new_parameters:
@@ -4531,14 +3251,12 @@ class DBClusterParameterGroup(CloudFormationModel, RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
     def update_cluster_parameters(
         self, new_parameters: Iterable[dict[str, Any]]
     ) -> None:
-        for new_parameter in new_parameters:
-            parameter = self.parameters[new_parameter["ParameterName"]]
-            parameter.update(new_parameter)
+        pass
 
 
 class Event:
@@ -4654,7 +3372,7 @@ class BlueGreenDeployment(RDSBaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.blue_green_deployment_identifier
+        pass
 
     def set_status(self, value: SupportedStates) -> None:
         self.status = value.name
@@ -4807,44 +3525,7 @@ class BlueGreenDeployment(RDSBaseModel):
             return instance
 
     def switchover(self) -> None:
-        source = self._get_valid_instance_or_raise(self.source)
-        target = self._get_valid_instance_or_raise(self.target)
-        source_result: DBCluster | DBInstance
-        target_result: DBCluster | DBInstance
-
-        if isinstance(source, DBCluster):
-            new_target_name = source.db_cluster_identifier
-            source_result = self.backend.modify_db_cluster(
-                {
-                    "db_cluster_identifier": source.db_cluster_identifier,
-                    "new_db_cluster_identifier": f"{source.db_cluster_identifier}-old1",
-                }
-            )
-        else:
-            new_target_name = source.db_instance_identifier
-            source_result = self.backend.modify_db_instance(
-                db_instance_identifier=source.db_instance_identifier,
-                db_kwargs={
-                    "new_db_instance_identifier": f"{source.db_instance_identifier}-old1"
-                },
-            )
-
-        if isinstance(target, DBCluster):
-            target_result = self.backend.modify_db_cluster(
-                {
-                    "db_cluster_identifier": target.db_cluster_identifier,
-                    "new_db_cluster_identifier": new_target_name,
-                }
-            )
-        else:
-            target_result = self.backend.modify_db_instance(
-                db_instance_identifier=target.db_instance_identifier,
-                db_kwargs={"new_db_instance_identifier": new_target_name},
-            )
-        self.source = source_result.arn
-        self.target = target_result.arn
-        self.set_status(self.SupportedStates.SWITCHOVER_COMPLETED)
-        self.status_details = "Switchover completed"
+        pass
 
 
 @dataclass

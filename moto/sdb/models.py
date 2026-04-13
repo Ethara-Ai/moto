@@ -25,14 +25,10 @@ class FakeItem(BaseModel):
     def put_attributes(self, attributes: list[dict[str, Any]]) -> None:
         # Replacing attributes involves quite a few loops
         # Lock this, so we know noone else touches this list while we're operating on it
-        with self.lock:
-            for attr in attributes:
-                if attr.get("Replace", False):
-                    self._remove_attributes(attr["Name"])
-                self.attributes.append(attr)
+        pass
 
     def _remove_attributes(self, name: str) -> None:
-        self.attributes = [attr for attr in self.attributes if attr["Name"] != name]
+        pass
 
 
 class FakeDomain(BaseModel):
@@ -45,8 +41,7 @@ class FakeDomain(BaseModel):
         return item.get_attributes(attribute_names)
 
     def put(self, item_name: str, attributes: list[dict[str, Any]]) -> None:
-        item = self.items[item_name]
-        item.put_attributes(attributes)
+        pass
 
 
 class SimpleDBBackend(BaseBackend):
@@ -55,19 +50,16 @@ class SimpleDBBackend(BaseBackend):
         self.domains: dict[str, FakeDomain] = {}
 
     def create_domain(self, domain_name: str) -> None:
-        self._validate_domain_name(domain_name)
-        self.domains[domain_name] = FakeDomain(name=domain_name)
+        pass
 
     def list_domains(self) -> Iterable[str]:
         """
         The `max_number_of_domains` and `next_token` parameter have not been implemented yet - we simply return all domains.
         """
-        return self.domains.keys()
+        pass
 
     def delete_domain(self, domain_name: str) -> None:
-        self._validate_domain_name(domain_name)
-        # Ignore unknown domains - AWS does the same
-        self.domains.pop(domain_name, None)
+        pass
 
     def _validate_domain_name(self, domain_name: str) -> None:
         # Domain Name needs to have at least 3 chars
@@ -96,9 +88,7 @@ class SimpleDBBackend(BaseBackend):
         """
         Behaviour for the expected-attribute is not yet implemented.
         """
-        self._validate_domain_name(domain_name)
-        domain = self._get_domain(domain_name)
-        domain.put(item_name, attributes)
+        pass
 
 
 sdb_backends = BackendDict(SimpleDBBackend, "sdb")

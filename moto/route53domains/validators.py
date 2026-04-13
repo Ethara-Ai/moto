@@ -1088,29 +1088,13 @@ class DomainsFilter:
         self.values = values
 
     def filter(self, domain: Route53Domain) -> bool:
-        if self.name == DomainFilterField.DOMAIN_NAME:
-            return self.__filter_by_domain_name(domain)
-        return self.__filter_by_expiry_date(domain)
+        pass
 
     def __filter_by_domain_name(self, domain: Route53Domain) -> bool:
-        return any(domain.domain_name.startswith(value) for value in self.values)
+        pass
 
     def __filter_by_expiry_date(self, domain: Route53Domain) -> bool:
-        return (
-            any(
-                value
-                for value in self.values
-                if domain.expiration_date
-                >= datetime.fromtimestamp(float(value), tz=timezone.utc)
-            )
-            if self.operator == DomainFilterOperator.GE
-            else any(
-                value
-                for value in self.values
-                if domain.expiration_date
-                <= datetime.fromtimestamp(float(value), tz=timezone.utc)
-            )
-        )
+        pass
 
     @classmethod
     def validate(cls, name: str, operator: str, values: list[str]):  # type: ignore[misc, no-untyped-def]

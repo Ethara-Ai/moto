@@ -19,11 +19,11 @@ class CarrierGateway(TaggedEC2Resource):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
 
 class CarrierGatewayBackend:
@@ -33,40 +33,12 @@ class CarrierGatewayBackend:
     def create_carrier_gateway(
         self, vpc_id: str, tags: Optional[dict[str, str]] = None
     ) -> CarrierGateway:
-        vpc = self.get_vpc(vpc_id)  # type: ignore[attr-defined]
-        if not vpc:
-            raise InvalidVPCIdError(vpc_id)
-        carrier_gateway = CarrierGateway(self, vpc_id, tags)
-        self.carrier_gateways[carrier_gateway.id] = carrier_gateway
-        return carrier_gateway
+        pass
 
     def delete_carrier_gateway(self, gateway_id: str) -> CarrierGateway:
-        if not self.carrier_gateways.get(gateway_id):
-            raise InvalidCarrierGatewayID(gateway_id)
-        carrier_gateway = self.carrier_gateways.pop(gateway_id)
-        carrier_gateway.state = "deleted"
-        return carrier_gateway
+        pass
 
     def describe_carrier_gateways(
         self, ids: Optional[list[str]] = None, filters: Any = None
     ) -> list[CarrierGateway]:
-        carrier_gateways = list(self.carrier_gateways.values())
-
-        if ids:
-            carrier_gateways = [
-                carrier_gateway
-                for carrier_gateway in carrier_gateways
-                if carrier_gateway.id in ids
-            ]
-
-        attr_pairs = (
-            ("carrier-gateway-id", "id"),
-            ("state", "state"),
-            ("vpc-id", "vpc_id"),
-            ("owner-id", "owner_id"),
-        )
-
-        result = carrier_gateways
-        if filters:
-            result = filter_resources(carrier_gateways, filters, attr_pairs)
-        return result
+        pass

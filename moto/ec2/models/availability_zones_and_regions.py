@@ -205,14 +205,7 @@ class RegionsAndZonesBackend:
     def describe_regions(
         self, region_names: Optional[list[str]] = None
     ) -> list[Region]:
-        if not region_names:
-            return self.regions
-        ret = []
-        for name in region_names:
-            for region in self.regions:
-                if region.name == name:
-                    ret.append(region)
-        return ret
+        pass
 
     def describe_availability_zones(
         self,

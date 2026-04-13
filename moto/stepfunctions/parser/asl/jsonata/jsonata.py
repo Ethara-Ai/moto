@@ -59,26 +59,7 @@ class _JSONataJVMBridge:
         return _JSONataJVMBridge()
 
     def eval_jsonata(self, jsonata_expression: JSONataExpression) -> Any:
-        try:
-            # Evaluate the JSONata expression with the JVM.
-            # TODO: Investigate whether it is worth moving this chain of statements (java_*) to a
-            #  Java program to reduce i/o between the JVM and this runtime.
-            java_expression = self._java_JSONATA(jsonata_expression)
-            java_output = java_expression.evaluate(None)
-            java_output_string = self._java_OBJECT_MAPPER.writeValueAsString(
-                java_output
-            )
-
-            # Compute a Python json object from the java string, this is to:
-            #  1. Ensure we fully end interactions with the JVM about this value here;
-            #  2. The output object may undergo under operations that are not compatible
-            #     with jpype objects (such as json.dumps, equality, instanceof, etc.).
-            result_str: str = str(java_output_string)
-            result_json = json.loads(result_str)
-
-            return result_json
-        except Exception as ex:
-            raise JSONataException("UNKNOWN", str(ex))
+        pass
 
 
 # Lazy initialization of the `eval_jsonata` function pointer.

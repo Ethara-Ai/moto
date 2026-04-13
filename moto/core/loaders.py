@@ -37,8 +37,7 @@ class Loader(BotocoreLoader):
     def _find_extras(
         self, service_name: str, type_name: str, api_version: str
     ) -> Iterator[dict[str, Any]]:
-        moto_service_name = service_name.replace("-", "")
-        yield from super()._find_extras(moto_service_name, type_name, api_version)  # type: ignore[misc]
+        pass
 
 
 def create_loader() -> Loader:

@@ -81,23 +81,11 @@ class ApplicationAutoscalingBackend(BaseBackend):
     def describe_scalable_targets(
         self, namespace: str, r_ids: Union[None, list[str]], dimension: Union[None, str]
     ) -> list["FakeScalableTarget"]:
-        if r_ids is None:
-            r_ids = []
-        targets = self._flatten_scalable_targets(namespace)
-        if dimension is not None:
-            targets = [t for t in targets if t.scalable_dimension == dimension]
-        if len(r_ids) > 0:
-            targets = [t for t in targets if t.resource_id in r_ids]
-        return targets
+        pass
 
     def _flatten_scalable_targets(self, namespace: str) -> list["FakeScalableTarget"]:
         """Flatten scalable targets for a given service namespace down to a list."""
-        targets = []
-        for dimension in self.targets.keys():
-            for resource_id in self.targets[dimension].keys():
-                targets.append(self.targets[dimension][resource_id])
-        targets = [t for t in targets if t.service_namespace == namespace]
-        return targets
+        pass
 
     def register_scalable_target(
         self,
@@ -170,34 +158,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         policy_body: dict[str, Any],
         policy_type: Optional[None],
     ) -> "FakeApplicationAutoscalingPolicy":
-        policy_key = FakeApplicationAutoscalingPolicy.formulate_key(
-            service_namespace, resource_id, scalable_dimension, policy_name
-        )
-        if policy_key in self.policies:
-            old_policy = self.policies[policy_key]
-            policy = FakeApplicationAutoscalingPolicy(
-                account_id=self.account_id,
-                region_name=self.region_name,
-                policy_name=policy_name,
-                service_namespace=service_namespace,
-                resource_id=resource_id,
-                scalable_dimension=scalable_dimension,
-                policy_type=policy_type if policy_type else old_policy.policy_type,
-                policy_body=policy_body if policy_body else old_policy._policy_body,
-            )
-        else:
-            policy = FakeApplicationAutoscalingPolicy(
-                account_id=self.account_id,
-                region_name=self.region_name,
-                policy_name=policy_name,
-                service_namespace=service_namespace,
-                resource_id=resource_id,
-                scalable_dimension=scalable_dimension,
-                policy_type=policy_type,
-                policy_body=policy_body,
-            )
-        self.policies[policy_key] = policy
-        return policy
+        pass
 
     def describe_scaling_policies(
         self,
@@ -207,27 +168,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         max_results: Optional[int],
         next_token: str,
     ) -> tuple[Optional[str], list["FakeApplicationAutoscalingPolicy"]]:
-        max_results = max_results or 100
-        policies = [
-            policy
-            for policy in self.policies.values()
-            if policy.service_namespace == service_namespace
-        ]
-        if resource_id:
-            policies = [
-                policy for policy in policies if policy.resource_id in resource_id
-            ]
-        if scalable_dimension:
-            policies = [
-                policy
-                for policy in policies
-                if policy.scalable_dimension in scalable_dimension
-            ]
-        starting_point = int(next_token) if next_token else 0
-        ending_point = starting_point + max_results
-        policies_page = policies[starting_point:ending_point]
-        new_next_token = str(ending_point) if ending_point < len(policies) else None
-        return new_next_token, policies_page
+        pass
 
     def delete_scaling_policy(
         self,
@@ -236,17 +177,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         resource_id: str,
         scalable_dimension: str,
     ) -> None:
-        policy_key = FakeApplicationAutoscalingPolicy.formulate_key(
-            service_namespace, resource_id, scalable_dimension, policy_name
-        )
-        if policy_key in self.policies:
-            policy = self.policies[policy_key]
-            policy.delete_alarms(self.account_id, self.region_name)
-            del self.policies[policy_key]
-        else:
-            raise AWSValidationException(
-                f"No scaling policy found for service namespace: {service_namespace}, resource ID: {resource_id}, scalable dimension: {scalable_dimension}, policy name: {policy_name}"
-            )
+        pass
 
     def delete_scheduled_action(
         self,
@@ -255,16 +186,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         resource_id: str,
         scalable_dimension: str,
     ) -> None:
-        self.scheduled_actions = [
-            a
-            for a in self.scheduled_actions
-            if not (
-                a.service_namespace == service_namespace
-                and a.scheduled_action_name == scheduled_action_name
-                and a.resource_id == resource_id
-                and a.scalable_dimension == scalable_dimension
-            )
-        ]
+        pass
 
     def describe_scheduled_actions(
         self,
@@ -276,20 +198,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        result = [
-            a
-            for a in self.scheduled_actions
-            if a.service_namespace == service_namespace
-        ]
-        if scheduled_action_names:
-            result = [
-                a for a in result if a.scheduled_action_name in scheduled_action_names
-            ]
-        if resource_id:
-            result = [a for a in result if a.resource_id == resource_id]
-        if scalable_dimension:
-            result = [a for a in result if a.scalable_dimension == scalable_dimension]
-        return result
+        pass
 
     def put_scheduled_action(
         self,
@@ -303,41 +212,7 @@ class ApplicationAutoscalingBackend(BaseBackend):
         end_time: str,
         scalable_target_action: str,
     ) -> None:
-        existing_action = next(
-            (
-                a
-                for a in self.scheduled_actions
-                if a.service_namespace == service_namespace
-                and a.scheduled_action_name == scheduled_action_name
-                and a.resource_id == resource_id
-                and a.scalable_dimension == scalable_dimension
-            ),
-            None,
-        )
-        if existing_action:
-            existing_action.update(
-                schedule,
-                timezone,
-                scheduled_action_name,
-                start_time,
-                end_time,
-                scalable_target_action,
-            )
-        else:
-            action = FakeScheduledAction(
-                service_namespace,
-                schedule,
-                timezone,
-                scheduled_action_name,
-                resource_id,
-                scalable_dimension,
-                start_time,
-                end_time,
-                scalable_target_action,
-                self.account_id,
-                self.region_name,
-            )
-            self.scheduled_actions.append(action)
+        pass
 
 
 def _target_params_are_valid(namespace: str, r_id: str, dimension: str) -> bool:
@@ -610,10 +485,7 @@ class FakeApplicationAutoscalingPolicy(BaseModel):
         return alarms
 
     def delete_alarms(self, account_id: str, region_name: str) -> None:
-        from moto.cloudwatch.models import CloudWatchBackend, cloudwatch_backends
-
-        cloudwatch: CloudWatchBackend = cloudwatch_backends[account_id][region_name]
-        cloudwatch.delete_alarms([a.name for a in self.alarms])
+        pass
 
     @staticmethod
     def formulate_key(
@@ -622,9 +494,7 @@ class FakeApplicationAutoscalingPolicy(BaseModel):
         scalable_dimension: str,
         policy_name: str,
     ) -> str:
-        return (
-            f"{service_namespace}\t{resource_id}\t{scalable_dimension}\t{policy_name}"
-        )
+        pass
 
 
 class FakeScheduledAction(BaseModel):

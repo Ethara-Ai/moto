@@ -129,7 +129,7 @@ class HealthCheck(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -168,26 +168,7 @@ class HealthCheck(CloudFormationModel):
 
     @property
     def health_check_config(self) -> dict[str, Any]:
-        config = {
-            "Type": self.type_,
-            "ResourcePath": self.resource_path,
-            "FullyQualifiedDomainName": self.fqdn,
-            "SearchString": self.search_string,
-            "Inverted": self.inverted,
-            "Disabled": self.disabled,
-            "ChildHealthChecks": self.children,
-            "EnableSNI": self.enable_sni,
-            "Regions": self.regions,
-        }
-        if self.type_ == "CALCULATED":
-            config["HealthThreshold"] = self.health_threshold
-        else:
-            config["IPAddress"] = self.ip_address
-            config["Port"] = self.port
-            config["RequestInterval"] = self.request_interval
-            config["FailureThreshold"] = self.failure_threshold
-            config["MeasureLatency"] = self.measure_latency
-        return config
+        pass
 
 
 class RecordSet(CloudFormationModel):
@@ -209,10 +190,7 @@ class RecordSet(CloudFormationModel):
 
     @property
     def resource_records(self) -> Optional[list[dict[str, Any]]]:
-        records = None
-        if self.records:
-            records = [{"Value": value} for value in self.records]
-        return records
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -283,7 +261,7 @@ class RecordSet(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     def delete(self, account_id: str, region: str) -> None:
         """Not exposed as part of the Route 53 API - used for CloudFormation"""
@@ -299,9 +277,7 @@ class RecordSet(CloudFormationModel):
 
 
 def reverse_domain_name(domain_name: str) -> str:
-    if domain_name.endswith("."):  # normalize without trailing dot
-        domain_name = domain_name[:-1]
-    return ".".join(reversed(domain_name.split(".")))
+    pass
 
 
 class ChangeList(list[dict[str, Any]]):
@@ -322,21 +298,7 @@ class ChangeList(list[dict[str, Any]]):
         Check if a CREATE or UPSERT record exists where the name and type is the same as the provided record
         If the existing record has TTL/ResourceRecords, the new TTL should have the same
         """
-        for change in self:
-            if change["Action"] in ["CREATE", "UPSERT"]:
-                rr_set = change["ResourceRecordSet"]
-                if (
-                    rr_set["Name"] == new_rr_set["Name"].strip(".")
-                    and rr_set["Type"] == new_rr_set["Type"]
-                ):
-                    if "TTL" in rr_set:
-                        if rr_set["TTL"] == new_rr_set.get("TTL") and rr_set[
-                            "ResourceRecords"
-                        ] == new_rr_set.get("ResourceRecords"):
-                            return True
-                    else:
-                        return True
-        return False
+        pass
 
 
 class FakeZone(CloudFormationModel):
@@ -363,18 +325,15 @@ class FakeZone(CloudFormationModel):
 
     @property
     def id(self) -> str:
-        return f"/{self.resource_type}/{self.resource_id}"
+        pass
 
     @property
     def config(self) -> dict[str, Any]:
-        return {
-            "Comment": self.comment,
-            "PrivateZone": self.private_zone,
-        }
+        pass
 
     @property
     def resource_record_set_count(self) -> int:
-        return len(self.rrsets)
+        pass
 
     def add_rrset(self, record_set: dict[str, Any]) -> RecordSet:
         record_set_obj = RecordSet(record_set)
@@ -382,18 +341,7 @@ class FakeZone(CloudFormationModel):
         return record_set_obj
 
     def upsert_rrset(self, record_set: dict[str, Any]) -> RecordSet:
-        new_rrset = RecordSet(record_set)
-        for i, rrset in enumerate(self.rrsets):
-            if (
-                rrset.name == new_rrset.name
-                and rrset.type == new_rrset.type
-                and rrset.set_identifier == new_rrset.set_identifier
-            ):
-                self.rrsets[i] = new_rrset
-                break
-        else:
-            self.rrsets.append(new_rrset)
-        return new_rrset
+        pass
 
     def delete_rrset(self, rrset: dict[str, Any]) -> None:
         self.rrsets = [
@@ -404,11 +352,7 @@ class FakeZone(CloudFormationModel):
         ]
 
     def delete_rrset_by_id(self, set_identifier: str) -> None:
-        self.rrsets = [
-            record_set
-            for record_set in self.rrsets
-            if record_set.set_identifier != set_identifier
-        ]
+        pass
 
     def add_vpc(
         self, vpc_id: Optional[str], vpc_region: Optional[str]
@@ -426,27 +370,11 @@ class FakeZone(CloudFormationModel):
         self.vpcs = [vpc for vpc in self.vpcs if vpc["vpc_id"] != vpc_id]
 
     def get_record_sets(self, start_type: str, start_name: str) -> list[RecordSet]:
-        def predicate(rrset: RecordSet) -> bool:
-            rrset_name_reversed = reverse_domain_name(rrset.name)
-            start_name_reversed = reverse_domain_name(start_name)
-            return rrset_name_reversed < start_name_reversed or (
-                rrset_name_reversed == start_name_reversed and rrset.type < start_type  # type: ignore
-            )
-
-        record_sets = sorted(
-            self.rrsets,
-            key=lambda rrset: (reverse_domain_name(rrset.name), rrset.type),
-        )
-
-        if start_name:
-            start_type = start_type or ""
-            record_sets = itertools.dropwhile(predicate, record_sets)  # type: ignore
-
-        return record_sets
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.resource_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -480,7 +408,7 @@ class RecordSetGroup(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return f"arn:{get_partition(self.region_name)}:route53:::hostedzone/{self.hosted_zone_id}"
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -616,23 +544,15 @@ class Route53Backend(BaseBackend):
 
     def get_dnssec(self, zone_id: str) -> None:
         # check if hosted zone exists
-        self.get_hosted_zone(zone_id)
+        pass
 
     def associate_vpc_with_hosted_zone(
         self, zone_id: str, vpcid: str, vpcregion: str
     ) -> FakeZone:
-        zone = self.get_hosted_zone(zone_id)
-        if not zone.private_zone:
-            raise PublicZoneVPCAssociation()
-        zone.add_vpc(vpcid, vpcregion)
-        return zone
+        pass
 
     def disassociate_vpc_from_hosted_zone(self, zone_id: str, vpcid: str) -> FakeZone:
-        zone = self.get_hosted_zone(zone_id)
-        if len(zone.vpcs) <= 1:
-            raise LastVPCAssociation()
-        zone.delete_vpc(vpcid)
-        return zone
+        pass
 
     def change_tags_for_resource(
         self,
@@ -641,17 +561,7 @@ class Route53Backend(BaseBackend):
         add_tags: list[dict[str, str]],
         remove_tag_keys: list[str],
     ) -> None:
-        if resource_type == "hostedzone" and resource_id not in self.zones:
-            raise NoSuchHostedZone(host_zone_id=resource_id)
-
-        if add_tags:
-            for tag in add_tags:
-                self.resource_tags[resource_id][tag["Key"]] = tag["Value"]
-
-        if remove_tag_keys:
-            if resource_id in self.resource_tags:
-                for key in remove_tag_keys:
-                    self.resource_tags[resource_id].pop(key, None)
+        pass
 
     def list_tags_for_resource(self, resource_id: str) -> dict[str, str]:
         if resource_id in self.resource_tags:
@@ -680,129 +590,30 @@ class Route53Backend(BaseBackend):
         """
         The StartRecordIdentifier-parameter is not yet implemented
         """
-        if start_name:
-            validate_domain_name(start_name)
-        the_zone = self.get_hosted_zone(zone_id)
-        all_records = list(the_zone.get_record_sets(start_type, start_name))
-        records = all_records[0:max_items]
-        next_record = all_records[max_items] if len(all_records) > max_items else None
-        next_start_name = next_record.name if next_record else None
-        next_start_type = next_record.type if next_record else None
-        is_truncated = next_record is not None
-        return records, next_start_name, next_start_type, is_truncated
+        pass
 
     def change_resource_record_sets(
         self, zoneid: str, change_list: list[dict[str, Any]]
     ) -> None:
-        the_zone = self.get_hosted_zone(zoneid)
-
-        for value in change_list:
-            validate_domain_name(
-                value["ResourceRecordSet"]["Name"], code="InvalidChangeBatch"
-            )
-            if value["Action"] == "CREATE" and value in the_zone.rr_changes:
-                name = value["ResourceRecordSet"]["Name"] + "."
-                _type = value["ResourceRecordSet"]["Type"]
-                # check if the record exists or just in rr_changes (journal)
-                all_records = list(
-                    the_zone.get_record_sets(start_type=_type, start_name=name)
-                )
-                if all_records:
-                    raise ResourceRecordAlreadyExists(name=name, _type=_type)
-
-        for value in change_list:
-            if value["Action"] == "DELETE":
-                # To delete a resource record set, you must specify all the same values that you specified when you created it.
-                if not the_zone.rr_changes.has_insert_or_update(
-                    value["ResourceRecordSet"]
-                ):
-                    msg = f"Invalid request: Expected exactly one of [AliasTarget, all of [TTL, and ResourceRecords], or TrafficPolicyInstanceId], but found none in Change with [Action=DELETE, Name={value['ResourceRecordSet']['Name']}, Type={value['ResourceRecordSet']['Type']}, SetIdentifier={value['ResourceRecordSet'].get('SetIdentifier', 'null')}]"
-                    raise InvalidInput(msg)
-
-        for value in change_list:
-            original_change = copy.deepcopy(value)
-            action = value["Action"]
-
-            if action not in ("CREATE", "UPSERT", "DELETE"):
-                raise InvalidActionValue(action)
-
-            record_set = value["ResourceRecordSet"]
-
-            cleaned_record_name = record_set["Name"].strip(".")
-            cleaned_hosted_zone_name = the_zone.name.strip(".")
-
-            if not cleaned_record_name.endswith(cleaned_hosted_zone_name):
-                raise DnsNameInvalidForZone(
-                    name=record_set["Name"], zone_name=the_zone.name
-                )
-
-            if not record_set["Name"].endswith("."):
-                record_set["Name"] += "."
-
-            if action in ("CREATE", "UPSERT"):
-                if "ResourceRecords" in record_set:
-                    resource_records = record_set["ResourceRecords"]
-                    record_set["ResourceRecords"] = [
-                        x["Value"] for x in resource_records
-                    ]
-                if action == "CREATE":
-                    the_zone.add_rrset(record_set)
-                else:
-                    the_zone.upsert_rrset(record_set)
-            elif action == "DELETE":
-                if "SetIdentifier" in record_set:
-                    the_zone.delete_rrset_by_id(record_set["SetIdentifier"])
-                else:
-                    the_zone.delete_rrset(record_set)
-            the_zone.rr_changes.append(original_change)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_hosted_zones(self) -> list[FakeZone]:
         """
         The parameters DelegationSetId and HostedZoneType are not yet implemented
         """
-        return list(self.zones.values())
+        pass
 
     def list_hosted_zones_by_name(
         self, dnsname: Optional[str]
     ) -> tuple[Optional[str], list[FakeZone]]:
-        if dnsname:
-            if dnsname[-1] != ".":
-                dnsname += "."
-            zones = [zone for zone in self.zones.values() if zone.name == dnsname]
-        else:
-            dnsname = None
-            # sort by names, but with domain components reversed
-            # see http://boto3.readthedocs.io/en/latest/reference/services/route53.html#Route53.Client.list_hosted_zones_by_name
-
-            def sort_key(zone: FakeZone) -> str:
-                domains = zone.name.split(".")
-                if domains[-1] == "":
-                    domains = domains[-1:] + domains[:-1]
-                return ".".join(reversed(domains))
-
-            zones = sorted(self.zones.values(), key=sort_key)
-        return dnsname, zones
+        pass
 
     def list_hosted_zones_by_vpc(self, vpc_id: str) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        zone_list = []
-        for zone in self.zones.values():
-            if zone.private_zone is True:
-                this_zone = self.get_hosted_zone(zone.id)
-                for vpc in this_zone.vpcs:
-                    if vpc["vpc_id"] == vpc_id:
-                        zone_list.append(
-                            {
-                                "HostedZoneId": zone.resource_id,
-                                "Name": zone.name,
-                                "Owner": {"OwningAccount": self.account_id},
-                            }
-                        )
-
-        return zone_list
+        pass
 
     def get_hosted_zone(self, id_: str) -> FakeZone:
         the_zone = self.zones.get(id_.replace("/hostedzone/", ""))
@@ -811,7 +622,7 @@ class Route53Backend(BaseBackend):
         return the_zone
 
     def get_hosted_zone_count(self) -> int:
-        return len(self.zones.values())
+        pass
 
     def get_hosted_zone_by_name(self, name: str) -> Optional[FakeZone]:
         for zone in self.zones.values():
@@ -829,9 +640,7 @@ class Route53Backend(BaseBackend):
         return self.zones.pop(id_.replace("/hostedzone/", ""), None)
 
     def update_hosted_zone_comment(self, id_: str, comment: str) -> FakeZone:
-        zone = self.get_hosted_zone(id_)
-        zone.comment = comment
-        return zone
+        pass
 
     def create_health_check(
         self, caller_reference: str, health_check_args: dict[str, Any]
@@ -846,50 +655,16 @@ class Route53Backend(BaseBackend):
     def update_health_check(
         self, health_check_id: str, health_check_args: dict[str, Any]
     ) -> HealthCheck:
-        health_check = self.health_checks.get(health_check_id)
-        if not health_check:
-            raise NoSuchHealthCheck(health_check_id)
-
-        if health_check_args.get("ip_address"):
-            health_check.ip_address = health_check_args.get("ip_address")
-        if health_check_args.get("port"):
-            health_check.port = health_check_args.get("port")
-        if health_check_args.get("resource_path"):
-            health_check.resource_path = health_check_args.get("resource_path")
-        if health_check_args.get("fqdn"):
-            health_check.fqdn = health_check_args.get("fqdn")
-        if health_check_args.get("search_string"):
-            health_check.search_string = health_check_args.get("search_string")
-        if health_check_args.get("request_interval"):
-            health_check.request_interval = health_check_args.get("request_interval")
-        if health_check_args.get("failure_threshold"):
-            health_check.failure_threshold = health_check_args.get("failure_threshold")
-        if health_check_args.get("health_threshold"):
-            health_check.health_threshold = health_check_args.get("health_threshold")
-        if health_check_args.get("inverted"):
-            health_check.inverted = health_check_args.get("inverted")
-        if health_check_args.get("disabled"):
-            health_check.disabled = health_check_args.get("disabled")
-        if health_check_args.get("enable_sni"):
-            health_check.enable_sni = health_check_args.get("enable_sni")
-        if health_check_args.get("children"):
-            health_check.set_children(health_check_args.get("children", []))
-        if health_check_args.get("regions"):
-            health_check.set_regions(health_check_args.get("regions", []))
-
-        return health_check
+        pass
 
     def list_health_checks(self) -> list[HealthCheck]:
-        return list(self.health_checks.values())
+        pass
 
     def delete_health_check(self, health_check_id: str) -> None:
-        self.health_checks.pop(health_check_id, None)
+        pass
 
     def get_health_check(self, health_check_id: str) -> HealthCheck:
-        health_check = self.health_checks.get(health_check_id)
-        if not health_check:
-            raise NoSuchHealthCheck(health_check_id)
-        return health_check
+        pass
 
     def get_health_check_status(self) -> None:
         pass  # Logic implemented in responses.py
@@ -898,81 +673,24 @@ class Route53Backend(BaseBackend):
         self, hosted_zone_id: str, log_group_arn: str
     ) -> QueryLoggingConfig:
         """Process the create_query_logging_config request."""
-        # Does the hosted_zone_id exist?
-        zones = list(self.zones.values())
-        for zone in zones:
-            if zone.resource_id == hosted_zone_id:
-                break
-        else:
-            raise NoSuchHostedZone(hosted_zone_id)
-
-        # Ensure CloudWatch Logs log ARN is valid, otherwise raise an error.
-        if not log_group_arn or not re.match(LOGS_GROUP_ARN_REGEX, log_group_arn):
-            raise InvalidCloudWatchArn()
-
-        # Note:  boto3 checks the resource policy permissions before checking
-        # whether the log group exists.  moto doesn't have a way of checking
-        # the resource policy, so in some instances moto will complain
-        # about a log group that doesn't exist whereas boto3 will complain
-        # that "The resource policy that you're using for Route 53 query
-        # logging doesn't grant Route 53 sufficient permission to create
-        # a log stream in the specified log group."
-
-        from moto.logs import logs_backends
-
-        log_groups = logs_backends[self.account_id][
-            LOGS_GROUP_REGION
-        ].describe_log_groups()
-        for entry in log_groups[0] if log_groups else []:
-            if log_group_arn == f"{entry.arn}:*":
-                break
-        else:
-            # There is no CloudWatch Logs log group with the specified ARN.
-            raise NoSuchCloudWatchLogsLogGroup()
-
-        # Verify there is no existing query log config using the same hosted
-        # zone.
-        for query_log in self.query_logging_configs.values():
-            if query_log.hosted_zone_id == hosted_zone_id:
-                raise QueryLoggingConfigAlreadyExists()
-
-        # Create an instance of the query logging config.
-        query_logging_config_id = str(random.uuid4())
-        query_logging_config = QueryLoggingConfig(
-            query_logging_config_id, hosted_zone_id, log_group_arn
-        )
-        self.query_logging_configs[query_logging_config_id] = query_logging_config
-        return query_logging_config
+        pass
 
     def delete_query_logging_config(self, query_logging_config_id: str) -> None:
         """Delete query logging config, if it exists."""
-        if query_logging_config_id not in self.query_logging_configs:
-            raise NoSuchQueryLoggingConfig()
-        self.query_logging_configs.pop(query_logging_config_id)
+        pass
 
     def get_query_logging_config(
         self, query_logging_config_id: str
     ) -> QueryLoggingConfig:
         """Return query logging config, if it exists."""
-        if query_logging_config_id not in self.query_logging_configs:
-            raise NoSuchQueryLoggingConfig()
-        return self.query_logging_configs[query_logging_config_id]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_query_logging_configs(
         self, hosted_zone_id: Optional[str] = None
     ) -> list[QueryLoggingConfig]:
         """Return a list of query logging configs."""
-        if hosted_zone_id:
-            # Does the hosted_zone_id exist?
-            zones = list(self.zones.values())
-            for zone in zones:
-                if zone.id == hosted_zone_id:
-                    break
-            else:
-                raise NoSuchHostedZone(hosted_zone_id)
-
-        return list(self.query_logging_configs.values())
+        pass
 
     def create_reusable_delegation_set(
         self,
@@ -994,15 +712,13 @@ class Route53Backend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        return list(self.delegation_sets.values())
+        pass
 
     def delete_reusable_delegation_set(self, delegation_set_id: str) -> None:
-        self.delegation_sets.pop(delegation_set_id, None)
+        pass
 
     def get_reusable_delegation_set(self, delegation_set_id: str) -> DelegationSet:
-        if delegation_set_id not in self.delegation_sets:
-            raise NoSuchDelegationSet(delegation_set_id)
-        return self.delegation_sets[delegation_set_id]
+        pass
 
 
 route53_backends = BackendDict(

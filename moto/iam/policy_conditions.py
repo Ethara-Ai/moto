@@ -5,13 +5,7 @@ from typing import Union
 def string_equals_operation(
     expected_value: Union[list[str], str], actual_value: str
 ) -> bool:
-    if isinstance(expected_value, str):
-        return actual_value == expected_value
-
-    if isinstance(expected_value, list):
-        return actual_value in expected_value
-
-    return False
+    pass
 
 
 CONDITION_OPERATIONS = {"StringEquals": string_equals_operation}
@@ -33,20 +27,10 @@ class TrustCondition:
 
     @property
     def context_keys(self) -> list[str]:
-        return self._expected_value_source
+        pass
 
     def verify_condition(self, actual_values: list[str]) -> bool:
-        verify_action = CONDITION_OPERATIONS.get(self._condition)
-
-        # If the evaluation operation is not supported, ignore condition evaluation
-        if not verify_action:
-            return True
-
-        for index, actual_value in enumerate(actual_values):
-            if not verify_action(self._expected_value[index], actual_value):
-                return False
-
-        return True
+        pass
 
 
 ConditionData = dict[str, dict[str, Union[str, list[str]]]]

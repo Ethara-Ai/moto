@@ -76,15 +76,7 @@ class Agent(BaseModel):
         return {k: v for k, v in dct.items() if v}
 
     def dict_summary(self) -> dict[str, Any]:
-        dct = {
-            "agentId": self.agent_id,
-            "agentName": self.agent_name,
-            "agentStatus": self.agent_status,
-            "description": self.description,
-            "updatedAt": self.updated_at,
-            "latestAgentVersion": self.agent_version,
-        }
-        return {k: v for k, v in dct.items() if v}
+        pass
 
 
 class KnowledgeBase(BaseModel):
@@ -148,14 +140,7 @@ class KnowledgeBase(BaseModel):
         return {k: v for k, v in dct.items() if v}
 
     def dict_summary(self) -> dict[str, Any]:
-        dct = {
-            "knowledgeBaseId": self.knowledge_base_id,
-            "name": self.name,
-            "description": self.description,
-            "status": self.status,
-            "updatedAt": self.updated_at,
-        }
-        return {k: v for k, v in dct.items() if v}
+        pass
 
 
 class AgentsforBedrockBackend(BaseBackend):
@@ -201,49 +186,19 @@ class AgentsforBedrockBackend(BaseBackend):
         tags: Optional[dict[str, str]],
         prompt_override_configuration: Optional[dict[str, Any]],
     ) -> Agent:
-        agent = Agent(
-            agent_name,
-            agent_resource_role_arn,
-            self.region_name,
-            self.account_id,
-            client_token,
-            instruction,
-            foundation_model,
-            description,
-            idle_session_ttl_in_seconds,
-            customer_encryption_key_arn,
-            prompt_override_configuration,
-        )
-        self.agents[agent.agent_id] = agent
-        if tags:
-            self.tag_resource(agent.agent_arn, tags)
-        return agent
+        pass
 
     def get_agent(self, agent_id: str) -> Agent:
-        if agent_id not in self.agents:
-            raise ResourceNotFoundException(f"Agent {agent_id} not found")
-        return self.agents[agent_id]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_agents(self) -> list[Agent]:
-        return list(self.agents.values())
+        pass
 
     def delete_agent(
         self, agent_id: str, skip_resource_in_use_check: Optional[bool]
     ) -> tuple[str, str]:
-        if agent_id in self.agents:
-            if (
-                skip_resource_in_use_check
-                or self.agents[agent_id].agent_status == "PREPARED"
-            ):
-                self.agents[agent_id].agent_status = "DELETING"
-                agent_status = self.agents[agent_id].agent_status
-                del self.agents[agent_id]
-            else:
-                raise ConflictException(f"Agent {agent_id} is in use")
-        else:
-            raise ResourceNotFoundException(f"Agent {agent_id} not found")
-        return agent_id, agent_status
+        pass
 
     def create_knowledge_base(
         self,
@@ -255,42 +210,17 @@ class AgentsforBedrockBackend(BaseBackend):
         description: Optional[str],
         tags: Optional[dict[str, str]],
     ) -> KnowledgeBase:
-        knowledge_base = KnowledgeBase(
-            name,
-            role_arn,
-            self.region_name,
-            self.account_id,
-            knowledge_base_configuration,
-            storage_configuration,
-            client_token,
-            description,
-        )
-        self.knowledge_bases[knowledge_base.knowledge_base_id] = knowledge_base
-        if tags:
-            self.tag_resource(knowledge_base.knowledge_base_arn, tags)
-        return knowledge_base
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_knowledge_bases(self) -> list[KnowledgeBase]:
-        return list(self.knowledge_bases.values())
+        pass
 
     def delete_knowledge_base(self, knowledge_base_id: str) -> tuple[str, str]:
-        if knowledge_base_id in self.knowledge_bases:
-            self.knowledge_bases[knowledge_base_id].status = "DELETING"
-            knowledge_base_status = self.knowledge_bases[knowledge_base_id].status
-            del self.knowledge_bases[knowledge_base_id]
-        else:
-            raise ResourceNotFoundException(
-                f"Knowledge base {knowledge_base_id} not found"
-            )
-        return knowledge_base_id, knowledge_base_status
+        pass
 
     def get_knowledge_base(self, knowledge_base_id: str) -> KnowledgeBase:
-        if knowledge_base_id not in self.knowledge_bases:
-            raise ResourceNotFoundException(
-                f"Knowledge base {knowledge_base_id} not found"
-            )
-        return self.knowledge_bases[knowledge_base_id]
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         if resource_arn not in self._list_arns():
@@ -300,10 +230,7 @@ class AgentsforBedrockBackend(BaseBackend):
         return
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        if resource_arn not in self._list_arns():
-            raise ResourceNotFoundException(f"Resource {resource_arn} not found")
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
-        return
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         if resource_arn not in self._list_arns():

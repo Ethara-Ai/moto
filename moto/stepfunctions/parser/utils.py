@@ -74,10 +74,7 @@ def camel_to_snake_case(string: str) -> str:
 
 
 def snake_to_camel_case(string: str, capitalize_first: bool = True) -> str:
-    components = string.split("_")
-    start_idx = 0 if capitalize_first else 1
-    components = [x.title() for x in components[start_idx:]]
-    return "".join(components)
+    pass
 
 
 def get_all_subclasses(clazz: type) -> set[type]:

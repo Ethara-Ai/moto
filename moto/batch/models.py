@@ -92,7 +92,7 @@ class ComputeEnvironment(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -177,7 +177,7 @@ class JobQueue(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -398,7 +398,7 @@ class JobDefinition(CloudFormationModel):
                 )
 
     def deregister(self) -> None:
-        self.status = "INACTIVE"
+        pass
 
     def update(
         self,
@@ -467,7 +467,7 @@ class JobDefinition(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -1187,7 +1187,7 @@ class BatchBackend(BaseBackend):
         :return: IAM Backend
         :rtype: moto.iam.models.IAMBackend
         """
-        return iam_backends[self.account_id][self.partition]
+        pass
 
     @property
     def ec2_backend(self) -> EC2Backend:
@@ -1195,7 +1195,7 @@ class BatchBackend(BaseBackend):
         :return: EC2 Backend
         :rtype: moto.ec2.models.EC2Backend
         """
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def ecs_backend(self) -> EC2ContainerServiceBackend:
@@ -1203,7 +1203,7 @@ class BatchBackend(BaseBackend):
         :return: ECS Backend
         :rtype: moto.ecs.models.EC2ContainerServiceBackend
         """
-        return ecs_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def logs_backend(self) -> LogsBackend:
@@ -1211,7 +1211,7 @@ class BatchBackend(BaseBackend):
         :return: ECS Backend
         :rtype: moto.logs.models.LogsBackend
         """
-        return logs_backends[self.account_id][self.region_name]
+        pass
 
     def reset(self) -> None:
         for job in self._jobs.values():
@@ -1248,7 +1248,7 @@ class BatchBackend(BaseBackend):
         ) or self.get_compute_environment_by_name(identifier)
 
     def get_job_queue_by_arn(self, arn: str) -> Optional[JobQueue]:
-        return self._job_queues.get(arn)
+        pass
 
     def get_job_queue_by_name(self, name: str) -> Optional[JobQueue]:
         for comp_env in self._job_queues.values():
@@ -1265,12 +1265,10 @@ class BatchBackend(BaseBackend):
         :return: Job Queue or None
         :rtype: JobQueue or None
         """
-        return self.get_job_queue_by_arn(identifier) or self.get_job_queue_by_name(
-            identifier
-        )
+        pass
 
     def get_job_definition_by_arn(self, arn: str) -> Optional[JobDefinition]:
-        return self._job_definitions.get(arn)
+        pass
 
     def get_job_definition_by_name(self, name: str) -> Optional[JobDefinition]:
         latest_revision = -1
@@ -1284,10 +1282,7 @@ class BatchBackend(BaseBackend):
     def get_job_definition_by_name_revision(
         self, name: str, revision: str
     ) -> Optional[JobDefinition]:
-        for job_def in self._job_definitions.values():
-            if job_def.name == name and job_def.revision == int(revision):
-                return job_def
-        return None
+        pass
 
     def get_job_definition(self, identifier: str) -> Optional[JobDefinition]:
         """
@@ -1298,15 +1293,7 @@ class BatchBackend(BaseBackend):
         :return: Job definition or None
         :rtype: JobDefinition or None
         """
-        job_def = self.get_job_definition_by_arn(identifier)
-        if job_def is None:
-            if ":" in identifier:
-                job_def = self.get_job_definition_by_name_revision(
-                    *identifier.split(":", 1)
-                )
-            else:
-                job_def = self.get_job_definition_by_name(identifier)
-        return job_def
+        pass
 
     def get_job_definitions(self, identifier: str) -> list[JobDefinition]:
         """
@@ -1317,22 +1304,10 @@ class BatchBackend(BaseBackend):
         :return: Job definition or None
         :rtype: list of JobDefinition
         """
-        result = []
-        env = self.get_job_definition_by_arn(identifier)
-        if env is not None:
-            result.append(env)
-        else:
-            for value in self._job_definitions.values():
-                if value.name == identifier:
-                    result.append(value)
-
-        return result
+        pass
 
     def get_job_by_id(self, identifier: str) -> Optional[Job]:
-        try:
-            return self._jobs[identifier]
-        except KeyError:
-            return None
+        pass
 
     def describe_compute_environments(
         self, environments: Optional[list[str]] = None
@@ -1340,33 +1315,7 @@ class BatchBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        envs = set()
-        if environments is not None:
-            envs = set(environments)
-
-        result = []
-        for arn, environment in self._compute_environments.items():
-            # Filter shortcut
-            if len(envs) > 0 and arn not in envs and environment.name not in envs:
-                continue
-
-            json_part: dict[str, Any] = {
-                "computeEnvironmentArn": arn,
-                "computeEnvironmentName": environment.name,
-                "ecsClusterArn": environment.ecs_arn,
-                "serviceRole": environment.service_role,
-                "state": environment.state,
-                "type": environment.env_type,
-                "status": "VALID",
-                "statusReason": "Compute environment is available",
-                "tags": self.list_tags_for_resource(arn),
-            }
-            if environment.env_type == "MANAGED":
-                json_part["computeResources"] = environment.compute_resources
-
-            result.append(json_part)
-
-        return result
+        pass
 
     def create_compute_environment(
         self,
@@ -1609,23 +1558,7 @@ class BatchBackend(BaseBackend):
         return instances
 
     def delete_compute_environment(self, compute_environment_name: str) -> None:
-        if compute_environment_name is None:
-            raise InvalidParameterValueException("Missing computeEnvironment parameter")
-
-        compute_env = self.get_compute_environment(compute_environment_name)
-
-        if compute_env is not None:
-            # Pop ComputeEnvironment
-            self._compute_environments.pop(compute_env.arn)
-
-            # Delete ECS cluster
-            self.ecs_backend.delete_cluster(compute_env.ecs_name)
-
-            if compute_env.env_type == "MANAGED":
-                # Delete compute environment
-                instance_ids = [instance.id for instance in compute_env.instances]
-                if instance_ids:
-                    self.ec2_backend.terminate_instances(instance_ids)
+        pass
 
     def update_compute_environment(
         self,
@@ -1635,35 +1568,7 @@ class BatchBackend(BaseBackend):
         service_role: Optional[str],
     ) -> tuple[str, str]:
         # Validate
-        compute_env = self.get_compute_environment(compute_environment_name)
-        if compute_env is None:
-            raise ClientException("Compute environment {0} does not exist")
-
-        # Look for IAM role
-        if service_role is not None:
-            try:
-                self.iam_backend.get_role_by_arn(service_role)
-            except IAMNotFoundException:
-                raise InvalidParameterValueException(
-                    f"Could not find IAM role {service_role}"
-                )
-
-            compute_env.service_role = service_role
-
-        if state is not None:
-            if state not in ("ENABLED", "DISABLED"):
-                raise InvalidParameterValueException(
-                    f"state {state} must be one of ENABLED | DISABLED"
-                )
-
-            compute_env.state = state
-
-        if compute_resources is not None:
-            # TODO Implement resizing of instances based on changing vCpus
-            # compute_resources CAN contain desiredvCpus, maxvCpus, minvCpus, and can contain none of them.
-            pass
-
-        return compute_env.name, compute_env.arn
+        pass
 
     def create_job_queue(
         self,
@@ -1729,19 +1634,7 @@ class BatchBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        envs = set()
-        if job_queues is not None:
-            envs = set(job_queues)
-
-        result = []
-        for arn, job_queue in self._job_queues.items():
-            # Filter shortcut
-            if len(envs) > 0 and arn not in envs and job_queue.name not in envs:
-                continue
-
-            result.append(job_queue.describe())
-
-        return result
+        pass
 
     def update_job_queue(
         self,
@@ -1751,57 +1644,10 @@ class BatchBackend(BaseBackend):
         compute_env_order: Optional[list[dict[str, Any]]],
         schedule_policy: Optional[str],
     ) -> tuple[str, str]:
-        if queue_name is None:
-            raise ClientException("jobQueueName must be provided")
-
-        job_queue = self.get_job_queue(queue_name)
-        if job_queue is None:
-            raise ClientException(f"Job queue {queue_name} does not exist")
-
-        if state is not None:
-            if state not in ("ENABLED", "DISABLED"):
-                raise ClientException(
-                    f"state {state} must be one of ENABLED | DISABLED"
-                )
-
-            job_queue.state = state
-
-        if compute_env_order is not None:
-            if len(compute_env_order) == 0:
-                raise ClientException("At least 1 compute environment must be provided")
-            try:
-                # orders and extracts computeEnvironment names
-                ordered_compute_environments = [
-                    item["computeEnvironment"]
-                    for item in sorted(compute_env_order, key=lambda x: x["order"])
-                ]
-                env_objects = []
-                # Check each ARN exists, then make a list of compute env's
-                for arn in ordered_compute_environments:
-                    env = self.get_compute_environment_by_arn(arn)
-                    if env is None:
-                        raise ClientException(
-                            f"Compute environment {arn} does not exist"
-                        )
-                    env_objects.append(env)
-            except Exception:
-                raise ClientException("computeEnvironmentOrder is malformed")
-
-            job_queue.env_order_json = compute_env_order
-            job_queue.environments = env_objects
-
-        if priority is not None:
-            job_queue.priority = priority
-        if schedule_policy is not None:
-            job_queue.schedule_policy = schedule_policy
-
-        return queue_name, job_queue.arn
+        pass
 
     def delete_job_queue(self, queue_name: str) -> None:
-        job_queue = self.get_job_queue(queue_name)
-
-        if job_queue is not None:
-            del self._job_queues[job_queue.arn]
+        pass
 
     def register_job_definition(
         self,
@@ -1860,13 +1706,7 @@ class BatchBackend(BaseBackend):
         return job_def
 
     def deregister_job_definition(self, def_name: str) -> None:
-        job_def = self.get_job_definition_by_arn(def_name)
-        if job_def is None and ":" in def_name:
-            name, revision = def_name.split(":", 1)
-            job_def = self.get_job_definition_by_name_revision(name, revision)
-
-        if job_def is not None:
-            self._job_definitions[job_def.arn].deregister()
+        pass
 
     def describe_job_definitions(
         self,
@@ -1877,27 +1717,7 @@ class BatchBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        jobs = []
-
-        # As a job name can reference multiple revisions, we get a list of them
-        if job_def_name is not None:
-            job_def = self.get_job_definitions(job_def_name)
-            if job_def is not None:
-                jobs.extend(job_def)
-        elif job_def_list is not None:
-            for jdn in job_def_list:
-                job_def = self.get_job_definitions(jdn)
-                if job_def is not None:
-                    jobs.extend(job_def)
-        else:
-            jobs.extend(self._job_definitions.values())
-
-        # Got all the job defs were after, filter then by status
-        if status is not None:
-            return [job for job in jobs if job.status == status]
-        for job in jobs:
-            job.describe()
-        return jobs
+        pass
 
     def submit_job(
         self,
@@ -1915,66 +1735,7 @@ class BatchBackend(BaseBackend):
         """
         Parameters RetryStrategy and Parameters are not yet implemented.
         """
-        if JOB_NAME_REGEX.match(job_name) is None:
-            raise ClientException("Job name should match valid pattern")
-
-        # Look for job definition
-        job_def = self.get_job_definition(job_def_id)
-        if job_def is None:
-            raise ClientException(f"Job definition {job_def_id} does not exist")
-
-        queue = self.get_job_queue(job_queue)
-        if queue is None:
-            raise ClientException(f"Job queue {job_queue} does not exist")
-
-        job = Job(
-            job_name,
-            job_def,
-            queue,
-            self,
-            log_backend=self.logs_backend,
-            container_overrides=container_overrides,
-            eks_properties_override=eks_properties_override,
-            depends_on=depends_on,
-            all_jobs=self._jobs,
-            timeout=timeout,
-            array_properties=array_properties or {},
-            parameters=parameters,
-            tags=tags,
-        )
-
-        self._jobs[job.job_id] = job
-
-        if "size" in array_properties:
-            child_jobs = []
-            for array_index in range(array_properties["size"]):
-                provided_job_id = f"{job.job_id}:{array_index}"
-                child_job = Job(
-                    job_name,
-                    job_def,
-                    queue,
-                    self,
-                    log_backend=self.logs_backend,
-                    container_overrides=container_overrides,
-                    eks_properties_override=eks_properties_override,
-                    depends_on=depends_on,
-                    all_jobs=self._jobs,
-                    timeout=timeout,
-                    array_properties={"statusSummary": {}, "index": array_index},
-                    parameters=parameters,
-                    provided_job_id=provided_job_id,
-                )
-                child_jobs.append(child_job)
-                self._jobs[child_job.job_id] = child_job
-                child_job.start()
-
-            # The 'parent' job doesn't need to be executed
-            # it just needs to keep track of it's children
-            job._child_jobs = child_jobs
-        else:
-            # Here comes the fun
-            job.start()
-        return job_name, job.job_id, job.arn
+        pass
 
     def describe_jobs(self, jobs: Optional[list[str]]) -> list[dict[str, Any]]:
         job_filter = set()
@@ -2006,93 +1767,14 @@ class BatchBackend(BaseBackend):
         TODO: Acording to Boto3 documentation, filters are not supported when filtering by batch array job id.
             Current implementation does not differentiate between array job listing and normal job listing.
         """
-        jobs_to_check: list[Job] = []
-        jobs: list[Job] = []
-
-        if job_queue_name:
-            if job_queue := self.get_job_queue(job_queue_name):
-                jobs_to_check.extend(job_queue.jobs)
-            else:
-                raise ClientException(f"Job queue {job_queue_name} does not exist")
-        if array_job_id:
-            if array_job := self.get_job_by_id(array_job_id):
-                jobs_to_check.extend(array_job._child_jobs or [])
-
-        if not jobs_to_check:
-            return jobs
-
-        if (
-            job_status is not None
-            and filters is None
-            and job_status not in JobStatus.job_statuses()
-        ):
-            raise ClientException(
-                "Job status is not one of SUBMITTED | PENDING | RUNNABLE | STARTING | RUNNING | SUCCEEDED | FAILED"
-            )
-
-        def matches_filter(job: Job, filter: dict[str, Any]) -> bool:
-            if filter["name"] == "JOB_NAME":
-                for value in filter["values"]:
-                    if value.endswith("*"):
-                        pattern = value[:-1].lower()
-                        if job.job_name.lower().startswith(pattern):
-                            return True
-                    else:
-                        if job.job_name.lower() == value.lower():
-                            return True
-                return False
-            # Return True for unsupported filters.
-            return True
-
-        for job in jobs_to_check:
-            # Boto3 ignores jobStatus when filters are provided
-            if job_status is not None and filters is None and job.status != job_status:
-                continue
-
-            if filters is not None:
-                matches = False
-                for filt in filters:
-                    if matches_filter(job, filt):
-                        matches = True
-                        break
-                if not matches:
-                    continue
-
-            jobs.append(job)
-
-        return jobs
+        pass
 
     def cancel_job(self, job_id: str, reason: str) -> None:
-        if job_id == "":
-            raise ClientException(
-                "'jobId' is a required field (cannot be an empty string)"
-            )
-        if reason == "":
-            raise ClientException(
-                "'reason' is a required field (cannot be an empty string)"
-            )
-
-        job = self.get_job_by_id(job_id)
-        if job is not None:
-            if job.status is None:
-                return
-            if JobStatus.is_job_before_starting(job.status):
-                job.terminate(reason)
+        pass
             # No-Op for jobs that have already started - user has to explicitly terminate those
 
     def terminate_job(self, job_id: str, reason: str) -> None:
-        if job_id == "":
-            raise ClientException(
-                "'jobId' is a required field (cannot be a empty string)"
-            )
-        if reason == "":
-            raise ClientException(
-                "'reason' is a required field (cannot be a empty string)"
-            )
-
-        job = self.get_job_by_id(job_id)
-        if job is not None:
-            job.terminate(reason)
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         tag_list = self.tagger.convert_dict_to_tags_input(tags or {})
@@ -2102,33 +1784,29 @@ class BatchBackend(BaseBackend):
         return self.tagger.get_tag_dict_for_resource(resource_arn)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def create_scheduling_policy(
         self, name: str, fairshare_policy: dict[str, Any], tags: dict[str, str]
     ) -> SchedulingPolicy:
-        policy = SchedulingPolicy(
-            self.account_id, self.region_name, name, fairshare_policy, self, tags
-        )
-        self._scheduling_policies[policy.arn] = policy
-        return self._scheduling_policies[policy.arn]
+        pass
 
     def describe_scheduling_policies(self, arns: list[str]) -> list[SchedulingPolicy]:
-        return [pol for arn, pol in self._scheduling_policies.items() if arn in arns]
+        pass
 
     def list_scheduling_policies(self) -> list[str]:
         """
         Pagination is not yet implemented
         """
-        return list(self._scheduling_policies.keys())
+        pass
 
     def delete_scheduling_policy(self, arn: str) -> None:
-        self._scheduling_policies.pop(arn, None)
+        pass
 
     def update_scheduling_policy(
         self, arn: str, fairshare_policy: dict[str, Any]
     ) -> None:
-        self._scheduling_policies[arn].fairshare_policy = fairshare_policy
+        pass
 
 
 batch_backends = BackendDict(BatchBackend, "batch")

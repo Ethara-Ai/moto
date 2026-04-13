@@ -34,13 +34,7 @@ class VPNConnection(TaggedEC2Resource):
 
     @property
     def customer_gateway_configuration(self) -> str:
-        vgw_id = self.vpn_gateway_id if self.vpn_gateway_id is not None else ""
-        return _CUSTOMER_GATEWAY_CONFIGURATION.format(
-            vpn_connection_id=self.id,
-            customer_gateway_id=self.customer_gateway_id,
-            vpn_gateway_id=vgw_id,
-            vpn_connection_type=self.type,
-        )
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -60,36 +54,10 @@ class VPNConnectionBackend:
         transit_gateway_id: Optional[str] = None,
         tags: Optional[dict[str, str]] = None,
     ) -> VPNConnection:
-        if vpn_gateway_id and transit_gateway_id:
-            # From the docs (parentheses mine):
-            # Creates a VPN connection between an existing (virtual private gateway or transit gateway) and a customer gateway
-            raise InvalidParameterValue(
-                "The request must not contain both parameter vpnGatewayId and transitGatewayId"
-            )
-        # Validate Gateways exist
-        self.get_customer_gateway(customer_gateway_id=customer_gateway_id)  # type: ignore[attr-defined]
-        if transit_gateway_id and transit_gateway_id not in self.transit_gateways:  # type: ignore[attr-defined]
-            raise InvalidTransitGatewayID(transit_gateway_id)
-
-        vpn_connection_id = random_vpn_connection_id()
-        vpn_connection = VPNConnection(
-            self,
-            vpn_connection_id=vpn_connection_id,
-            vpn_conn_type=vpn_conn_type,
-            customer_gateway_id=customer_gateway_id,
-            vpn_gateway_id=vpn_gateway_id,
-            transit_gateway_id=transit_gateway_id,
-            tags=tags,
-        )
-        self.vpn_connections[vpn_connection.id] = vpn_connection
-        return vpn_connection
+        pass
 
     def delete_vpn_connection(self, vpn_connection_id: str) -> VPNConnection:
-        if vpn_connection_id in self.vpn_connections:
-            self.vpn_connections[vpn_connection_id].state = "deleted"
-        else:
-            raise InvalidVpnConnectionIdError(vpn_connection_id)
-        return self.vpn_connections[vpn_connection_id]
+        pass
 
     def describe_vpn_connections(
         self, vpn_connection_ids: Optional[list[str]] = None, filters: Any = None

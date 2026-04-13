@@ -26,12 +26,7 @@ class TelemetryRecords(BaseModel):
 
     @classmethod
     def from_json(cls, src: dict[str, Any]) -> "TelemetryRecords":  # type: ignore[misc]
-        instance_id = src.get("EC2InstanceId", None)
-        hostname = src.get("Hostname")
-        resource_arn = src.get("ResourceARN")
-        telemetry_records = src["TelemetryRecords"]
-
-        return cls(instance_id, hostname, resource_arn, telemetry_records)  # type: ignore
+        pass
 
 
 # https://docs.aws.amazon.com/xray/latest/devguide/xray-api-segmentdocuments.html
@@ -86,30 +81,19 @@ class TraceSegment(BaseModel):
 
     @property
     def trace_version(self) -> int:
-        if self._trace_version is None:
-            self._trace_version = int(self.trace_id.split("-", 1)[0])
-        return self._trace_version
+        pass
 
     @property
     def request_start_date(self) -> datetime.datetime:
-        if self._original_request_start_time is None:
-            start_time = int(self.trace_id.split("-")[1], 16)
-            self._original_request_start_time = datetime.datetime.fromtimestamp(
-                start_time
-            )
-        return self._original_request_start_time
+        pass
 
     @property
     def start_date(self) -> datetime.datetime:
-        if self._start_date is None:
-            self._start_date = datetime.datetime.fromtimestamp(self.start_time)
-        return self._start_date
+        pass
 
     @property
     def end_date(self) -> datetime.datetime:
-        if self._end_date is None:
-            self._end_date = datetime.datetime.fromtimestamp(self.end_time)  # type: ignore
-        return self._end_date
+        pass
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], raw: Any) -> "TraceSegment":  # type: ignore[misc]
@@ -145,28 +129,11 @@ class SegmentCollection:
 
     @staticmethod
     def _new_trace_item() -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "start_date": datetime.datetime(1970, 1, 1),
-            "end_date": datetime.datetime(1970, 1, 1),
-            "finished": False,
-            "trace_id": None,
-            "segments": [],
-        }
+        pass
 
     def put_segment(self, segment: Any) -> None:
         # insert into a sorted list
-        bisect.insort_left(self._traces[segment.trace_id]["segments"], segment)
-
-        # Get the last segment (takes into account incorrect ordering)
-        # and if its the last one, mark trace as complete
-        if self._traces[segment.trace_id]["segments"][-1].end_time is not None:
-            self._traces[segment.trace_id]["finished"] = True
-
-            start_time = self._traces[segment.trace_id]["segments"][0].start_date
-            end_time = self._traces[segment.trace_id]["segments"][-1].end_date
-            self._traces[segment.trace_id]["start_date"] = start_time
-            self._traces[segment.trace_id]["end_date"] = end_time
-            self._traces[segment.trace_id]["trace_id"] = segment.trace_id
+        pass
             # Todo consolidate trace segments into a trace.
             # not enough working knowledge of xray to do this
 
@@ -174,72 +141,12 @@ class SegmentCollection:
         self, start_time: str, end_time: str, filter_expression: Any = None
     ) -> dict[str, Any]:
         # This beast https://docs.aws.amazon.com/xray/latest/api/API_GetTraceSummaries.html#API_GetTraceSummaries_ResponseSyntax
-        if filter_expression is not None:
-            raise AWSError(
-                "Not implemented yet - moto",
-                exception_type="InternalFailure",
-                status=500,
-            )
-
-        summaries = []
-
-        for tid, trace in self._traces.items():
-            if (
-                trace["finished"]
-                and start_time < trace["start_date"]
-                and trace["end_date"] < end_time
-            ):
-                duration = int(
-                    (trace["end_date"] - trace["start_date"]).total_seconds()
-                )
-                # this stuff is mostly guesses, refer to TODO above
-                has_error = any("error" in seg.misc for seg in trace["segments"])
-                has_fault = any("fault" in seg.misc for seg in trace["segments"])
-                has_throttle = any("throttle" in seg.misc for seg in trace["segments"])
-
-                # Apparently all of these options are optional
-                summary_part = {
-                    "Annotations": {},  # Not implemented yet
-                    "Duration": duration,
-                    "HasError": has_error,
-                    "HasFault": has_fault,
-                    "HasThrottle": has_throttle,
-                    "Http": {},  # Not implemented yet
-                    "Id": tid,
-                    "IsParital": False,  # needs lots more work to work on partials
-                    "ResponseTime": 1,  # definitely 1ms resposnetime
-                    "ServiceIds": [],  # Not implemented yet
-                    "Users": {},  # Not implemented yet
-                }
-                summaries.append(summary_part)
-
-        result = {
-            "ApproximateTime": int(
-                (
-                    datetime.datetime.now() - datetime.datetime(1970, 1, 1)
-                ).total_seconds()
-            ),
-            "TracesProcessedCount": len(summaries),
-            "TraceSummaries": summaries,
-        }
-
-        return result
+        pass
 
     def get_trace_ids(
         self, trace_ids: list[str]
     ) -> tuple[list[dict[str, Any]], list[str]]:
-        traces = []
-        unprocessed = []
-
-        # Its a default dict
-        existing_trace_ids = list(self._traces.keys())
-        for trace_id in trace_ids:
-            if trace_id in existing_trace_ids:
-                traces.append(self._traces[trace_id])
-            else:
-                unprocessed.append(trace_id)
-
-        return traces, unprocessed
+        pass
 
 
 class XRayBackend(BaseBackend):
@@ -249,54 +156,18 @@ class XRayBackend(BaseBackend):
         self._segment_collection = SegmentCollection()
 
     def add_telemetry_records(self, src: Any) -> None:
-        self._telemetry_records.append(TelemetryRecords.from_json(src))
+        pass
 
     def process_segment(self, doc: Any) -> None:
-        try:
-            data = json.loads(doc)
-        except ValueError:
-            raise BadSegmentException(code="JSONFormatError", message="Bad JSON data")
-
-        try:
-            # Get Segment Object
-            segment = TraceSegment.from_dict(data, raw=doc)
-        except ValueError:
-            raise BadSegmentException(code="JSONFormatError", message="Bad JSON data")
-
-        try:
-            # Store Segment Object
-            self._segment_collection.put_segment(segment)
-        except Exception as err:
-            raise BadSegmentException(
-                seg_id=segment.id, code="InternalFailure", message=str(err)
-            )
+        pass
 
     def get_trace_summary(
         self, start_time: str, end_time: str, filter_expression: Any
     ) -> dict[str, Any]:
-        return self._segment_collection.summary(start_time, end_time, filter_expression)
+        pass
 
     def get_trace_ids(self, trace_ids: list[str]) -> dict[str, Any]:
-        traces, unprocessed_ids = self._segment_collection.get_trace_ids(trace_ids)
-
-        result: dict[str, Any] = {"Traces": [], "UnprocessedTraceIds": unprocessed_ids}
-
-        for trace in traces:
-            segments = []
-            for segment in trace["segments"]:
-                segments.append({"Id": segment.id, "Document": segment.raw})
-
-            result["Traces"].append(
-                {
-                    "Duration": int(
-                        (trace["end_date"] - trace["start_date"]).total_seconds()
-                    ),
-                    "Id": trace["trace_id"],
-                    "Segments": segments,
-                }
-            )
-
-        return result
+        pass
 
 
 xray_backends = BackendDict(XRayBackend, "xray")

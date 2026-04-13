@@ -39,10 +39,7 @@ MAX_RESULTS_DEFAULT = 100
 def filter_primary_region(
     secret: Union["FakeSecret", "ReplicaSecret"], values: list[str]
 ) -> bool:
-    if isinstance(secret, FakeSecret):
-        return len(secret.replicas) > 0 and secret.region in values
-    elif isinstance(secret, ReplicaSecret):
-        return secret.source.region in values
+    pass
 
 
 _filter_functions = {
@@ -57,7 +54,7 @@ _filter_functions = {
 
 
 def filter_keys() -> list[str]:
-    return list(_filter_functions.keys())
+    pass
 
 
 def _matches(
@@ -130,10 +127,7 @@ class FakeSecret(BaseModel):
 
     @property
     def owning_service(self) -> Optional[str]:
-        for tag in self.tags or []:
-            if tag["Key"] == "aws:secretsmanager:owningService":
-                return tag["Value"]
-        return None
+        pass
 
     def create_replicas(
         self, replica_regions: list[dict[str, str]], force_overwrite: bool
@@ -209,7 +203,7 @@ class FakeSecret(BaseModel):
         self.deleted_date = deleted_date
 
     def restore(self) -> None:
-        self.deleted_date = None
+        pass
 
     def is_deleted(self) -> bool:
         return self.deleted_date is not None
@@ -318,11 +312,11 @@ class ReplicaSecret:
 
     @property
     def default_version_id(self) -> Optional[str]:
-        return self.source.default_version_id
+        pass
 
     @property
     def versions(self) -> dict[str, dict[str, Any]]:  # type: ignore[misc]
-        return self.source.versions
+        pass
 
     @property
     def name(self) -> str:
@@ -330,7 +324,7 @@ class ReplicaSecret:
 
     @property
     def secret_id(self) -> str:
-        return self.source.secret_id
+        pass
 
     @property
     def description(self) -> Optional[str]:
@@ -338,11 +332,11 @@ class ReplicaSecret:
 
     @property
     def tags(self) -> Optional[list[dict[str, str]]]:
-        return self.source.tags
+        pass
 
     @property
     def owning_service(self) -> Optional[str]:
-        return self.source.owning_service
+        pass
 
 
 class SecretsStore(dict[str, Union[FakeSecret, ReplicaSecret]]):
@@ -410,27 +404,7 @@ class SecretsManagerBackend(BaseBackend):
             return str(mock_random.uuid4())
 
     def cancel_rotate_secret(self, secret_id: str) -> str:
-        if not self._is_valid_identifier(secret_id):
-            raise SecretNotFoundException()
-
-        secret = self.secrets[secret_id]
-        if isinstance(secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-        if secret.is_deleted():
-            raise InvalidRequestException(
-                "You tried to perform the operation on a secret that's currently marked deleted."
-            )
-
-        if not secret.rotation_lambda_arn:
-            # This response doesn't make much sense for  `CancelRotateSecret`, but this is what AWS has documented ...
-            # https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_CancelRotateSecret.html
-            raise InvalidRequestException(
-                "You tried to enable rotation on a secret that doesn't already have a Lambda function ARN configured"
-                "and you didn't include such an ARN as a parameter in this call."
-            )
-
-        secret.rotation_enabled = False
-        return secret.to_short_dict()
+        pass
 
     def get_secret_value(
         self, secret_id: str, version_id: str, version_stage: str
@@ -503,49 +477,7 @@ class SecretsManagerBackend(BaseBackend):
         max_results: Optional[int] = None,
         next_token: Optional[str] = None,
     ) -> tuple[list[dict[str, Any]], list[Any], Optional[str]]:
-        secret_list = []
-        errors: list[Any] = []
-        if secret_id_list and filters:
-            raise InvalidParameterException(
-                "Either 'SecretIdList' or 'Filters' must be provided, but not both."
-            )
-
-        if max_results and not filters:
-            raise InvalidParameterException(
-                "'Filters' not specified. 'Filters' must also be specified when 'MaxResults' is provided."
-            )
-
-        if secret_id_list:
-            for secret_id in secret_id_list:
-                # TODO perhaps there should be a check if the secret id is valid identifier
-                # and add an error to the list if not
-                try:
-                    secret_list.append(self.get_secret_value(secret_id, "", ""))
-                except (SecretNotFoundException, InvalidRequestException) as e:
-                    errors.append(
-                        {
-                            "SecretId": secret_id,
-                            "ErrorCode": e.error_type,
-                            "Message": e.message,
-                        }
-                    )
-
-        if filters:
-            for secret in self.secrets.values():
-                if _matches(secret, filters):
-                    if isinstance(secret, FakeSecret):
-                        secret_list.append(
-                            self.get_secret_value(secret.secret_id, "", "")
-                        )
-                    elif isinstance(secret, ReplicaSecret):
-                        secret_list.append(
-                            self.get_secret_value(secret.source.secret_id, "", "")
-                        )
-
-        secret_page, new_next_token = self._get_secret_values_page_and_next_token(
-            secret_list, max_results, next_token
-        )
-        return secret_page, errors, new_next_token
+        pass
 
     def update_secret(
         self,
@@ -557,36 +489,7 @@ class SecretsManagerBackend(BaseBackend):
         description: Optional[str] = None,
     ) -> str:
         # error if secret does not exist
-        if secret_id not in self.secrets:
-            raise SecretNotFoundException()
-        secret = self.secrets[secret_id]
-
-        existing_secret_info = self._check_with_existing_secrets_and_versions(
-            secret.name, client_request_token, secret_string, secret_binary
-        )
-        if existing_secret_info:
-            return existing_secret_info.to_short_dict()
-
-        if secret.is_deleted():
-            raise InvalidRequestException(
-                "An error occurred (InvalidRequestException) when calling the UpdateSecret operation: "
-                "You can't perform this operation on the secret because it was marked for deletion."
-            )
-
-        tags = secret.tags
-        description = description or secret.description
-
-        secret, new_version = self._add_secret(
-            secret_id,
-            secret_string=secret_string,
-            secret_binary=secret_binary,
-            description=description,
-            version_id=client_request_token,
-            tags=tags,
-            kms_key_id=kms_key_id,
-        )
-
-        return secret.to_short_dict(include_version_id=new_version)
+        pass
 
     def create_secret(
         self,
@@ -600,25 +503,7 @@ class SecretsManagerBackend(BaseBackend):
         replica_regions: list[dict[str, str]],
         force_overwrite: bool,
     ) -> str:
-        existing_secret = self._check_with_existing_secrets_and_versions(
-            name, client_request_token, secret_string, secret_binary, on_create=True
-        )
-        if existing_secret:
-            return existing_secret.to_short_dict()
-
-        secret, new_version = self._add_secret(
-            name,
-            secret_string=secret_string,
-            secret_binary=secret_binary,
-            description=description,
-            tags=tags,
-            kms_key_id=kms_key_id,
-            version_id=client_request_token,
-            replica_regions=replica_regions,
-            force_overwrite=force_overwrite,
-        )
-
-        return secret.to_short_dict(include_version_id=new_version)
+        pass
 
     def _check_with_existing_secrets_and_versions(
         self,
@@ -633,48 +518,7 @@ class SecretsManagerBackend(BaseBackend):
         If they do and the original operation is intending to modify it, that will be flagged.
         Since we can only add new versions of secrets, not modify existing ones
         """
-        if secret_name not in self.secrets.keys():
-            # Nothing to validate here
-            return None
-        existing_secret = self.secrets[secret_name]
-        if isinstance(existing_secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-        if not client_request_token:
-            # No version identifier was provided to compare with
-            raise ResourceExistsException(
-                "A resource with the ID you requested already exists."
-            )
-        # If the secret already exists, and a client request token is provided,
-        # we need to check if it matches the existing secret's version ID.
-        matching_secret_version = existing_secret.versions.get(client_request_token)
-        # If this version stage label is AWSPENDING, it means this version was created as part of rotation
-        if matching_secret_version and "AWSPENDING" in matching_secret_version.get(
-            "version_stages", []
-        ):
-            return None
-        # Check if the secret_string/secret_binary values corresponding to this version matches that of the current request
-        if matching_secret_version:
-            if (
-                matching_secret_version.get("secret_string") == secret_string
-                and matching_secret_version.get("secret_binary") == secret_binary
-            ):
-                # If they match, we can return the existing secret without error
-                return existing_secret
-            else:
-                # If they do not match, though, then the request fails since we cannot modify an existing version
-                error_msg = f"You can't use ClientRequestToken {client_request_token} because that value is already in use for a version of secret {existing_secret.arn}."
-                raise ResourceExistsException(error_msg)
-
-        elif on_create:
-            # Fail if:
-            # - we try to create a resource, and
-            # - the resource already exists, and
-            # - the token does not match
-            raise ResourceExistsException(
-                f"The operation failed because the secret {secret_name} already exists."
-            )
-
-        return None
+        pass
 
     def _add_secret(
         self,
@@ -787,40 +631,7 @@ class SecretsManagerBackend(BaseBackend):
         client_request_token: str,
         version_stages: list[str],
     ) -> str:
-        if not self._is_valid_identifier(secret_id):
-            raise SecretNotFoundException()
-        else:
-            secret = self.secrets[secret_id]
-            if isinstance(secret, ReplicaSecret):
-                raise OperationNotPermittedOnReplica
-            tags = secret.tags
-            description = secret.description
-
-        version_id = self._from_client_request_token(client_request_token)
-        existing_secret = self._check_with_existing_secrets_and_versions(
-            secret.name, version_id, secret_string, secret_binary
-        )
-        # If it exists, then return the existing secret
-        if existing_secret:
-            return existing_secret.to_short_dict(
-                include_version_stages=True, version_id=version_id
-            )
-
-        # If it is the first version add AWSCURRENT to the versions
-        if not secret.versions and "AWSCURRENT" not in version_stages:
-            version_stages.append("AWSCURRENT")
-
-        secret, _ = self._add_secret(
-            secret_id,
-            secret_string,
-            secret_binary,
-            version_id=version_id,
-            description=description,
-            tags=tags,
-            version_stages=version_stages,
-        )
-
-        return secret.to_short_dict(include_version_stages=True, version_id=version_id)
+        pass
 
     def describe_secret(self, secret_id: str) -> Union[FakeSecret, ReplicaSecret]:
         if not self._is_valid_identifier(secret_id):
@@ -983,55 +794,10 @@ class SecretsManagerBackend(BaseBackend):
         require_each_included_type: bool,
     ) -> str:
         # password size must have value less than or equal to 4096
-        if password_length > 4096:
-            raise ClientError(
-                f"ClientError: An error occurred (ValidationException) \
-                when calling the GetRandomPassword operation: 1 validation error detected: Value '{password_length}' at 'passwordLength' \
-                failed to satisfy constraint: Member must have value less than or equal to 4096"
-            )
-        if password_length < 4:
-            raise InvalidParameterException(
-                "InvalidParameterException: An error occurred (InvalidParameterException) \
-                when calling the GetRandomPassword operation: Password length is too short based on the required types."
-            )
-
-        return json.dumps(
-            {
-                "RandomPassword": random_password(
-                    password_length,
-                    exclude_characters,
-                    exclude_numbers,
-                    exclude_punctuation,
-                    exclude_uppercase,
-                    exclude_lowercase,
-                    include_space,
-                    require_each_included_type,
-                )
-            }
-        )
+        pass
 
     def list_secret_version_ids(self, secret_id: str) -> str:
-        secret = self.secrets[secret_id]
-
-        version_list = []
-        for version_id, version in secret.versions.items():
-            version_list.append(
-                {
-                    "CreatedDate": int(time.time()),
-                    "LastAccessedDate": int(time.time()),
-                    "VersionId": version_id,
-                    "VersionStages": version["version_stages"],
-                }
-            )
-
-        return json.dumps(
-            {
-                "ARN": secret.secret_id,
-                "Name": secret.name,
-                "NextToken": "",
-                "Versions": version_list,
-            }
-        )
+        pass
 
     def list_secrets(
         self,
@@ -1040,17 +806,7 @@ class SecretsManagerBackend(BaseBackend):
         next_token: Optional[str] = None,
         include_planned_deletion: bool = False,
     ) -> tuple[list[dict[str, Any]], Optional[str]]:
-        secret_list: list[dict[str, Any]] = []
-        for secret in self.secrets.values():
-            if hasattr(secret, "deleted_date"):
-                if secret.deleted_date and not include_planned_deletion:
-                    continue
-            if _matches(secret, filters):
-                secret_list.append(secret.to_dict())
-
-        return self._get_secret_values_page_and_next_token(
-            secret_list, max_results, next_token
-        )
+        pass
 
     def delete_secret(
         self,
@@ -1114,15 +870,7 @@ class SecretsManagerBackend(BaseBackend):
             return arn, name, self._unix_time_secs(deletion_date)
 
     def restore_secret(self, secret_id: str) -> tuple[str, str]:
-        if not self._is_valid_identifier(secret_id):
-            raise SecretNotFoundException()
-
-        secret = self.secrets[secret_id]
-        if isinstance(secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-        secret.restore()
-
-        return secret.arn, secret.name
+        pass
 
     def tag_resource(self, secret_id: str, tags: list[dict[str, str]]) -> None:
         if secret_id not in self.secrets:
@@ -1140,17 +888,7 @@ class SecretsManagerBackend(BaseBackend):
         secret.tags = list(old_tags.values())
 
     def untag_resource(self, secret_id: str, tag_keys: list[str]) -> None:
-        if secret_id not in self.secrets:
-            raise SecretNotFoundException()
-
-        secret = self.secrets[secret_id]
-        if isinstance(secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-
-        if secret.tags is None:
-            return
-
-        secret.tags = [tag for tag in secret.tags if tag["Key"] not in tag_keys]
+        pass
 
     def update_secret_version_stage(
         self,
@@ -1159,60 +897,7 @@ class SecretsManagerBackend(BaseBackend):
         remove_from_version_id: str,
         move_to_version_id: str,
     ) -> tuple[str, str]:
-        if secret_id not in self.secrets:
-            raise SecretNotFoundException()
-
-        secret = self.secrets[secret_id]
-
-        if remove_from_version_id:
-            if remove_from_version_id not in secret.versions:
-                raise InvalidParameterException(
-                    f"Not a valid version: {remove_from_version_id}"
-                )
-
-            stages = secret.versions[remove_from_version_id]["version_stages"]
-            if version_stage not in stages:
-                raise InvalidParameterException(
-                    f"Version stage {version_stage} not found in version {remove_from_version_id}"
-                )
-
-            stages.remove(version_stage)
-        elif version_stage == "AWSCURRENT":
-            current_version = [
-                v
-                for v in secret.versions
-                if "AWSCURRENT" in secret.versions[v]["version_stages"]
-            ][0]
-            err = f"The parameter RemoveFromVersionId can't be empty. Staging label AWSCURRENT is currently attached to version {current_version}, so you must explicitly reference that version in RemoveFromVersionId."
-            raise InvalidParameterException(err)
-
-        if move_to_version_id:
-            if move_to_version_id not in secret.versions:
-                raise InvalidParameterException(
-                    f"Not a valid version: {move_to_version_id}"
-                )
-
-            stages = secret.versions[move_to_version_id]["version_stages"]
-            stages.append(version_stage)
-
-        if version_stage == "AWSCURRENT":
-            if remove_from_version_id:
-                # Whenever you move AWSCURRENT, Secrets Manager automatically
-                # moves the label AWSPREVIOUS to the version that AWSCURRENT
-                # was removed from.
-                for version in secret.versions:
-                    if "AWSPREVIOUS" in secret.versions[version]["version_stages"]:
-                        secret.versions[version]["version_stages"].remove("AWSPREVIOUS")
-                secret.versions[remove_from_version_id]["version_stages"].append(
-                    "AWSPREVIOUS"
-                )
-
-            if move_to_version_id:
-                stages = secret.versions[move_to_version_id]["version_stages"]
-                if "AWSPREVIOUS" in stages:
-                    stages.remove("AWSPREVIOUS")
-
-        return secret.arn, secret.name
+        pass
 
     def put_resource_policy(self, secret_id: str, policy: str) -> tuple[str, str]:
         """
@@ -1258,30 +943,12 @@ class SecretsManagerBackend(BaseBackend):
         replica_regions: list[dict[str, str]],
         force_overwrite: bool,
     ) -> tuple[str, list[dict[str, Any]]]:
-        secret = self.describe_secret(secret_id)
-        if isinstance(secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-        secret.replicas.extend(
-            secret.create_replicas(replica_regions, force_overwrite=force_overwrite)
-        )
-        statuses = [replica.config for replica in secret.replicas]
-        return secret_id, statuses
+        pass
 
     def remove_regions_from_replication(
         self, secret_id: str, replica_regions: list[str]
     ) -> tuple[str, list[dict[str, str]]]:
-        secret = self.describe_secret(secret_id)
-        if isinstance(secret, ReplicaSecret):
-            raise OperationNotPermittedOnReplica
-        for replica in secret.replicas.copy():
-            if replica.region in replica_regions:
-                backend = secretsmanager_backends[self.account_id][replica.region]
-                if replica.has_replica:
-                    dict.pop(backend.secrets, replica.arn)
-                secret.replicas.remove(replica)
-
-        statuses = [replica.config for replica in secret.replicas]
-        return secret_id, statuses
+        pass
 
     def _get_secret_values_page_and_next_token(
         self,
@@ -1289,12 +956,7 @@ class SecretsManagerBackend(BaseBackend):
         max_results: Optional[int],
         next_token: Optional[str],
     ) -> tuple[list[dict[str, Any]], Optional[str]]:
-        starting_point = int(next_token or 0)
-        ending_point = starting_point + int(max_results or MAX_RESULTS_DEFAULT)
-        secret_page = secret_list[starting_point:ending_point]
-        new_next_token = str(ending_point) if ending_point < len(secret_list) else None
-
-        return secret_page, new_next_token
+        pass
 
 
 secretsmanager_backends = BackendDict(SecretsManagerBackend, "secretsmanager")

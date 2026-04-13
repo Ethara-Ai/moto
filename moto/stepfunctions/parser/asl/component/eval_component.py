@@ -18,9 +18,7 @@ class EvalComponent(Component, abc.ABC):
 
     @property
     def heap_key(self) -> str:
-        if self.__heap_key is None:
-            self.__heap_key = long_uid()
-        return self.__heap_key
+        pass
 
     def _log_evaluation_step(self, subject: str = "Generic") -> None:
         if LOG.isEnabledFor(logging.DEBUG):

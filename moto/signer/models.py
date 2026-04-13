@@ -31,7 +31,7 @@ class SigningProfile(BaseModel):
         self.signing_material = signing_material
 
     def cancel(self) -> None:
-        self.status = "Canceled"
+        pass
 
     def to_dict(self, full: bool = True) -> dict[str, Any]:
         small: dict[str, Any] = {
@@ -167,10 +167,10 @@ class SignerBackend(BaseBackend):
         self.tagger = TaggingService()
 
     def cancel_signing_profile(self, profile_name: str) -> None:
-        self.signing_profiles[profile_name].cancel()
+        pass
 
     def get_signing_profile(self, profile_name: str) -> SigningProfile:
-        return self.signing_profiles[profile_name]
+        pass
 
     def put_signing_profile(
         self,
@@ -183,22 +183,13 @@ class SignerBackend(BaseBackend):
         """
         The following parameters are not yet implemented: Overrides, SigningParameters
         """
-        profile = SigningProfile(
-            backend=self,
-            name=profile_name,
-            platform_id=platform_id,
-            signing_material=signing_material,
-            signature_validity_period=signature_validity_period,
-        )
-        self.signing_profiles[profile_name] = profile
-        self.tag_resource(profile.arn, tags)
-        return profile
+        pass
 
     def list_signing_platforms(self) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented. The parameters category, partner, target are not yet implemented
         """
-        return SignerBackend.platforms
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -209,7 +200,7 @@ class SignerBackend(BaseBackend):
         )
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
 
 signer_backends = BackendDict(SignerBackend, "signer")

@@ -33,21 +33,13 @@ class AccountBackend(BaseBackend):
         phone_number: str,
         title: str,
     ) -> None:
-        self._alternate_contacts[alternate_contact_type] = AlternateContact(
-            alternate_contact_type=alternate_contact_type,
-            name=name,
-            title=title,
-            email_address=email_address,
-            phone_number=phone_number,
-        )
+        pass
 
     def get_alternate_contact(self, alternate_contact_type: str) -> AlternateContact:
-        if alternate_contact_type not in self._alternate_contacts:
-            raise UnspecifiedContactType
-        return self._alternate_contacts[alternate_contact_type]
+        pass
 
     def delete_alternate_contact(self, alternate_contact_type: str) -> None:
-        self._alternate_contacts.pop(alternate_contact_type, None)
+        pass
 
 
 account_backends = BackendDict(

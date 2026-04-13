@@ -19,13 +19,11 @@ def generate_stack_id(stack_name: str, region: str, account: str) -> str:
 def generate_changeset_id(
     changeset_name: str, region_name: str, account_id: str
 ) -> str:
-    random_id = random.uuid4()
-    return f"arn:{get_partition(region_name)}:cloudformation:{region_name}:{account_id}:changeSet/{changeset_name}/{random_id}"
+    pass
 
 
 def generate_stackset_id(stackset_name: str) -> str:
-    random_id = random.uuid4()
-    return f"{stackset_name}:{random_id}"
+    pass
 
 
 def generate_stackset_arn(stackset_id: str, region_name: str, account_id: str) -> str:
@@ -40,79 +38,13 @@ def random_suffix() -> str:
 
 def yaml_tag_constructor(loader: Any, tag: Any, node: Any) -> Any:
     """convert shorthand intrinsic function to full name"""
-
-    def _f(loader: Any, tag: Any, node: Any) -> Any:
-        if tag == "!GetAtt":
-            if isinstance(node.value, list):
-                return node.value
-            return node.value.split(".")
-        elif type(node) is yaml.SequenceNode:
-            return loader.construct_sequence(node)
-        else:
-            return node.value
-
-    if tag == "!Ref":
-        key = "Ref"
-    else:
-        key = f"Fn::{tag[1:]}"
-
-    return {key: _f(loader, tag, node)}
+    pass
 
 
 def validate_template_cfn_lint(template: str) -> list[Any]:
     # Importing cfnlint adds a significant overhead, so we keep it local
 
-    try:
-        # Compatibility for cfn-lint 0.x
-        # Fail fast with `cfnlint.core.configure_logging` which is removed in cfn-lint 1.x
-
-        from cfnlint.core import configure_logging, get_rules, run_checks
-        from cfnlint.decode import decode
-
-        # Save the template to a temporary file -- cfn-lint requires a file
-        filename = "file.tmp"
-        with open(filename, "w") as file:
-            file.write(template)
-        abs_filename = os.path.abspath(filename)
-
-        # decode handles both yaml and json
-        try:
-            template, matches = decode(abs_filename, False)
-        except TypeError:
-            # As of cfn-lint 0.39.0, the second argument (ignore_bad_template) was dropped
-            # https://github.com/aws-cloudformation/cfn-python-lint/pull/1580
-            template, matches = decode(abs_filename)
-
-        # Set cfn-lint to info
-        configure_logging(None)
-
-        # Initialize the ruleset to be applied (no overrules, no excludes)
-        rules = get_rules([], [], [])
-
-        # Use us-east-1 region (spec file) for validation
-        regions = ["us-east-1"]
-
-        # Process all the rules and gather the errors
-        return run_checks(abs_filename, template, rules, regions)
-
-    except ImportError:
-        # Compatibility for cfn-lint 1.x
-
-        from cfnlint.api import lint
-        from cfnlint.config import configure_logging
-        from cfnlint.core import get_rules
-
-        # Set cfn-lint to info
-        configure_logging(None, False)
-
-        # Initialize the ruleset to be applied (no overrules, no excludes)
-        rules = get_rules([], [], [])
-
-        # Use us-east-1 region (spec file) for validation
-        regions = ["us-east-1"]
-
-        # Process all the rules and gather the errors
-        return lint(template, rules, regions)
+    pass
 
 
 def get_stack_from_s3_url(template_url: str, account_id: str, partition: str) -> str:
@@ -139,16 +71,4 @@ def get_stack_from_s3_url(template_url: str, account_id: str, partition: str) ->
 
 
 def validate_create_change_set(change_set_name: str) -> None:
-    if not (change_set_name and change_set_name[0].isalpha()):
-        raise ValidationError(f"Invalid change set name: {change_set_name}")
-
-    if not all(c.isalnum() or c == "-" for c in change_set_name):
-        raise ValidationError(f"Invalid change set name: {change_set_name}")
-
-    if len(change_set_name) > 128:
-        raise ValidationError(
-            f"Change set name exceeds 128 characters: {change_set_name}"
-        )
-
-    # Additional validations can be added here later
-    return
+    pass

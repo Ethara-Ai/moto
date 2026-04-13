@@ -29,14 +29,10 @@ class SQSResponse(BaseResponse):
 
     @property
     def sqs_backend(self) -> SQSBackend:
-        return sqs_backends[self.current_account][self.region]
+        pass
 
     def _determine_resource(self) -> str:
-        queue_name = self._get_queue_name()
-        try:
-            return self.sqs_backend.get_queue(queue_name).queue_arn
-        except QueueDoesNotExist:
-            return "*"
+        pass
 
     def _get_queue_name(self) -> str:
         try:
@@ -74,20 +70,10 @@ class SQSResponse(BaseResponse):
         return ActionResult(result)
 
     def get_queue_url(self) -> ActionResult:
-        request_url = urlparse(self.uri)
-        queue_name = self._get_param("QueueName")
-        queue = self.sqs_backend.get_queue_url(queue_name)
-        result = {"QueueUrl": queue.url(request_url)}
-        return ActionResult(result)
+        pass
 
     def list_queues(self) -> ActionResult:
-        request_url = urlparse(self.uri)
-        queue_name_prefix = self._get_param("QueueNamePrefix")
-        queues = self.sqs_backend.list_queues(queue_name_prefix)
-        result = {}
-        if queues:
-            result["QueueUrls"] = [queue.url(request_url) for queue in queues]
-        return ActionResult(result)
+        pass
 
     def change_message_visibility(self) -> ActionResult:
         queue_name = self._get_queue_name()
@@ -104,13 +90,7 @@ class SQSResponse(BaseResponse):
         return EmptyResult()
 
     def change_message_visibility_batch(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        entries = self._get_param("Entries", [])
-        success, failed = self.sqs_backend.change_message_visibility_batch(
-            queue_name, entries
-        )
-        result = {"Successful": [{"Id": _id} for _id in success], "Failed": failed}
-        return ActionResult(result)
+        pass
 
     def get_queue_attributes(self) -> ActionResult:
         queue_name = self._get_queue_name()
@@ -131,10 +111,7 @@ class SQSResponse(BaseResponse):
 
     def set_queue_attributes(self) -> ActionResult:
         # TODO validate self.get_param('QueueUrl')
-        attributes = self._get_param("Attributes", {})
-        queue_name = self._get_queue_name()
-        self.sqs_backend.set_queue_attributes(queue_name, attributes)
-        return EmptyResult()
+        pass
 
     def delete_queue(self) -> ActionResult:
         # TODO validate self.get_param('QueueUrl')
@@ -173,49 +150,7 @@ class SQSResponse(BaseResponse):
         return ActionResult(resp)
 
     def send_message_batch(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        queue = self.sqs_backend.get_queue(queue_name)
-        entries = self._get_param("Entries", [])
-        entries = {str(idx): entry for idx, entry in enumerate(entries)}
-        for entry in entries.values():
-            if "MessageAttributes" in entry:
-                validate_message_attributes(entry["MessageAttributes"])
-            else:
-                entry["MessageAttributes"] = {}
-            if "DelaySeconds" not in entry:
-                entry["DelaySeconds"] = None
-
-        if entries == {}:
-            raise EmptyBatchRequest()
-
-        messages, failed_invalid_delay = self.sqs_backend.send_message_batch(
-            queue_name, entries
-        )
-
-        errors = []
-        for entry in failed_invalid_delay:
-            errors.append(
-                {
-                    "Id": entry["Id"],
-                    "SenderFault": "true",
-                    "Code": "InvalidParameterValue",
-                    "Message": "Value 1800 for parameter DelaySeconds is invalid. Reason: DelaySeconds must be &gt;= 0 and &lt;= 900.",
-                }
-            )
-
-        resp: dict[str, Any] = {"Successful": [], "Failed": errors}
-        for msg in messages:
-            msg_dict = {
-                "Id": msg.user_id,  # type: ignore
-                "MessageId": msg.id,
-                "MD5OfMessageBody": msg.body_md5,
-            }
-            if len(msg.message_attributes) > 0:
-                msg_dict["MD5OfMessageAttributes"] = msg.attribute_md5
-            if queue.fifo_queue:
-                msg_dict["SequenceNumber"] = msg.sequence_number
-            resp["Successful"].append(msg_dict)
-        return ActionResult(resp)
+        pass
 
     def delete_message(self) -> ActionResult:
         queue_name = self._get_queue_name()
@@ -224,24 +159,10 @@ class SQSResponse(BaseResponse):
         return EmptyResult()
 
     def delete_message_batch(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        receipts = self._get_param("Entries", [])
-        if not receipts:
-            raise EmptyBatchRequest(action="Delete")
-        receipt_seen = set()
-        for receipt_and_id in receipts:
-            receipt = receipt_and_id["ReceiptHandle"]
-            if receipt in receipt_seen:
-                raise BatchEntryIdsNotDistinct(receipt_and_id["Id"])
-            receipt_seen.add(receipt)
-        success, failed = self.sqs_backend.delete_message_batch(queue_name, receipts)
-        result = {"Successful": [{"Id": _id} for _id in success], "Failed": failed}
-        return ActionResult(result)
+        pass
 
     def purge_queue(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        self.sqs_backend.purge_queue(queue_name)
-        return EmptyResult()
+        pass
 
     def receive_message(self) -> ActionResult:
         queue_name = self._get_queue_name()
@@ -357,46 +278,19 @@ class SQSResponse(BaseResponse):
         return ActionResult(result)
 
     def list_dead_letter_source_queues(self) -> ActionResult:
-        request_url = urlparse(self.uri)
-        queue_name = self._get_queue_name()
-        queues = self.sqs_backend.list_dead_letter_source_queues(queue_name)
-        result = {"queueUrls": [queue.url(request_url) for queue in queues]}
-        return ActionResult(result)
+        pass
 
     def add_permission(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        actions = self._get_param("Actions", [])
-        account_ids = self._get_param("AWSAccountIds", [])
-        label = self._get_param("Label")
-        self.sqs_backend.add_permission(
-            region_name=self.region,
-            queue_name=queue_name,
-            actions=actions,
-            account_ids=account_ids,
-            label=label,
-        )
-        return EmptyResult()
+        pass
 
     def remove_permission(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        label = self._get_param("Label")
-        self.sqs_backend.remove_permission(queue_name, label)
-        return EmptyResult()
+        pass
 
     def tag_queue(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        tags = self._get_param("Tags", [])
-        self.sqs_backend.tag_queue(queue_name, tags)
-        return EmptyResult()
+        pass
 
     def untag_queue(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        tag_keys = self._get_param("TagKeys", [])
-        self.sqs_backend.untag_queue(queue_name, tag_keys)
-        return EmptyResult()
+        pass
 
     def list_queue_tags(self) -> ActionResult:
-        queue_name = self._get_queue_name()
-        queue = self.sqs_backend.list_queue_tags(queue_name)
-        result = {"Tags": queue.tags}
-        return ActionResult(result)
+        pass

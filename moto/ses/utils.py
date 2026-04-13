@@ -11,19 +11,15 @@ if TYPE_CHECKING:
 
 
 def random_hex(length: int) -> str:
-    return "".join(random.choice(string.ascii_lowercase) for x in range(length))
+    pass
 
 
 def get_random_message_id() -> str:
-    return f"{random_hex(16)}-{random_hex(8)}-{random_hex(4)}-{random_hex(4)}-{random_hex(4)}-{random_hex(12)}-{random_hex(6)}"
+    pass
 
 
 def is_valid_address(addr: str) -> Optional[str]:
-    _, address = parseaddr(addr)
-    address_parts = address.split("@")
-    if len(address_parts) != 2 or not address_parts[1]:
-        return "Missing domain"
-    return None
+    pass
 
 
 def get_arn(

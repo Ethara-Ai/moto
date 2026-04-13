@@ -143,10 +143,7 @@ class CallbackEndpoint:
             self._heartbeat_endpoint.notify()
 
     def notify_heartbeat(self) -> bool:
-        if not self._heartbeat_endpoint:
-            return False
-        self._heartbeat_endpoint.notify()
-        return True
+        pass
 
     def wait(self, timeout: Optional[float] = None) -> Optional[CallbackOutcome]:
         self._notify_event.wait(timeout=timeout)
@@ -156,7 +153,7 @@ class CallbackEndpoint:
         return self._outcome
 
     def report(self, consumer_error: CallbackConsumerError) -> None:
-        self.consumer_error = consumer_error
+        pass
 
 
 class ActivityCallbackEndpoint(CallbackEndpoint):
@@ -169,15 +166,13 @@ class ActivityCallbackEndpoint(CallbackEndpoint):
         self._activity_task_start_endpoint = ActivityTaskStartEndpoint()
 
     def get_activity_input(self) -> str:
-        return self._activity_input
+        pass
 
     def get_activity_task_start_endpoint(self) -> ActivityTaskStartEndpoint:
         return self._activity_task_start_endpoint
 
     def notify_activity_task_start(self, worker_name: Optional[str]) -> None:
-        self._activity_task_start_endpoint.notify(
-            ActivityTaskStartOutcome(worker_name=worker_name)
-        )
+        pass
 
 
 class CallbackNotifyConsumerError(RuntimeError):
@@ -250,14 +245,4 @@ class CallbackPoolManager:
         return True
 
     def heartbeat(self, callback_id: CallbackId) -> bool:
-        callback_endpoint = self._pool.get(callback_id, None)
-        if callback_endpoint is None:
-            return False
-
-        consumer_error: Optional[CallbackConsumerError] = (
-            callback_endpoint.consumer_error
-        )
-        if consumer_error is not None:
-            raise CallbackNotifyConsumerError(callback_consumer_error=consumer_error)
-
-        return callback_endpoint.notify_heartbeat()
+        pass

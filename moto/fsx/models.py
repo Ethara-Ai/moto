@@ -233,34 +233,12 @@ class FSxBackend(BaseBackend):
         volume_id: Optional[str],
         tags: Optional[list[dict[str, str]]],
     ) -> Backup:
-        backup = Backup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            file_system_id=file_system_id,
-            client_request_token=client_request_token,
-            volume_id=volume_id,
-            tags=tags,
-            backend=self,
-        )
-        if file_system_id not in self.file_systems:
-            raise ResourceNotFoundException(
-                msg=f"FSx resource, {file_system_id} does not exist"
-            )
-        self.backups[backup.backup_id] = backup
-        if tags:
-            self.tag_resource(resource_arn=backup.resource_arn, tags=tags)
-        return backup
+        pass
 
     def delete_backup(
         self, backup_id: str, client_request_token: Optional[str]
     ) -> dict[str, Any]:
-        if backup_id not in self.backups:
-            raise ResourceNotFoundException(
-                msg=f"FSx resource, {backup_id} does not exist"
-            )
-        self.backups.pop(backup_id)
-
-        return {"BackupId": backup_id, "Lifecycle": "DELETED"}
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_backups(
@@ -268,34 +246,13 @@ class FSxBackend(BaseBackend):
         backup_ids: list[str],
         filters: Optional[list[dict[str, Any]]] = None,
     ) -> list[Backup]:
-        backups = []
-        if not backup_ids:
-            backups = list(self.backups.values())
-        else:
-            for id in backup_ids:
-                if id in self.backups:
-                    backups.append(self.backups[id])
-
-        attr_pairs = (
-            ("file-system-id", "file_system_id"),
-            ("backup-type", "backup_type"),
-            ("file-system-type", "file_system_type"),
-            ("volume-id", "volume_id"),
-            ("data-repository-type", "data_repository_type"),
-            ("file-cache-id", "file_cache_id"),
-            ("file-cache-type", "file_cache_type"),
-        )
-
-        if filters:
-            filter_dict = {f["Name"]: f["Values"] for f in filters}
-            backups = filter_resources(backups, filter_dict, attr_pairs)
-        return backups
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         """

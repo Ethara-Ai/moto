@@ -30,11 +30,7 @@ class CodePipeline(BaseModel):
 
     @property
     def metadata(self) -> dict[str, str]:
-        return {
-            "pipelineArn": self._arn,
-            "created": iso_8601_datetime_with_milliseconds(self._created),
-            "updated": iso_8601_datetime_with_milliseconds(self._updated),
-        }
+        pass
 
     def add_default_values(self, pipeline: dict[str, Any]) -> dict[str, Any]:
         for stage in pipeline["stages"]:
@@ -73,13 +69,11 @@ class CodePipelineBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint service."""
-        return BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "codepipeline", policy_supported=False
-        )
+        pass
 
     @property
     def iam_backend(self) -> IAMBackend:
-        return iam_backends[self.account_id][self.partition]
+        pass
 
     def create_pipeline(
         self, pipeline: dict[str, Any], tags: list[dict[str, str]]
@@ -135,37 +129,13 @@ class CodePipelineBackend(BaseBackend):
         return codepipeline.pipeline, codepipeline.metadata
 
     def update_pipeline(self, pipeline: dict[str, Any]) -> dict[str, Any]:
-        codepipeline = self.pipelines.get(pipeline["name"])
-
-        if not codepipeline:
-            raise ResourceNotFoundException(
-                f"The account with id '{self.account_id}' does not include a pipeline with the name '{pipeline['name']}'"
-            )
-
-        # version number is auto incremented
-        pipeline["version"] = codepipeline.pipeline["version"] + 1
-        codepipeline._updated = utcnow()
-        codepipeline.pipeline = codepipeline.add_default_values(pipeline)
-
-        return codepipeline.pipeline
+        pass
 
     def list_pipelines(self) -> list[dict[str, str]]:
-        pipelines = []
-
-        for name, codepipeline in self.pipelines.items():
-            pipelines.append(
-                {
-                    "name": name,
-                    "version": codepipeline.pipeline["version"],
-                    "created": codepipeline.metadata["created"],
-                    "updated": codepipeline.metadata["updated"],
-                }
-            )
-
-        return sorted(pipelines, key=lambda i: i["name"])
+        pass
 
     def delete_pipeline(self, name: str) -> None:
-        self.pipelines.pop(name, None)
+        pass
 
     def list_tags_for_resource(self, arn: str) -> list[dict[str, str]]:
         name = arn.split(":")[-1]
@@ -195,16 +165,7 @@ class CodePipelineBackend(BaseBackend):
             pipeline.tags.update({tag["key"]: tag["value"]})
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        name = arn.split(":")[-1]
-        pipeline = self.pipelines.get(name)
-
-        if not pipeline:
-            raise ResourceNotFoundException(
-                f"The account with id '{self.account_id}' does not include a pipeline with the name '{name}'"
-            )
-
-        for key in tag_keys:
-            pipeline.tags.pop(key, None)
+        pass
 
 
 codepipeline_backends = BackendDict(CodePipelineBackend, "codepipeline")

@@ -12,7 +12,7 @@ class SimpleSystemManagerResponse(BaseResponse):
 
     @property
     def ssm_backend(self) -> SimpleSystemManagerBackend:
-        return ssm_backends[self.current_account][self.region]
+        pass
 
     def create_document(self) -> ActionResult:
         content = self._get_param("Content")
@@ -54,97 +54,25 @@ class SimpleSystemManagerResponse(BaseResponse):
         return EmptyResult()
 
     def get_document(self) -> ActionResult:
-        name = self._get_param("Name")
-        version_name = self._get_param("VersionName")
-        document_version = self._get_param("DocumentVersion")
-        document_format = self._get_param("DocumentFormat", "JSON")
-
-        document = self.ssm_backend.get_document(
-            name=name,
-            document_version=document_version,
-            document_format=document_format,
-            version_name=version_name,
-        )
-
-        return ActionResult(document)
+        pass
 
     def describe_document(self) -> ActionResult:
-        name = self._get_param("Name")
-        document_version = self._get_param("DocumentVersion")
-        version_name = self._get_param("VersionName")
-
-        result = self.ssm_backend.describe_document(
-            name=name, document_version=document_version, version_name=version_name
-        )
-
-        return ActionResult({"Document": result})
+        pass
 
     def update_document(self) -> ActionResult:
-        content = self._get_param("Content")
-        attachments = self._get_param("Attachments")
-        name = self._get_param("Name")
-        version_name = self._get_param("VersionName")
-        document_version = self._get_param("DocumentVersion")
-        document_format = self._get_param("DocumentFormat", "JSON")
-        target_type = self._get_param("TargetType")
-
-        result = self.ssm_backend.update_document(
-            content=content,
-            attachments=attachments,
-            name=name,
-            version_name=version_name,
-            document_version=document_version,
-            document_format=document_format,
-            target_type=target_type,
-        )
-
-        return ActionResult({"DocumentDescription": result})
+        pass
 
     def update_document_default_version(self) -> ActionResult:
-        name = self._get_param("Name")
-        document_version = self._get_param("DocumentVersion")
-
-        result = self.ssm_backend.update_document_default_version(
-            name=name, document_version=document_version
-        )
-        return ActionResult({"Description": result})
+        pass
 
     def list_documents(self) -> ActionResult:
-        document_filter_list = self._get_param("DocumentFilterList")
-        filters = self._get_param("Filters")
-        max_results = self._get_param("MaxResults", 10)
-        next_token = self._get_param("NextToken", "0")
-
-        documents, token = self.ssm_backend.list_documents(
-            document_filter_list=document_filter_list,
-            filters=filters,
-            max_results=max_results,
-            token=next_token,
-        )
-
-        return ActionResult({"DocumentIdentifiers": documents, "NextToken": token})
+        pass
 
     def describe_document_permission(self) -> ActionResult:
-        name = self._get_param("Name")
-
-        result = self.ssm_backend.describe_document_permission(name=name)
-        return ActionResult(result)
+        pass
 
     def modify_document_permission(self) -> ActionResult:
-        account_ids_to_add = self._get_param("AccountIdsToAdd")
-        account_ids_to_remove = self._get_param("AccountIdsToRemove")
-        name = self._get_param("Name")
-        permission_type = self._get_param("PermissionType")
-        shared_document_version = self._get_param("SharedDocumentVersion")
-
-        self.ssm_backend.modify_document_permission(
-            name=name,
-            account_ids_to_add=account_ids_to_add,
-            account_ids_to_remove=account_ids_to_remove,
-            shared_document_version=shared_document_version,
-            permission_type=permission_type,
-        )
-        return EmptyResult()
+        pass
 
     def delete_parameter(self) -> ActionResult:
         name = self._get_param("Name")
@@ -152,17 +80,7 @@ class SimpleSystemManagerResponse(BaseResponse):
         return EmptyResult()
 
     def delete_parameters(self) -> ActionResult:
-        names = self._get_param("Names")
-        result = self.ssm_backend.delete_parameters(names)
-
-        response: dict[str, Any] = {"DeletedParameters": [], "InvalidParameters": []}
-
-        for name in names:
-            if name in result:
-                response["DeletedParameters"].append(name)
-            else:
-                response["InvalidParameters"].append(name)
-        return ActionResult(response)
+        pass
 
     def get_parameter(self) -> ActionResult:
         name = self._get_param("Name")
@@ -203,54 +121,10 @@ class SimpleSystemManagerResponse(BaseResponse):
         return ActionResult(response)
 
     def get_parameters_by_path(self) -> ActionResult:
-        path = self._get_param("Path")
-        with_decryption = self._get_param("WithDecryption")
-        recursive = self._get_param("Recursive", False)
-        filters = self._get_param("ParameterFilters")
-        token = self._get_param("NextToken")
-        max_results = self._get_param("MaxResults", 10)
-
-        result, next_token = self.ssm_backend.get_parameters_by_path(
-            path,
-            recursive,
-            filters,
-            next_token=token,
-            max_results=max_results,
-        )
-
-        response: dict[str, Any] = {"Parameters": [], "NextToken": next_token}
-
-        for parameter in result:
-            param_data = parameter.response_object(with_decryption, self.region)
-            response["Parameters"].append(param_data)
-
-        return ActionResult(response)
+        pass
 
     def describe_parameters(self) -> ActionResult:
-        page_size = 10
-        filters = self._get_param("Filters")
-        parameter_filters = self._get_param("ParameterFilters")
-        token = self._get_param("NextToken")
-        if hasattr(token, "strip"):
-            token = token.strip()
-        if not token:
-            token = "0"
-        token = int(token)
-
-        result = self.ssm_backend.describe_parameters(filters, parameter_filters)
-
-        response: dict[str, Any] = {"Parameters": []}
-
-        end = token + page_size
-        for parameter in result[token:]:
-            response["Parameters"].append(parameter.describe_response_object(False))
-
-            token += 1
-            if len(response["Parameters"]) == page_size:
-                response["NextToken"] = str(end)
-                break
-
-        return ActionResult(response)
+        pass
 
     def put_parameter(self) -> ActionResult:
         name = self._get_param("Name")
@@ -283,53 +157,13 @@ class SimpleSystemManagerResponse(BaseResponse):
         return ActionResult(response)
 
     def get_parameter_history(self) -> ActionResult:
-        name = self._get_param("Name")
-        with_decryption = self._get_param("WithDecryption")
-        next_token = self._get_param("NextToken")
-        max_results = self._get_param("MaxResults", 50)
-
-        result, new_next_token = self.ssm_backend.get_parameter_history(
-            name, next_token, max_results
-        )
-
-        if result is None:
-            raise ParameterNotFound(f"Parameter {name} not found.")
-
-        response = {
-            "Parameters": [
-                p_v.describe_response_object(
-                    decrypt=with_decryption, include_labels=True
-                )
-                for p_v in result
-            ],
-            "NextToken": new_next_token,
-        }
-
-        return ActionResult(response)
+        pass
 
     def label_parameter_version(self) -> ActionResult:
-        name = self._get_param("Name")
-        version = self._get_param("ParameterVersion")
-        labels = self._get_param("Labels")
-
-        invalid_labels, version = self.ssm_backend.label_parameter_version(
-            name, version, labels
-        )
-
-        response = {"InvalidLabels": invalid_labels, "ParameterVersion": version}
-        return ActionResult(response)
+        pass
 
     def unlabel_parameter_version(self) -> ActionResult:
-        name = self._get_param("Name")
-        version = self._get_param("ParameterVersion")
-        labels = self._get_param("Labels")
-
-        removed_labels, invalid_labels = self.ssm_backend.unlabel_parameter_version(
-            name, version, labels
-        )
-
-        response = {"RemovedLabels": removed_labels, "InvalidLabels": invalid_labels}
-        return ActionResult(response)
+        pass
 
     def add_tags_to_resource(self) -> ActionResult:
         resource_id = self._get_param("ResourceId")
@@ -341,13 +175,7 @@ class SimpleSystemManagerResponse(BaseResponse):
         return EmptyResult()
 
     def remove_tags_from_resource(self) -> ActionResult:
-        resource_id = self._get_param("ResourceId")
-        resource_type = self._get_param("ResourceType")
-        keys = self._get_param("TagKeys")
-        self.ssm_backend.remove_tags_from_resource(
-            resource_type=resource_type, resource_id=resource_id, keys=keys
-        )
-        return EmptyResult()
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         resource_id = self._get_param("ResourceId")
@@ -360,233 +188,58 @@ class SimpleSystemManagerResponse(BaseResponse):
         return ActionResult(response)
 
     def send_command(self) -> ActionResult:
-        comment = self._get_param("Comment", "")
-        document_name = self._get_param("DocumentName")
-        timeout_seconds = self._get_int_param("TimeoutSeconds")
-        instance_ids = self._get_param("InstanceIds", [])
-        max_concurrency = self._get_param("MaxConcurrency", "50")
-        max_errors = self._get_param("MaxErrors", "0")
-        notification_config = self._get_param("NotificationConfig")
-        output_s3_bucket_name = self._get_param("OutputS3BucketName", "")
-        output_s3_key_prefix = self._get_param("OutputS3KeyPrefix", "")
-        output_s3_region = self._get_param("OutputS3Region", "")
-        parameters = self._get_param("Parameters", {})
-        service_role_arn = self._get_param("ServiceRoleArn", "")
-        targets = self._get_param("Targets", [])
-        command = self.ssm_backend.send_command(
-            comment=comment,
-            document_name=document_name,
-            timeout_seconds=timeout_seconds,
-            instance_ids=instance_ids,
-            max_concurrency=max_concurrency,
-            max_errors=max_errors,
-            notification_config=notification_config,
-            output_s3_bucket_name=output_s3_bucket_name,
-            output_s3_key_prefix=output_s3_key_prefix,
-            output_s3_region=output_s3_region,
-            parameters=parameters,
-            service_role_arn=service_role_arn,
-            targets=targets,
-        )
-        return ActionResult({"Command": command.response_object()})
+        pass
 
     def list_commands(self) -> ActionResult:
-        command_id = self._get_param("CommandId")
-        instance_id = self._get_param("InstanceId")
-        commands = self.ssm_backend.list_commands(command_id, instance_id)
-        response = {"Commands": [command.response_object() for command in commands]}
-        return ActionResult(response)
+        pass
 
     def get_command_invocation(self) -> ActionResult:
-        command_id = self._get_param("CommandId")
-        instance_id = self._get_param("InstanceId")
-        plugin_name = self._get_param("PluginName")
-        response = self.ssm_backend.get_command_invocation(
-            command_id, instance_id, plugin_name
-        )
-        return ActionResult(response)
+        pass
 
     def create_maintenance_window(self) -> ActionResult:
-        name = self._get_param("Name")
-        desc = self._get_param("Description", None)
-        duration = self._get_int_param("Duration")
-        cutoff = self._get_int_param("Cutoff")
-        schedule = self._get_param("Schedule")
-        schedule_timezone = self._get_param("ScheduleTimezone")
-        schedule_offset = self._get_int_param("ScheduleOffset")
-        start_date = self._get_param("StartDate")
-        end_date = self._get_param("EndDate")
-        tags = self._get_param("Tags")
-        window_id = self.ssm_backend.create_maintenance_window(
-            name=name,
-            description=desc,
-            duration=duration,
-            cutoff=cutoff,
-            schedule=schedule,
-            schedule_timezone=schedule_timezone,
-            schedule_offset=schedule_offset,
-            start_date=start_date,
-            end_date=end_date,
-            tags=tags,
-        )
-        return ActionResult({"WindowId": window_id})
+        pass
 
     def get_maintenance_window(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        window = self.ssm_backend.get_maintenance_window(window_id)
-        return ActionResult(window.to_json())
+        pass
 
     def register_target_with_maintenance_window(self) -> ActionResult:
-        window_target_id = self.ssm_backend.register_target_with_maintenance_window(
-            window_id=self._get_param("WindowId"),
-            resource_type=self._get_param("ResourceType"),
-            targets=self._get_param("Targets"),
-            owner_information=self._get_param("OwnerInformation"),
-            name=self._get_param("Name"),
-            description=self._get_param("Description"),
-        )
-        return ActionResult({"WindowTargetId": window_target_id})
+        pass
 
     def describe_maintenance_window_targets(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        filters = self._get_param("Filters", [])
-        targets = [
-            target.to_json()
-            for target in self.ssm_backend.describe_maintenance_window_targets(
-                window_id, filters
-            )
-        ]
-        return ActionResult({"Targets": targets})
+        pass
 
     def deregister_target_from_maintenance_window(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        window_target_id = self._get_param("WindowTargetId")
-        self.ssm_backend.deregister_target_from_maintenance_window(
-            window_id, window_target_id
-        )
-        return EmptyResult()
+        pass
 
     def describe_maintenance_windows(self) -> ActionResult:
-        filters = self._get_param("Filters", None)
-        windows = [
-            window.to_json()
-            for window in self.ssm_backend.describe_maintenance_windows(filters)
-        ]
-        return ActionResult({"WindowIdentities": windows})
+        pass
 
     def delete_maintenance_window(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        self.ssm_backend.delete_maintenance_window(window_id)
-        return EmptyResult()
+        pass
 
     def create_patch_baseline(self) -> ActionResult:
-        baseline_id = self.ssm_backend.create_patch_baseline(
-            name=self._get_param("Name"),
-            operating_system=self._get_param("OperatingSystem"),
-            global_filters=self._get_param("GlobalFilters", {}),
-            approval_rules=self._get_param("ApprovalRules", {}),
-            approved_patches=self._get_param("ApprovedPatches", []),
-            approved_patches_compliance_level=self._get_param(
-                "ApprovedPatchesComplianceLevel"
-            ),
-            approved_patches_enable_non_security=self._get_param(
-                "ApprovedPatchesEnableNonSecurity"
-            ),
-            rejected_patches=self._get_param("RejectedPatches", []),
-            rejected_patches_action=self._get_param("RejectedPatchesAction"),
-            description=self._get_param("Description"),
-            sources=self._get_param("Sources", []),
-            tags=self._get_param("Tags", []),
-        )
-        return ActionResult({"BaselineId": baseline_id})
+        pass
 
     def describe_patch_baselines(self) -> ActionResult:
-        filters = self._get_param("Filters", None)
-        baselines = [
-            baseline.to_json()
-            for baseline in self.ssm_backend.describe_patch_baselines(filters)
-        ]
-        return ActionResult({"BaselineIdentities": baselines})
+        pass
 
     def delete_patch_baseline(self) -> ActionResult:
-        baseline_id = self._get_param("BaselineId")
-        self.ssm_backend.delete_patch_baseline(baseline_id)
-        return EmptyResult()
+        pass
 
     def register_task_with_maintenance_window(self) -> ActionResult:
-        window_task_id = self.ssm_backend.register_task_with_maintenance_window(
-            window_id=self._get_param("WindowId"),
-            targets=self._get_param("Targets"),
-            task_arn=self._get_param("TaskArn"),
-            service_role_arn=self._get_param("ServiceRoleArn"),
-            task_type=self._get_param("TaskType"),
-            task_parameters=self._get_param("TaskParameters"),
-            task_invocation_parameters=self._get_param("TaskInvocationParameters"),
-            priority=self._get_param("Priority"),
-            max_concurrency=self._get_param("MaxConcurrency"),
-            max_errors=self._get_param("MaxErrors"),
-            logging_info=self._get_param("LoggingInfo"),
-            name=self._get_param("Name"),
-            description=self._get_param("Description"),
-            cutoff_behavior=self._get_param("CutoffBehavior"),
-            alarm_configurations=self._get_param("AlarmConfigurations"),
-        )
-        return ActionResult({"WindowTaskId": window_task_id})
+        pass
 
     def describe_maintenance_window_tasks(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        filters = self._get_param("Filters", [])
-        tasks = [
-            task.to_json()
-            for task in self.ssm_backend.describe_maintenance_window_tasks(
-                window_id, filters
-            )
-        ]
-        return ActionResult({"Tasks": tasks})
+        pass
 
     def deregister_task_from_maintenance_window(self) -> ActionResult:
-        window_id = self._get_param("WindowId")
-        window_task_id = self._get_param("WindowTaskId")
-        self.ssm_backend.deregister_task_from_maintenance_window(
-            window_id, window_task_id
-        )
-        return EmptyResult()
+        pass
 
     def get_patch_baseline_for_patch_group(self) -> ActionResult:
-        patch_group = self._get_param("PatchGroup")
-        operating_system = self._get_param("OperatingSystem")
-        baseline_id, patch_group, operating_system = (
-            self.ssm_backend.get_patch_baseline_for_patch_group(
-                patch_group=patch_group,
-                operating_system=operating_system,
-            )
-        )
-        return ActionResult(
-            {
-                "BaselineId": baseline_id,
-                "PatchGroup": patch_group,
-                "OperatingSystem": operating_system,
-            }
-        )
+        pass
 
     def deregister_patch_baseline_for_patch_group(self) -> ActionResult:
-        baseline_id = self._get_param("BaselineId")
-        patch_group = self._get_param("PatchGroup")
-        baseline_id, patch_group = (
-            self.ssm_backend.deregister_patch_baseline_for_patch_group(
-                baseline_id=baseline_id,
-                patch_group=patch_group,
-            )
-        )
-        return ActionResult({"BaselineId": baseline_id, "PatchGroup": patch_group})
+        pass
 
     def register_patch_baseline_for_patch_group(self) -> ActionResult:
-        baseline_id = self._get_param("BaselineId")
-        patch_group = self._get_param("PatchGroup")
-        baseline_id, patch_group = (
-            self.ssm_backend.register_patch_baseline_for_patch_group(
-                baseline_id=baseline_id,
-                patch_group=patch_group,
-            )
-        )
-        return ActionResult({"BaselineId": baseline_id, "PatchGroup": patch_group})
+        pass

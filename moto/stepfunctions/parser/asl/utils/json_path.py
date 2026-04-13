@@ -35,10 +35,7 @@ class NoSuchJsonPathError(Exception):
 
     @property
     def message(self) -> str:
-        if self._message is None:
-            data_json_str = to_json_str(self.data)
-            self._message = f"The JSONPath '{self.json_path}' could not be found in the input '{data_json_str}'"
-        return self._message
+        pass
 
     def __str__(self):
         return self.message

@@ -38,14 +38,7 @@ class StateParallel(ExecutionState):
         )
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.branches = state_props.get(
-            typ=BranchesDecl,
-            raise_on_missing=ValueError(
-                f"Missing Branches definition in props '{state_props}'."
-            ),
-        )
-        self.parargs = state_props.get(Parargs)
+        pass
 
     def _eval_execution(self, env: Environment) -> None:
         env.event_manager.add_event(

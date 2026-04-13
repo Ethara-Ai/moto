@@ -23,23 +23,7 @@ class ElasticBlockStore(EC2BaseResponse):
         )
 
     def copy_snapshot(self) -> ActionResult:
-        source_snapshot_id = self._get_param("SourceSnapshotId")
-        source_region = self._get_param("SourceRegion")
-        description = self._get_param("Description")
-        tags = self._parse_tag_specification()
-        snapshot_tags = tags.get("snapshot", {})
-        kms_key_id = self._get_param("KmsKeyId")
-
-        self.error_on_dryrun()
-
-        snapshot = self.ec2_backend.copy_snapshot(
-            source_snapshot_id=source_snapshot_id,
-            source_region=source_region,
-            description=description,
-            kms_key_id=kms_key_id,
-        )
-        snapshot.add_tags(snapshot_tags)
-        return ActionResult({"SnapshotId": snapshot.id, "Tags": snapshot.tag_set})
+        pass
 
     def create_snapshot(self) -> ActionResult:
         volume_id = self._get_param("VolumeId")
@@ -54,17 +38,7 @@ class ElasticBlockStore(EC2BaseResponse):
         return ActionResult(snapshot)
 
     def create_snapshots(self) -> ActionResult:
-        instance_spec = self._get_param("InstanceSpecification", {})
-        description = self._get_param("Description", "")
-        tags = self._parse_tag_specification()
-        snapshot_tags = tags.get("snapshot", {})
-
-        self.error_on_dryrun()
-
-        snapshots = self.ec2_backend.create_snapshots(
-            instance_spec, description, snapshot_tags
-        )
-        return ActionResult({"Snapshots": snapshots})
+        pass
 
     def create_volume(self) -> ActionResult:
         size = self._get_param("Size")
@@ -96,41 +70,13 @@ class ElasticBlockStore(EC2BaseResponse):
         return ActionResult(volume)
 
     def modify_volume(self) -> ActionResult:
-        volume_id = self._get_param("VolumeId")
-        target_size = self._get_param("Size")
-        target_volume_type = self._get_param("VolumeType")
-        target_iops = self._get_param("Iops")
-        target_throughput = self._get_param("Throughput")
-        target_multi_attach_enabled = self._get_param("MultiAttachEnabled")
-
-        self.error_on_dryrun()
-
-        volume = self.ec2_backend.modify_volume(
-            volume_id,
-            target_size,
-            target_volume_type,
-            target_iops,
-            target_throughput,
-            target_multi_attach_enabled,
-        )
-        modification = volume.modifications[-1]
-        return ActionResult({"VolumeModification": modification})
+        pass
 
     def describe_volumes_modifications(self) -> ActionResult:
-        filters = self._filters_from_querystring()
-        volume_ids = self._get_param("VolumeIds", [])
-        modifications = self.ec2_backend.describe_volumes_modifications(
-            volume_ids=volume_ids, filters=filters
-        )
-        return ActionResult({"VolumesModifications": modifications})
+        pass
 
     def delete_snapshot(self) -> ActionResult:
-        snapshot_id = self._get_param("SnapshotId")
-
-        self.error_on_dryrun()
-
-        self.ec2_backend.delete_snapshot(snapshot_id)
-        return EmptyResult()
+        pass
 
     def delete_volume(self) -> ActionResult:
         volume_id = self._get_param("VolumeId")
@@ -141,12 +87,7 @@ class ElasticBlockStore(EC2BaseResponse):
         return EmptyResult()
 
     def describe_snapshots(self) -> ActionResult:
-        filters = self._filters_from_querystring()
-        snapshot_ids = self._get_param("SnapshotIds", [])
-        snapshots = self.ec2_backend.describe_snapshots(
-            snapshot_ids=snapshot_ids, filters=filters
-        )
-        return ActionResult({"Snapshots": snapshots})
+        pass
 
     def describe_volumes(self) -> ActionResult:
         filters = self._filters_from_querystring()
@@ -185,65 +126,22 @@ class ElasticBlockStore(EC2BaseResponse):
         )
 
     def enable_volume_io(self) -> str:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "ElasticBlockStore.enable_volume_io is not yet implemented"
-        )
+        pass
 
     def import_volume(self) -> str:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "ElasticBlockStore.import_volume is not yet implemented"
-        )
+        pass
 
     def describe_snapshot_attribute(self) -> ActionResult:
-        snapshot_id = self._get_param("SnapshotId")
-        groups = self.ec2_backend.get_create_volume_permission_groups(snapshot_id)
-        user_ids = self.ec2_backend.get_create_volume_permission_userids(snapshot_id)
-        permissions = [{"Group": g} for g in groups] + [{"UserId": u} for u in user_ids]
-        return ActionResult(
-            {
-                "SnapshotId": snapshot_id,
-                "CreateVolumePermissions": permissions,
-            }
-        )
+        pass
 
     def modify_snapshot_attribute(self) -> ActionResult:
-        snapshot_id = self._get_param("SnapshotId")
-        operation_type = self._get_param("OperationType")
-        groups = self._get_param("GroupNames", [])
-        user_ids = self._get_param("UserIds", [])
-
-        self.error_on_dryrun()
-
-        if operation_type == "add":
-            self.ec2_backend.add_create_volume_permission(
-                snapshot_id, user_ids=user_ids, groups=groups
-            )
-        elif operation_type == "remove":
-            self.ec2_backend.remove_create_volume_permission(
-                snapshot_id, user_ids=user_ids, groups=groups
-            )
-        return EmptyResult()
+        pass
 
     def modify_volume_attribute(self) -> str:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "ElasticBlockStore.modify_volume_attribute is not yet implemented"
-        )
+        pass
 
     def reset_snapshot_attribute(self) -> str:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "ElasticBlockStore.reset_snapshot_attribute is not yet implemented"
-        )
+        pass
 
     def modify_ebs_default_kms_key_id(self) -> ActionResult:
-        self.error_on_dryrun()
-        kms_key_id = self._get_param("KmsKeyId")
-        new_default_kms_arn = self.ec2_backend.modify_ebs_default_kms_key_id(kms_key_id)
-        return ActionResult({"KmsKeyId": new_default_kms_arn})
+        pass

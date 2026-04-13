@@ -118,13 +118,7 @@ class StateTaskServiceCallback(StateTaskService, abc.ABC):
         if callback_endpoint is not None:
 
             def _local_update_wait_for_task_token():
-                nonlocal callback_output
-                callback_output = self._eval_wait_for_task_token(
-                    env=env,
-                    timeout_seconds=timeout_seconds,
-                    callback_endpoint=callback_endpoint,
-                    heartbeat_endpoint=heartbeat_endpoint,
-                )
+                pass
 
             thread_wait_for_task_token = threading.Thread(
                 target=_local_update_wait_for_task_token,

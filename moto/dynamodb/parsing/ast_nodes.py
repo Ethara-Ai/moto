@@ -295,7 +295,7 @@ class ExpressionValueOperator(LeafNode):
         super().__init__(children=[value])
 
     def get_operator(self):
-        return self.children[0]
+        pass
 
 
 class UpdateExpressionFunction(Node):
@@ -305,12 +305,11 @@ class UpdateExpressionFunction(Node):
     """
 
     def get_function_name(self):
-        return self.children[0]
+        pass
 
     def get_nth_argument(self, n=1):
         """Return nth element where n is a 1-based index."""
-        assert n >= 1
-        return self.children[n]
+        pass
 
 
 class DDBTypedValue(Node):
@@ -336,7 +335,7 @@ class NoneExistingPath(LeafNode):
     def is_creatable(self):
         """Can this path be created if need be. For example path creating element in a dictionary or creating a new
         attribute under root level of an item."""
-        return self.children[0]
+        pass
 
 
 class DepthFirstTraverser:

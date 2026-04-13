@@ -30,49 +30,7 @@ def paginate(pagination_model: dict[str, Any]) -> GenericFunction:
         func: Callable[..., list[T]],
     ) -> Callable[..., tuple[list[T], Optional[str]]]:
         @wraps(func)
-        def pagination_wrapper(*args: Any, **kwargs: Any) -> Any:  # type: ignore
-            method = func.__name__
-            model = pagination_model
-            pagination_config = model.get(method)
-            if not pagination_config:
-                raise ValueError(f"No pagination config for backend method: {method}")
-            # Get the pagination arguments, to be used by the paginator
-            next_token_name = pagination_config.get("input_token", "next_token")
-            limit_name = pagination_config.get("limit_key")
-            input_token = kwargs.get(next_token_name)
-            limit = kwargs.get(limit_name, None)
-            # Remove pagination arguments from our input kwargs
-            # We need this to verify that our input kwargs are the same across invocations
-            #   list_all(service="x")                   next_token = "a"
-            #   list_all(service="x", next_token="a") ==> Works fine
-            #   list_all(service="y", next_token="a") ==> Should throw an error, as the input_kwargs are different
-            input_kwargs = deepcopy(kwargs)
-            input_kwargs.pop(next_token_name, None)
-            input_kwargs.pop(limit_name, None)
-            fail_on_invalid_token = pagination_config.get("fail_on_invalid_token", True)
-            paginator = Paginator(
-                max_results=limit,
-                max_results_default=pagination_config.get("limit_default"),
-                starting_token=input_token,
-                unique_attribute=pagination_config.get("unique_attribute"),
-                param_values_to_check=input_kwargs,
-                fail_on_invalid_token=fail_on_invalid_token,
-            )
-
-            # Determine which parameters to pass
-            (arg_names, _, has_kwargs, _, _, _, _) = inspect.getfullargspec(func)
-            # If the target-func expects `**kwargs`, we can pass everything
-            if not has_kwargs:
-                # If the target-function does not expect the next_token/limit, do not pass it
-                if next_token_name not in arg_names:
-                    kwargs.pop(next_token_name, None)
-                if limit_name not in arg_names:
-                    kwargs.pop(limit_name, None)
-
-            results = func(*args, **kwargs)
-            return paginator.paginate(results)
-
-        return pagination_wrapper
+        pass
 
     return pagination_decorator
 

@@ -76,18 +76,11 @@ class FakeHealthStatus(BaseModel):
 
     @property
     def target(self) -> dict[str, str]:
-        return {
-            "Id": self.instance_id,
-            "Port": self.port,
-        }
+        pass
 
     @property
     def target_health(self) -> dict[str, Optional[str]]:
-        return {
-            "State": self.status,
-            "Reason": self.reason,
-            "Description": self.description,
-        }
+        pass
 
 
 class FakeTargetGroup(CloudFormationModel):
@@ -182,7 +175,7 @@ class FakeTargetGroup(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     def register(self, targets: list[dict[str, Any]]) -> None:
         for target in targets:
@@ -197,11 +190,7 @@ class FakeTargetGroup(CloudFormationModel):
             self.deregistered_targets.pop(target["Id"], None)
 
     def deregister(self, targets: list[dict[str, Any]]) -> None:
-        for target in targets:
-            t = self.targets.pop(target["Id"], None)
-            if not t:
-                raise InvalidTargetError()
-            self.deregistered_targets[target["Id"]] = t
+        pass
 
     def deregister_terminated_instances(self, instance_ids: list[str]) -> None:
         for target_id in list(self.targets.keys()):
@@ -212,60 +201,7 @@ class FakeTargetGroup(CloudFormationModel):
     def health_for(
         self, target: dict[str, Any], ec2_backend: EC2Backend
     ) -> FakeHealthStatus:
-        t = self.targets.get(target["Id"])
-        if t is None:
-            port = self.port
-            if "Port" in target:
-                port = target["Port"]
-            if target["Id"] in self.deregistered_targets:
-                return FakeHealthStatus(
-                    target["Id"],
-                    port,
-                    self.health_check_port,
-                    "unused",
-                    "Target.NotRegistered",
-                    "Target is not registered to the target group",
-                )
-            if target["Id"] in self.terminated_targets:
-                return FakeHealthStatus(
-                    target["Id"],
-                    port,
-                    self.health_check_port,
-                    "draining",
-                    "Target.DeregistrationInProgress",
-                    "Target deregistration is in progress",
-                )
-
-            if target["Id"].startswith("i-"):  # EC2 instance ID
-                return FakeHealthStatus(
-                    target["Id"],
-                    target.get("Port", 80),
-                    self.health_check_port,
-                    "unused",
-                    "Target.NotRegistered",
-                    "Target is not registered to the target group",
-                )
-
-            return FakeHealthStatus(
-                target["Id"],
-                port,
-                self.health_check_port,
-                "unavailable",
-                "Target.NotRegistered",
-                "Target is not registered",
-            )
-        if t["Id"].startswith("i-"):  # EC2 instance ID
-            instance = ec2_backend.get_instance_by_id(t["Id"])
-            if instance and instance.state == "stopped":
-                return FakeHealthStatus(
-                    t["Id"],
-                    t["Port"],
-                    self.health_check_port,
-                    "unused",
-                    "Target.InvalidState",
-                    "Target is in the stopped state",
-                )
-        return FakeHealthStatus(t["Id"], t["Port"], self.health_check_port, "healthy")
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -321,7 +257,7 @@ class FakeTargetGroup(CloudFormationModel):
 
     @property
     def ec2_backend(self) -> EC2Backend:
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
 
 class FakeListener(CloudFormationModel):
@@ -359,13 +295,11 @@ class FakeListener(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @property
     def rules(self) -> dict[Any, "FakeRule"]:  # type: ignore[misc]
-        return OrderedDict(
-            list(self._non_default_rules.items()) + list(self._default_rule.items())  # type: ignore
-        )
+        pass
 
     def remove_rule(self, arn: str) -> None:
         self._non_default_rules.pop(arn)
@@ -460,7 +394,7 @@ class FakeListenerRule(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:
@@ -627,15 +561,15 @@ class FakeLoadBalancer(CloudFormationModel):
 
     @property
     def load_balancer_state(self) -> dict[str, str]:
-        return {"Code": self.state}
+        pass
 
     @property
     def availability_zones(self) -> list[AvailabilityZone]:
-        return [AvailabilityZone(subnet) for subnet in self.subnets]
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     def activate(self) -> None:
         if self.state == "provisioning":
@@ -727,7 +661,7 @@ class ELBv2Backend(BaseBackend):
 
     @property
     def ec2_backend(self) -> EC2Backend:
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     def create_load_balancer(
         self,
@@ -883,115 +817,24 @@ class ELBv2Backend(BaseBackend):
                     func(condition)
 
     def _validate_host_header_condition(self, condition: dict[str, Any]) -> None:
-        values = None
-        if "HostHeaderConfig" in condition:
-            values = condition["HostHeaderConfig"]["Values"]
-        elif "Values" in condition:
-            values = condition["Values"]
-            if len(values) > 1:
-                raise InvalidConditionValueError(
-                    "The 'host-header' field contains too many values; the limit is '1'"
-                )
-        if values is None or len(values) == 0:
-            raise InvalidConditionValueError("A condition value must be specified")
-        for value in values:
-            if len(value) > 128:
-                raise InvalidConditionValueError(
-                    "The 'host-header' value is too long; the limit is '128'"
-                )
+        pass
 
     def _validate_http_header_condition(self, condition: dict[str, Any]) -> None:
-        if "HttpHeaderConfig" in condition:
-            config = condition["HttpHeaderConfig"]
-            name = config.get("HttpHeaderName")
-            if len(name) > 40:
-                raise InvalidConditionValueError(
-                    "The 'HttpHeaderName' value is too long; the limit is '40'"
-                )
-            values = config["Values"]
-            for value in values:
-                if len(value) > 128:
-                    raise InvalidConditionValueError(
-                        "The 'http-header' value is too long; the limit is '128'"
-                    )
-        else:
-            raise InvalidConditionValueError(
-                "A 'HttpHeaderConfig' must be specified with 'http-header'"
-            )
+        pass
 
     def _validate_http_request_method_condition(
         self, condition: dict[str, Any]
     ) -> None:
-        if "HttpRequestMethodConfig" in condition:
-            for value in condition["HttpRequestMethodConfig"]["Values"]:
-                if len(value) > 40:
-                    raise InvalidConditionValueError(
-                        "The 'http-request-method' value is too long; the limit is '40'"
-                    )
-                if not re.match("[A-Z_-]+", value):
-                    raise InvalidConditionValueError(
-                        "The 'http-request-method' value is invalid; the allowed characters are A-Z, hyphen and underscore"
-                    )
-        else:
-            raise InvalidConditionValueError(
-                "A 'HttpRequestMethodConfig' must be specified with 'http-request-method'"
-            )
+        pass
 
     def _validate_path_pattern_condition(self, condition: dict[str, Any]) -> None:
-        values = None
-        if "PathPatternConfig" in condition:
-            values = condition["PathPatternConfig"]["Values"]
-        elif "Values" in condition:
-            values = condition["Values"]
-            if len(values) > 1:
-                raise InvalidConditionValueError(
-                    "The 'path-pattern' field contains too many values; the limit is '1'"
-                )
-        if values is None or len(values) == 0:
-            raise InvalidConditionValueError("A condition value must be specified")
-        if condition.get("Values") and condition.get("PathPatternConfig"):
-            raise InvalidConditionValueError(
-                "You cannot provide both Values and 'PathPatternConfig' for a condition of type 'path-pattern'"
-            )
-        for value in values:
-            if len(value) > 128:
-                raise InvalidConditionValueError(
-                    "The 'path-pattern' value is too long; the limit is '128'"
-                )
+        pass
 
     def _validate_source_ip_condition(self, condition: dict[str, Any]) -> None:
-        if "SourceIpConfig" in condition:
-            values = condition["SourceIpConfig"].get("Values", [])
-            if len(values) == 0:
-                raise InvalidConditionValueError(
-                    "A 'source-ip' value must be specified"
-                )
-        else:
-            raise InvalidConditionValueError(
-                "A 'SourceIpConfig' must be specified with 'source-ip'"
-            )
+        pass
 
     def _validate_query_string_condition(self, condition: dict[str, Any]) -> None:
-        if "QueryStringConfig" in condition:
-            config = condition["QueryStringConfig"]
-            values = config["Values"]
-            for value in values:
-                if "Value" not in value:
-                    raise InvalidConditionValueError(
-                        "A 'Value' must be specified in 'QueryStringKeyValuePair'"
-                    )
-                if "Key" in value and len(value["Key"]) > 128:
-                    raise InvalidConditionValueError(
-                        "The 'Key' value is too long; the limit is '128'"
-                    )
-                if len(value["Value"]) > 128:
-                    raise InvalidConditionValueError(
-                        "The 'Value' value is too long; the limit is '128'"
-                    )
-        else:
-            raise InvalidConditionValueError(
-                "A 'QueryStringConfig' must be specified with 'query-string'"
-            )
+        pass
 
     def _get_target_group_arns_from(self, action_data: dict[str, Any]) -> list[Any]:
         if "TargetGroupArn" in action_data:
@@ -1292,77 +1135,7 @@ Member must satisfy regular expression pattern: {expression}"
     def modify_target_group_attributes(
         self, target_group_arn: str, attributes: dict[str, Any]
     ) -> None:
-        target_group = self.target_groups.get(target_group_arn)
-        if not target_group:
-            raise TargetGroupNotFoundError()
-
-        deregistration_delay_timeout_seconds = attributes.get(
-            "deregistration_delay.timeout_seconds"
-        )
-        if deregistration_delay_timeout_seconds:
-            if int(deregistration_delay_timeout_seconds) not in range(0, 3600):
-                raise ValidationError(
-                    f"'deregistration_delay.timeout_seconds' value '{deregistration_delay_timeout_seconds}' must be between '0-3600' inclusive"
-                )
-            if target_group.target_type == "lambda":
-                raise InvalidConfigurationRequest(
-                    "A target group with target type 'lambda' does not support the attribute deregistration_delay.timeout_seconds"
-                )
-
-        stickiness_type = attributes.get("stickiness.type")
-        # TODO: strict type checking for app_cookie
-        stickiness_cookie_name = attributes.get("stickiness.app_cookie.cookie_name")
-        if stickiness_type:
-            if target_group.protocol == "GENEVE":
-                if stickiness_cookie_name:
-                    # TODO: generalise error message
-                    raise ValidationError(
-                        "Target group attribute key 'stickiness.app_cookie.cookie_name' is not recognized"
-                    )
-                elif stickiness_type not in [
-                    "source_ip_dest_ip_proto",
-                    "source_ip_dest_ip",
-                ]:
-                    raise ValidationError(
-                        f"'{stickiness_type}' must be one of [source_ip_dest_ip_proto, source_ip_dest_ip]"
-                    )
-            if stickiness_type == "source_ip":
-                if target_group.protocol in ["HTTP", "HTTPS"]:
-                    raise InvalidConfigurationRequest(
-                        f"Stickiness type 'source_ip' is not supported for target groups with the {target_group.protocol} protocol"
-                    )
-                elif target_group.protocol == "TLS":
-                    raise InvalidConfigurationRequest(
-                        "You cannot enable stickiness on target groups with the TLS protocol"
-                    )
-            elif stickiness_type == "lb_cookie":
-                if target_group.protocol in ["TCP", "TLS", "UDP", "TCP_UDP"]:
-                    raise InvalidConfigurationRequest(
-                        f"Stickiness type 'lb_cookie' is not supported for target groups with the {target_group.protocol} protocol"
-                    )
-            elif stickiness_type == "app_cookie":
-                if not stickiness_cookie_name:
-                    raise InvalidConfigurationRequest(
-                        "You must set an application cookie name to enable stickiness of type 'app_cookie'"
-                    )
-                if target_group.protocol in ["TCP", "TLS", "UDP", "TCP_UDP", "GENEVE"]:
-                    raise InvalidConfigurationRequest(
-                        f"Stickiness type 'app_cookie' is not supported for target groups with the {target_group.protocol} protocol"
-                    )
-            elif stickiness_type in ["source_ip_dest_ip", "source_ip_dest_ip_proto"]:
-                if target_group.protocol in [
-                    "HTTP",
-                    "HTTPS",
-                    "TCP",
-                    "TLS",
-                    "UDP",
-                    "TCP_UDP",
-                ]:
-                    raise ValidationError(
-                        "'Stickiness type' must be one of [app_cookie, lb_cookie, source_ip]"
-                    )
-
-        target_group.attributes.update(attributes)
+        pass
 
     def convert_and_validate_certificates(
         self, certificates: list[dict[str, Any]]
@@ -1588,24 +1361,10 @@ Member must satisfy regular expression pattern: {expression}"
         # however, boto3 does't raise error even if rule is not found
 
     def delete_target_group(self, target_group_arn: str) -> Optional[FakeTargetGroup]:  # type: ignore[return]
-        if target_group_arn not in self.target_groups:
-            raise TargetGroupNotFoundError()
-
-        target_group = self.target_groups[target_group_arn]
-        if target_group:
-            if self._any_listener_using(target_group_arn):
-                raise ResourceInUseError(
-                    f"The target group '{target_group_arn}' is currently in use by a listener or a rule"
-                )
-            del self.target_groups[target_group_arn]
-            return target_group
+        pass
 
     def delete_listener(self, listener_arn: str) -> FakeListener:
-        for load_balancer in self.load_balancers.values():
-            listener = load_balancer.listeners.pop(listener_arn, None)
-            if listener:
-                return listener
-        raise ListenerNotFoundError()
+        pass
 
     def modify_rule(
         self,
@@ -1648,153 +1407,40 @@ Member must satisfy regular expression pattern: {expression}"
     def deregister_targets(
         self, target_group_arn: str, instances: list[dict[str, Any]]
     ) -> None:
-        target_group = self.target_groups.get(target_group_arn)
-        if target_group is None:
-            raise TargetGroupNotFoundError()
-        target_group.deregister(instances)
+        pass
 
     def describe_target_health(
         self, target_group_arn: str, targets: list[dict[str, Any]]
     ) -> list[FakeHealthStatus]:
-        target_group = self.target_groups.get(target_group_arn)
-        if target_group is None:
-            raise TargetGroupNotFoundError()
-
-        if not targets:
-            targets = list(target_group.targets.values())
-        return [target_group.health_for(target, self.ec2_backend) for target in targets]
+        pass
 
     def set_rule_priorities(
         self, rule_priorities: list[dict[str, Any]]
     ) -> list[FakeRule]:
         # validate
-        priorities = [rule_priority["Priority"] for rule_priority in rule_priorities]
-        for priority in set(priorities):
-            if priorities.count(priority) > 1:
-                raise DuplicatePriorityError(priority)
-
-        # validate
-        for rule_priority in rule_priorities:
-            given_rule_arn = rule_priority["RuleArn"]
-            priority = rule_priority["Priority"]
-            _given_rules = self.describe_rules(
-                listener_arn=None, rule_arns=[given_rule_arn]
-            )
-            if not _given_rules:
-                raise RuleNotFoundError()
-            given_rule = _given_rules[0]
-            listeners = self.describe_listeners(None, [given_rule.listener_arn])
-            listener = listeners[0]
-            for rule_in_listener in listener.rules.values():
-                if rule_in_listener.priority == priority:
-                    raise PriorityInUseError()
-        # modify
-        modified_rules = []
-        for rule_priority in rule_priorities:
-            given_rule_arn = rule_priority["RuleArn"]
-            priority = rule_priority["Priority"]
-            _given_rules = self.describe_rules(
-                listener_arn=None, rule_arns=[given_rule_arn]
-            )
-            if not _given_rules:
-                raise RuleNotFoundError()
-            given_rule = _given_rules[0]
-            given_rule.priority = priority
-            modified_rules.append(given_rule)
-        return modified_rules
+        pass
 
     def set_ip_address_type(self, arn: str, ip_type: str) -> None:
-        if ip_type not in ("ipv4", "dualstack"):
-            raise RESTError(
-                "ValidationError",
-                f"1 validation error detected: Value '{ip_type}' at 'ipAddressType' failed to satisfy constraint: Member must satisfy enum value set: [ipv4, dualstack]",
-            )
-
-        balancer = self.load_balancers.get(arn)
-        if balancer is None:
-            raise LoadBalancerNotFoundError()
-
-        balancer.ip_address_type = ip_type
+        pass
 
     def set_security_groups(self, arn: str, sec_groups: list[str]) -> None:
-        balancer = self.load_balancers.get(arn)
-        if balancer is None:
-            raise LoadBalancerNotFoundError()
-
-        # Check all security groups exist
-        for sec_group_id in sec_groups:
-            if self.ec2_backend.get_security_group_from_id(sec_group_id) is None:
-                raise RESTError(
-                    "InvalidSecurityGroup",
-                    f"Security group {sec_group_id} does not exist",
-                )
-
-        balancer.security_groups = sec_groups
+        pass
 
     def set_subnets(
         self, arn: str, subnets: list[str], subnet_mappings: list[dict[str, Any]]
     ) -> list[AvailabilityZone]:
-        balancer = self.load_balancers.get(arn)
-        if balancer is None:
-            raise LoadBalancerNotFoundError()
-
-        subnet_objects = []
-        sub_zone_list: dict[str, str] = {}
-        for subnet_id in subnets:
-            try:
-                subnet = self._get_subnet(sub_zone_list, subnet_id)
-
-                sub_zone_list[subnet.availability_zone] = subnet.id
-                subnet_objects.append(subnet)
-            except Exception:
-                raise SubnetNotFoundError()
-
-        for subnet_mapping in subnet_mappings:
-            subnet_id = subnet_mapping["SubnetId"]
-            subnet = self._get_subnet(sub_zone_list, subnet_id)
-
-            sub_zone_list[subnet.availability_zone] = subnet.id
-            subnet_objects.append(subnet)
-
-        if len(sub_zone_list) < 2:
-            raise RESTError(
-                "InvalidConfigurationRequest",
-                "More than 1 availability zone must be specified",
-            )
-
-        balancer.subnets = subnet_objects
-
-        return [AvailabilityZone(subnet) for subnet in subnet_objects]
+        pass
 
     def _get_subnet(self, sub_zone_list: dict[str, str], subnet_id: str) -> Subnet:
-        subnet = self.ec2_backend.get_subnet(subnet_id)
-        if subnet.availability_zone in sub_zone_list:
-            raise RESTError(
-                "InvalidConfigurationRequest",
-                "More than 1 subnet cannot be specified for 1 availability zone",
-            )
-        return subnet
+        pass
 
     def modify_load_balancer_attributes(
         self, arn: str, attrs: dict[str, Any]
     ) -> dict[str, Any]:
-        balancer = self.load_balancers.get(arn)
-        if balancer is None:
-            raise LoadBalancerNotFoundError()
-
-        for key in attrs:
-            if key not in FakeLoadBalancer.VALID_ATTRS:
-                raise RESTError("InvalidConfigurationRequest", f"Key {key} not valid")
-
-        balancer.attrs.update(attrs)
-        return balancer.attrs
+        pass
 
     def describe_load_balancer_attributes(self, arn: str) -> dict[str, Any]:
-        balancer = self.load_balancers.get(arn)
-        if balancer is None:
-            raise LoadBalancerNotFoundError()
-
-        return balancer.attrs
+        pass
 
     def modify_target_group(
         self,
@@ -1809,39 +1455,7 @@ Member must satisfy regular expression pattern: {expression}"
         http_codes: Optional[str] = None,
         health_check_enabled: Optional[bool] = None,
     ) -> FakeTargetGroup:
-        target_group = self.target_groups.get(arn)
-        if target_group is None:
-            raise TargetGroupNotFoundError()
-
-        if (
-            http_codes is not None
-            and FakeTargetGroup.HTTP_CODE_REGEX.match(http_codes) is None
-        ):
-            raise RESTError(
-                "InvalidParameterValue",
-                "HttpCode must be like 200 | 200-399 | 200,201 ...",
-            )
-
-        if http_codes is not None and target_group.protocol in ["HTTP", "HTTPS"]:
-            target_group.matcher["HttpCode"] = http_codes
-        if health_check_interval is not None:
-            target_group.health_check_interval_seconds = health_check_interval
-        if health_check_path is not None:
-            target_group.health_check_path = health_check_path
-        if health_check_port is not None:
-            target_group.health_check_port = health_check_port
-        if health_check_proto is not None:
-            target_group.health_check_protocol = health_check_proto
-        if health_check_timeout is not None:
-            target_group.health_check_timeout_seconds = health_check_timeout
-        if health_check_enabled is not None:
-            target_group.health_check_enabled = health_check_enabled
-        if healthy_threshold_count is not None:
-            target_group.healthy_threshold_count = healthy_threshold_count
-        if unhealthy_threshold_count is not None:
-            target_group.unhealthy_threshold_count = unhealthy_threshold_count
-
-        return target_group
+        pass
 
     def modify_listener(
         self,
@@ -1929,16 +1543,7 @@ Member must satisfy regular expression pattern: {expression}"
         return False
 
     def _any_listener_using(self, target_group_arn: str) -> bool:
-        for load_balancer in self.load_balancers.values():
-            for listener in load_balancer.listeners.values():
-                for rule in listener.rules.values():
-                    for action in rule.actions:
-                        found_arns = self._get_target_group_arns_from(
-                            action_data=action.data
-                        )
-                        if target_group_arn in found_arns:
-                            return True
-        return False
+        pass
 
     def notify_terminate_instances(self, instance_ids: list[str]) -> None:
         for target_group in self.target_groups.values():
@@ -1947,29 +1552,15 @@ Member must satisfy regular expression pattern: {expression}"
     def add_listener_certificates(
         self, arn: str, certificates: list[dict[str, Any]]
     ) -> list[str]:
-        listener = self.describe_listeners(load_balancer_arn=None, listener_arns=[arn])[
-            0
-        ]
-        # https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html
-        if len(certificates) + len(listener.certificates) > 25:
-            raise TooManyCertificatesError()
-        listener.certificates.extend([c["CertificateArn"] for c in certificates])
-        return listener.certificates
+        pass
 
     def describe_listener_certificates(self, arn: str) -> list[str]:
-        listener = self.describe_listeners(load_balancer_arn=None, listener_arns=[arn])[
-            0
-        ]
-        return listener.certificates
+        pass
 
     def remove_listener_certificates(
         self, arn: str, certificates: list[dict[str, Any]]
     ) -> None:
-        listener = self.describe_listeners(load_balancer_arn=None, listener_arns=[arn])[
-            0
-        ]
-        cert_arns = [c["CertificateArn"] for c in certificates]
-        listener.certificates = [c for c in listener.certificates if c not in cert_arns]
+        pass
 
     def add_tags(self, resource_arns: list[str], tags: list[dict[str, str]]) -> None:
         tag_dict = self.tagging_service.flatten_tag_list(tags)
@@ -1982,9 +1573,7 @@ Member must satisfy regular expression pattern: {expression}"
             self.tagging_service.tag_resource(arn, tags)
 
     def remove_tags(self, resource_arns: list[str], tag_keys: list[str]) -> None:
-        for arn in resource_arns:
-            self._get_resource_by_arn(arn)
-            self.tagging_service.untag_resource_using_names(arn, tag_keys)
+        pass
 
     def describe_tags(self, resource_arns: list[str]) -> dict[str, dict[str, str]]:
         return {
@@ -1993,19 +1582,12 @@ Member must satisfy regular expression pattern: {expression}"
         }
 
     def describe_listener_attributes(self, listener_arn: str) -> dict[str, str]:
-        listener = self.describe_listeners(
-            load_balancer_arn=None, listener_arns=[listener_arn]
-        )[0]
-        return listener.attributes
+        pass
 
     def modify_listener_attributes(
         self, listener_arn: str, attrs: list[dict[str, str]]
     ) -> dict[str, str]:
-        listener = self.describe_listeners(
-            load_balancer_arn=None, listener_arns=[listener_arn]
-        )[0]
-        listener.attributes.update({a["Key"]: a["Value"] for a in attrs})
-        return listener.attributes
+        pass
 
     def _get_resource_by_arn(self, arn: str) -> Any:
         if ":targetgroup" in arn:

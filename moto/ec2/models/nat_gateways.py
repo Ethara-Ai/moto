@@ -42,15 +42,15 @@ class NatGateway(CloudFormationModel, TaggedEC2Resource):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def nat_gateway_addresses(self) -> list[dict[str, Any]]:
-        return self.address_set
+        pass
 
     @property
     def create_time(self) -> str:
-        return iso_8601_datetime_with_milliseconds(self._created_at)
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -87,38 +87,7 @@ class NatGatewayBackend:
     def describe_nat_gateways(
         self, filters: Any, nat_gateway_ids: Optional[list[str]]
     ) -> list[NatGateway]:
-        nat_gateways = list(self.nat_gateways.values())
-
-        if nat_gateway_ids:
-            nat_gateways = [item for item in nat_gateways if item.id in nat_gateway_ids]
-
-        if filters is not None:
-            if filters.get("nat-gateway-id") is not None:
-                nat_gateways = [
-                    nat_gateway
-                    for nat_gateway in nat_gateways
-                    if nat_gateway.id in filters["nat-gateway-id"]
-                ]
-            if filters.get("vpc-id") is not None:
-                nat_gateways = [
-                    nat_gateway
-                    for nat_gateway in nat_gateways
-                    if nat_gateway.vpc_id in filters["vpc-id"]
-                ]
-            if filters.get("subnet-id") is not None:
-                nat_gateways = [
-                    nat_gateway
-                    for nat_gateway in nat_gateways
-                    if nat_gateway.subnet_id in filters["subnet-id"]
-                ]
-            if filters.get("state") is not None:
-                nat_gateways = [
-                    nat_gateway
-                    for nat_gateway in nat_gateways
-                    if nat_gateway.state in filters["state"]
-                ]
-
-        return nat_gateways
+        pass
 
     def create_nat_gateway(
         self,
@@ -145,6 +114,4 @@ class NatGatewayBackend:
         return nat_gateway
 
     def delete_nat_gateway(self, nat_gateway_id: str) -> NatGateway:
-        nat_gw: NatGateway = self.nat_gateways.get(nat_gateway_id)  # type: ignore
-        nat_gw.state = "deleted"
-        return nat_gw
+        pass

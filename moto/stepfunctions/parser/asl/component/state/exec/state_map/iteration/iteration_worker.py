@@ -44,7 +44,7 @@ class IterationWorker(abc.ABC):
         self._stop_signal_received = False
 
     def sig_stop(self):
-        self._stop_signal_received = True
+        pass
 
     def stopped(self):
         return self._stop_signal_received

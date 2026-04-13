@@ -55,11 +55,7 @@ class CodeCommitBackend(BaseBackend):
         return self.repositories[repository_name].repository_metadata
 
     def get_repository(self, repository_name: str) -> dict[str, str]:
-        repository = self.repositories.get(repository_name)
-        if not repository:
-            raise RepositoryDoesNotExistException(repository_name)
-
-        return repository.repository_metadata
+        pass
 
     def delete_repository(self, repository_name: str) -> Optional[str]:
         repository = self.repositories.get(repository_name)

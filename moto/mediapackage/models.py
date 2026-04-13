@@ -73,33 +73,16 @@ class MediaPackageBackend(BaseBackend):
     def create_channel(
         self, description: str, channel_id: str, tags: dict[str, str]
     ) -> Channel:
-        arn = f"arn:{get_partition(self.region_name)}:mediapackage:channel:{channel_id}"
-        channel = Channel(
-            arn=arn,
-            description=description,
-            channel_id=channel_id,
-            tags=tags,
-        )
-        self._channels[channel_id] = channel
-        return channel
+        pass
 
     def list_channels(self) -> list[dict[str, Any]]:
-        return [c.to_dict() for c in self._channels.values()]
+        pass
 
     def describe_channel(self, channel_id: str) -> Channel:
-        try:
-            return self._channels[channel_id]
-        except KeyError:
-            raise ClientError(
-                "NotFoundException", f"channel with id={channel_id} not found"
-            )
+        pass
 
     def delete_channel(self, channel_id: str) -> Channel:
-        if channel_id in self._channels:
-            return self._channels.pop(channel_id)
-        raise ClientError(
-            "NotFoundException", f"channel with id={channel_id} not found"
-        )
+        pass
 
     def create_origin_endpoint(
         self,
@@ -118,46 +101,16 @@ class MediaPackageBackend(BaseBackend):
         time_delay_seconds: int,
         whitelist: list[str],
     ) -> OriginEndpoint:
-        arn = f"arn:{get_partition(self.region_name)}:mediapackage:origin_endpoint:{endpoint_id}"
-        url = f"https://origin-endpoint.mediapackage.{self.region_name}.amazonaws.com/{endpoint_id}"
-        origin_endpoint = OriginEndpoint(
-            arn=arn,
-            authorization=authorization,
-            channel_id=channel_id,
-            cmaf_package=cmaf_package,
-            dash_package=dash_package,
-            description=description,
-            hls_package=hls_package,
-            endpoint_id=endpoint_id,
-            manifest_name=manifest_name,
-            mss_package=mss_package,
-            origination=origination,
-            startover_window_seconds=startover_window_seconds,
-            tags=tags,
-            time_delay_seconds=time_delay_seconds,
-            url=url,
-            whitelist=whitelist,
-        )
-        self._origin_endpoints[endpoint_id] = origin_endpoint
-        return origin_endpoint
+        pass
 
     def describe_origin_endpoint(self, endpoint_id: str) -> OriginEndpoint:
-        try:
-            return self._origin_endpoints[endpoint_id]
-        except KeyError:
-            raise ClientError(
-                "NotFoundException", f"origin endpoint with id={endpoint_id} not found"
-            )
+        pass
 
     def list_origin_endpoints(self) -> list[dict[str, Any]]:
-        return [o.to_dict() for o in self._origin_endpoints.values()]
+        pass
 
     def delete_origin_endpoint(self, endpoint_id: str) -> OriginEndpoint:
-        if endpoint_id in self._origin_endpoints:
-            return self._origin_endpoints.pop(endpoint_id)
-        raise ClientError(
-            "NotFoundException", f"origin endpoint with id={endpoint_id} not found"
-        )
+        pass
 
     def update_origin_endpoint(
         self,
@@ -174,24 +127,7 @@ class MediaPackageBackend(BaseBackend):
         time_delay_seconds: int,
         whitelist: list[str],
     ) -> OriginEndpoint:
-        try:
-            origin_endpoint = self._origin_endpoints[endpoint_id]
-            origin_endpoint.authorization = authorization
-            origin_endpoint.cmaf_package = cmaf_package
-            origin_endpoint.dash_package = dash_package
-            origin_endpoint.description = description
-            origin_endpoint.hls_package = hls_package
-            origin_endpoint.manifest_name = manifest_name
-            origin_endpoint.mss_package = mss_package
-            origin_endpoint.origination = origination
-            origin_endpoint.startover_window_seconds = startover_window_seconds
-            origin_endpoint.time_delay_seconds = time_delay_seconds
-            origin_endpoint.whitelist = whitelist
-            return origin_endpoint
-        except KeyError:
-            raise ClientError(
-                "NotFoundException", f"origin endpoint with id={endpoint_id} not found"
-            )
+        pass
 
 
 mediapackage_backends = BackendDict(MediaPackageBackend, "mediapackage")

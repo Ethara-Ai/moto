@@ -16,29 +16,17 @@ if typing.TYPE_CHECKING:
 def get_pipeline_from_name(
     pipelines: dict[str, "FakePipeline"], pipeline_name: str
 ) -> "FakePipeline":
-    try:
-        return pipelines[pipeline_name]
-    except KeyError:
-        raise ValidationError(
-            message=f"Could not find pipeline with PipelineName {pipeline_name}."
-        )
+    pass
 
 
 def get_pipeline_name_from_execution_arn(pipeline_execution_arn: str) -> str:
-    return pipeline_execution_arn.split("/")[1].split(":")[-1]
+    pass
 
 
 def get_pipeline_execution_from_arn(
     pipelines: dict[str, "FakePipeline"], pipeline_execution_arn: str
 ) -> "FakePipelineExecution":
-    try:
-        pipeline_name = get_pipeline_name_from_execution_arn(pipeline_execution_arn)
-        pipeline = get_pipeline_from_name(pipelines, pipeline_name)
-        return pipeline.pipeline_executions[pipeline_execution_arn]
-    except KeyError:
-        raise ValidationError(
-            message=f"Could not find pipeline execution with PipelineExecutionArn {pipeline_execution_arn}."
-        )
+    pass
 
 
 def load_pipeline_definition_from_s3(
@@ -77,49 +65,4 @@ def filter_model_cards(
     sort_by: Optional[str],
     sort_order: Optional[str],
 ) -> list["FakeModelCard"]:
-    reverse = sort_order == "Descending"
-
-    if name_contains:
-        lowercase_name = name_contains.lower()
-        filtered_cards = {
-            k: v for k, v in model_cards.items() if lowercase_name in k.lower()
-        }
-    else:
-        filtered_cards = dict(model_cards.items())
-
-    result: list[FakeModelCard] = []
-    for _, versions in filtered_cards.items():
-        filtered_versions = versions
-
-        if creation_time_after:
-            filtered_versions = [
-                v
-                for v in filtered_versions
-                if v.last_modified_time > creation_time_after
-            ]
-
-        if creation_time_before:
-            filtered_versions = [
-                v
-                for v in filtered_versions
-                if v.last_modified_time < creation_time_before
-            ]
-
-        if model_card_status:
-            filtered_versions = [
-                v for v in filtered_versions if v.model_card_status == model_card_status
-            ]
-
-        if filtered_versions:
-            latest_version = max(filtered_versions, key=lambda v: v.last_modified_time)
-            result.append(latest_version)
-
-    if not result:
-        return []
-
-    def sort_key(x: "FakeModelCard") -> Any:
-        if sort_by == "Name":
-            return x.model_card_name
-        return x.creation_time
-
-    return sorted(result, key=sort_key, reverse=reverse)
+    pass

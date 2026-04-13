@@ -93,54 +93,23 @@ class Message(BaseModel):
 
     @property
     def body_md5(self) -> str:
-        md5 = md5_hash()
-        md5.update(self.body.encode("utf-8"))
-        return md5.hexdigest()
+        pass
 
     @property
     def attribute_md5(self) -> str:
-        md5 = md5_hash()
-
-        for attrName in sorted(self.message_attributes.keys()):
-            self.validate_attribute_name(attrName)
-            attrValue = self.message_attributes[attrName]
-            # Encode name
-            self.update_binary_length_and_value(md5, self.utf8(attrName))
-            # Encode type
-            self.update_binary_length_and_value(md5, self.utf8(attrValue["DataType"]))
-
-            if attrValue.get("StringValue"):
-                md5.update(bytearray([STRING_TYPE_FIELD_INDEX]))
-                self.update_binary_length_and_value(
-                    md5, self.utf8(attrValue.get("StringValue"))
-                )
-            elif attrValue.get("BinaryValue"):
-                md5.update(bytearray([BINARY_TYPE_FIELD_INDEX]))
-                decoded_binary_value = attrValue.get("BinaryValue")
-                self.update_binary_length_and_value(md5, decoded_binary_value)
-
-        return md5.hexdigest()
+        pass
 
     @staticmethod
     def update_binary_length_and_value(md5: Any, value: bytes) -> None:  # type: ignore[misc]
-        length_bytes = struct.pack("!I".encode("ascii"), len(value))
-        md5.update(length_bytes)
-        md5.update(value)
+        pass
 
     @staticmethod
     def validate_attribute_name(name: str) -> None:
-        if not ATTRIBUTE_NAME_PATTERN.match(name):
-            raise MessageAttributesInvalid(
-                f"The message attribute name '{name}' is invalid. "
-                "Attribute name can contain A-Z, a-z, 0-9, "
-                "underscore (_), hyphen (-), and period (.) characters."
-            )
+        pass
 
     @staticmethod
     def utf8(value: Any) -> bytes:  # type: ignore[misc]
-        if isinstance(value, str):
-            return value.encode("utf-8")
-        return value
+        pass
 
     def mark_sent(self, delay_seconds: Optional[int] = None) -> None:
         self.sent_timestamp = int(unix_time_millis())  # type: ignore
@@ -181,21 +150,15 @@ class Message(BaseModel):
 
     @property
     def visible(self) -> bool:
-        current_time = unix_time_millis()
-        if current_time > self.visible_at:
-            return True
-        return False
+        pass
 
     @property
     def delayed(self) -> bool:
-        current_time = unix_time_millis()
-        if current_time < self.delayed_until:
-            return True
-        return False
+        pass
 
     @property
     def all_receipt_handles(self) -> list[Optional[str]]:
-        return [self.receipt_handle] + self._old_receipt_handles  # type: ignore
+        pass
 
     def had_receipt_handle(self, receipt_handle: str) -> bool:
         """
@@ -308,15 +271,11 @@ class Queue(CloudFormationModel):
 
     @property
     def pending_messages(self) -> set[Message]:
-        return self._pending_messages
+        pass
 
     @property
     def pending_message_groups(self) -> set[str]:
-        return {
-            message.group_id
-            for message in self._pending_messages
-            if message.group_id is not None
-        }
+        pass
 
     def _set_attributes(
         self, attributes: dict[str, Any], now: Optional[float] = None
@@ -488,49 +447,23 @@ class Queue(CloudFormationModel):
 
     @property
     def approximate_number_of_messages_delayed(self) -> int:
-        return len([m for m in self._messages if m.delayed])
+        pass
 
     @property
     def approximate_number_of_messages_not_visible(self) -> int:
-        return len([m for m in self._messages if not m.visible])
+        pass
 
     @property
     def approximate_number_of_messages(self) -> int:
-        return len(self.messages)
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return f"https://sqs.{self.region}.amazonaws.com/{self.account_id}/{self.name}"
+        pass
 
     @property
     def attributes(self) -> dict[str, Any]:  # type: ignore[misc]
-        result: dict[str, Any] = {}
-
-        for attribute in self.BASE_ATTRIBUTES:
-            attr = getattr(self, camelcase_to_underscores(attribute))
-            result[attribute] = attr
-
-        if self.fifo_queue:
-            for attribute in self.FIFO_ATTRIBUTES:
-                attr = getattr(self, camelcase_to_underscores(attribute))
-                result[attribute] = attr
-
-        if self.kms_master_key_id:  # type: ignore
-            for attribute in self.KMS_ATTRIBUTES:
-                attr = getattr(self, camelcase_to_underscores(attribute))
-                result[attribute] = attr
-
-        if self.policy:
-            result["Policy"] = self.policy
-
-        if self.redrive_policy:
-            result["RedrivePolicy"] = json.dumps(self.redrive_policy)
-
-        for key in result:
-            if isinstance(result[key], bool):
-                result[key] = str(result[key]).lower()
-
-        return result
+        pass
 
     def url(self, request_url: ParseResult) -> str:
         return (
@@ -540,11 +473,7 @@ class Queue(CloudFormationModel):
     @property
     def messages(self) -> list[Message]:
         # TODO: This can become very inefficient if a large number of messages are in-flight
-        return [
-            message
-            for message in self._messages
-            if message.visible and not message.delayed
-        ]
+        pass
 
     def add_message(self, message: Message) -> None:
         if self.fifo_queue:
@@ -642,21 +571,11 @@ class Queue(CloudFormationModel):
 
     @property
     def policy(self) -> Any:  # type: ignore[misc]
-        if self._policy_json.get("Statement"):
-            return json.dumps(self._policy_json)
-        else:
-            return None
+        pass
 
     @policy.setter
     def policy(self, policy: Any) -> None:
-        if policy:
-            self._policy_json = json.loads(policy)
-        else:
-            self._policy_json = {
-                "Version": "2012-10-17",
-                "Id": f"{self.queue_arn}/SQSDefaultPolicy",
-                "Statement": [],
-            }
+        pass
 
 
 def _filter_message_attributes(
@@ -727,18 +646,10 @@ class SQSBackend(BaseBackend):
         return queue
 
     def get_queue_url(self, queue_name: str) -> Queue:
-        return self.get_queue(queue_name)
+        pass
 
     def list_queues(self, queue_name_prefix: str) -> list[Queue]:
-        re_str = ".*"
-        if queue_name_prefix:
-            re_str = f"^{queue_name_prefix}.*"
-        prefix_re = re.compile(re_str)
-        qs = []
-        for name, q in self.queues.items():
-            if prefix_re.search(name):
-                qs.append(q)
-        return qs[:1000]
+        pass
 
     def get_queue(self, queue_name: str) -> Queue:
         queue = self.queues.get(queue_name)
@@ -785,9 +696,7 @@ class SQSBackend(BaseBackend):
     def set_queue_attributes(
         self, queue_name: str, attributes: dict[str, Any]
     ) -> Queue:
-        queue = self.get_queue(queue_name)
-        queue._set_attributes(attributes)
-        return queue
+        pass
 
     def _validate_message(
         self,
@@ -898,67 +807,10 @@ class SQSBackend(BaseBackend):
     def send_message_batch(
         self, queue_name: str, entries: dict[str, dict[str, Any]]
     ) -> tuple[list[Message], list[dict[str, Any]]]:
-        queue = self.get_queue(queue_name)
-
-        if any(
-            not re.match(r"^[\w-]{1,80}$", entry["Id"]) for entry in entries.values()
-        ):
-            raise InvalidBatchEntryId()
-
-        body_length = sum(len(entry["MessageBody"]) for entry in entries.values())
-        if body_length > MAXIMUM_MESSAGE_LENGTH:
-            raise BatchRequestTooLong(body_length)
-
-        duplicate_id = self._get_first_duplicate_id(
-            [entry["Id"] for entry in entries.values()]
-        )
-        if duplicate_id:
-            raise BatchEntryIdsNotDistinct(duplicate_id)
-
-        if len(entries) > 10:
-            raise TooManyEntriesInBatchRequest(len(entries))
-
-        messages = []
-        failedInvalidDelay = []
-
-        for entry in entries.values():
-            # validate ALL messages before trying to send any
-            self._validate_message(
-                queue,
-                entry["MessageBody"],
-                int(entry.get("DelaySeconds") or 0),
-                entry.get("MessageDeduplicationId"),
-                entry.get("MessageGroupId"),
-            )
-
-        for entry in entries.values():
-            try:
-                # Loop through looking for messages
-                message = self.send_message(
-                    queue_name,
-                    entry["MessageBody"],
-                    message_attributes=entry["MessageAttributes"],
-                    delay_seconds=entry["DelaySeconds"],
-                    group_id=entry.get("MessageGroupId"),
-                    deduplication_id=entry.get("MessageDeduplicationId"),
-                )
-                message.user_id = entry["Id"]  # type: ignore[attr-defined]
-                messages.append(message)
-            except InvalidParameterValue as err:
-                if "DelaySeconds is invalid" in str(err):
-                    failedInvalidDelay.append(entry)
-                else:
-                    raise err
-
-        return messages, failedInvalidDelay
+        pass
 
     def _get_first_duplicate_id(self, ids: list[str]) -> Optional[str]:
-        unique_ids = set()
-        for _id in ids:
-            if _id in unique_ids:
-                return _id
-            unique_ids.add(_id)
-        return None
+        pass
 
     def receive_message(
         self,
@@ -1053,22 +905,7 @@ class SQSBackend(BaseBackend):
     def delete_message_batch(
         self, queue_name: str, receipts: list[dict[str, Any]]
     ) -> tuple[list[str], list[dict[str, str]]]:
-        success = []
-        errors = []
-        for receipt_and_id in receipts:
-            try:
-                self.delete_message(queue_name, receipt_and_id["ReceiptHandle"])
-                success.append(receipt_and_id["Id"])
-            except ReceiptHandleIsInvalid:
-                errors.append(
-                    {
-                        "Id": receipt_and_id["Id"],
-                        "SenderFault": True,
-                        "Code": "ReceiptHandleIsInvalid",
-                        "Message": f'The input receipt handle "{receipt_and_id["ReceiptHandle"]}" is not a valid receipt handle.',
-                    }
-                )
-        return success, errors
+        pass
 
     def change_message_visibility(
         self, queue_name: str, receipt_handle: str, visibility_timeout: int
@@ -1095,55 +932,13 @@ class SQSBackend(BaseBackend):
     def change_message_visibility_batch(
         self, queue_name: str, entries: list[dict[str, Any]]
     ) -> tuple[list[str], list[dict[str, str]]]:
-        success = []
-        error = []
-        for entry in entries:
-            try:
-                visibility_timeout = int(entry["VisibilityTimeout"])
-                assert visibility_timeout <= MAXIMUM_VISIBILITY_TIMEOUT
-            except:  # noqa: E722 Do not use bare except
-                error.append(
-                    {
-                        "Id": entry["Id"],
-                        "SenderFault": True,
-                        "Code": "InvalidParameterValue",
-                        "Message": "Visibility timeout invalid",
-                    }
-                )
-                continue
-
-            try:
-                self.change_message_visibility(
-                    queue_name=queue_name,
-                    receipt_handle=entry["ReceiptHandle"],
-                    visibility_timeout=visibility_timeout,
-                )
-                success.append(entry["Id"])
-            except ReceiptHandleIsInvalid as e:
-                error.append(
-                    {
-                        "Id": entry["Id"],
-                        "SenderFault": True,
-                        "Code": "ReceiptHandleIsInvalid",
-                        "Message": getattr(e, "message", ""),
-                    }
-                )
-        return success, error
+        pass
 
     def purge_queue(self, queue_name: str) -> None:
-        queue = self.get_queue(queue_name)
-        queue._messages = []
-        queue._pending_messages = set()
+        pass
 
     def list_dead_letter_source_queues(self, queue_name: str) -> list[Queue]:
-        dlq = self.get_queue(queue_name)
-
-        queues: list[Queue] = []
-        for queue in self.queues.values():
-            if queue.dead_letter_queue is dlq:
-                queues.append(queue)
-
-        return queues
+        pass
 
     def add_permission(
         self,
@@ -1153,104 +948,19 @@ class SQSBackend(BaseBackend):
         account_ids: list[str],
         label: str,
     ) -> None:
-        queue = self.get_queue(queue_name)
-
-        if not actions:
-            raise MissingParameter("Actions")
-
-        if not account_ids:
-            raise InvalidParameterValue(
-                "Value [] for parameter PrincipalId is invalid. Reason: Unable to verify."
-            )
-
-        count = len(actions)
-        if count > 7:
-            raise OverLimit(count)
-
-        invalid_action = next(
-            (action for action in actions if action not in Queue.ALLOWED_PERMISSIONS),
-            None,
-        )
-        if invalid_action:
-            raise InvalidParameterValue(
-                f"Value SQS:{invalid_action} for parameter ActionName is invalid. "
-                "Reason: Only the queue owner is allowed to invoke this action."
-            )
-
-        policy = queue._policy_json
-        statement = next(
-            (
-                statement
-                for statement in policy["Statement"]
-                if statement["Sid"] == label
-            ),
-            None,
-        )
-        if statement:
-            raise InvalidParameterValue(
-                f"Value {label} for parameter Label is invalid. Reason: Already exists."
-            )
-
-        principals = [
-            f"arn:{get_partition(region_name)}:iam::{account_id}:root"
-            for account_id in account_ids
-        ]
-        actions = [f"SQS:{action}" for action in actions]
-
-        statement = {
-            "Sid": label,
-            "Effect": "Allow",
-            "Principal": {"AWS": principals[0] if len(principals) == 1 else principals},
-            "Action": actions[0] if len(actions) == 1 else actions,
-            "Resource": queue.queue_arn,
-        }
-
-        queue._policy_json["Statement"].append(statement)
+        pass
 
     def remove_permission(self, queue_name: str, label: str) -> None:
-        queue = self.get_queue(queue_name)
-
-        statements = queue._policy_json["Statement"]
-        statements_new = [
-            statement for statement in statements if statement["Sid"] != label
-        ]
-
-        if len(statements) == len(statements_new):
-            raise InvalidParameterValue(
-                f"Value {label} for parameter Label is invalid. "
-                "Reason: can't find label on existing policy."
-            )
-
-        queue._policy_json["Statement"] = statements_new
+        pass
 
     def tag_queue(self, queue_name: str, tags: dict[str, str]) -> None:
-        queue = self.get_queue(queue_name)
-
-        if not len(tags):
-            raise MissingParameter("Tags")
-
-        if len(tags) > 50:
-            raise InvalidParameterValue(f"Too many tags added for queue {queue_name}.")
-
-        queue.tags.update(tags)
+        pass
 
     def untag_queue(self, queue_name: str, tag_keys: list[str]) -> None:
-        queue = self.get_queue(queue_name)
-
-        if not len(tag_keys):
-            raise SQSException(
-                "InvalidParameterValue",
-                "Tag keys must be between 1 and 128 characters in length.",
-            )
-
-        for key in tag_keys:
-            try:
-                del queue.tags[key]
-            except KeyError:
-                pass
+        pass
 
     def list_queue_tags(self, queue_name: str) -> Queue:
-        return self.get_queue(queue_name)
+        pass
 
     def is_message_valid_based_on_retention_period(
         self, queue_name: str, message: Message

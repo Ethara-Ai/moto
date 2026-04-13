@@ -102,7 +102,7 @@ class FlowLogs(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -290,14 +290,4 @@ class FlowLogsBackend:
         return matches
 
     def delete_flow_logs(self, flow_log_ids: list[str]) -> None:
-        non_existing = []
-        for flow_log in flow_log_ids:
-            if flow_log in self.flow_logs:
-                self.flow_logs.pop(flow_log, None)
-            else:
-                non_existing.append(flow_log)
-
-        if non_existing:
-            raise InvalidFlowLogIdError(
-                len(flow_log_ids), " ".join(x for x in flow_log_ids)
-            )
+        pass

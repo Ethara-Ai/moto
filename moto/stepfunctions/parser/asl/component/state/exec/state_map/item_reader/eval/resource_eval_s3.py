@@ -27,11 +27,7 @@ class ResourceEvalS3(ResourceEval):
     def _get_s3_client(
         resource_runtime_part: ResourceRuntimePart, state_credentials: StateCredentials
     ):
-        return boto_client_for(
-            region=resource_runtime_part.region,
-            service="s3",
-            state_credentials=state_credentials,
-        )
+        pass
 
     @staticmethod
     def _handle_get_object(
@@ -39,14 +35,7 @@ class ResourceEvalS3(ResourceEval):
         resource_runtime_part: ResourceRuntimePart,
         state_credentials: StateCredentials,
     ) -> None:
-        s3_client = ResourceEvalS3._get_s3_client(
-            resource_runtime_part=resource_runtime_part,
-            state_credentials=state_credentials,
-        )
-        parameters = env.stack.pop()
-        response = s3_client.get_object(**parameters)  # noqa
-        content = to_str(response["Body"].read())
-        env.stack.append(content)
+        pass
 
     @staticmethod
     def _handle_list_objects_v2(
@@ -54,14 +43,7 @@ class ResourceEvalS3(ResourceEval):
         resource_runtime_part: ResourceRuntimePart,
         state_credentials: StateCredentials,
     ) -> None:
-        s3_client = ResourceEvalS3._get_s3_client(
-            resource_runtime_part=resource_runtime_part,
-            state_credentials=state_credentials,
-        )
-        parameters = env.stack.pop()
-        response = s3_client.list_objects_v2(**parameters)  # noqa
-        contents = response["Contents"]
-        env.stack.append(contents)
+        pass
 
     def _get_api_action_handler(self) -> ResourceEvalS3._API_ACTION_HANDLER_TYPE:
         api_action = camel_to_snake_case(self.resource.api_action).strip()

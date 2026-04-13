@@ -153,38 +153,7 @@ class StateTaskServiceBatch(StateTaskServiceCallback):
         job_id = submission_output["JobId"]
 
         def _sync_resolver() -> Optional[dict]:
-            describe_jobs_response = batch_client.describe_jobs(jobs=[job_id])
-            describe_jobs = describe_jobs_response["jobs"]
-            if describe_jobs:
-                describe_job = describe_jobs[0]
-                describe_job_status: JobStatus = describe_job["status"]
-                # Add raise error if abnormal state
-                if describe_job_status in _BATCH_JOB_TERMINATION_STATUS_SET:
-                    self._normalise_response(
-                        response=describe_jobs_response,
-                        service_action_name="describe_jobs",
-                    )
-                    if describe_job_status == JobStatus.SUCCEEDED:
-                        return describe_job
-
-                    raise FailureEventException(
-                        FailureEvent(
-                            env=env,
-                            error_name=StatesErrorName(
-                                typ=StatesErrorNameType.StatesTaskFailed
-                            ),
-                            event_type=HistoryEventType.TaskFailed,
-                            event_details=EventDetails(
-                                taskFailedEventDetails=TaskFailedEventDetails(
-                                    resource=self._get_sfn_resource(),
-                                    resourceType=self._get_sfn_resource_type(),
-                                    error=StatesErrorNameType.StatesTaskFailed.to_name(),
-                                    cause=to_json_str(describe_job),
-                                )
-                            ),
-                        )
-                    )
-            return None
+            pass
 
         return _sync_resolver
 

@@ -87,7 +87,7 @@ class KeySpec(str, Enum):
 
     @classmethod
     def hmac_key_specs(self) -> list[str]:
-        return [spec for spec in self.key_specs() if spec.startswith("HMAC")]
+        pass
 
 
 class SigningAlgorithm(str, Enum):
@@ -117,7 +117,7 @@ class SigningAlgorithm(str, Enum):
 
     @classmethod
     def ecc_signing_algorithms(self) -> list[str]:
-        return [algo for algo in self.signing_algorithms() if algo.startswith("ECDSA")]
+        pass
 
 
 def generate_key_id(multi_region: bool = False) -> str:
@@ -225,16 +225,7 @@ class RSAPrivateKey(AbstractPrivateKey):
         return self.private_key.sign(message, pad, hash_algorithm)
 
     def verify(self, message: bytes, signature: bytes, signing_algorithm: str) -> bool:
-        validate_signing_algorithm(
-            signing_algorithm, SigningAlgorithm.rsa_signing_algorithms()
-        )
-        pad, hash_algorithm = self.__padding_and_hash_algorithm(signing_algorithm)
-        public_key = self.private_key.public_key()
-        try:
-            public_key.verify(signature, message, pad, hash_algorithm)
-            return True
-        except InvalidSignature:
-            return False
+        pass
 
     def public_key(self) -> bytes:
         return self.private_key.public_key().public_bytes(
@@ -278,14 +269,7 @@ class ECDSAPrivateKey(AbstractPrivateKey):
         return self.private_key.sign(message, ec.ECDSA(hash_algorithm))
 
     def verify(self, message: bytes, signature: bytes, signing_algorithm: str) -> bool:
-        validate_signing_algorithm(signing_algorithm, self.valid_signing_algorithms)
-        hash_algorithm = self.__hash_algorithm(signing_algorithm)
-        public_key = self.private_key.public_key()
-        try:
-            public_key.verify(signature, message, ec.ECDSA(hash_algorithm))
-            return True
-        except InvalidSignature:
-            return False
+        pass
 
     def public_key(self) -> bytes:
         return self.private_key.public_key().public_bytes(
@@ -450,18 +434,4 @@ def generate_hmac(
     """
     Returns a base64 encoded HMAC
     """
-
-    algos = {
-        "HMAC_SHA_224": hashlib.sha224,
-        "HMAC_SHA_256": hashlib.sha256,
-        "HMAC_SHA_384": hashlib.sha384,
-        "HMAC_SHA_512": hashlib.sha512,
-    }
-
-    hmac_val = hmac.new(
-        key=key,
-        msg=message,
-        digestmod=algos[mac_algorithm],
-    )
-
-    return base64.b64encode(hmac_val.digest()).decode("utf-8")
+    pass

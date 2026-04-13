@@ -164,81 +164,41 @@ class NetworkInterface(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @property
     def attachment(self) -> Optional[Attachment]:
-        if self.attachment_id:
-            return Attachment(self)
-        return None
+        pass
 
     @property
     def instance_ipv6_address_list(self) -> list[dict[str, Any]]:
         """This property is invoked for DescribeInstances, not for DescribeNetworkInterfaces."""
-        # The logic here was pulled directly from Moto's original (and now deleted)
-        # XML template for the DescribeInstances response and may not be entirely correct.
-        # TODO: Verify correctness against AWS and unify with `self.network_interface_ipv6_addresses_list` if possible.
-        ipv6_addresses = [
-            {
-                "Ipv6Address": ipv6,
-                "IsPrimaryIpv6": False,
-            }
-            for ipv6 in self.ipv6_addresses
-        ]
-        return ipv6_addresses
+        pass
 
     @property
     def network_interface_ipv6_addresses_list(self) -> list[dict[str, str]]:
-        addresses = [{"Ipv6Address": ip} for ip in self.ipv6_addresses if ip]
-        return addresses
+        pass
 
     @property
     def instance_private_ip_address_list(self) -> list[dict[str, Any]]:
         """This property is invoked for DescribeInstances, not for DescribeNetworkInterfaces."""
-        # The logic here was pulled directly from Moto's original (and now deleted)
-        # XML template for the DescribeInstances response and may not be entirely correct.
-        # TODO: Verify correctness against AWS and unify with `self.private_ip_addresses` if possible.
-        ip_addresses = []
-        for ip_address in self.private_ip_addresses:
-            item = {
-                "PrivateIpAddress": ip_address.get("PrivateIpAddress"),
-                "Primary": ip_address.get("Primary", False),
-            }
-            if ip_address.get("PrivateIpAddress") == self.private_ip_address:
-                item["Primary"] = True
-                if self.public_ip:
-                    item["Association"] = self.association
-            ip_addresses.append(item)
-        return ip_addresses
+        pass
 
     @property
     def association(self) -> dict[str, Any]:  # type: ignore[misc]
-        association: dict[str, Any] = {}
-        if self.public_ip:
-            eips = self.ec2_backend.address_by_ip(
-                [self.public_ip], fail_if_not_found=False
-            )
-            eip = eips[0] if len(eips) > 0 else None
-            if eip:
-                association["allocationId"] = eip.allocation_id or None
-                association["associationId"] = eip.association_id or None
-            association["natEnabled"] = True
-            association["publicIp"] = self.public_ip
-            association["publicDnsName"] = generate_dns_from_ip(self.public_ip)
-            association["ipOwnerId"] = self.ec2_backend.account_id
-        return association
+        pass
 
     @property
     def availability_zone(self) -> str:
-        return self.subnet.availability_zone
+        pass
 
     @property
     def vpc_id(self) -> str:
-        return self.subnet.vpc_id
+        pass
 
     @property
     def subnet_id(self) -> str:
-        return self.subnet.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -303,10 +263,7 @@ class NetworkInterface(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def group_set(self) -> Any:  # type: ignore[misc]
-        if self.instance and self.instance.security_groups:
-            return set(self._group_set) | set(self.instance.security_groups)
-        else:
-            return self._group_set
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -325,7 +282,7 @@ class NetworkInterface(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -418,20 +375,10 @@ class NetworkInterfaceBackend:
     def attach_network_interface(
         self, eni_id: str, instance_id: str, device_index: int
     ) -> Attachment:
-        eni = self.get_network_interface(eni_id)
-        instance = self.get_instance(instance_id)  # type: ignore[attr-defined]
-        instance.attach_eni(eni, device_index)
-        assert isinstance(eni.attachment, Attachment)
-        return eni.attachment
+        pass
 
     def detach_network_interface(self, attachment_id: str) -> None:
-        for eni in self.enis.values():
-            if eni.attachment_id == attachment_id:
-                if eni.instance and len(eni.instance.nics) == 1:
-                    raise LastEniDetachError
-                eni.instance.detach_eni(eni)  # type: ignore
-                return
-        raise InvalidNetworkAttachmentIdError(attachment_id)
+        pass
 
     def modify_network_interface_attribute(
         self,
@@ -440,15 +387,7 @@ class NetworkInterfaceBackend:
         source_dest_check: Optional[bool] = None,
         description: Optional[str] = None,
     ) -> None:
-        eni = self.get_network_interface(eni_id)
-        groups = [self.get_security_group_from_id(group_id) for group_id in group_ids]  # type: ignore[attr-defined]
-        if groups:
-            eni._group_set = groups
-        if source_dest_check in [True, False]:
-            eni.source_dest_check = source_dest_check
-
-        if description:
-            eni.description = description
+        pass
 
     def get_all_network_interfaces(
         self, eni_ids: Optional[list[str]] = None, filters: Any = None
@@ -466,12 +405,7 @@ class NetworkInterfaceBackend:
     def unassign_private_ip_addresses(
         self, eni_id: str, private_ip_address: Optional[list[str]] = None
     ) -> NetworkInterface:
-        eni = self.get_network_interface(eni_id)
-        if private_ip_address:
-            for item in eni.private_ip_addresses.copy():
-                if item.get("PrivateIpAddress") in private_ip_address:
-                    eni.private_ip_addresses.remove(item)
-        return eni
+        pass
 
     def assign_private_ip_addresses(
         self,
@@ -479,25 +413,7 @@ class NetworkInterfaceBackend:
         private_ip_addresses: Optional[list[str]] = None,
         secondary_ips_count: Optional[int] = None,
     ) -> NetworkInterface:
-        eni = self.get_network_interface(eni_id)
-        eni_assigned_ips = [
-            item.get("PrivateIpAddress") for item in eni.private_ip_addresses
-        ]
-        if private_ip_addresses:
-            eni.private_ip_addresses.extend(
-                {"Primary": False, "PrivateIpAddress": ip}
-                for ip in private_ip_addresses
-                if ip not in eni_assigned_ips
-            )
-            return eni
-        while secondary_ips_count:
-            ip = random_private_ip(eni.subnet.cidr_block)
-            if ip not in eni_assigned_ips:
-                eni.private_ip_addresses.append(
-                    {"Primary": False, "PrivateIpAddress": ip}
-                )
-                secondary_ips_count -= 1
-        return eni
+        pass
 
     def assign_ipv6_addresses(
         self,
@@ -505,29 +421,9 @@ class NetworkInterfaceBackend:
         ipv6_addresses: Optional[list[str]] = None,
         ipv6_count: Optional[int] = None,
     ) -> NetworkInterface:
-        eni = self.get_network_interface(eni_id)
-        if ipv6_addresses:
-            eni.ipv6_addresses.extend(
-                ip for ip in ipv6_addresses if ip not in eni.ipv6_addresses
-            )
-
-        while ipv6_count:
-            association = list(eni.subnet.ipv6_cidr_block_associations.values())[0]
-            subnet_ipv6_cidr_block = association.get("ipv6CidrBlock")
-            ip = random_private_ip(subnet_ipv6_cidr_block, ipv6=True)
-            if ip not in eni.ipv6_addresses:
-                eni.ipv6_addresses.append(ip)
-                ipv6_count -= 1
-        return eni
+        pass
 
     def unassign_ipv6_addresses(
         self, eni_id: str, ips: Optional[list[str]] = None
     ) -> list[str]:
-        unassigned_addresses = []
-        eni = self.get_network_interface(eni_id)
-        if ips:
-            for ip in eni.ipv6_addresses.copy():
-                if ip in ips:
-                    unassigned_addresses.append(ip)
-                    eni.ipv6_addresses.remove(ip)
-        return unassigned_addresses
+        pass

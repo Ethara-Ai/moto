@@ -29,10 +29,7 @@ class Input(BaseModel):
     def _resolve_transient_states(self) -> None:
         # Resolve transient states before second call
         # (to simulate AWS taking its sweet time with these things)
-        if self.state in ["CREATING"]:
-            self.state = "DETACHED"  # or ATTACHED
-        elif self.state == "DELETING":
-            self.state = "DELETED"
+        pass
 
 
 class Channel(BaseModel):
@@ -56,20 +53,12 @@ class Channel(BaseModel):
 
     @property
     def pipelines_running_count(self) -> int:
-        return 1 if self.channel_class == "SINGLE_PIPELINE" else 2
+        pass
 
     def _resolve_transient_states(self) -> None:
         # Resolve transient states before second call
         # (to simulate AWS taking its sweet time with these things)
-        if self.state in ["CREATING", "STOPPING"]:
-            self.state = "IDLE"
-        elif self.state == "STARTING":
-            self.state = "RUNNING"
-        elif self.state == "DELETING":
-            self.state = "DELETED"
-        elif self.state == "UPDATING":
-            self.state = self._previous_state
-            self._previous_state = None
+        pass
 
 
 class MediaLiveBackend(BaseBackend):
@@ -94,50 +83,22 @@ class MediaLiveBackend(BaseBackend):
         """
         The RequestID and Reserved parameters are not yet implemented
         """
-        channel_id = mock_random.uuid4().hex
-        arn = f"arn:{get_partition(self.region_name)}:medialive:channel:{channel_id}"
-        channel = Channel(
-            arn=arn,
-            cdi_input_specification=cdi_input_specification,
-            channel_class=channel_class or "STANDARD",
-            destinations=destinations,
-            egress_endpoints=[],
-            encoder_settings=encoder_settings,
-            channel_id=channel_id,
-            input_attachments=input_attachments,
-            input_specification=input_specification,
-            log_level=log_level,
-            name=name,
-            pipeline_details=[],
-            role_arn=role_arn,
-            state="CREATING",
-            tags=tags,
-        )
-        self._channels[channel_id] = channel
-        return channel
+        pass
 
     def list_channels(self) -> list[Channel]:
-        return list(self._channels.values())
+        pass
 
     def describe_channel(self, channel_id: str) -> Channel:
-        channel = self._channels[channel_id]
-        channel._resolve_transient_states()
-        return channel
+        pass
 
     def delete_channel(self, channel_id: str) -> Channel:
-        channel = self._channels[channel_id]
-        channel.state = "DELETING"
-        return channel
+        pass
 
     def start_channel(self, channel_id: str) -> Channel:
-        channel = self._channels[channel_id]
-        channel.state = "STARTING"
-        return channel
+        pass
 
     def stop_channel(self, channel_id: str) -> Channel:
-        channel = self._channels[channel_id]
-        channel.state = "STOPPING"
-        return channel
+        pass
 
     def update_channel(
         self,
@@ -151,21 +112,7 @@ class MediaLiveBackend(BaseBackend):
         name: str,
         role_arn: str,
     ) -> Channel:
-        channel = self._channels[channel_id]
-        channel.cdi_input_specification = cdi_input_specification
-        channel.destinations = destinations
-        channel.encoder_settings = encoder_settings
-        channel.input_attachments = input_attachments
-        channel.input_specification = input_specification
-        channel.log_level = log_level
-        channel.name = name
-        channel.role_arn = role_arn
-
-        channel._resolve_transient_states()
-        channel._previous_state = channel.state
-        channel.state = "UPDATING"
-
-        return channel
+        pass
 
     def create_input(
         self,
@@ -182,36 +129,16 @@ class MediaLiveBackend(BaseBackend):
         """
         The VPC and RequestId parameters are not yet implemented
         """
-        input_id = mock_random.uuid4().hex
-        arn = f"arn:{get_partition(self.region_name)}:medialive:input:{input_id}"
-        a_input = Input(
-            arn=arn,
-            input_id=input_id,
-            destinations=destinations,
-            input_devices=input_devices,
-            input_security_groups=input_security_groups,
-            media_connect_flows=media_connect_flows,
-            name=name,
-            role_arn=role_arn,
-            sources=sources,
-            tags=tags,
-            input_type=input_type,
-            state="CREATING",
-        )
-        self._inputs[input_id] = a_input
-        return a_input
+        pass
 
     def describe_input(self, input_id: str) -> Input:
-        a_input = self._inputs[input_id]
-        a_input._resolve_transient_states()
-        return a_input
+        pass
 
     def list_inputs(self) -> list[Input]:
-        return list(self._inputs.values())
+        pass
 
     def delete_input(self, input_id: str) -> None:
-        a_input = self._inputs[input_id]
-        a_input.state = "DELETING"
+        pass
 
     def update_input(
         self,
@@ -224,15 +151,7 @@ class MediaLiveBackend(BaseBackend):
         role_arn: str,
         sources: list[dict[str, str]],
     ) -> Input:
-        a_input = self._inputs[input_id]
-        a_input.destinations = destinations
-        a_input.input_devices = input_devices
-        a_input.security_groups = input_security_groups
-        a_input.media_connect_flows = media_connect_flows
-        a_input.name = name
-        a_input.role_arn = role_arn
-        a_input.sources = sources
-        return a_input
+        pass
 
 
 medialive_backends = BackendDict(MediaLiveBackend, "medialive")

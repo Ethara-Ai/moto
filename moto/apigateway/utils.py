@@ -97,4 +97,4 @@ def deserialize_body(body: str) -> dict[str, Any]:
 
 
 def to_path(prop: str) -> str:
-    return "/" + prop
+    pass

@@ -131,17 +131,13 @@ class ScheduleGroup(BaseModel):
         self.last_modified = None if self.name == "default" else unix_time()
 
     def add_schedule(self, schedule: Schedule) -> None:
-        self.schedules[schedule.name] = schedule
+        pass
 
     def get_schedule(self, name: str) -> Schedule:
-        if name not in self.schedules:
-            raise ScheduleNotFound(name)
-        return self.schedules[name]
+        pass
 
     def delete_schedule(self, name: str) -> None:
-        if name not in self.schedules:
-            raise ScheduleNotFound(name)
-        self.schedules.pop(name)
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -199,35 +195,13 @@ class EventBridgeSchedulerBackend(BaseBackend):
         """
         The ClientToken parameter is not yet implemented
         """
-        group = self.schedule_groups[group_name or "default"]
-        if name in group.schedules:
-            raise ScheduleExists(name)
-        schedule = Schedule(
-            region=self.region_name,
-            account_id=self.account_id,
-            group_name=group.name,
-            name=name,
-            description=description,
-            schedule_expression=schedule_expression,
-            schedule_expression_timezone=schedule_expression_timezone,
-            flexible_time_window=flexible_time_window,
-            target=target,
-            state=state,
-            kms_key_arn=kms_key_arn,
-            start_date=start_date,
-            end_date=end_date,
-            action_after_completion=action_after_completion,
-        )
-        group.add_schedule(schedule)
-        return schedule
+        pass
 
     def get_schedule(self, group_name: Optional[str], name: str) -> Schedule:
-        group = self.get_schedule_group(group_name)
-        return group.get_schedule(name)
+        pass
 
     def delete_schedule(self, group_name: Optional[str], name: str) -> None:
-        group = self.get_schedule_group(group_name)
-        group.delete_schedule(name)
+        pass
 
     def update_schedule(
         self,
@@ -246,19 +220,7 @@ class EventBridgeSchedulerBackend(BaseBackend):
         """
         The ClientToken is not yet implemented
         """
-        schedule = self.get_schedule(group_name=group_name, name=name)
-        schedule.update(
-            description=description,
-            end_date=end_date,
-            flexible_time_window=flexible_time_window,
-            kms_key_arn=kms_key_arn,
-            schedule_expression=schedule_expression,
-            schedule_expression_timezone=schedule_expression_timezone,
-            start_date=start_date,
-            state=state,
-            target=target,
-        )
-        return schedule
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_schedules(
@@ -270,16 +232,7 @@ class EventBridgeSchedulerBackend(BaseBackend):
         """
         The following parameters are not yet implemented: MaxResults, NamePrefix, NextToken
         """
-        results = []
-        for group in self.schedule_groups.values():
-            if not group_names or group.name in group_names:
-                for schedule in group.schedules.values():
-                    if not state or schedule.state == state:
-                        if not name_prefix or schedule.name.startswith(name_prefix):
-                            results.append(schedule)
-        # Sort by creation date, newest first
-        results.sort(key=lambda x: x.creation_date, reverse=True)
-        return results
+        pass
 
     def create_schedule_group(
         self, name: str, tags: list[dict[str, str]]
@@ -287,39 +240,19 @@ class EventBridgeSchedulerBackend(BaseBackend):
         """
         The ClientToken parameter is not yet implemented
         """
-        group = ScheduleGroup(
-            region=self.region_name, account_id=self.account_id, name=name
-        )
-        self.schedule_groups[name] = group
-        self.tagger.tag_resource(group.arn, tags)
-        return group
+        pass
 
     def get_schedule_group(self, group_name: Optional[str]) -> ScheduleGroup:
-        if (group_name or "default") not in self.schedule_groups:
-            raise ScheduleGroupNotFound(group_name or "default")
-        return self.schedule_groups[group_name or "default"]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_schedule_groups(
         self, name_prefix: Optional[str] = None
     ) -> list[ScheduleGroup]:
-        results = []
-        for group in self.schedule_groups.values():
-            if not name_prefix or group.name.startswith(name_prefix):
-                results.append(group)
-        # Sort by:
-        # 1. Default group first
-        # 2. Then by creation date, newest first
-        results.sort(
-            key=lambda x: (
-                x.name != "default",  # False (default) comes before True (non-default)
-                -1 * (x.created_on or 0),  # Sort by creation date desc, handling None
-            )
-        )
-        return results
+        pass
 
     def delete_schedule_group(self, name: Optional[str]) -> None:
-        self.schedule_groups.pop(name or "default")
+        pass
 
     def list_tags_for_resource(
         self, resource_arn: str
@@ -330,7 +263,7 @@ class EventBridgeSchedulerBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
 
 scheduler_backends = BackendDict(EventBridgeSchedulerBackend, "scheduler")

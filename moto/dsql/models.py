@@ -85,11 +85,7 @@ class AuroraDSQLBackend(BaseBackend):
         return cluster
 
     def get_vpc_endpoint_service_name(self, identifier: str) -> dict[str, str]:
-        cluster = self.get_cluster(identifier=identifier)
-        return {
-            "serviceName": cluster.endpoint_service_name,
-            "clusterVpcEndpoint": cluster.endpoint,
-        }
+        pass
 
     def list_tags_for_resource(self, identifier: str) -> dict[str, str]:
         cluster = self.get_cluster(identifier=identifier)

@@ -41,10 +41,7 @@ class StateTask(ExecutionState, abc.ABC):
         )
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.resource = state_props.get(Resource)
-        self.parargs = state_props.get(Parargs)
-        self.credentials = state_props.get(Credentials)
+        pass
 
     def _get_supported_parameters(self) -> Optional[set[str]]:  # noqa
         return None

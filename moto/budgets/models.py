@@ -64,13 +64,13 @@ class Budget(BaseModel):
     def add_notification(
         self, details: dict[str, Any], subscribers: dict[str, Any]
     ) -> None:
-        self.notifications.append(Notification(details, subscribers))
+        pass
 
     def delete_notification(self, details: dict[str, Any]) -> None:
-        self.notifications = [n for n in self.notifications if n.details != details]
+        pass
 
     def get_notifications(self) -> Iterable[dict[str, Any]]:
-        return [n.details for n in self.notifications]
+        pass
 
 
 class BudgetsBackend(BaseBackend):
@@ -86,31 +86,19 @@ class BudgetsBackend(BaseBackend):
         budget: dict[str, Any],
         notifications: list[dict[str, Any]],
     ) -> None:
-        budget_name = budget["BudgetName"]
-        if budget_name in self.budgets[account_id]:
-            raise DuplicateRecordException(
-                record_type="budget", record_name=budget_name
-            )
-        self.budgets[account_id][budget_name] = Budget(budget, notifications)
+        pass
 
     def describe_budget(self, account_id: str, budget_name: str) -> dict[str, Any]:
-        if budget_name not in self.budgets[account_id]:
-            raise NotFoundException(
-                f"Unable to get budget: {budget_name} - the budget doesn't exist."
-            )
-        return self.budgets[account_id][budget_name].to_dict()
+        pass
 
     def describe_budgets(self, account_id: str) -> Iterable[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        return [budget.to_dict() for budget in self.budgets[account_id].values()]
+        pass
 
     def delete_budget(self, account_id: str, budget_name: str) -> None:
-        if budget_name not in self.budgets[account_id]:
-            msg = f"Unable to delete budget: {budget_name} - the budget doesn't exist. Try creating it first. "
-            raise NotFoundException(msg)
-        self.budgets[account_id].pop(budget_name)
+        pass
 
     def create_notification(
         self,
@@ -119,22 +107,12 @@ class BudgetsBackend(BaseBackend):
         notification: dict[str, Any],
         subscribers: dict[str, Any],
     ) -> None:
-        if budget_name not in self.budgets[account_id]:
-            raise NotFoundException(
-                "Unable to create notification - the budget doesn't exist."
-            )
-        self.budgets[account_id][budget_name].add_notification(
-            details=notification, subscribers=subscribers
-        )
+        pass
 
     def delete_notification(
         self, account_id: str, budget_name: str, notification: dict[str, Any]
     ) -> None:
-        if budget_name not in self.budgets[account_id]:
-            raise NotFoundException(
-                "Unable to delete notification - the budget doesn't exist."
-            )
-        self.budgets[account_id][budget_name].delete_notification(details=notification)
+        pass
 
     def describe_notifications_for_budget(
         self, account_id: str, budget_name: str
@@ -142,7 +120,7 @@ class BudgetsBackend(BaseBackend):
         """
         Pagination has not yet been implemented
         """
-        return self.budgets[account_id][budget_name].get_notifications()
+        pass
 
 
 budgets_backends = BackendDict(

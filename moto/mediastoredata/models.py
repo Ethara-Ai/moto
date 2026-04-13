@@ -69,7 +69,7 @@ class MediaStoreDataBackend(BaseBackend):
         """
         The Path- and MaxResults-parameters are not yet supported.
         """
-        return [c.to_dict() for c in self._objects.values()]
+        pass
 
 
 mediastoredata_backends = BackendDict(MediaStoreDataBackend, "mediastore-data")

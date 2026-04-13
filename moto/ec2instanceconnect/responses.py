@@ -9,7 +9,7 @@ class Ec2InstanceConnectResponse(BaseResponse):
 
     @property
     def ec2instanceconnect_backend(self) -> Ec2InstanceConnectBackend:
-        return ec2instanceconnect_backends[self.current_account][self.region]
+        pass
 
     def send_ssh_public_key(self) -> str:
-        return self.ec2instanceconnect_backend.send_ssh_public_key()
+        pass

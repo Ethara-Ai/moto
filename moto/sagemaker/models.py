@@ -332,7 +332,7 @@ class FakeProcessingJob(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"ProcessingJobArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region: str) -> str:
@@ -436,7 +436,7 @@ class FakeTrainingJob(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"TrainingJobArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region_name: str) -> str:
@@ -505,13 +505,7 @@ class FakeEndpoint(BaseObject, CloudFormationModel):
         return endpoint_variants
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "EndpointName": self.endpoint_name,
-            "EndpointArn": self.arn,
-            "CreationTime": self.creation_time,
-            "LastModifiedTime": self.last_modified_time,
-            "EndpointStatus": self.endpoint_status,
-        }
+        pass
 
     @property
     def response_object(self) -> dict[str, Any]:  # type: ignore[misc]
@@ -525,7 +519,7 @@ class FakeEndpoint(BaseObject, CloudFormationModel):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"EndpointArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(endpoint_name: str, account_id: str, region_name: str) -> str:
@@ -533,7 +527,7 @@ class FakeEndpoint(BaseObject, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -735,11 +729,7 @@ class FakeEndpointConfig(BaseObject, CloudFormationModel):
             raise ValidationError(message=message)
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "EndpointConfigName": self.endpoint_config_name,
-            "EndpointConfigArn": self.endpoint_config_arn,
-            "CreationTime": self.creation_time,
-        }
+        pass
 
     @property
     def response_object(self) -> dict[str, Any]:  # type: ignore[misc]
@@ -750,7 +740,7 @@ class FakeEndpointConfig(BaseObject, CloudFormationModel):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"EndpointConfigArn": self.endpoint_config_arn}
+        pass
 
     @staticmethod
     def arn_formatter(
@@ -762,7 +752,7 @@ class FakeEndpointConfig(BaseObject, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.endpoint_config_arn
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -917,7 +907,7 @@ class FakeTransformJob(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"TransformJobArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region_name: str) -> str:
@@ -958,11 +948,11 @@ class Model(BaseObject, CloudFormationModel):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"ModelArn": self.arn}
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1139,23 +1129,10 @@ class FakeModelCard(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "ModelCardName": self.model_card_name,
-            "ModelCardArn": self.arn,
-            "ModelCardStatus": self.model_card_status,
-            "CreationTime": self.creation_time,
-            "LastModifiedTime": self.last_modified_time,
-        }
+        pass
 
     def version_summary(self) -> dict[str, Any]:
-        return {
-            "ModelCardName": self.model_card_name,
-            "ModelCardArn": self.arn,
-            "ModelCardStatus": self.model_card_status,
-            "ModelCardVersion": self.model_card_version,
-            "CreationTime": self.creation_time,
-            "LastModifiedTime": self.last_modified_time,
-        }
+        pass
 
 
 class FeatureGroup(BaseObject):
@@ -1356,8 +1333,7 @@ class ModelPackage(BaseObject):
         return response
 
     def modifications_done(self) -> None:
-        self.last_modified_time = utcnow()
-        self.last_modified_by = self.created_by
+        pass
 
     def set_model_approval_status(self, model_approval_status: Optional[str]) -> None:
         if model_approval_status is not None:
@@ -1367,9 +1343,7 @@ class ModelPackage(BaseObject):
     def remove_customer_metadata_property(
         self, customer_metadata_properties_to_remove: list[str]
     ) -> None:
-        if customer_metadata_properties_to_remove is not None:
-            for customer_metadata_property in customer_metadata_properties_to_remove:
-                self.customer_metadata_properties.pop(customer_metadata_property, None)
+        pass
 
     def add_additional_inference_specifications(
         self, additional_inference_specifications_to_add: Optional[list[Any]]
@@ -1663,12 +1637,7 @@ class Cluster(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "ClusterArn": self.arn,
-            "ClusterName": self.cluster_name,
-            "CreationTime": self.creation_time,
-            "ClusterStatus": self.status,
-        }
+        pass
 
     def valid_cluster_node_instance_types(self, instance_type: str) -> None:
         VALID_CLUSTER_INSTANCE_TYPES = [
@@ -1756,13 +1725,7 @@ class ClusterNode(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "InstanceGroupName": self.instance_group_name,
-            "InstanceId": self.instance_id,
-            "InstanceType": self.instance_type,
-            "LaunchTime": self.launch_time,
-            "InstanceStatus": {"Status": self.status, "Message": "message"},
-        }
+        pass
 
 
 class CompilationJob(BaseObject):
@@ -1841,28 +1804,7 @@ class CompilationJob(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        summary = {
-            "CompilationJobName": self.compilation_job_name,
-            "CompilationJobArn": self.arn,
-            "CreationTime": self.creation_time,
-            "CompilationStartTime": self.compilation_start_time,
-            "CompilationEndTime": self.compilation_end_time,
-            "LastModifiedTime": self.last_modified_time,
-            "CompilationJobStatus": self.compilation_job_status,
-        }
-        if "TargetDevice" in self.output_config:
-            summary["CompilationTargetDevice"] = self.output_config["TargetDevice"]
-        else:
-            summary["CompilationTargetPlatformOs"] = self.output_config[
-                "TargetPlatform"
-            ]["Os"]
-            summary["CompilationTargetPlatformArch"] = self.output_config[
-                "TargetPlatform"
-            ]["Arch"]
-            summary["CompilationTargetPlatformAccelerator"] = self.output_config[
-                "TargetPlatform"
-            ]["Accelerator"]
-        return summary
+        pass
 
 
 class AutoMLJob(BaseObject):
@@ -2104,17 +2046,7 @@ class AutoMLJob(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "AutoMLJobName": self.auto_ml_job_name,
-            "AutoMLJobArn": self.arn,
-            "AutoMLJobStatus": self.auto_ml_job_status,
-            "AutoMLJobSecondaryStatus": self.auto_ml_job_secondary_status,
-            "CreationTime": self.creation_time,
-            "EndTime": self.end_time,
-            "LastModifiedTime": self.last_modified_time,
-            "FailureReason": self.failure_reason,
-            "PartialFailureReasons": self.partial_failure_reasons,
-        }
+        pass
 
 
 class Domain(BaseObject):
@@ -2201,15 +2133,7 @@ class Domain(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "DomainArn": self.arn,
-            "DomainId": self.id,
-            "DomainName": self.domain_name,
-            "Status": self.status,
-            "CreationTime": self.creation_time,
-            "LastModifiedTime": self.last_modified_time,
-            "Url": self.url,
-        }
+        pass
 
 
 class ModelExplainabilityJobDefinition(BaseObject):
@@ -2281,12 +2205,7 @@ class ModelExplainabilityJobDefinition(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "MonitoringJobDefinitionName": self.job_definition_name,
-            "MonitoringJobDefinitionArn": self.arn,
-            "CreationTime": self.creation_time,
-            "EndpointName": self.endpoint_name,
-        }
+        pass
 
 
 class HyperParameterTuningJob(BaseObject):
@@ -2406,18 +2325,7 @@ class HyperParameterTuningJob(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "HyperParameterTuningJobName": self.hyper_parameter_tuning_job_name,
-            "HyperParameterTuningJobArn": self.arn,
-            "HyperParameterTuningJobStatus": self.hyper_parameter_tuning_job_status,
-            "Strategy": self.hyper_parameter_tuning_job_config["Strategy"],
-            "CreationTime": self.creation_time,
-            "HyperParameterTuningEndTime": self.hyper_parameter_tuning_end_time,
-            "LastModifiedTime": self.last_modified_time,
-            "TrainingJobStatusCounters": self.training_job_status_counters,
-            "ObjectiveStatusCounters": self.objective_status_counters,
-            "ResourceLimits": self.hyper_parameter_tuning_job_config["ResourceLimits"],
-        }
+        pass
 
 
 class ModelQualityJobDefinition(BaseObject):
@@ -2482,12 +2390,7 @@ class ModelQualityJobDefinition(BaseObject):
         }
 
     def summary(self) -> dict[str, Any]:
-        return {
-            "MonitoringJobDefinitionName": self.job_definition_name,
-            "MonitoringJobDefinitionArn": self.arn,
-            "CreationTime": self.creation_time,
-            "EndpointName": self.endpoint_name,
-        }
+        pass
 
 
 class VpcConfig(BaseObject):
@@ -2625,14 +2528,14 @@ class FakeSagemakerNotebookInstance(CloudFormationModel):
 
     @property
     def is_deletable(self) -> bool:
-        return self.status in ["Stopped", "Failed"]
+        pass
 
     def stop(self) -> None:
         self.status = "Stopped"
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -2776,7 +2679,7 @@ class FakeSageMakerNotebookInstanceLifecycleConfig(BaseObject, CloudFormationMod
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -2900,54 +2803,7 @@ class SageMakerModelBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint services."""
-        api_service = BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "api.sagemaker", special_service_name="sagemaker.api"
-        )
-
-        notebook_service_id = f"vpce-svc-{BaseBackend.vpce_random_number()}"
-        studio_service_id = f"vpce-svc-{BaseBackend.vpce_random_number()}"
-
-        notebook_service = {
-            "AcceptanceRequired": False,
-            "AvailabilityZones": zones,
-            "BaseEndpointDnsNames": [
-                f"{notebook_service_id}.{service_region}.vpce.amazonaws.com",
-                f"notebook.{service_region}.vpce.sagemaker.aws",
-            ],
-            "ManagesVpcEndpoints": False,
-            "Owner": "amazon",
-            "PrivateDnsName": f"*.notebook.{service_region}.sagemaker.aws",
-            "PrivateDnsNameVerificationState": "verified",
-            "PrivateDnsNames": [
-                {"PrivateDnsName": f"*.notebook.{service_region}.sagemaker.aws"}
-            ],
-            "ServiceId": notebook_service_id,
-            "ServiceName": f"aws.sagemaker.{service_region}.notebook",
-            "ServiceType": [{"ServiceType": "Interface"}],
-            "Tags": [],
-            "VpcEndpointPolicySupported": True,
-        }
-        studio_service = {
-            "AcceptanceRequired": False,
-            "AvailabilityZones": zones,
-            "BaseEndpointDnsNames": [
-                f"{studio_service_id}.{service_region}.vpce.amazonaws.com",
-                f"studio.{service_region}.vpce.sagemaker.aws",
-            ],
-            "ManagesVpcEndpoints": False,
-            "Owner": "amazon",
-            "PrivateDnsName": f"*.studio.{service_region}.sagemaker.aws",
-            "PrivateDnsNameVerificationState": "verified",
-            "PrivateDnsNames": [
-                {"PrivateDnsName": f"*.studio.{service_region}.sagemaker.aws"}
-            ],
-            "ServiceId": studio_service_id,
-            "ServiceName": f"aws.sagemaker.{service_region}.studio",
-            "ServiceType": [{"ServiceType": "Interface"}],
-            "Tags": [],
-            "VpcEndpointPolicySupported": True,
-        }
-        return api_service + [notebook_service, studio_service]
+        pass
 
     def create_model(
         self,
@@ -2973,14 +2829,10 @@ class SageMakerModelBackend(BaseBackend):
         return model_obj
 
     def describe_model(self, model_name: str) -> Model:
-        model = self._models.get(model_name)
-        if model:
-            return model
-        arn = arn_formatter("model", model_name, self.account_id, self.region_name)
-        raise ValidationError(message=f"Could not find model '{arn}'.")
+        pass
 
     def list_models(self) -> Iterable[Model]:
-        return self._models.values()
+        pass
 
     def delete_model(self, model_name: str) -> None:
         for model in self._models.values():
@@ -2991,23 +2843,10 @@ class SageMakerModelBackend(BaseBackend):
             raise MissingModel(model=model_name)
 
     def create_experiment(self, experiment_name: str) -> dict[str, str]:
-        experiment = FakeExperiment(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            experiment_name=experiment_name,
-            tags=[],
-        )
-        self.experiments[experiment_name] = experiment
-        return experiment.response_create
+        pass
 
     def describe_experiment(self, experiment_name: str) -> dict[str, Any]:
-        experiment_data = self.experiments[experiment_name]
-        return {
-            "ExperimentName": experiment_data.experiment_name,
-            "ExperimentArn": experiment_data.arn,
-            "CreationTime": experiment_data.creation_time,
-            "LastModifiedTime": experiment_data.last_modified_time,
-        }
+        pass
 
     def _get_resource_from_arn(self, arn: str) -> Any:
         resources = {
@@ -3055,12 +2894,11 @@ class SageMakerModelBackend(BaseBackend):
         return resource.tags
 
     def delete_tags(self, arn: str, tag_keys: list[str]) -> None:
-        resource = self._get_resource_from_arn(arn)
-        resource.tags = [tag for tag in resource.tags if tag["Key"] not in tag_keys]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_experiments(self) -> list["FakeExperiment"]:
-        return list(self.experiments.values())
+        pass
 
     def search(self, resource: Any = None, search_expression: Any = None) -> Any:
         """
@@ -3159,43 +2997,16 @@ class SageMakerModelBackend(BaseBackend):
         return result
 
     def delete_experiment(self, experiment_name: str) -> None:
-        try:
-            del self.experiments[experiment_name]
-        except KeyError:
-            arn = FakeTrial.arn_formatter(
-                experiment_name, self.account_id, self.region_name
-            )
-            raise ValidationError(
-                message=f"Could not find experiment configuration '{arn}'."
-            )
+        pass
 
     def create_trial(self, trial_name: str, experiment_name: str) -> dict[str, str]:
-        trial = FakeTrial(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            trial_name=trial_name,
-            experiment_name=experiment_name,
-            tags=[],
-            trial_components=[],
-        )
-        self.trials[trial_name] = trial
-        return trial.response_create
+        pass
 
     def describe_trial(self, trial_name: str) -> dict[str, Any]:
-        try:
-            return self.trials[trial_name].response_object
-        except KeyError:
-            arn = FakeTrial.arn_formatter(trial_name, self.account_id, self.region_name)
-            raise ValidationError(message=f"Could not find trial '{arn}'.")
+        pass
 
     def delete_trial(self, trial_name: str) -> None:
-        try:
-            del self.trials[trial_name]
-        except KeyError:
-            arn = FakeTrial.arn_formatter(trial_name, self.account_id, self.region_name)
-            raise ValidationError(
-                message=f"Could not find trial configuration '{arn}'."
-            )
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_trials(
@@ -3203,24 +3014,7 @@ class SageMakerModelBackend(BaseBackend):
         experiment_name: Optional[str] = None,
         trial_component_name: Optional[str] = None,
     ) -> list["FakeTrial"]:
-        trials_fetched = list(self.trials.values())
-
-        def evaluate_filter_expression(trial_data: FakeTrial) -> bool:
-            if experiment_name is not None:
-                if trial_data.experiment_name != experiment_name:
-                    return False
-
-            if trial_component_name is not None:
-                if trial_component_name not in trial_data.trial_components:
-                    return False
-
-            return True
-
-        return [
-            trial_data
-            for trial_data in trials_fetched
-            if evaluate_filter_expression(trial_data)
-        ]
+        pass
 
     def create_trial_component(
         self,
@@ -3235,97 +3029,34 @@ class SageMakerModelBackend(BaseBackend):
         output_artifacts: Optional[dict[str, dict[str, str]]],
         metadata_properties: Optional[dict[str, str]],
     ) -> dict[str, Any]:
-        trial_component = FakeTrialComponent(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            display_name=display_name,
-            start_time=start_time,
-            end_time=end_time,
-            parameters=parameters,
-            input_artifacts=input_artifacts,
-            output_artifacts=output_artifacts,
-            metadata_properties=metadata_properties,
-            trial_component_name=trial_component_name,
-            trial_name=trial_name,
-            status=status,
-            tags=[],
-        )
-        self.trial_components[trial_component_name] = trial_component
-        return trial_component.response_create
+        pass
 
     def delete_trial_component(self, trial_component_name: str) -> None:
-        try:
-            del self.trial_components[trial_component_name]
-        except KeyError:
-            arn = FakeTrial.arn_formatter(
-                trial_component_name, self.account_id, self.region_name
-            )
-            raise ValidationError(
-                message=f"Could not find trial-component configuration '{arn}'."
-            )
+        pass
 
     def describe_trial_component(self, trial_component_name: str) -> dict[str, Any]:
-        try:
-            return self.trial_components[trial_component_name].response_object
-        except KeyError:
-            arn = FakeTrialComponent.arn_formatter(
-                trial_component_name, self.account_id, self.region_name
-            )
-            raise ValidationError(message=f"Could not find trial component '{arn}'.")
+        pass
 
     def _update_trial_component_details(
         self, trial_component_name: str, details_json: str
     ) -> None:
-        self.trial_components[trial_component_name].update(details_json)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_trial_components(
         self, trial_name: Optional[str] = None
     ) -> list["FakeTrialComponent"]:
-        trial_components_fetched = list(self.trial_components.values())
-
-        return [
-            trial_component_data
-            for trial_component_data in trial_components_fetched
-            if trial_name is None or trial_component_data.trial_name == trial_name
-        ]
+        pass
 
     def associate_trial_component(
         self, trial_name: str, trial_component_name: str
     ) -> dict[str, str]:
-        if trial_name in self.trials.keys():
-            self.trials[trial_name].trial_components.extend([trial_component_name])
-        else:
-            raise ResourceNotFound(
-                message=f"Trial 'arn:{get_partition(self.region_name)}:sagemaker:{self.region_name}:{self.account_id}:experiment-trial/{trial_name}' does not exist."
-            )
-
-        if trial_component_name in self.trial_components.keys():
-            self.trial_components[trial_component_name].trial_name = trial_name
-
-        return {
-            "TrialComponentArn": self.trial_components[trial_component_name].arn,
-            "TrialArn": self.trials[trial_name].arn,
-        }
+        pass
 
     def disassociate_trial_component(
         self, trial_name: str, trial_component_name: str
     ) -> dict[str, str]:
-        if trial_component_name in self.trial_components.keys():
-            self.trial_components[trial_component_name].trial_name = None
-
-        if trial_name in self.trials.keys():
-            self.trials[trial_name].trial_components = list(
-                filter(
-                    lambda x: x != trial_component_name,
-                    self.trials[trial_name].trial_components,
-                )
-            )
-
-        return {
-            "TrialComponentArn": f"arn:{get_partition(self.region_name)}:sagemaker:{self.region_name}:{self.account_id}:experiment-trial-component/{trial_component_name}",
-            "TrialArn": f"arn:{get_partition(self.region_name)}:sagemaker:{self.region_name}:{self.account_id}:experiment-trial/{trial_name}",
-        }
+        pass
 
     def update_trial_component(
         self,
@@ -3341,45 +3072,7 @@ class SageMakerModelBackend(BaseBackend):
         output_artifacts: Optional[dict[str, dict[str, str]]],
         output_artifacts_to_remove: Optional[list[str]],
     ) -> dict[str, str]:
-        try:
-            trial_component = self.trial_components[trial_component_name]
-        except KeyError:
-            arn = FakeTrialComponent.arn_formatter(
-                trial_component_name, self.account_id, self.region_name
-            )
-            raise ValidationError(message=f"Could not find trial component '{arn}'")
-
-        if status:
-            trial_component.status = status
-        if display_name:
-            trial_component.display_name = display_name
-        if start_time:
-            trial_component.start_time = start_time
-        if end_time:
-            trial_component.end_time = end_time
-        if parameters:
-            trial_component.parameters = parameters
-        if input_artifacts:
-            trial_component.input_artifacts = input_artifacts
-        if output_artifacts:
-            trial_component.output_artifacts = output_artifacts
-
-        trial_component.last_modified_time = utcnow()
-
-        for parameter_to_remove in parameters_to_remove or []:
-            trial_component.parameters.pop(parameter_to_remove)
-
-        for input_artifact_to_remove in input_artifacts_to_remove or []:
-            trial_component.input_artifacts.pop(input_artifact_to_remove)
-
-        for output_artifact_to_remove in output_artifacts_to_remove or []:
-            trial_component.output_artifacts.pop(output_artifact_to_remove)
-
-        return {
-            "TrialComponentArn": FakeTrialComponent.arn_formatter(
-                trial_component_name, self.account_id, self.region_name
-            )
-        }
+        pass
 
     def create_notebook_instance(
         self,
@@ -3442,8 +3135,7 @@ class SageMakerModelBackend(BaseBackend):
             raise ValidationError(message="RecordNotFound")
 
     def start_notebook_instance(self, notebook_instance_name: str) -> None:
-        notebook_instance = self.get_notebook_instance(notebook_instance_name)
-        notebook_instance.start()
+        pass
 
     def stop_notebook_instance(self, notebook_instance_name: str) -> None:
         notebook_instance = self.get_notebook_instance(notebook_instance_name)
@@ -3468,25 +3160,7 @@ class SageMakerModelBackend(BaseBackend):
         The following parameters are not yet implemented:
         CreationTimeBefore, CreationTimeAfter, LastModifiedTimeBefore, LastModifiedTimeAfter, NotebookInstanceLifecycleConfigNameContains, DefaultCodeRepositoryContains, AdditionalCodeRepositoryEquals
         """
-        instances = list(self.notebook_instances.values())
-        if name_contains:
-            instances = [
-                i for i in instances if name_contains in i.notebook_instance_name
-            ]
-        if status:
-            instances = [i for i in instances if i.status == status]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            instances = sorted(
-                instances, key=lambda x: x.notebook_instance_name, reverse=reverse
-            )
-        if sort_by == "CreationTime":
-            instances = sorted(
-                instances, key=lambda x: x.creation_time, reverse=reverse
-            )
-        if sort_by == "Status":
-            instances = sorted(instances, key=lambda x: x.status, reverse=reverse)
-        return instances
+        pass
 
     def create_notebook_instance_lifecycle_config(
         self,
@@ -3520,18 +3194,7 @@ class SageMakerModelBackend(BaseBackend):
     def describe_notebook_instance_lifecycle_config(
         self, notebook_instance_lifecycle_config_name: str
     ) -> dict[str, Any]:
-        try:
-            return self.notebook_instance_lifecycle_configurations[
-                notebook_instance_lifecycle_config_name
-            ].response_object
-        except KeyError:
-            arn = FakeSageMakerNotebookInstanceLifecycleConfig.arn_formatter(
-                notebook_instance_lifecycle_config_name,
-                self.account_id,
-                self.region_name,
-            )
-            message = f"Unable to describe Notebook Instance Lifecycle Config '{arn}'. (Details: Notebook Instance Lifecycle Config does not exist.)"
-            raise ValidationError(message=message)
+        pass
 
     def delete_notebook_instance_lifecycle_config(
         self, notebook_instance_lifecycle_config_name: str
@@ -3633,13 +3296,7 @@ class SageMakerModelBackend(BaseBackend):
         return endpoint
 
     def describe_endpoint(self, endpoint_name: str) -> dict[str, Any]:
-        try:
-            return self.endpoints[endpoint_name].response_object
-        except KeyError:
-            arn = FakeEndpoint.arn_formatter(
-                endpoint_name, self.account_id, self.region_name
-            )
-            raise ValidationError(message=f"Could not find endpoint '{arn}'.")
+        pass
 
     def delete_endpoint(self, endpoint_name: str) -> None:
         try:
@@ -3662,30 +3319,10 @@ class SageMakerModelBackend(BaseBackend):
         tags: list[dict[str, str]],
         stopping_condition: dict[str, int],
     ) -> FakeProcessingJob:
-        processing_job = FakeProcessingJob(
-            app_specification=app_specification,
-            experiment_config=experiment_config,
-            network_config=network_config,
-            processing_inputs=processing_inputs,
-            processing_job_name=processing_job_name,
-            processing_output_config=processing_output_config,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            role_arn=role_arn,
-            stopping_condition=stopping_condition,
-            tags=tags,
-        )
-        self.processing_jobs[processing_job_name] = processing_job
-        return processing_job
+        pass
 
     def describe_processing_job(self, processing_job_name: str) -> dict[str, Any]:
-        try:
-            return self.processing_jobs[processing_job_name].response_object
-        except KeyError:
-            arn = FakeProcessingJob.arn_formatter(
-                processing_job_name, self.account_id, self.region_name
-            )
-            raise ValidationError(message=f"Could not find processing job '{arn}'.")
+        pass
 
     def create_pipeline(
         self,
@@ -3738,37 +3375,10 @@ class SageMakerModelBackend(BaseBackend):
         return pipeline
 
     def delete_pipeline(self, pipeline_name: str) -> str:
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-        del self.pipelines[pipeline.pipeline_name]
-        return pipeline.arn
+        pass
 
     def update_pipeline(self, pipeline_name: str, **kwargs: Any) -> str:
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-        if all(
-            [
-                kwargs.get("pipeline_definition"),
-                kwargs.get("pipeline_definition_s3_location"),
-            ]
-        ):
-            raise ValidationError(
-                "An error occurred (ValidationException) when calling the UpdatePipeline operation: "
-                "Both Pipeline Definition and Pipeline Definition S3 Location shouldn't be present"
-            )
-
-        for attr_key, attr_value in kwargs.items():
-            if attr_value:
-                if attr_key == "pipeline_definition_s3_location":
-                    self.pipelines[
-                        pipeline_name
-                    ].pipeline_definition = load_pipeline_definition_from_s3(  # type: ignore
-                        attr_value,
-                        self.account_id,
-                        partition=self.partition,
-                    )
-                    continue
-                setattr(self.pipelines[pipeline_name], attr_key, attr_value)
-
-        return pipeline.arn
+        pass
 
     def start_pipeline_execution(
         self,
@@ -3779,119 +3389,28 @@ class SageMakerModelBackend(BaseBackend):
         parallelism_configuration: dict[str, int],
         client_request_token: str,
     ) -> dict[str, str]:
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-        execution_id = "".join(
-            random.choices(string.ascii_lowercase + string.digits, k=12)
-        )
-        pipeline_execution_arn = arn_formatter(
-            _type="pipeline",
-            _id=f"{pipeline.pipeline_name}/execution/{execution_id}",
-            account_id=self.account_id,
-            region_name=self.region_name,
-        )
-
-        fake_pipeline_execution = FakePipelineExecution(
-            pipeline_execution_arn=pipeline_execution_arn,
-            pipeline_execution_display_name=pipeline_execution_display_name,
-            pipeline_parameters=pipeline_parameters,
-            pipeline_execution_description=pipeline_execution_description,
-            pipeline_definition=pipeline.pipeline_definition,
-            parallelism_configuration=parallelism_configuration
-            or pipeline.parallelism_configuration,
-            client_request_token=client_request_token,
-        )
-
-        self.pipelines[pipeline_name].pipeline_executions[pipeline_execution_arn] = (
-            fake_pipeline_execution
-        )
-        self.pipelines[
-            pipeline_name
-        ].last_execution_time = fake_pipeline_execution.start_time
-
-        return {"PipelineExecutionArn": pipeline_execution_arn}
+        pass
 
     def list_pipeline_executions(self, pipeline_name: str) -> dict[str, Any]:
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-        return {
-            "PipelineExecutionSummaries": [
-                {
-                    "PipelineExecutionArn": arn,
-                    "StartTime": pipeline_execution.start_time,
-                    "PipelineExecutionStatus": pipeline_execution.pipeline_execution_status,
-                    "PipelineExecutionDescription": pipeline_execution.pipeline_execution_description,
-                    "PipelineExecutionDisplayName": pipeline_execution.pipeline_execution_display_name,
-                    "PipelineExecutionFailureReason": str(
-                        pipeline_execution.pipeline_execution_failure_reason
-                    ),
-                }
-                for arn, pipeline_execution in pipeline.pipeline_executions.items()
-            ]
-        }
+        pass
 
     def describe_pipeline_definition_for_execution(
         self, pipeline_execution_arn: str
     ) -> dict[str, Any]:
-        pipeline_execution = get_pipeline_execution_from_arn(
-            self.pipelines, pipeline_execution_arn
-        )
-        return {
-            "PipelineDefinition": str(
-                pipeline_execution.pipeline_definition_for_execution
-            ),
-            "CreationTime": pipeline_execution.creation_time,
-        }
+        pass
 
     def list_pipeline_parameters_for_execution(
         self, pipeline_execution_arn: str
     ) -> dict[str, Any]:
-        pipeline_execution = get_pipeline_execution_from_arn(
-            self.pipelines, pipeline_execution_arn
-        )
-        return {
-            "PipelineParameters": pipeline_execution.pipeline_parameters,
-        }
+        pass
 
     def describe_pipeline_execution(
         self, pipeline_execution_arn: str
     ) -> dict[str, Any]:
-        pipeline_execution = get_pipeline_execution_from_arn(
-            self.pipelines, pipeline_execution_arn
-        )
-        pipeline_name = get_pipeline_name_from_execution_arn(pipeline_execution_arn)
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-
-        return {
-            "PipelineArn": pipeline.arn,
-            "PipelineExecutionArn": pipeline_execution.arn,
-            "PipelineExecutionDisplayName": pipeline_execution.pipeline_execution_display_name,
-            "PipelineExecutionStatus": pipeline_execution.pipeline_execution_status,
-            "PipelineExecutionDescription": pipeline_execution.pipeline_execution_description,
-            "PipelineExperimentConfig": {},
-            "FailureReason": "",
-            "CreationTime": pipeline_execution.creation_time,
-            "LastModifiedTime": pipeline_execution.last_modified_time,
-            "CreatedBy": pipeline_execution.created_by,
-            "LastModifiedBy": pipeline_execution.last_modified_by,
-            "ParallelismConfiguration": pipeline_execution.parallelism_configuration,
-        }
+        pass
 
     def describe_pipeline(self, pipeline_name: str) -> dict[str, Any]:
-        pipeline = get_pipeline_from_name(self.pipelines, pipeline_name)
-        return {
-            "PipelineArn": pipeline.arn,
-            "PipelineName": pipeline.pipeline_name,
-            "PipelineDisplayName": pipeline.pipeline_display_name,
-            "PipelineDescription": pipeline.pipeline_description,
-            "PipelineDefinition": pipeline.pipeline_definition,
-            "RoleArn": pipeline.role_arn,
-            "PipelineStatus": pipeline.pipeline_status,
-            "CreationTime": pipeline.creation_time,
-            "LastModifiedTime": pipeline.last_modified_time,
-            "LastRunTime": pipeline.last_execution_time,
-            "CreatedBy": pipeline.created_by,
-            "LastModifiedBy": pipeline.last_modified_by,
-            "ParallelismConfiguration": pipeline.parallelism_configuration,
-        }
+        pass
 
     def list_pipelines(
         self,
@@ -3903,72 +3422,7 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: str,
         sort_order: str,
     ) -> dict[str, Any]:
-        if next_token:
-            try:
-                starting_index = int(next_token)
-                if starting_index > len(self.pipelines):
-                    raise ValueError  # invalid next_token
-            except ValueError:
-                raise AWSValidationException('Invalid pagination token because "{0}".')
-        else:
-            starting_index = 0
-
-        if max_results:
-            end_index = max_results + starting_index
-            pipelines_fetched: Iterable[FakePipeline] = list(self.pipelines.values())[
-                starting_index:end_index
-            ]
-            if end_index >= len(self.pipelines):
-                next_index = None
-            else:
-                next_index = end_index
-        else:
-            pipelines_fetched = list(self.pipelines.values())
-            next_index = None
-
-        if pipeline_name_prefix is not None:
-            pipelines_fetched = filter(
-                lambda x: pipeline_name_prefix in x.pipeline_name,
-                pipelines_fetched,
-            )
-
-        if created_after is not None:
-            pipelines_fetched = filter(
-                lambda x: x.creation_time > created_after,
-                pipelines_fetched,
-            )
-
-        if created_before is not None:
-            pipelines_fetched = filter(
-                lambda x: x.creation_time < created_before,
-                pipelines_fetched,
-            )
-
-        sort_key = "pipeline_name" if sort_by == "Name" else "creation_time"
-        pipelines_fetched = sorted(
-            pipelines_fetched,
-            key=lambda pipeline_fetched: getattr(pipeline_fetched, sort_key),
-            reverse=sort_order != "Ascending",
-        )
-
-        pipeline_summaries = [
-            {
-                "PipelineArn": pipeline_data.arn,
-                "PipelineName": pipeline_data.pipeline_name,
-                "PipelineDisplayName": pipeline_data.pipeline_display_name,
-                "PipelineDescription": pipeline_data.pipeline_description,
-                "RoleArn": pipeline_data.role_arn,
-                "CreationTime": pipeline_data.creation_time,
-                "LastModifiedTime": pipeline_data.last_modified_time,
-                "LastExecutionTime": pipeline_data.last_execution_time,
-            }
-            for pipeline_data in pipelines_fetched
-        ]
-
-        return {
-            "PipelineSummaries": pipeline_summaries,
-            "NextToken": str(next_index) if next_index is not None else None,
-        }
+        pass
 
     def list_processing_jobs(
         self,
@@ -3981,79 +3435,7 @@ class SageMakerModelBackend(BaseBackend):
         name_contains: str,
         status_equals: str,
     ) -> dict[str, Any]:
-        if next_token:
-            try:
-                starting_index = int(next_token)
-                if starting_index > len(self.processing_jobs):
-                    raise ValueError  # invalid next_token
-            except ValueError:
-                raise AWSValidationException('Invalid pagination token because "{0}".')
-        else:
-            starting_index = 0
-
-        if max_results:
-            end_index = max_results + starting_index
-            processing_jobs_fetched: Iterable[FakeProcessingJob] = list(
-                self.processing_jobs.values()
-            )[starting_index:end_index]
-            if end_index >= len(self.processing_jobs):
-                next_index = None
-            else:
-                next_index = end_index
-        else:
-            processing_jobs_fetched = list(self.processing_jobs.values())
-            next_index = None
-
-        if name_contains is not None:
-            processing_jobs_fetched = filter(
-                lambda x: name_contains in x.processing_job_name,
-                processing_jobs_fetched,
-            )
-
-        if creation_time_after is not None:
-            processing_jobs_fetched = filter(
-                lambda x: x.creation_time > creation_time_after, processing_jobs_fetched
-            )
-
-        if creation_time_before is not None:
-            processing_jobs_fetched = filter(
-                lambda x: x.creation_time < creation_time_before,
-                processing_jobs_fetched,
-            )
-
-        if last_modified_time_after is not None:
-            processing_jobs_fetched = filter(
-                lambda x: x.last_modified_time > last_modified_time_after,
-                processing_jobs_fetched,
-            )
-
-        if last_modified_time_before is not None:
-            processing_jobs_fetched = filter(
-                lambda x: x.last_modified_time < last_modified_time_before,
-                processing_jobs_fetched,
-            )
-        if status_equals is not None:
-            processing_jobs_fetched = filter(
-                lambda x: x.processing_job_status == status_equals,
-                processing_jobs_fetched,
-            )
-
-        processing_job_summaries = [
-            {
-                "ProcessingJobName": processing_job_data.processing_job_name,
-                "ProcessingJobArn": processing_job_data.arn,
-                "CreationTime": processing_job_data.creation_time,
-                "ProcessingEndTime": processing_job_data.processing_end_time,
-                "LastModifiedTime": processing_job_data.last_modified_time,
-                "ProcessingJobStatus": processing_job_data.processing_job_status,
-            }
-            for processing_job_data in processing_jobs_fetched
-        ]
-
-        return {
-            "ProcessingJobSummaries": processing_job_summaries,
-            "NextToken": str(next_index) if next_index is not None else None,
-        }
+        pass
 
     def create_transform_job(
         self,
@@ -4072,26 +3454,7 @@ class SageMakerModelBackend(BaseBackend):
         tags: dict[str, str],
         experiment_config: dict[str, str],
     ) -> FakeTransformJob:
-        transform_job = FakeTransformJob(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            transform_job_name=transform_job_name,
-            model_name=model_name,
-            max_concurrent_transforms=max_concurrent_transforms,
-            model_client_config=model_client_config,
-            max_payload_in_mb=max_payload_in_mb,
-            batch_strategy=batch_strategy,
-            environment=environment,
-            transform_input=transform_input,
-            transform_output=transform_output,
-            data_capture_config=data_capture_config,
-            transform_resources=transform_resources,
-            data_processing=data_processing,
-            tags=tags,
-            experiment_config=experiment_config,
-        )
-        self.transform_jobs[transform_job_name] = transform_job
-        return transform_job
+        pass
 
     def list_transform_jobs(
         self,
@@ -4104,87 +3467,10 @@ class SageMakerModelBackend(BaseBackend):
         name_contains: str,
         status_equals: str,
     ) -> dict[str, Any]:
-        if next_token:
-            try:
-                starting_index = int(next_token)
-                if starting_index > len(self.transform_jobs):
-                    raise ValueError  # invalid next_token
-            except ValueError:
-                raise AWSValidationException('Invalid pagination token because "{0}".')
-        else:
-            starting_index = 0
-
-        if max_results:
-            end_index = max_results + starting_index
-            transform_jobs_fetched: Iterable[FakeTransformJob] = list(
-                self.transform_jobs.values()
-            )[starting_index:end_index]
-            if end_index >= len(self.transform_jobs):
-                next_index = None
-            else:
-                next_index = end_index
-        else:
-            transform_jobs_fetched = list(self.transform_jobs.values())
-            next_index = None
-
-        if name_contains is not None:
-            transform_jobs_fetched = filter(
-                lambda x: name_contains in x.transform_job_name, transform_jobs_fetched
-            )
-
-        if creation_time_after is not None:
-            transform_jobs_fetched = filter(
-                lambda x: x.creation_time > creation_time_after, transform_jobs_fetched
-            )
-
-        if creation_time_before is not None:
-            transform_jobs_fetched = filter(
-                lambda x: x.creation_time < creation_time_before, transform_jobs_fetched
-            )
-
-        if last_modified_time_after is not None:
-            transform_jobs_fetched = filter(
-                lambda x: x.last_modified_time > last_modified_time_after,
-                transform_jobs_fetched,
-            )
-
-        if last_modified_time_before is not None:
-            transform_jobs_fetched = filter(
-                lambda x: x.last_modified_time < last_modified_time_before,
-                transform_jobs_fetched,
-            )
-        if status_equals is not None:
-            transform_jobs_fetched = filter(
-                lambda x: x.transform_job_status == status_equals,
-                transform_jobs_fetched,
-            )
-
-        transform_job_summaries = [
-            {
-                "TransformJobName": transform_job_data.transform_job_name,
-                "TransformJobArn": transform_job_data.arn,
-                "CreationTime": transform_job_data.creation_time,
-                "TransformEndTime": transform_job_data.transform_end_time,
-                "LastModifiedTime": transform_job_data.last_modified_time,
-                "TransformJobStatus": transform_job_data.transform_job_status,
-            }
-            for transform_job_data in transform_jobs_fetched
-        ]
-
-        return {
-            "TransformJobSummaries": transform_job_summaries,
-            "NextToken": str(next_index) if next_index is not None else None,
-        }
+        pass
 
     def describe_transform_job(self, transform_job_name: str) -> dict[str, Any]:
-        try:
-            return self.transform_jobs[transform_job_name].response_object
-        except KeyError:
-            arn = FakeTransformJob.arn_formatter(
-                transform_job_name, self.account_id, self.region_name
-            )
-            message = f"Could not find transform job '{arn}'."
-            raise ValidationError(message=message)
+        pass
 
     def create_training_job(
         self,
@@ -4207,40 +3493,10 @@ class SageMakerModelBackend(BaseBackend):
         tensor_board_output_config: dict[str, str],
         experiment_config: dict[str, str],
     ) -> FakeTrainingJob:
-        training_job = FakeTrainingJob(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            training_job_name=training_job_name,
-            hyper_parameters=hyper_parameters,
-            algorithm_specification=algorithm_specification,
-            role_arn=role_arn,
-            input_data_config=input_data_config,
-            output_data_config=output_data_config,
-            resource_config=resource_config,
-            vpc_config=vpc_config,
-            stopping_condition=stopping_condition,
-            tags=tags,
-            enable_network_isolation=enable_network_isolation,
-            enable_inter_container_traffic_encryption=enable_inter_container_traffic_encryption,
-            enable_managed_spot_training=enable_managed_spot_training,
-            checkpoint_config=checkpoint_config,
-            debug_hook_config=debug_hook_config,
-            debug_rule_configurations=debug_rule_configurations,
-            tensor_board_output_config=tensor_board_output_config,
-            experiment_config=experiment_config,
-        )
-        self.training_jobs[training_job_name] = training_job
-        return training_job
+        pass
 
     def describe_training_job(self, training_job_name: str) -> dict[str, Any]:
-        try:
-            return self.training_jobs[training_job_name].response_object
-        except KeyError:
-            arn = FakeTrainingJob.arn_formatter(
-                training_job_name, self.account_id, self.region_name
-            )
-            message = f"Could not find training job '{arn}'."
-            raise ValidationError(message=message)
+        pass
 
     def list_training_jobs(
         self,
@@ -4253,125 +3509,13 @@ class SageMakerModelBackend(BaseBackend):
         name_contains: str,
         status_equals: str,
     ) -> dict[str, Any]:
-        if next_token:
-            try:
-                starting_index = int(next_token)
-                if starting_index > len(self.training_jobs):
-                    raise ValueError  # invalid next_token
-            except ValueError:
-                raise AWSValidationException('Invalid pagination token because "{0}".')
-        else:
-            starting_index = 0
-
-        if max_results:
-            end_index = max_results + starting_index
-            training_jobs_fetched: Iterable[FakeTrainingJob] = list(
-                self.training_jobs.values()
-            )[starting_index:end_index]
-            if end_index >= len(self.training_jobs):
-                next_index = None
-            else:
-                next_index = end_index
-        else:
-            training_jobs_fetched = list(self.training_jobs.values())
-            next_index = None
-
-        if name_contains is not None:
-            training_jobs_fetched = filter(
-                lambda x: name_contains in x.training_job_name, training_jobs_fetched
-            )
-
-        if creation_time_after is not None:
-            training_jobs_fetched = filter(
-                lambda x: x.creation_time > creation_time_after, training_jobs_fetched
-            )
-
-        if creation_time_before is not None:
-            training_jobs_fetched = filter(
-                lambda x: x.creation_time < creation_time_before, training_jobs_fetched
-            )
-
-        if last_modified_time_after is not None:
-            training_jobs_fetched = filter(
-                lambda x: x.last_modified_time > last_modified_time_after,
-                training_jobs_fetched,
-            )
-
-        if last_modified_time_before is not None:
-            training_jobs_fetched = filter(
-                lambda x: x.last_modified_time < last_modified_time_before,
-                training_jobs_fetched,
-            )
-        if status_equals is not None:
-            training_jobs_fetched = filter(
-                lambda x: x.training_job_status == status_equals, training_jobs_fetched
-            )
-
-        training_job_summaries = [
-            {
-                "TrainingJobName": training_job_data.training_job_name,
-                "TrainingJobArn": training_job_data.arn,
-                "CreationTime": training_job_data.creation_time,
-                "TrainingEndTime": training_job_data.training_end_time,
-                "LastModifiedTime": training_job_data.last_modified_time,
-                "TrainingJobStatus": training_job_data.training_job_status,
-            }
-            for training_job_data in training_jobs_fetched
-        ]
-
-        return {
-            "TrainingJobSummaries": training_job_summaries,
-            "NextToken": str(next_index) if next_index is not None else None,
-        }
+        pass
 
     def update_endpoint_weights_and_capacities(
         self, endpoint_name: str, desired_weights_and_capacities: list[dict[str, Any]]
     ) -> str:
         # Validate inputs
-        endpoint = self.endpoints.get(endpoint_name, None)
-        if not endpoint:
-            arn = FakeEndpoint.arn_formatter(
-                endpoint_name, self.account_id, self.region_name
-            )
-            raise AWSValidationException(f'Could not find endpoint "{arn}".')
-
-        names_checked = []
-        for variant_config in desired_weights_and_capacities:
-            name = variant_config.get("VariantName")
-
-            if name in names_checked:
-                raise AWSValidationException(
-                    f'The variant name "{name}" was non-unique within the request.'
-                )
-
-            if not any(
-                variant["VariantName"] == name
-                for variant in endpoint.production_variants
-            ):
-                raise AWSValidationException(
-                    f'The variant name(s) "{name}" is/are not present within endpoint configuration "{endpoint.endpoint_config_name}".'
-                )
-
-            names_checked.append(name)
-
-        # Update endpoint variants
-        endpoint.endpoint_status = "Updating"
-
-        for variant_config in desired_weights_and_capacities:
-            name = variant_config.get("VariantName")
-            desired_weight = variant_config.get("DesiredWeight")
-            desired_instance_count = variant_config.get("DesiredInstanceCount")
-
-            for variant in endpoint.production_variants:
-                if variant.get("VariantName") == name:
-                    variant["DesiredWeight"] = desired_weight
-                    variant["CurrentWeight"] = desired_weight
-                    variant["DesiredInstanceCount"] = desired_instance_count
-                    variant["CurrentInstanceCount"] = desired_instance_count
-                    break
-
-        endpoint.endpoint_status = "InService"
-        return endpoint.arn
+        pass
 
     def create_model_package_group(
         self,
@@ -4379,25 +3523,12 @@ class SageMakerModelBackend(BaseBackend):
         model_package_group_description: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> str:
-        self.model_package_groups[model_package_group_name] = ModelPackageGroup(
-            model_package_group_name=model_package_group_name,
-            model_package_group_description=model_package_group_description,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            tags=tags or [],
-        )
-        return self.model_package_groups[model_package_group_name].arn
+        pass
 
     def _get_versioned_or_not(
         self, model_package_type: Optional[str], model_package_version: Optional[int]
     ) -> bool:
-        if model_package_type == "Versioned":
-            return model_package_version is not None
-        elif model_package_type == "Unversioned" or model_package_type is None:
-            return model_package_version is None
-        elif model_package_type == "Both":
-            return True
-        raise ValueError(f"Invalid model package type: {model_package_type}")
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_package_groups(
@@ -4408,48 +3539,12 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[ModelPackageGroup]:
-        model_package_group_summary_list = list(
-            filter(
-                lambda x: (
-                    creation_time_after is None or x.creation_time > creation_time_after
-                )
-                and (
-                    creation_time_before is None
-                    or x.creation_time < creation_time_before
-                )
-                and (
-                    name_contains is None
-                    or x.model_package_group_name.find(name_contains) != -1
-                ),
-                self.model_package_groups.values(),
-            )
-        )
-        model_package_group_summary_list = sorted(
-            model_package_group_summary_list,
-            key={
-                "Name": lambda x: x.model_package_group_name,
-                "CreationTime": lambda x: x.creation_time,
-                None: lambda x: x.creation_time,
-            }[sort_by],
-            reverse=sort_order == "Descending",
-        )
-        return model_package_group_summary_list
+        pass
 
     def describe_model_package_group(
         self, model_package_group_name: str
     ) -> ModelPackageGroup:
-        model_package_group = self.model_package_groups.get(model_package_group_name)
-        if model_package_group is None:
-            model_package_group_arn = arn_formatter(
-                region_name=self.region_name,
-                account_id=self.account_id,
-                _type="model-package-group",
-                _id=f"{model_package_group_name}",
-            )
-            raise ValidationError(
-                f"ModelPackageGroup {model_package_group_arn} does not exist."
-            )
-        return model_package_group
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_packages(
@@ -4463,56 +3558,10 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[ModelPackage]:
-        if model_package_group_name is not None:
-            model_package_type = "Versioned"
-            if re.match(ARN_PARTITION_REGEX, model_package_group_name):
-                model_package_group_name = model_package_group_name.split("/")[-1]
-        model_package_summary_list = list(
-            filter(
-                lambda x: (
-                    creation_time_after is None or x.creation_time > creation_time_after
-                )
-                and (
-                    creation_time_before is None
-                    or x.creation_time < creation_time_before
-                )
-                and (
-                    name_contains is None
-                    or x.model_package_name.find(name_contains) != -1
-                )
-                and (
-                    model_approval_status is None
-                    or x.model_approval_status == model_approval_status
-                )
-                and (
-                    model_package_group_name is None
-                    or x.model_package_group_name == model_package_group_name
-                )
-                and self._get_versioned_or_not(
-                    model_package_type, x.model_package_version
-                ),
-                self.model_packages.values(),
-            )
-        )
-        model_package_summary_list = sorted(
-            model_package_summary_list,
-            key={
-                "Name": lambda x: x.model_package_name,
-                "CreationTime": lambda x: x.creation_time,
-                None: lambda x: x.creation_time,
-            }[sort_by],
-            reverse=sort_order == "Descending",
-        )
-        return model_package_summary_list
+        pass
 
     def describe_model_package(self, model_package_name: str) -> ModelPackage:
-        model_package_name_mapped = self.model_package_name_mapping.get(
-            model_package_name, model_package_name
-        )
-        model_package = self.model_packages.get(model_package_name_mapped)
-        if model_package is None:
-            raise ValidationError(f"Model package {model_package_name} not found")
-        return model_package
+        pass
 
     def update_model_package(
         self,
@@ -4523,26 +3572,7 @@ class SageMakerModelBackend(BaseBackend):
         customer_metadata_properties_to_remove: list[str],
         additional_inference_specifications_to_add: Optional[list[Any]],
     ) -> str:
-        model_package_name_mapped = self.model_package_name_mapping.get(
-            model_package_arn, model_package_arn
-        )
-        model_package = self.model_packages.get(model_package_name_mapped)
-
-        if model_package is None:
-            raise ValidationError(f"Model package {model_package_arn} not found")
-
-        model_package.set_model_approval_status(model_approval_status)
-        model_package.approval_description = approval_description
-        model_package.customer_metadata_properties = customer_metadata_properties
-        model_package.remove_customer_metadata_property(
-            customer_metadata_properties_to_remove
-        )
-        model_package.add_additional_inference_specifications(
-            additional_inference_specifications_to_add
-        )
-        model_package.modifications_done()
-
-        return model_package.arn
+        pass
 
     def create_model_package(
         self,
@@ -4565,62 +3595,7 @@ class SageMakerModelBackend(BaseBackend):
         sample_payload_url: Any,
         additional_inference_specifications: Any,
     ) -> str:
-        model_package_version = None
-        if model_package_group_name and model_package_name:
-            raise AWSValidationException(
-                "An error occurred (ValidationException) when calling the CreateModelPackage operation: Both ModelPackageName and ModelPackageGroupName are provided in the input. Cannot determine which one to use."
-            )
-        elif not model_package_group_name and not model_package_name:
-            raise AWSValidationException(
-                "An error ocurred (ValidationException) when calling the CreateModelPackag operation: Missing ARN."
-            )
-        elif model_package_group_name:
-            model_package_type = "Versioned"
-            model_package_name = model_package_group_name
-            model_packages_for_group = [
-                x
-                for x in self.model_packages.values()
-                if x.model_package_group_name == model_package_group_name
-            ]
-            if model_package_group_name not in self.model_package_groups:
-                raise AWSValidationException(
-                    "An error ocurred (ValidationException) when calling the CreateModelPackage operation: Model Package Group does not exist."
-                )
-            model_package_version = len(model_packages_for_group) + 1
-        else:
-            model_package_type = "Unversioned"
-
-        model_package = ModelPackage(
-            model_package_name=cast(str, model_package_name),
-            model_package_group_name=model_package_group_name,
-            model_package_description=model_package_description,
-            inference_specification=inference_specification,
-            validation_specification=validation_specification,
-            source_algorithm_specification=source_algorithm_specification,
-            certify_for_marketplace=certify_for_marketplace,
-            tags=tags,
-            model_approval_status=model_approval_status,
-            metadata_properties=metadata_properties,
-            model_metrics=model_metrics,
-            customer_metadata_properties=customer_metadata_properties,
-            drift_check_baselines=drift_check_baselines,
-            domain=domain,
-            task=task,
-            sample_payload_url=sample_payload_url,
-            additional_inference_specifications=additional_inference_specifications,
-            model_package_version=model_package_version,
-            approval_description=None,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            client_token=client_token,
-            model_package_type=model_package_type,
-        )
-        self.model_package_name_mapping[model_package.model_package_name] = (
-            model_package.arn
-        )
-        self.model_package_name_mapping[model_package.arn] = model_package.arn
-        self.model_packages[model_package.arn] = model_package
-        return model_package.arn
+        pass
 
     def create_feature_group(
         self,
@@ -4632,44 +3607,13 @@ class SageMakerModelBackend(BaseBackend):
         role_arn: str,
         tags: Any,
     ) -> str:
-        feature_group_arn = arn_formatter(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            _type="feature-group",
-            _id=f"{feature_group_name.lower()}",
-        )
-        if feature_group_arn in self.feature_groups:
-            raise ResourceInUseException(
-                message=f"An error occurred (ResourceInUse) when calling the CreateFeatureGroup operation: Resource Already Exists: FeatureGroup with name {feature_group_name} already exists. Choose a different name.\nInfo: Feature Group '{feature_group_name}' already exists."
-            )
-
-        feature_group = FeatureGroup(
-            feature_group_name=feature_group_name,
-            record_identifier_feature_name=record_identifier_feature_name,
-            event_time_feature_name=event_time_feature_name,
-            feature_definitions=feature_definitions,
-            offline_store_config=offline_store_config,
-            role_arn=role_arn,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            tags=tags,
-        )
-        self.feature_groups[feature_group.arn] = feature_group
-        return feature_group.arn
+        pass
 
     def describe_feature_group(
         self,
         feature_group_name: str,
     ) -> dict[str, Any]:
-        feature_group_arn = arn_formatter(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            _type="feature-group",
-            _id=f"{feature_group_name.lower()}",
-        )
-
-        feature_group = self.feature_groups[feature_group_arn]
-        return feature_group.describe()
+        pass
 
     def create_cluster(
         self,
@@ -4727,17 +3671,7 @@ class SageMakerModelBackend(BaseBackend):
         return arn
 
     def describe_cluster_node(self, cluster_name: str, node_id: str) -> dict[str, Any]:
-        if cluster_name.startswith(f"arn:{self.partition}:sagemaker:"):
-            cluster_name = (cluster_name.split(":")[-1]).split("/")[-1]
-        cluster = self.clusters.get(cluster_name)
-        if not cluster:
-            raise ValidationError(message=f"Could not find cluster '{cluster_name}'.")
-        if node_id in cluster.nodes:
-            return cluster.nodes[node_id].describe()
-        else:
-            raise ValidationError(
-                message=f"Could not find node '{node_id}' in cluster '{cluster_name}'."
-            )
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_clusters(
@@ -4748,19 +3682,7 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[Cluster]:
-        clusters = list(self.clusters.values())
-        if name_contains:
-            clusters = [i for i in clusters if name_contains in i.cluster_name]
-        if creation_time_before:
-            clusters = [i for i in clusters if i.creation_time < creation_time_before]
-        if creation_time_after:
-            clusters = [i for i in clusters if i.creation_time > creation_time_after]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            clusters = sorted(clusters, key=lambda x: x.cluster_name, reverse=reverse)
-        if sort_by == "CreationTime" or sort_by is None:
-            clusters = sorted(clusters, key=lambda x: x.creation_time, reverse=reverse)
-        return clusters
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_cluster_nodes(
@@ -4772,33 +3694,7 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[ClusterNode]:
-        if cluster_name.startswith(f"arn:{self.partition}:sagemaker:"):
-            cluster_name = (cluster_name.split(":")[-1]).split("/")[-1]
-        cluster = self.clusters.get(cluster_name)
-        if not cluster:
-            raise ValidationError(message=f"Could not find cluster '{cluster_name}'.")
-        nodes_list = list(cluster.nodes.values())
-
-        if instance_group_name_contains:
-            nodes_list = [
-                i
-                for i in nodes_list
-                if instance_group_name_contains in i.instance_group_name
-            ]
-        if creation_time_before:
-            nodes_list = [i for i in nodes_list if i.launch_time < creation_time_before]
-        if creation_time_after:
-            nodes_list = [i for i in nodes_list if i.launch_time > creation_time_after]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            nodes_list = sorted(
-                nodes_list, key=lambda x: x.instance_group_name, reverse=reverse
-            )
-        if sort_by == "CreationTime" or sort_by is None:
-            nodes_list = sorted(
-                nodes_list, key=lambda x: x.launch_time, reverse=reverse
-            )
-        return nodes_list
+        pass
 
     def create_model_bias_job_definition(
         self,
@@ -4815,41 +3711,19 @@ class SageMakerModelBackend(BaseBackend):
         model_bias_job_input: Optional[dict[str, Any]] = None,
         model_bias_job_output_config: Optional[dict[str, Any]] = None,
     ) -> dict[str, str]:
-        job_definition = FakeModelBiasJobDefinition(
-            account_id=account_id,
-            region_name=self.region_name,
-            job_definition_name=job_definition_name,
-            tags=tags or [],
-            role_arn=role_arn,
-            job_resources=job_resources,
-            stopping_condition=stopping_condition,
-            environment=environment,
-            network_config=network_config,
-            model_bias_baseline_config=model_bias_baseline_config,
-            model_bias_app_specification=model_bias_app_specification,
-            model_bias_job_input=model_bias_job_input,
-            model_bias_job_output_config=model_bias_job_output_config,
-        )
-        self.model_bias_job_definitions[job_definition_name] = job_definition
-        return job_definition.response_create
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_bias_job_definitions(self) -> list[dict[str, str]]:
-        return [job.summary_object for job in self.model_bias_job_definitions.values()]
+        pass
 
     def describe_model_bias_job_definition(
         self, job_definition_name: str
     ) -> dict[str, Any]:
-        job_definition = self.model_bias_job_definitions.get(job_definition_name)
-        if job_definition is None:
-            raise ResourceNotFound(f"Job definition {job_definition_name} not found")
-        return job_definition.response_object
+        pass
 
     def delete_model_bias_job_definition(self, job_definition_name: str) -> None:
-        if job_definition_name in self.model_bias_job_definitions:
-            del self.model_bias_job_definitions[job_definition_name]
-        else:
-            raise ResourceNotFound(f"Job definition {job_definition_name} not found")
+        pass
 
     def create_auto_ml_job_v2(
         self,
@@ -4864,31 +3738,10 @@ class SageMakerModelBackend(BaseBackend):
         model_deploy_config: Optional[dict[str, Any]],
         data_split_config: Optional[dict[str, Any]],
     ) -> str:
-        auto_ml_job = AutoMLJob(
-            auto_ml_job_name=auto_ml_job_name,
-            auto_ml_job_input_data_config=auto_ml_job_input_data_config,
-            output_data_config=output_data_config,
-            auto_ml_problem_type_config=auto_ml_problem_type_config,
-            role_arn=role_arn,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            tags=tags,
-            security_config=security_config,
-            auto_ml_job_objective=auto_ml_job_objective,
-            model_deploy_config=model_deploy_config,
-            data_split_config=data_split_config,
-        )
-
-        self.auto_ml_jobs[auto_ml_job_name] = auto_ml_job
-        return auto_ml_job.arn
+        pass
 
     def describe_auto_ml_job_v2(self, auto_ml_job_name: str) -> dict[str, Any]:
-        if auto_ml_job_name not in self.auto_ml_jobs:
-            raise ResourceNotFound(
-                f"Could not find AutoML job with name {auto_ml_job_name}."
-            )
-        auto_ml_job = self.auto_ml_jobs[auto_ml_job_name]
-        return auto_ml_job.describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_auto_ml_jobs(
@@ -4902,58 +3755,10 @@ class SageMakerModelBackend(BaseBackend):
         sort_order: Optional[str],
         sort_by: Optional[str],
     ) -> list[AutoMLJob]:
-        auto_ml_jobs = list(self.auto_ml_jobs.values())
-        if name_contains:
-            auto_ml_jobs = [
-                i for i in auto_ml_jobs if name_contains in i.auto_ml_job_name
-            ]
-        if status_equals:
-            auto_ml_jobs = [
-                i for i in auto_ml_jobs if status_equals == i.auto_ml_job_status
-            ]
-        if creation_time_before:
-            auto_ml_jobs = [
-                i for i in auto_ml_jobs if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            auto_ml_jobs = [
-                i for i in auto_ml_jobs if i.creation_time > creation_time_after
-            ]
-        if last_modified_time_before:
-            auto_ml_jobs = [
-                i
-                for i in auto_ml_jobs
-                if i.last_modified_time < last_modified_time_before
-            ]
-        if last_modified_time_after:
-            auto_ml_jobs = [
-                i
-                for i in auto_ml_jobs
-                if i.last_modified_time > last_modified_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Status":
-            auto_ml_jobs = sorted(
-                auto_ml_jobs, key=lambda x: x.auto_ml_job_status, reverse=reverse
-            )
-        if sort_by == "CreationTime":
-            auto_ml_jobs = sorted(
-                auto_ml_jobs, key=lambda x: x.creation_time, reverse=reverse
-            )
-        if sort_by == "Name" or sort_by is None:
-            auto_ml_jobs = sorted(
-                auto_ml_jobs, key=lambda x: x.auto_ml_job_name, reverse=reverse
-            )
-        return auto_ml_jobs
+        pass
 
     def stop_auto_ml_job(self, auto_ml_job_name: str) -> None:
-        if auto_ml_job_name not in self.auto_ml_jobs:
-            raise ResourceNotFound(
-                f"Could not find AutoML job with name {auto_ml_job_name}."
-            )
-        auto_ml_job = self.auto_ml_jobs[auto_ml_job_name]
-        auto_ml_job.auto_ml_job_status = "Stopped"
-        auto_ml_job.auto_ml_job_secondary_status = "Stopped"
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_endpoints(
@@ -4967,37 +3772,7 @@ class SageMakerModelBackend(BaseBackend):
         last_modified_time_after: Optional[datetime],
         status_equals: Optional[str],
     ) -> list[FakeEndpoint]:
-        endpoints = list(self.endpoints.values())
-        if name_contains:
-            endpoints = [i for i in endpoints if name_contains in i.endpoint_name]
-        if status_equals:
-            endpoints = [i for i in endpoints if status_equals == i.endpoint_status]
-        if creation_time_before:
-            endpoints = [i for i in endpoints if i.creation_time < creation_time_before]
-        if creation_time_after:
-            endpoints = [i for i in endpoints if i.creation_time > creation_time_after]
-        if last_modified_time_before:
-            endpoints = [
-                i for i in endpoints if i.last_modified_time < last_modified_time_before
-            ]
-        if last_modified_time_after:
-            endpoints = [
-                i for i in endpoints if i.last_modified_time > last_modified_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            endpoints = sorted(
-                endpoints, key=lambda x: x.endpoint_name, reverse=reverse
-            )
-        elif sort_by == "Status":
-            endpoints = sorted(
-                endpoints, key=lambda x: x.endpoint_status, reverse=reverse
-            )
-        else:
-            endpoints = sorted(
-                endpoints, key=lambda x: x.creation_time, reverse=reverse
-            )
-        return endpoints
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_endpoint_configs(
@@ -5008,29 +3783,7 @@ class SageMakerModelBackend(BaseBackend):
         creation_time_before: Optional[datetime],
         creation_time_after: Optional[datetime],
     ) -> list[FakeEndpointConfig]:
-        endpoint_configs = list(self.endpoint_configs.values())
-        if name_contains:
-            endpoint_configs = [
-                i for i in endpoint_configs if name_contains in i.endpoint_config_name
-            ]
-        if creation_time_before:
-            endpoint_configs = [
-                i for i in endpoint_configs if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            endpoint_configs = [
-                i for i in endpoint_configs if i.creation_time > creation_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            endpoint_configs = sorted(
-                endpoint_configs, key=lambda x: x.endpoint_config_name, reverse=reverse
-            )
-        else:
-            endpoint_configs = sorted(
-                endpoint_configs, key=lambda x: x.creation_time, reverse=reverse
-            )
-        return endpoint_configs
+        pass
 
     def create_compilation_job(
         self,
@@ -5043,28 +3796,10 @@ class SageMakerModelBackend(BaseBackend):
         vpc_config: Optional[dict[str, Any]],
         tags: Optional[list[dict[str, str]]],
     ) -> str:
-        compilation_job = CompilationJob(
-            compilation_job_name=compilation_job_name,
-            role_arn=role_arn,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            model_package_version_arn=model_package_version_arn,
-            input_config=input_config,
-            output_config=output_config,
-            vpc_config=vpc_config,
-            stopping_condition=stopping_condition,
-            tags=tags,
-        )
-        self.compilation_jobs[compilation_job_name] = compilation_job
-        return compilation_job.arn
+        pass
 
     def describe_compilation_job(self, compilation_job_name: str) -> dict[str, Any]:
-        if compilation_job_name not in self.compilation_jobs:
-            raise ResourceNotFound(
-                message=f"Could not find compilation job '{compilation_job_name}'."
-            )
-        compilation_job = self.compilation_jobs[compilation_job_name]
-        return compilation_job.describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_compilation_jobs(
@@ -5078,58 +3813,10 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[CompilationJob]:
-        compilation_jobs = list(self.compilation_jobs.values())
-        if name_contains:
-            compilation_jobs = [
-                i for i in compilation_jobs if name_contains in i.compilation_job_name
-            ]
-        if creation_time_before:
-            compilation_jobs = [
-                i for i in compilation_jobs if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            compilation_jobs = [
-                i for i in compilation_jobs if i.creation_time > creation_time_after
-            ]
-        if last_modified_time_before:
-            compilation_jobs = [
-                i
-                for i in compilation_jobs
-                if i.last_modified_time < last_modified_time_before
-            ]
-        if last_modified_time_after:
-            compilation_jobs = [
-                i
-                for i in compilation_jobs
-                if i.last_modified_time > last_modified_time_after
-            ]
-        if status_equals:
-            compilation_jobs = [
-                i for i in compilation_jobs if i.compilation_job_status == status_equals
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            compilation_jobs = sorted(
-                compilation_jobs, key=lambda x: x.compilation_job_name, reverse=reverse
-            )
-        if sort_by == "Status":
-            compilation_jobs = sorted(
-                compilation_jobs,
-                key=lambda x: x.compilation_job_status,
-                reverse=reverse,
-            )
-        if sort_by == "CreationTime" or sort_by is None:
-            compilation_jobs = sorted(
-                compilation_jobs, key=lambda x: x.creation_time, reverse=reverse
-            )
-        return compilation_jobs
+        pass
 
     def delete_compilation_job(self, compilation_job_name: str) -> None:
-        if compilation_job_name not in self.compilation_jobs:
-            raise ResourceNotFound(
-                message=f"Could not find compilation job '{compilation_job_name}'."
-            )
-        del self.compilation_jobs[compilation_job_name]
+        pass
 
     def create_domain(
         self,
@@ -5146,41 +3833,20 @@ class SageMakerModelBackend(BaseBackend):
         app_security_group_management: Optional[str],
         default_space_settings: Optional[dict[str, Any]],
     ) -> dict[str, Any]:
-        domain = Domain(
-            domain_name=domain_name,
-            auth_mode=auth_mode,
-            default_user_settings=default_user_settings,
-            subnet_ids=subnet_ids,
-            vpc_id=vpc_id,
-            domain_settings=domain_settings,
-            tags=tags,
-            app_network_access_type=app_network_access_type,
-            home_efs_file_system_kms_key_id=home_efs_file_system_kms_key_id,
-            kms_key_id=kms_key_id,
-            app_security_group_management=app_security_group_management,
-            default_space_settings=default_space_settings,
-            region_name=self.region_name,
-            account_id=self.account_id,
-        )
-        self.domains[domain.id] = domain
-        return {"DomainArn": domain.arn, "Url": domain.url}
+        pass
 
     def describe_domain(self, domain_id: str) -> dict[str, Any]:
-        if domain_id not in self.domains:
-            raise ValidationError(message=f"Could not find domain '{domain_id}'.")
-        return self.domains[domain_id].describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_domains(self) -> list[Domain]:
-        return list(self.domains.values())
+        pass
 
     def delete_domain(
         self, domain_id: str, retention_policy: Optional[dict[str, str]]
     ) -> None:
         # 'retention_policy' parameter is not used
-        if domain_id not in self.domains:
-            raise ValidationError(message=f"Could not find domain '{domain_id}'.")
-        del self.domains[domain_id]
+        pass
 
     def create_model_explainability_job_definition(
         self,
@@ -5195,33 +3861,12 @@ class SageMakerModelBackend(BaseBackend):
         stopping_condition: Optional[dict[str, Any]],
         tags: list[dict[str, str]],
     ) -> str:
-        model_explainability_job_definition = ModelExplainabilityJobDefinition(
-            job_definition_name=job_definition_name,
-            model_explainability_baseline_config=model_explainability_baseline_config,
-            model_explainability_app_specification=model_explainability_app_specification,
-            model_explainability_job_input=model_explainability_job_input,
-            model_explainability_job_output_config=model_explainability_job_output_config,
-            job_resources=job_resources,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            network_config=network_config,
-            role_arn=role_arn,
-            stopping_condition=stopping_condition,
-            tags=tags,
-        )
-        self.model_explainability_job_definitions[
-            model_explainability_job_definition.job_definition_name
-        ] = model_explainability_job_definition
-        return model_explainability_job_definition.arn
+        pass
 
     def describe_model_explainability_job_definition(
         self, job_definition_name: str
     ) -> dict[str, Any]:
-        if job_definition_name not in self.model_explainability_job_definitions:
-            raise ResourceNotFound(
-                message=f"Could not find model explainability job definition with name '{job_definition_name}'."
-            )
-        return self.model_explainability_job_definitions[job_definition_name].describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_explainability_job_definitions(
@@ -5233,56 +3878,12 @@ class SageMakerModelBackend(BaseBackend):
         creation_time_before: Optional[datetime],
         creation_time_after: Optional[datetime],
     ) -> list[ModelExplainabilityJobDefinition]:
-        model_explainability_job_definitions = list(
-            self.model_explainability_job_definitions.values()
-        )
-        if endpoint_name:
-            model_explainability_job_definitions = [
-                i
-                for i in model_explainability_job_definitions
-                if endpoint_name == i.endpoint_name
-            ]
-        if name_contains:
-            model_explainability_job_definitions = [
-                i
-                for i in model_explainability_job_definitions
-                if name_contains in i.job_definition_name
-            ]
-        if creation_time_before:
-            model_explainability_job_definitions = [
-                i
-                for i in model_explainability_job_definitions
-                if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            model_explainability_job_definitions = [
-                i
-                for i in model_explainability_job_definitions
-                if i.creation_time > creation_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            model_explainability_job_definitions = sorted(
-                model_explainability_job_definitions,
-                key=lambda x: x.job_definition_name,
-                reverse=reverse,
-            )
-        if sort_by == "CreationTime" or sort_by is None:
-            model_explainability_job_definitions = sorted(
-                model_explainability_job_definitions,
-                key=lambda x: x.creation_time,
-                reverse=reverse,
-            )
-        return model_explainability_job_definitions
+        pass
 
     def delete_model_explainability_job_definition(
         self, job_definition_name: str
     ) -> None:
-        if job_definition_name not in self.model_explainability_job_definitions:
-            raise ResourceNotFound(
-                message=f"Could not find model explainability job definition with name '{job_definition_name}'."
-            )
-        del self.model_explainability_job_definitions[job_definition_name]
+        pass
 
     def create_hyper_parameter_tuning_job(
         self,
@@ -5294,33 +3895,12 @@ class SageMakerModelBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]],
         autotune: Optional[dict[str, Any]],
     ) -> str:
-        hyper_parameter_tuning_job = HyperParameterTuningJob(
-            hyper_parameter_tuning_job_name=hyper_parameter_tuning_job_name,
-            hyper_parameter_tuning_job_config=hyper_parameter_tuning_job_config,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            training_job_definition=training_job_definition,
-            training_job_definitions=training_job_definitions,
-            warm_start_config=warm_start_config,
-            tags=tags,
-            autotune=autotune,
-        )
-
-        self.hyper_parameter_tuning_jobs[hyper_parameter_tuning_job_name] = (
-            hyper_parameter_tuning_job
-        )
-        return hyper_parameter_tuning_job.arn
+        pass
 
     def describe_hyper_parameter_tuning_job(
         self, hyper_parameter_tuning_job_name: str
     ) -> dict[str, Any]:
-        if hyper_parameter_tuning_job_name not in self.hyper_parameter_tuning_jobs:
-            raise ResourceNotFound(
-                message=f"Could not find hyper parameter tuning job '{hyper_parameter_tuning_job_name}'."
-            )
-        return self.hyper_parameter_tuning_jobs[
-            hyper_parameter_tuning_job_name
-        ].describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_hyper_parameter_tuning_jobs(
@@ -5334,72 +3914,12 @@ class SageMakerModelBackend(BaseBackend):
         last_modified_time_before: Optional[datetime],
         status_equals: Optional[str],
     ) -> list[HyperParameterTuningJob]:
-        hyper_parameter_tuning_jobs = list(self.hyper_parameter_tuning_jobs.values())
-        if name_contains:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if name_contains in i.hyper_parameter_tuning_job_name
-            ]
-        if status_equals:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if status_equals == i.hyper_parameter_tuning_job_status
-            ]
-        if creation_time_before:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if i.creation_time > creation_time_after
-            ]
-        if last_modified_time_before:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if i.last_modified_time < last_modified_time_before
-            ]
-        if last_modified_time_after:
-            hyper_parameter_tuning_jobs = [
-                i
-                for i in hyper_parameter_tuning_jobs
-                if i.last_modified_time > last_modified_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            hyper_parameter_tuning_jobs = sorted(
-                hyper_parameter_tuning_jobs,
-                key=lambda x: x.hyper_parameter_tuning_job_name,
-                reverse=reverse,
-            )
-        elif sort_by == "Status":
-            hyper_parameter_tuning_jobs = sorted(
-                hyper_parameter_tuning_jobs,
-                key=lambda x: x.hyper_parameter_tuning_job_status,
-                reverse=reverse,
-            )
-        else:
-            hyper_parameter_tuning_jobs = sorted(
-                hyper_parameter_tuning_jobs,
-                key=lambda x: x.creation_time,
-                reverse=reverse,
-            )
-        return hyper_parameter_tuning_jobs
+        pass
 
     def delete_hyper_parameter_tuning_job(
         self, hyper_parameter_tuning_job_name: str
     ) -> None:
-        if hyper_parameter_tuning_job_name not in self.hyper_parameter_tuning_jobs:
-            raise ResourceNotFound(
-                message=f"Could not find hyper parameter tuning job '{hyper_parameter_tuning_job_name}'."
-            )
-        del self.hyper_parameter_tuning_jobs[hyper_parameter_tuning_job_name]
+        pass
 
     def create_model_quality_job_definition(
         self,
@@ -5414,33 +3934,12 @@ class SageMakerModelBackend(BaseBackend):
         stopping_condition: Optional[dict[str, Any]],
         tags: Optional[list[dict[str, str]]],
     ) -> str:
-        model_quality_job_definition = ModelQualityJobDefinition(
-            job_definition_name=job_definition_name,
-            model_quality_baseline_config=model_quality_baseline_config,
-            model_quality_app_specification=model_quality_app_specification,
-            model_quality_job_input=model_quality_job_input,
-            model_quality_job_output_config=model_quality_job_output_config,
-            job_resources=job_resources,
-            network_config=network_config,
-            role_arn=role_arn,
-            stopping_condition=stopping_condition,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            tags=tags,
-        )
-        self.model_quality_job_definitions[job_definition_name] = (
-            model_quality_job_definition
-        )
-        return model_quality_job_definition.arn
+        pass
 
     def describe_model_quality_job_definition(
         self, job_definition_name: str
     ) -> dict[str, Any]:
-        if job_definition_name not in self.model_quality_job_definitions:
-            raise ResourceNotFound(
-                message=f"Could not find model quality job definition '{job_definition_name}'."
-            )
-        return self.model_quality_job_definitions[job_definition_name].describe()
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_quality_job_definitions(
@@ -5452,54 +3951,10 @@ class SageMakerModelBackend(BaseBackend):
         creation_time_before: Optional[datetime],
         creation_time_after: Optional[datetime],
     ) -> list[ModelQualityJobDefinition]:
-        model_quality_job_definitions = list(
-            self.model_quality_job_definitions.values()
-        )
-        if endpoint_name:
-            model_quality_job_definitions = [
-                i
-                for i in model_quality_job_definitions
-                if endpoint_name == i.endpoint_name
-            ]
-        if name_contains:
-            model_quality_job_definitions = [
-                i
-                for i in model_quality_job_definitions
-                if name_contains in i.job_definition_name
-            ]
-        if creation_time_before:
-            model_quality_job_definitions = [
-                i
-                for i in model_quality_job_definitions
-                if i.creation_time < creation_time_before
-            ]
-        if creation_time_after:
-            model_quality_job_definitions = [
-                i
-                for i in model_quality_job_definitions
-                if i.creation_time > creation_time_after
-            ]
-        reverse = sort_order == "Descending"
-        if sort_by == "Name":
-            model_quality_job_definitions = sorted(
-                model_quality_job_definitions,
-                key=lambda x: x.job_definition_name,
-                reverse=reverse,
-            )
-        if sort_by == "CreationTime" or sort_by is None:
-            model_quality_job_definitions = sorted(
-                model_quality_job_definitions,
-                key=lambda x: x.creation_time,
-                reverse=reverse,
-            )
-        return model_quality_job_definitions
+        pass
 
     def delete_model_quality_job_definition(self, job_definition_name: str) -> None:
-        if job_definition_name not in self.model_quality_job_definitions:
-            raise ResourceNotFound(
-                message=f"Could not find model quality job definition '{job_definition_name}'."
-            )
-        del self.model_quality_job_definitions[job_definition_name]
+        pass
 
     def create_model_card(
         self,
@@ -5512,58 +3967,12 @@ class SageMakerModelBackend(BaseBackend):
         creation_time: Optional[datetime] = None,
         last_modified_time: Optional[datetime] = None,
     ) -> str:
-        if model_card_name in self.model_cards:
-            raise ConflictException(f"Modelcard {model_card_name} already exists")
-
-        if not model_card_version:
-            model_card_version = 1
-
-        # implement here
-        model_card = FakeModelCard(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            model_card_name=model_card_name,
-            model_card_version=model_card_version,
-            content=content,
-            model_card_status=model_card_status,
-            security_config=security_config,
-            tags=tags,
-        )
-
-        self.model_cards[model_card_name].append(model_card)
-        return model_card.arn
+        pass
 
     def update_model_card(
         self, model_card_name: str, content: str, model_card_status: str
     ) -> str:
-        if model_card_name not in self.model_cards:
-            raise ResourceNotFound(f"Modelcard {model_card_name} does not exist.")
-
-        datetime_now = utcnow()
-
-        first_version = self.model_cards[model_card_name][0]
-        creation_time = first_version.creation_time
-
-        most_recent_version = self.model_cards[model_card_name][-1]
-        next_version = most_recent_version.model_card_version + 1
-        security_config = most_recent_version.security_config
-        tags = most_recent_version.tags
-
-        model_card = FakeModelCard(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            model_card_name=model_card_name,
-            model_card_version=next_version,
-            security_config=security_config,
-            content=content,
-            model_card_status=model_card_status,
-            tags=tags,
-            creation_time=creation_time,
-            last_modified_time=datetime_now,
-        )
-
-        self.model_cards[model_card_name].append(model_card)
-        return model_card.arn
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_cards(
@@ -5575,17 +3984,7 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[FakeModelCard]:
-        model_cards = self.model_cards
-
-        return filter_model_cards(
-            model_cards,
-            creation_time_after,
-            creation_time_before,
-            name_contains,
-            model_card_status,
-            sort_by,
-            sort_order,
-        )
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_card_versions(
@@ -5597,50 +3996,15 @@ class SageMakerModelBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[FakeModelCard]:
-        if model_card_name not in self.model_cards:
-            raise ResourceNotFound(f"Modelcard {model_card_name} does not exist")
-
-        versions = self.model_cards[model_card_name]
-        if creation_time_after:
-            versions = [
-                v for v in versions if v.last_modified_time > creation_time_after
-            ]
-        if creation_time_before:
-            versions = [
-                v for v in versions if v.last_modified_time < creation_time_before
-            ]
-        if model_card_status:
-            versions = [v for v in versions if v.model_card_status == model_card_status]
-
-        reverse = sort_order == "Descending"
-
-        return sorted(versions, key=lambda x: x.model_card_version, reverse=reverse)
+        pass
 
     def describe_model_card(
         self, model_card_name: str, model_card_version: int
     ) -> dict[str, Any]:
-        if model_card_name not in self.model_cards:
-            raise ResourceNotFound(f"Modelcard {model_card_name} does not exist")
-
-        versions = self.model_cards[model_card_name]
-        if model_card_version:
-            filtered = [
-                v for v in versions if v.model_card_version == model_card_version
-            ]
-            if filtered:
-                version = filtered[0]
-                return version.describe()
-            else:
-                raise ResourceNotFound(
-                    f"Modelcard with name {model_card_name} and version: {model_card_version} does not exist"
-                )
-        return versions[-1].describe()
+        pass
 
     def delete_model_card(self, model_card_name: str) -> None:
-        if model_card_name not in self.model_cards:
-            raise ResourceNotFound(f"Modelcard {model_card_name} does not exist")
-
-        del self.model_cards[model_card_name]
+        pass
 
     def create_data_quality_job_definition(
         self,
@@ -5657,43 +4021,19 @@ class SageMakerModelBackend(BaseBackend):
         data_quality_job_input: Optional[dict[str, Any]] = None,
         data_quality_job_output_config: Optional[dict[str, Any]] = None,
     ) -> dict[str, str]:
-        job_definition = FakeDataQualityJobDefinition(
-            account_id=account_id,
-            region_name=self.region_name,
-            job_definition_name=job_definition_name,
-            tags=tags or [],
-            role_arn=role_arn,
-            job_resources=job_resources,
-            stopping_condition=stopping_condition,
-            environment=environment,
-            network_config=network_config,
-            data_quality_baseline_config=data_quality_baseline_config,
-            data_quality_app_specification=data_quality_app_specification,
-            data_quality_job_input=data_quality_job_input,
-            data_quality_job_output_config=data_quality_job_output_config,
-        )
-        self.data_quality_job_definitions[job_definition_name] = job_definition
-        return job_definition.response_create
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_data_quality_job_definitions(self) -> list[dict[str, str]]:
-        return [
-            job.summary_object for job in self.data_quality_job_definitions.values()
-        ]
+        pass
 
     def describe_data_quality_job_definition(
         self, job_definition_name: str
     ) -> dict[str, Any]:
-        job_definition = self.data_quality_job_definitions.get(job_definition_name)
-        if job_definition is None:
-            raise ResourceNotFound(f"Job definition {job_definition_name} not found")
-        return job_definition.response_object
+        pass
 
     def delete_data_quality_job_definition(self, job_definition_name: str) -> None:
-        if job_definition_name in self.data_quality_job_definitions:
-            del self.data_quality_job_definitions[job_definition_name]
-        else:
-            raise ResourceNotFound(f"Job definition {job_definition_name} not found")
+        pass
 
 
 class FakeDataQualityJobDefinition(BaseObject):
@@ -5740,7 +4080,7 @@ class FakeDataQualityJobDefinition(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"JobDefinitionArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region: str) -> str:
@@ -5748,12 +4088,7 @@ class FakeDataQualityJobDefinition(BaseObject):
 
     @property
     def summary_object(self) -> dict[str, Any]:
-        return {
-            "MonitoringJobDefinitionName": self.job_definition_name,
-            "MonitoringJobDefinitionArn": self.arn,
-            "CreationTime": self.creation_time,
-            "EndpointName": "EndpointName",
-        }
+        pass
 
 
 class FakeExperiment(BaseObject):
@@ -5778,7 +4113,7 @@ class FakeExperiment(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"ExperimentArn": self.arn}
+        pass
 
 
 class FakeTrial(BaseObject):
@@ -5810,7 +4145,7 @@ class FakeTrial(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"TrialArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region: str) -> str:
@@ -5903,7 +4238,7 @@ class FakeTrialComponent(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"TrialComponentArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(
@@ -5958,7 +4293,7 @@ class FakeModelBiasJobDefinition(BaseObject):
 
     @property
     def response_create(self) -> dict[str, str]:
-        return {"JobDefinitionArn": self.arn}
+        pass
 
     @staticmethod
     def arn_formatter(name: str, account_id: str, region: str) -> str:
@@ -5966,14 +4301,7 @@ class FakeModelBiasJobDefinition(BaseObject):
 
     @property
     def summary_object(self) -> dict[str, str]:
-        return {
-            "MonitoringJobDefinitionName": self.job_definition_name,
-            "MonitoringJobDefinitionArn": self.arn,
-            "CreationTime": self.creation_time,
-            "EndpointName": self.model_bias_job_input.get("EndpointInput", {}).get(
-                "EndpointName", "EndpointName"
-            ),
-        }
+        pass
 
 
 sagemaker_backends = BackendDict(SageMakerModelBackend, "sagemaker")

@@ -19,18 +19,14 @@ class LambdaResponse(BaseResponse):
 
     @property
     def json_body(self) -> dict[str, Any]:  # type: ignore[misc]
-        return json.loads(self.body)
+        pass
 
     @property
     def backend(self) -> LambdaBackend:
         return get_backend(self.current_account, self.region)
 
     def add_permission(self) -> str:
-        function_name = unquote(self.path.split("/")[-2])
-        qualifier = self.querystring.get("Qualifier", [None])[0]
-        statement = self.body
-        statement = self.backend.add_permission(function_name, qualifier, statement)
-        return json.dumps({"Statement": json.dumps(statement)})
+        pass
 
     def get_policy(self) -> str:
         function_name = unquote(self.path.split("/")[-2])
@@ -38,14 +34,7 @@ class LambdaResponse(BaseResponse):
         return self.backend.get_policy(function_name, qualifier)
 
     def remove_permission(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.split("/")[-3])
-        statement_id = self.path.split("/")[-1].split("?")[0]
-        revision = self.querystring.get("RevisionId", "")
-        if self.backend.get_function(function_name):
-            self.backend.remove_permission(function_name, statement_id, revision)
-            return 204, {"status": 204}, "{}"
-        else:
-            return 404, {"status": 404}, "{}"
+        pass
 
     @amz_crc32
     def invoke(self) -> tuple[int, dict[str, str], Union[str, bytes]]:
@@ -89,16 +78,7 @@ class LambdaResponse(BaseResponse):
 
     @amz_crc32
     def invoke_async(self) -> tuple[int, dict[str, str], Union[str, bytes]]:
-        response_headers: dict[str, Any] = {}
-
-        function_index = -3 if self.path.endswith("/") else -2
-        function_name = unquote(self.path.rsplit("/", 3)[function_index])
-
-        fn = self.backend.get_function(function_name, None)
-        payload = fn.invoke(self.body, self.headers, response_headers)
-        response_headers["Content-Length"] = str(len(payload))
-        response_headers["status"] = 202
-        return 202, response_headers, payload
+        pass
 
     def list_functions(self) -> str:
         querystring = self.querystring
@@ -112,27 +92,10 @@ class LambdaResponse(BaseResponse):
         return json.dumps(result)
 
     def list_versions_by_function(self) -> str:
-        function_name = self.path.split("/")[-2]
-        result: dict[str, Any] = {"Versions": []}
-
-        functions = self.backend.list_versions_by_function(function_name)
-        for fn in functions:
-            json_data = fn.get_configuration()
-            result["Versions"].append(json_data)
-
-        return json.dumps(result)
+        pass
 
     def list_aliases(self) -> TYPE_RESPONSE:
-        path = self.path
-        function_name = path.split("/")[-2]
-        result: dict[str, Any] = {"Aliases": []}
-
-        aliases = self.backend.list_aliases(function_name)
-        for alias in aliases:
-            json_data = alias.to_json()
-            result["Aliases"].append(json_data)
-
-        return 200, {}, json.dumps(result)
+        pass
 
     def create_function(self) -> TYPE_RESPONSE:
         function_name = self.json_body["FunctionName"].rsplit(":", 1)[-1]
@@ -145,24 +108,16 @@ class LambdaResponse(BaseResponse):
         raise FunctionAlreadyExists(function_name)
 
     def create_function_url_config(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.split("/")[-2])
-        config = self.backend.create_function_url_config(function_name, self.json_body)
-        return 201, {"status": 201}, json.dumps(config.to_dict())
+        pass
 
     def delete_function_url_config(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.split("/")[-2])
-        self.backend.delete_function_url_config(function_name)
-        return 204, {"status": 204}, "{}"
+        pass
 
     def get_function_url_config(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.split("/")[-2])
-        config = self.backend.get_function_url_config(function_name)
-        return 201, {"status": 201}, json.dumps(config.to_dict())
+        pass
 
     def update_function_url_config(self) -> str:
-        function_name = unquote(self.path.split("/")[-2])
-        config = self.backend.update_function_url_config(function_name, self.json_body)
-        return json.dumps(config.to_dict())
+        pass
 
     def create_event_source_mapping(self) -> TYPE_RESPONSE:
         fn = self.backend.create_event_source_mapping(self.json_body)
@@ -255,22 +210,10 @@ class LambdaResponse(BaseResponse):
         return json.dumps(code)
 
     def get_function_configuration(self) -> str:
-        function_name = unquote(self.path.rsplit("/", 2)[-2])
-        qualifier = self._get_param("Qualifier", None)
-
-        fn = self.backend.get_function(function_name, qualifier)
-
-        resp = self._set_configuration_qualifier(
-            fn.get_configuration(), function_name, qualifier
-        )
-        return json.dumps(resp)
+        pass
 
     def _get_aws_region(self, full_url: str) -> str:
-        region = self.region_regex.search(full_url)
-        if region:
-            return region.group(1)
-        else:
-            return self.default_region
+        pass
 
     def list_tags(self) -> str:
         function_arn = unquote(self.path.rsplit("/", 1)[-1])
@@ -285,23 +228,10 @@ class LambdaResponse(BaseResponse):
         return "{}"
 
     def untag_resource(self) -> TYPE_RESPONSE:
-        function_arn = unquote(self.path.rsplit("/", 1)[-1])
-        tag_keys = self.querystring["tagKeys"]
-
-        self.backend.untag_resource(function_arn, tag_keys)
-        return 204, {"status": 204}, "{}"
+        pass
 
     def update_function_configuration(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.rsplit("/", 2)[-2])
-        qualifier = self._get_param("Qualifier", None)
-        resp = self.backend.update_function_configuration(
-            function_name, qualifier, body=self.json_body
-        )
-
-        if resp:
-            return 200, {}, json.dumps(resp)
-        else:
-            return 404, {"status": 404}, "{}"
+        pass
 
     def update_function_code(self) -> TYPE_RESPONSE:
         function_name = unquote(self.path.rsplit("/", 2)[-2])
@@ -316,43 +246,22 @@ class LambdaResponse(BaseResponse):
             return 404, {"status": 404}, "{}"
 
     def get_function_code_signing_config(self) -> str:
-        function_name = unquote(self.path.rsplit("/", 2)[-2])
-        resp = self.backend.get_function_code_signing_config(function_name)
-        return json.dumps(resp)
+        pass
 
     def get_function_concurrency(self) -> TYPE_RESPONSE:
-        path_function_name = unquote(self.path.rsplit("/", 2)[-2])
-        self.backend.get_function(path_function_name)
-
-        resp = self.backend.get_function_concurrency(path_function_name)
-        return 200, {}, json.dumps({"ReservedConcurrentExecutions": resp})
+        pass
 
     def delete_function_concurrency(self) -> TYPE_RESPONSE:
-        path_function_name = unquote(self.path.rsplit("/", 2)[-2])
-        self.backend.get_function(path_function_name)
-
-        self.backend.delete_function_concurrency(path_function_name)
-
-        return 204, {"status": 204}, "{}"
+        pass
 
     def put_function_concurrency(self) -> TYPE_RESPONSE:
-        path_function_name = unquote(self.path.rsplit("/", 2)[-2])
-        self.backend.get_function(path_function_name)
-
-        concurrency = self._get_param("ReservedConcurrentExecutions", None)
-        resp = self.backend.put_function_concurrency(path_function_name, concurrency)
-
-        return 200, {}, json.dumps({"ReservedConcurrentExecutions": resp})
+        pass
 
     def list_layers(self) -> str:
-        layers = self.backend.list_layers()
-        return json.dumps({"Layers": layers})
+        pass
 
     def delete_layer_version(self) -> str:
-        layer_name = unquote(self.path.split("/")[-3])
-        layer_version = self.path.split("/")[-1]
-        self.backend.delete_layer_version(layer_name, layer_version)
-        return "{}"
+        pass
 
     def get_layer_version(self) -> str:
         layer_name = unquote(self.path.split("/")[-3])
@@ -361,12 +270,7 @@ class LambdaResponse(BaseResponse):
         return json.dumps(layer.get_layer_version())
 
     def list_layer_versions(self) -> str:
-        layer_name = self.path.rsplit("/", 2)[-2]
-        layer_versions = self.backend.list_layer_versions(layer_name)
-        layer_versions = sorted(layer_versions, key=lambda lv: lv.version, reverse=True)
-        return json.dumps(
-            {"LayerVersions": [lv.get_layer_version() for lv in layer_versions]}
-        )
+        pass
 
     def publish_layer_version(self) -> TYPE_RESPONSE:
         spec = self.json_body
@@ -421,64 +325,25 @@ class LambdaResponse(BaseResponse):
         return 201, {"status": 201}, json.dumps(alias.to_json())
 
     def put_function_event_invoke_config(self) -> ActionResult:
-        function_name = unquote(self.path.rsplit("/", 2)[1])
-        response = self.backend.put_function_event_invoke_config(
-            function_name, self.json_body
-        )
-        return ActionResult(response)
+        pass
 
     def get_function_event_invoke_config(self) -> ActionResult:
-        function_name = unquote(self.path.rsplit("/", 2)[1])
-        response = self.backend.get_function_event_invoke_config(function_name)
-        return ActionResult(response)
+        pass
 
     def delete_function_event_invoke_config(self) -> TYPE_RESPONSE:
-        function_name = unquote(self.path.rsplit("/", 2)[1])
-        self.backend.delete_function_event_invoke_config(function_name)
-        return 204, {"status": 204}, json.dumps({})
+        pass
 
     def update_function_event_invoke_config(self) -> str:
-        function_name = unquote(self.path.rsplit("/", 2)[1])
-        response = self.backend.update_function_event_invoke_config(
-            function_name, self.json_body
-        )
-        return json.dumps(response)
+        pass
 
     def list_function_event_invoke_configs(self) -> str:
-        function_name = unquote(self.path.rsplit("/", 3)[1])
-        return json.dumps(
-            self.backend.list_function_event_invoke_configs(function_name)
-        )
+        pass
 
     def add_layer_version_permission(self) -> str:
-        statement = self.body
-        layer_name = self._get_param("LayerName")
-        version_number = self._get_param("VersionNumber")
-        statement, revision_id = self.backend.add_layer_version_permission(
-            layer_name=layer_name,
-            version_number=version_number,
-            statement=statement,
-        )
-        return json.dumps(
-            {"Statement": json.dumps(statement), "RevisionId": revision_id}
-        )
+        pass
 
     def get_layer_version_policy(self) -> str:
-        layer_name = self._get_param("LayerName")
-        version_number = self._get_param("VersionNumber")
-        return self.backend.get_layer_version_policy(
-            layer_name=layer_name, version_number=version_number
-        )
+        pass
 
     def remove_layer_version_permission(self) -> TYPE_RESPONSE:
-        layer_name = self._get_param("LayerName")
-        version_number = self._get_param("VersionNumber")
-        statement_id = self.path.split("/")[-1].split("?")[0]
-        revision = self.querystring.get("RevisionId", "")
-        if self.backend.get_layer_version(layer_name, version_number):
-            self.backend.remove_layer_version_permission(
-                layer_name, version_number, statement_id, revision
-            )
-            return 204, {"status": 204}, "{}"
-        else:
-            return 404, {"status": 404}, "{}"
+        pass

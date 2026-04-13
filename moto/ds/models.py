@@ -225,8 +225,7 @@ class Directory(BaseModel):
 
     def delete_eni(self) -> None:
         """Delete ENI for each subnet and the security group."""
-        for eni_id in self.eni_ids:
-            ec2_backends[self.account_id][self.region].delete_network_interface(eni_id)
+        pass
 
     def update_alias(self, alias: str) -> None:
         """Change default alias to given alias."""
@@ -235,23 +234,13 @@ class Directory(BaseModel):
 
     def enable_sso(self, new_state: bool) -> None:
         """Enable/disable sso based on whether new_state is True or False."""
-        self.sso_enabled = new_state
+        pass
 
     def enable_ldaps(self, enable: bool) -> None:
         """Enable/disable ldaps based on whether new_state is True or False.
         This method is only for MicrosoftAD.
         """
-        if self.directory_type not in ("MicrosoftAD", "ADConnector"):
-            raise UnsupportedOperationException(
-                "LDAPS operations are not supported for this Directory Type."
-            )
-        if enable and len(self.ldaps_settings_info) == 0:
-            ldaps_setting = LdapsSettingInfo()
-            ldaps_setting.ldaps_status = "Enabled"
-            self.ldaps_settings_info.append(ldaps_setting)
-        elif not enable and len(self.ldaps_settings_info) > 0:
-            for setting in self.ldaps_settings_info:
-                setting.ldaps_status = "Disabled"
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         """Create a dictionary of attributes for Directory."""
@@ -300,35 +289,7 @@ class DirectoryServiceBackend(BaseBackend):
 
         If settings are valid, add AvailabilityZones to vpc_settings.
         """
-        if len(vpc_settings["SubnetIds"]) != 2:
-            raise InvalidParameterException(
-                "Invalid subnet ID(s). They must correspond to two subnets "
-                "in different Availability Zones."
-            )
-
-        # Subnet IDs are checked before the VPC ID.  The Subnet IDs must
-        # be valid and in different availability zones.
-        try:
-            subnets = ec2_backends[self.account_id][region].describe_subnets(
-                subnet_ids=vpc_settings["SubnetIds"]
-            )
-        except InvalidSubnetIdError as exc:
-            raise InvalidParameterException(
-                "Invalid subnet ID(s). They must correspond to two subnets "
-                "in different Availability Zones."
-            ) from exc
-
-        regions = [subnet.availability_zone for subnet in subnets]
-        if regions[0] == regions[1]:
-            raise ClientException(
-                "Invalid subnet ID(s). The two subnets must be in "
-                "different Availability Zones."
-            )
-
-        vpcs = ec2_backends[self.account_id][region].describe_vpcs()
-        if vpc_settings["VpcId"] not in [x.id for x in vpcs]:
-            raise ClientException("Invalid VPC ID.")
-        vpc_settings["AvailabilityZones"] = regions
+        pass
 
     def connect_directory(
         self,
@@ -342,53 +303,7 @@ class DirectoryServiceBackend(BaseBackend):
         tags: list[dict[str, str]],
     ) -> str:
         """Create a fake AD Connector."""
-        if len(self.directories) > Directory.CONNECTED_DIRECTORIES_LIMIT:
-            raise DirectoryLimitExceededException(
-                f"Directory limit exceeded. A maximum of "
-                f"{Directory.CONNECTED_DIRECTORIES_LIMIT} directories may be created"
-            )
-
-        validate_args(
-            [
-                ("password", password),
-                ("size", size),
-                ("name", name),
-                ("description", description),
-                ("shortName", short_name),
-                (
-                    "connectSettings.vpcSettings.subnetIds",
-                    connect_settings["SubnetIds"],
-                ),
-                (
-                    "connectSettings.customerUserName",
-                    connect_settings["CustomerUserName"],
-                ),
-                ("connectSettings.customerDnsIps", connect_settings["CustomerDnsIps"]),
-            ]
-        )
-        # ConnectSettings and VpcSettings both have a VpcId and Subnets.
-        self._verify_subnets(region, connect_settings)
-
-        errmsg = self.tagger.validate_tags(tags or [])
-        if errmsg:
-            raise ValidationException(errmsg)
-        if len(tags) > Directory.MAX_TAGS_PER_DIRECTORY:
-            raise DirectoryLimitExceededException("Tag Limit is exceeding")
-
-        directory = Directory(
-            self.account_id,
-            region,
-            name,
-            password,
-            "ADConnector",
-            size=size,
-            connect_settings=connect_settings,
-            short_name=short_name,
-            description=description,
-        )
-        self.directories[directory.directory_id] = directory
-        self.tagger.tag_resource(directory.directory_id, tags or [])
-        return directory.directory_id
+        pass
 
     def create_directory(
         self,
@@ -402,47 +317,7 @@ class DirectoryServiceBackend(BaseBackend):
         tags: list[dict[str, str]],
     ) -> str:
         """Create a fake Simple Ad Directory."""
-        if len(self.directories) > Directory.CLOUDONLY_DIRECTORIES_LIMIT:
-            raise DirectoryLimitExceededException(
-                f"Directory limit exceeded. A maximum of "
-                f"{Directory.CLOUDONLY_DIRECTORIES_LIMIT} directories may be created"
-            )
-
-        # botocore doesn't look for missing vpc_settings, but boto3 does.
-        if not vpc_settings:
-            raise InvalidParameterException("VpcSettings must be specified.")
-        validate_args(
-            [
-                ("password", password),
-                ("size", size),
-                ("name", name),
-                ("description", description),
-                ("shortName", short_name),
-                ("vpcSettings.subnetIds", vpc_settings["SubnetIds"]),
-            ]
-        )
-        self._verify_subnets(region, vpc_settings)
-
-        errmsg = self.tagger.validate_tags(tags or [])
-        if errmsg:
-            raise ValidationException(errmsg)
-        if len(tags) > Directory.MAX_TAGS_PER_DIRECTORY:
-            raise DirectoryLimitExceededException("Tag Limit is exceeding")
-
-        directory = Directory(
-            self.account_id,
-            region,
-            name,
-            password,
-            "SimpleAD",
-            size=size,
-            vpc_settings=vpc_settings,
-            short_name=short_name,
-            description=description,
-        )
-        self.directories[directory.directory_id] = directory
-        self.tagger.tag_resource(directory.directory_id, tags or [])
-        return directory.directory_id
+        pass
 
     def _validate_directory_id(self, directory_id: str) -> None:
         """Raise an exception if the directory id is invalid or unknown."""
@@ -486,54 +361,11 @@ class DirectoryServiceBackend(BaseBackend):
         tags: list[dict[str, str]],
     ) -> str:
         """Create a fake Microsoft Ad Directory."""
-        if len(self.directories) > Directory.CLOUDONLY_MICROSOFT_AD_LIMIT:
-            raise DirectoryLimitExceededException(
-                f"Directory limit exceeded. A maximum of "
-                f"{Directory.CLOUDONLY_MICROSOFT_AD_LIMIT} directories may be created"
-            )
-
-        # boto3 looks for missing vpc_settings for create_microsoft_ad().
-        validate_args(
-            [
-                ("password", password),
-                ("edition", edition),
-                ("name", name),
-                ("description", description),
-                ("shortName", short_name),
-                ("vpcSettings.subnetIds", vpc_settings["SubnetIds"]),
-            ]
-        )
-        self._verify_subnets(region, vpc_settings)
-
-        errmsg = self.tagger.validate_tags(tags or [])
-        if errmsg:
-            raise ValidationException(errmsg)
-        if len(tags) > Directory.MAX_TAGS_PER_DIRECTORY:
-            raise DirectoryLimitExceededException("Tag Limit is exceeding")
-
-        directory = Directory(
-            self.account_id,
-            region,
-            name,
-            password,
-            "MicrosoftAD",
-            vpc_settings=vpc_settings,
-            short_name=short_name,
-            description=description,
-            edition=edition,
-        )
-        self.directories[directory.directory_id] = directory
-        self.tagger.tag_resource(directory.directory_id, tags or [])
-        return directory.directory_id
+        pass
 
     def delete_directory(self, directory_id: str) -> str:
         """Delete directory with the matching ID."""
-        self._validate_directory_id(directory_id)
-        self.directories[directory_id].delete_eni()
-        self.directories[directory_id].delete_security_group()
-        self.tagger.delete_all_tags_for_resource(directory_id)
-        self.directories.pop(directory_id)
-        return directory_id
+        pass
 
     def disable_sso(
         self,
@@ -542,10 +374,7 @@ class DirectoryServiceBackend(BaseBackend):
         password: Optional[str] = None,
     ) -> None:
         """Disable single-sign on for a directory."""
-        self._validate_directory_id(directory_id)
-        validate_args([("ssoPassword", password), ("userName", username)])
-        directory = self.directories[directory_id]
-        directory.enable_sso(False)
+        pass
 
     def enable_sso(
         self,
@@ -554,56 +383,18 @@ class DirectoryServiceBackend(BaseBackend):
         password: Optional[str] = None,
     ) -> None:
         """Enable single-sign on for a directory."""
-        self._validate_directory_id(directory_id)
-        validate_args([("ssoPassword", password), ("userName", username)])
-
-        directory = self.directories[directory_id]
-        if directory.alias == directory_id:
-            raise ClientException(
-                f"An alias is required before enabling SSO. DomainId={directory_id}"
-            )
-
-        directory = self.directories[directory_id]
-        directory.enable_sso(True)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_directories(
         self, directory_ids: Optional[list[str]] = None
     ) -> list[Directory]:
         """Return info on all directories or directories with matching IDs."""
-        for directory_id in directory_ids or self.directories:
-            self._validate_directory_id(directory_id)
-
-        directories = list(self.directories.values())
-        if directory_ids:
-            directories = [x for x in directories if x.directory_id in directory_ids]
-        return sorted(directories, key=lambda x: x.launch_time)
+        pass
 
     def get_directory_limits(self) -> dict[str, Any]:
         """Return hard-coded limits for the directories."""
-        counts = {"SimpleAD": 0, "MicrosoftAD": 0, "ConnectedAD": 0}
-        for directory in self.directories.values():
-            if directory.directory_type == "SimpleAD":
-                counts["SimpleAD"] += 1
-            elif directory.directory_type in ["MicrosoftAD", "SharedMicrosoftAD"]:
-                counts["MicrosoftAD"] += 1
-            elif directory.directory_type == "ADConnector":
-                counts["ConnectedAD"] += 1
-
-        return {
-            "CloudOnlyDirectoriesLimit": Directory.CLOUDONLY_DIRECTORIES_LIMIT,
-            "CloudOnlyDirectoriesCurrentCount": counts["SimpleAD"],
-            "CloudOnlyDirectoriesLimitReached": counts["SimpleAD"]
-            == Directory.CLOUDONLY_DIRECTORIES_LIMIT,
-            "CloudOnlyMicrosoftADLimit": Directory.CLOUDONLY_MICROSOFT_AD_LIMIT,
-            "CloudOnlyMicrosoftADCurrentCount": counts["MicrosoftAD"],
-            "CloudOnlyMicrosoftADLimitReached": counts["MicrosoftAD"]
-            == Directory.CLOUDONLY_MICROSOFT_AD_LIMIT,
-            "ConnectedDirectoriesLimit": Directory.CONNECTED_DIRECTORIES_LIMIT,
-            "ConnectedDirectoriesCurrentCount": counts["ConnectedAD"],
-            "ConnectedDirectoriesLimitReached": counts["ConnectedAD"]
-            == Directory.CONNECTED_DIRECTORIES_LIMIT,
-        }
+        pass
 
     def add_tags_to_resource(
         self, resource_id: str, tags: list[dict[str, str]]
@@ -619,8 +410,7 @@ class DirectoryServiceBackend(BaseBackend):
 
     def remove_tags_from_resource(self, resource_id: str, tag_keys: list[str]) -> None:
         """Removes tags from a directory."""
-        self._validate_directory_id(resource_id)
-        self.tagger.untag_resource_using_names(resource_id, tag_keys)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_tags_for_resource(self, resource_id: str) -> list[dict[str, str]]:
@@ -638,157 +428,57 @@ class DirectoryServiceBackend(BaseBackend):
         conditional_forwarder_ip_addrs: Optional[list[str]],
         selective_auth: Optional[str],
     ) -> str:
-        self._validate_directory_id(directory_id)
-        validate_args(
-            [
-                ("ssoPassword", trust_password),
-                ("trustDirection", trust_direction),
-                ("remoteDomainName", remote_domain_name),
-            ]
-        )
-        directory = self.directories[directory_id]
-        trust = Trust(
-            directory_id=directory_id,
-            remote_domain_name=remote_domain_name,
-            trust_password=trust_password,
-            trust_direction=trust_direction,
-            trust_type=trust_type,
-            conditional_forwarder_ip_addrs=conditional_forwarder_ip_addrs,
-            selective_auth=selective_auth,
-        )
-        directory.trusts.append(trust)
-        return trust.trust_id
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_trusts(
         self, directory_id: Optional[str], trust_ids: Optional[list[str]]
     ) -> list[Trust]:
-        if directory_id:
-            self._validate_directory_id(directory_id)
-            directory = self.directories[directory_id]
-            trusts = directory.trusts
-        else:
-            trusts = [
-                trust
-                for directory in self.directories.values()
-                for trust in directory.trusts
-            ]
-        if trust_ids:
-            queried_trusts = [t for t in trusts if t.trust_id in trust_ids]
-        else:
-            queried_trusts = trusts
-        return queried_trusts
+        pass
 
     def delete_trust(
         self, trust_id: str, delete_associated_conditional_forwarder: Optional[bool]
     ) -> str:
         # TODO: Implement handle for delete_associated_conditional_forwarder once conditional forwarder is implemented
-        delete_associated_conditional_forwarder = (
-            delete_associated_conditional_forwarder or False
-        )
-        for directory in self.directories.values():
-            for trust in directory.trusts:
-                if trust.trust_id == trust_id:
-                    directory.trusts.remove(trust)
-                    return trust_id
-        raise EntityDoesNotExistException(f"Trust {trust_id} does not exist")
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_ldaps_settings(
         self, directory_id: str, type: str
     ) -> list[LdapsSettingInfo]:
         """Describe LDAPS settings for a Directory"""
-        self._validate_directory_id(directory_id)
-        directory = self.directories[directory_id]
-        if directory.directory_type not in ("MicrosoftAD", "ADConnector"):
-            raise UnsupportedOperationException(
-                "LDAPS operations are not supported for this Directory Type."
-            )
-
-        return directory.ldaps_settings_info
+        pass
 
     def enable_ldaps(self, directory_id: str, type: str) -> None:
         """Enable LDAPS for a Directory"""
-        self._validate_directory_id(directory_id)
-        directory = self.directories[directory_id]
-        directory.enable_ldaps(True)
+        pass
 
     def disable_ldaps(self, directory_id: str, type: str) -> None:
         """Disable LDAPS for a Directory"""
-        self._validate_directory_id(directory_id)
-        directory = self.directories[directory_id]
-        directory.enable_ldaps(False)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_settings(
         self, directory_id: str, status: Optional[str]
     ) -> list[dict[str, str]]:
         """Describe settings for a Directory"""
-        self._validate_directory_id(directory_id)
-        directory = self.directories[directory_id]
-        if directory.directory_type not in ("MicrosoftAD"):
-            raise InvalidParameterException(
-                "This operation is only supported for Microsoft AD"
-            )
-        if status:
-            queried_settings = [
-                setting
-                for setting in directory.settings
-                if setting["RequestStatus"] == status
-            ]
-        else:
-            queried_settings = directory.settings
-        return queried_settings
+        pass
 
     def update_settings(self, directory_id: str, settings: list[dict[str, Any]]) -> str:
-        self._validate_directory_id(directory_id)
-        directory = self.directories[directory_id]
-        if directory.directory_type not in ("MicrosoftAD"):
-            raise InvalidParameterException(
-                "This operation is only supported for Microsoft AD"
-            )
-        for s in settings:
-            for setting in directory.settings:
-                if setting["Name"] == s["Name"]:
-                    # TODO: Add validation for the value
-                    setting["AppliedValue"] = s["Value"]
-
-        return directory_id
+        pass
 
     def create_log_subscription(self, directory_id: str, log_group_name: str) -> None:
-        self._validate_directory_id(directory_id)
-        log_subscription = LogSubscription(directory_id, log_group_name)
-        if directory_id not in self.log_subscriptions:
-            self.log_subscriptions[directory_id] = log_subscription
-        else:
-            raise EntityAlreadyExistsException("Log subscription already exists")
-        return
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_log_subscriptions(
         self,
         directory_id: str,
     ) -> list[LogSubscription]:
-        if directory_id:
-            self._validate_directory_id(directory_id)
-            log_subscription = self.log_subscriptions.get(directory_id, None)
-            if log_subscription:
-                log_subscriptions = [log_subscription]
-            else:
-                log_subscriptions = []
-        else:
-            log_subscriptions = list(self.log_subscriptions.values())
-        return log_subscriptions
+        pass
 
     def delete_log_subscription(self, directory_id: str) -> None:
-        self._validate_directory_id(directory_id)
-        if directory_id in self.log_subscriptions:
-            self.log_subscriptions.pop(directory_id)
-        else:
-            raise EntityDoesNotExistException(
-                f"Log subscription for {directory_id} does not exist"
-            )
-        return
+        pass
 
 
 ds_backends = BackendDict(DirectoryServiceBackend, service_name="ds")

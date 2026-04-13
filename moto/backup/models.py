@@ -93,10 +93,7 @@ class Plan(BaseModel):
         return dct
 
     def to_list_dict(self) -> dict[str, Any]:
-        dct = self.to_get_dict()
-        dct.pop("BackupPlan")
-        dct["BackupPlanName"] = self.backup_plan.get("BackupPlanName")
-        return dct
+        pass
 
 
 class Vault(BaseModel):
@@ -128,20 +125,7 @@ class Vault(BaseModel):
         return dct
 
     def to_list_dict(self) -> dict[str, Any]:
-        dct = self.to_dict()
-        dct_options = {
-            "EncryptionKeyArn": self.encryption_key_arn,
-            "CreatorRequestId": self.creator_request_id,
-            "NumberOfRecoveryPoints": self.num_of_recovery_points,
-            "Locked": self.locked,
-            "MinRetentionDays": self.min_retention_days,
-            "MaxRetentionDays": self.max_retention_days,
-            "LockDate": self.lock_date,
-        }
-        for key, value in dct_options.items():
-            if value is not None:
-                dct[key] = value
-        return dct
+        pass
 
 
 class BackupBackend(BaseBackend):
@@ -161,57 +145,19 @@ class BackupBackend(BaseBackend):
         backup_plan_tags: dict[str, str],
         creator_request_id: str,
     ) -> Plan:
-        if backup_plan["BackupPlanName"] in [
-            p.backup_plan["BackupPlanName"] for p in list(self.plans.values())
-        ]:
-            raise AlreadyExistsException(
-                msg="Backup plan with the same plan document already exists"
-            )
-        plan = Plan(
-            backup_plan=backup_plan,
-            creator_request_id=creator_request_id,
-            backend=self,
-        )
-        if backup_plan_tags:
-            self.tag_resource(plan.backup_plan_arn, backup_plan_tags)
-        self.plans[plan.backup_plan_id] = plan
-        return plan
+        pass
 
     def get_backup_plan(self, backup_plan_id: str, version_id: Optional[Any]) -> Plan:
-        msg = "Failed reading Backup plan with provided version"
-        if backup_plan_id not in self.plans:
-            raise ResourceNotFoundException(msg=msg)
-        plan = self.plans[backup_plan_id]
-        if version_id:
-            if plan.version_id == version_id:
-                return plan
-            else:
-                raise ResourceNotFoundException(msg=msg)
-        return plan
+        pass
 
     def delete_backup_plan(self, backup_plan_id: str) -> tuple[str, str, float, str]:
-        if backup_plan_id not in self.plans:
-            raise ResourceNotFoundException(
-                msg="Failed reading Backup plan with provided version"
-            )
-        deletion_date = unix_time()
-        res = self.plans[backup_plan_id]
-        res.deletion_date = deletion_date
-        return res.backup_plan_id, res.backup_plan_arn, deletion_date, res.version_id
+        pass
 
     def list_backup_plans(self, include_deleted: Any) -> list[Plan]:
         """
         Pagination is not yet implemented
         """
-        plans_list = deepcopy(self.plans)
-
-        for plan in list(plans_list.values()):
-            backup_plan_id = plan.backup_plan_id
-            if plan.deletion_date is not None:
-                plans_list.pop(backup_plan_id)
-        if include_deleted:
-            return list(self.plans.values())
-        return list(plans_list.values())
+        pass
 
     def create_backup_vault(
         self,
@@ -220,28 +166,13 @@ class BackupBackend(BaseBackend):
         encryption_key_arn: str,
         creator_request_id: str,
     ) -> Vault:
-        if backup_vault_name in self.vaults:
-            raise AlreadyExistsException(
-                msg="Backup vault with the same name already exists"
-            )
-        vault = Vault(
-            backup_vault_name=backup_vault_name,
-            encryption_key_arn=encryption_key_arn,
-            creator_request_id=creator_request_id,
-            backend=self,
-        )
-        if backup_vault_tags:
-            self.tag_resource(vault.backup_vault_arn, backup_vault_tags)
-        self.vaults[backup_vault_name] = vault
-        return vault
+        pass
 
     def describe_backup_vault(self, backup_vault_name: str) -> Vault:
-        if backup_vault_name not in self.vaults:
-            raise ResourceNotFoundException(backup_vault_name)
-        return self.vaults[backup_vault_name]
+        pass
 
     def delete_backup_vault(self, backup_vault_name: str) -> None:
-        self.vaults.pop(backup_vault_name, None)
+        pass
 
     def put_backup_vault_lock_configuration(
         self,
@@ -250,77 +181,19 @@ class BackupBackend(BaseBackend):
         max_retention_days: Optional[int],
         changeable_for_days: Optional[int],
     ) -> None:
-        if backup_vault_name not in self.vaults:
-            raise ResourceNotFoundException(
-                msg=f"Backup vault {backup_vault_name} not found"
-            )
-
-        vault = self.vaults[backup_vault_name]
-
-        if vault.lock_date is not None and unix_time() >= vault.lock_date:
-            raise InvalidRequestException(
-                msg="Vault Lock configuration is immutable and cannot be modified"
-            )
-
-        if min_retention_days is not None and min_retention_days < 1:
-            raise InvalidParameterValueException(
-                msg="MinRetentionDays must be at least 1 day"
-            )
-
-        if max_retention_days is not None and max_retention_days > 36500:
-            raise InvalidParameterValueException(
-                msg="MaxRetentionDays cannot exceed 36500 days"
-            )
-
-        if (
-            min_retention_days is not None
-            and max_retention_days is not None
-            and min_retention_days > max_retention_days
-        ):
-            raise InvalidParameterValueException(
-                msg="MinRetentionDays cannot be greater than MaxRetentionDays"
-            )
-
-        if changeable_for_days is not None and changeable_for_days < 3:
-            raise InvalidParameterValueException(
-                msg="ChangeableForDays must be at least 3 days"
-            )
-
-        vault.locked = True
-        vault.min_retention_days = min_retention_days
-        vault.max_retention_days = max_retention_days
-        vault.changeable_for_days = changeable_for_days
-
-        if changeable_for_days is not None:
-            vault.lock_date = unix_time() + (changeable_for_days * 24 * 60 * 60)
+        pass
 
     def delete_backup_vault_lock_configuration(
         self,
         backup_vault_name: str,
     ) -> None:
-        if backup_vault_name not in self.vaults:
-            raise ResourceNotFoundException(
-                msg=f"Backup vault {backup_vault_name} not found"
-            )
-
-        vault = self.vaults[backup_vault_name]
-
-        if vault.lock_date is not None and unix_time() >= vault.lock_date:
-            raise InvalidRequestException(
-                msg="Vault Lock configuration is immutable and cannot be deleted"
-            )
-
-        vault.locked = False
-        vault.min_retention_days = None
-        vault.max_retention_days = None
-        vault.lock_date = None
-        vault.changeable_for_days = None
+        pass
 
     def list_backup_vaults(self) -> list[Vault]:
         """
         Pagination is not yet implemented
         """
-        return list(self.vaults.values())
+        pass
 
     def list_tags(self, resource_arn: str) -> dict[str, str]:
         """
@@ -333,7 +206,7 @@ class BackupBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags_input)
 
     def untag_resource(self, resource_arn: str, tag_key_list: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_key_list)
+        pass
 
     def create_report_plan(
         self,
@@ -345,31 +218,19 @@ class BackupBackend(BaseBackend):
         """
         The parameters ReportPlanTags and IdempotencyToken are not yet supported
         """
-        report_plan = ReportPlan(
-            name=report_plan_name,
-            report_setting=report_setting,
-            report_plan_description=report_plan_description,
-            report_delivery_channel=report_delivery_channel,
-            backend=self,
-        )
-        self.report_plans[report_plan_name] = report_plan
-        return report_plan
+        pass
 
     def describe_report_plan(self, report_plan_name: str) -> ReportPlan:
-        if report_plan_name not in self.report_plans:
-            raise ResourceNotFoundException(
-                msg=f"Report Plan {report_plan_name} not found"
-            )
-        return self.report_plans[report_plan_name]
+        pass
 
     def delete_report_plan(self, report_plan_name: str) -> None:
-        self.report_plans.pop(report_plan_name, None)
+        pass
 
     def list_report_plans(self) -> list[ReportPlan]:
         """
         Pagination is not yet implemented
         """
-        return list(self.report_plans.values())
+        pass
 
 
 backup_backends = BackendDict(BackupBackend, "backup")

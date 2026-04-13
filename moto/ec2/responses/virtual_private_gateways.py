@@ -24,9 +24,7 @@ class VirtualPrivateGateways(EC2BaseResponse):
         return ActionResult({"VpnGateway": vpn_gateway})
 
     def delete_vpn_gateway(self) -> ActionResult:
-        vpn_gateway_id = self._get_param("VpnGatewayId")
-        self.ec2_backend.delete_vpn_gateway(vpn_gateway_id)
-        return EmptyResult()
+        pass
 
     def describe_vpn_gateways(self) -> ActionResult:
         filters = self._filters_from_querystring()
@@ -35,7 +33,4 @@ class VirtualPrivateGateways(EC2BaseResponse):
         return ActionResult({"VpnGateways": vpn_gateways})
 
     def detach_vpn_gateway(self) -> ActionResult:
-        vpn_gateway_id = self._get_param("VpnGatewayId")
-        vpc_id = self._get_param("VpcId")
-        self.ec2_backend.detach_vpn_gateway(vpn_gateway_id, vpc_id)
-        return EmptyResult()
+        pass

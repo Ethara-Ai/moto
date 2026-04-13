@@ -65,7 +65,7 @@ class FakeListener(BaseModel):
 
     @property
     def instance_protocol(self) -> str:
-        return self.protocol
+        pass
 
     def __repr__(self) -> str:
         return f"FakeListener(lbp: {self.load_balancer_port}, inp: {self.instance_port}, pro: {self.protocol}, cid: {self.ssl_certificate_id}, policies: {self.policy_names})"
@@ -132,7 +132,7 @@ class LoadBalancer(CloudFormationModel):
 
     @property
     def source_security_group(self) -> dict[str, str]:
-        return {"OwnerAlias": self.account_id, "GroupName": "default"}
+        pass
 
     @property
     def instances(self) -> list[dict[str, str]]:
@@ -140,27 +140,20 @@ class LoadBalancer(CloudFormationModel):
 
     @property
     def backend_server_descriptions(self) -> list[FakeBackend]:
-        return [backend for backend in self.backends if backend.policy_names]
+        pass
 
     @property
     def canonical_hosted_zone_name(self) -> str:
-        return self.dns_name
+        pass
 
     @property
     def listener_descriptions(self) -> list[dict[str, Any]]:
-        descriptions = [
-            {
-                "PolicyNames": listener.policy_names,
-                "Listener": listener,
-            }
-            for listener in self.listeners
-        ]
-        return descriptions
+        pass
 
     @property
     def instance_ids(self) -> list[str]:
         """Return all the instances attached to the ELB"""
-        return self.instance_sparse_ids + self.instance_autoscaling_ids
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -261,7 +254,7 @@ class LoadBalancer(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -316,8 +309,7 @@ class LoadBalancer(CloudFormationModel):
         return self.tags
 
     def remove_tag(self, key: str) -> None:
-        if key in self.tags:
-            del self.tags[key]
+        pass
 
     def delete(self, account_id: str, region: str) -> None:
         """Not exposed as part of the ELB API - used for CloudFormation."""
@@ -388,39 +380,7 @@ class ELBBackend(BaseBackend):
     def create_load_balancer_listeners(
         self, name: str, ports: list[dict[str, Any]]
     ) -> Optional[LoadBalancer]:
-        balancer = self.load_balancers.get(name, None)
-        if balancer:
-            for port in ports:
-                protocol = port["Protocol"]
-                instance_port = port["InstancePort"]
-                lb_port = port["LoadBalancerPort"]
-                ssl_certificate_id = port.get("SSLCertificateId")
-                for listener in balancer.listeners:
-                    if lb_port == listener.load_balancer_port:
-                        if protocol.lower() != listener.protocol.lower():
-                            raise DuplicateListenerError(name, lb_port)
-                        if instance_port != listener.instance_port:
-                            raise DuplicateListenerError(name, lb_port)
-                        if ssl_certificate_id != listener.ssl_certificate_id:
-                            raise DuplicateListenerError(name, lb_port)
-                        break
-                else:
-                    if ssl_certificate_id and not re.search(
-                        f"{ARN_PARTITION_REGEX}:iam::", ssl_certificate_id
-                    ):
-                        register_certificate(
-                            self.account_id,
-                            self.region_name,
-                            ssl_certificate_id,
-                            balancer.dns_name,
-                        )
-                    balancer.listeners.append(
-                        FakeListener(
-                            lb_port, instance_port, protocol, ssl_certificate_id
-                        )
-                    )
-
-        return balancer
+        pass
 
     def describe_load_balancers(self, names: list[str]) -> list[LoadBalancer]:
         balancers = list(self.load_balancers.values())
@@ -438,60 +398,23 @@ class ELBBackend(BaseBackend):
     def describe_load_balancer_policies(
         self, lb_name: str, policy_names: list[str]
     ) -> list[Policy]:
-        lb = self.describe_load_balancers([lb_name])[0]
-        policies = lb.policies
-        if policy_names:
-            policies = [p for p in policies if p.policy_name in policy_names]
-            if len(policy_names) != len(policies):
-                raise PolicyNotFoundError()
-        return policies
+        pass
 
     def describe_instance_health(
         self, lb_name: str, instances: list[dict[str, str]]
     ) -> list[dict[str, Any]]:
-        elb = self.get_load_balancer(lb_name)
-        if elb is None:
-            raise NoActiveLoadBalancerFoundError(name=lb_name)
-        provided_ids = [i["InstanceId"] for i in instances]
-        registered_ids = elb.instance_ids
-        ec2_backend = ec2_backends[self.account_id][self.region_name]
-        if len(provided_ids) == 0:
-            provided_ids = registered_ids
-        instances = []
-        for instance_id in provided_ids:
-            if instance_id not in registered_ids:
-                instances.append({"InstanceId": instance_id, "State": "Unknown"})
-            else:
-                try:
-                    instance = ec2_backend.get_instance(instance_id)
-                    state = "InService" if instance.is_running() else "OutOfService"
-                    instances.append({"InstanceId": instance_id, "State": state})
-                except InvalidInstanceIdError:
-                    pass
-
-        return instances
+        pass
 
     def delete_load_balancer_listeners(
         self, name: str, ports: list[str]
     ) -> Optional[LoadBalancer]:
-        balancer = self.get_load_balancer(name)
-        listeners = []
-        if balancer:
-            for lb_port in ports:
-                for listener in balancer.listeners:
-                    if int(lb_port) == int(listener.load_balancer_port):
-                        continue
-                    else:
-                        listeners.append(listener)
-        balancer.listeners = listeners
-        return balancer
+        pass
 
     def delete_load_balancer(self, load_balancer_name: str) -> None:
         self.load_balancers.pop(load_balancer_name, None)
 
     def delete_load_balancer_policy(self, lb_name: str, policy_name: str) -> None:
-        lb = self.get_load_balancer(lb_name)
-        lb.policies = [p for p in lb.policies if p.policy_name != policy_name]
+        pass
 
     def get_load_balancer(self, load_balancer_name: str) -> LoadBalancer:
         return self.load_balancers.get(load_balancer_name)  # type: ignore[return-value]
@@ -499,12 +422,7 @@ class ELBBackend(BaseBackend):
     def apply_security_groups_to_load_balancer(
         self, load_balancer_name: str, security_group_ids: list[str]
     ) -> None:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        ec2_backend = ec2_backends[self.account_id][self.region_name]
-        for security_group_id in security_group_ids:
-            if ec2_backend.get_security_group_from_id(security_group_id) is None:
-                raise InvalidSecurityGroupError()
-        load_balancer.security_groups = security_group_ids
+        pass
 
     def configure_health_check(
         self,
@@ -525,21 +443,7 @@ class ELBBackend(BaseBackend):
     def set_load_balancer_listener_ssl_certificate(
         self, name: str, lb_port: str, ssl_certificate_id: str
     ) -> Optional[LoadBalancer]:
-        balancer = self.load_balancers.get(name, None)
-        if balancer:
-            for idx, listener in enumerate(balancer.listeners):
-                if lb_port == listener.load_balancer_port:
-                    balancer.listeners[idx].ssl_certificate_id = ssl_certificate_id
-                    if ssl_certificate_id and not re.search(
-                        f"{ARN_PARTITION_REGEX}:iam:", ssl_certificate_id
-                    ):
-                        register_certificate(
-                            self.account_id,
-                            self.region_name,
-                            ssl_certificate_id,
-                            balancer.dns_name,
-                        )
-        return balancer
+        pass
 
     def register_instances(
         self,
@@ -591,29 +495,7 @@ class ELBBackend(BaseBackend):
         access_log: Optional[dict[str, Any]] = None,
         additional_attributes: Optional[list[dict[str, str]]] = None,
     ) -> None:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        if cross_zone:
-            load_balancer.attributes["cross_zone_load_balancing"] = cross_zone
-        if connection_settings:
-            load_balancer.attributes["connection_settings"] = connection_settings
-        if connection_draining:
-            load_balancer.attributes["connection_draining"] = connection_draining
-            if "timeout" not in connection_draining:
-                load_balancer.attributes["connection_draining"]["timeout"] = (
-                    300  # default
-                )
-        if access_log:
-            load_balancer.attributes["access_log"] = access_log
-        if additional_attributes:
-            load_balancer.attributes["additional_attributes"] = [
-                (attr["Key"], attr["Value"]) for attr in additional_attributes
-            ]
-        else:
-            if not load_balancer.attributes["additional_attributes"]:
-                load_balancer.attributes["additional_attributes"] = []
-            load_balancer.attributes["additional_attributes"].append(
-                ("elb.http.desyncmitigationmode", "defensive")
-            )
+        pass
 
     def create_load_balancer_policy(
         self,
@@ -633,10 +515,7 @@ class ELBBackend(BaseBackend):
     def create_app_cookie_stickiness_policy(
         self, load_balancer_name: str, policy_name: str, cookie_name: str
     ) -> LoadBalancer:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        policy = AppCookieStickinessPolicy(policy_name, cookie_name)
-        load_balancer.policies.append(policy)
-        return load_balancer
+        pass
 
     def create_lb_cookie_stickiness_policy(
         self,
@@ -644,10 +523,7 @@ class ELBBackend(BaseBackend):
         policy_name: str,
         cookie_expiration_period: Optional[int],
     ) -> LoadBalancer:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        policy = LbCookieStickinessPolicy(policy_name, cookie_expiration_period)
-        load_balancer.policies.append(policy)
-        return load_balancer
+        pass
 
     def set_load_balancer_policies_for_backend_server(
         self, load_balancer_name: str, instance_port: int, policies: list[str]
@@ -664,52 +540,27 @@ class ELBBackend(BaseBackend):
     def set_load_balancer_policies_of_listener(
         self, load_balancer_name: str, load_balancer_port: int, policies: list[str]
     ) -> LoadBalancer:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        listener = [
-            l_listener
-            for l_listener in load_balancer.listeners
-            if int(l_listener.load_balancer_port) == load_balancer_port
-        ][0]
-        listener_idx = load_balancer.listeners.index(listener)
-        listener.policy_names = policies
-        load_balancer.listeners[listener_idx] = listener
-        return load_balancer
+        pass
 
     def enable_availability_zones_for_load_balancer(
         self, load_balancer_name: str, availability_zones: list[str]
     ) -> list[str]:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        load_balancer.availability_zones = sorted(
-            set(load_balancer.availability_zones + availability_zones)
-        )
-        return load_balancer.availability_zones
+        pass
 
     def disable_availability_zones_for_load_balancer(
         self, load_balancer_name: str, availability_zones: list[str]
     ) -> list[str]:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        load_balancer.availability_zones = sorted(
-            {
-                az
-                for az in load_balancer.availability_zones
-                if az not in availability_zones
-            }
-        )
-        return load_balancer.availability_zones
+        pass
 
     def attach_load_balancer_to_subnets(
         self, load_balancer_name: str, subnets: list[str]
     ) -> list[str]:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        load_balancer.subnets = list(set(load_balancer.subnets + subnets))
-        return load_balancer.subnets
+        pass
 
     def detach_load_balancer_from_subnets(
         self, load_balancer_name: str, subnets: list[str]
     ) -> list[str]:
-        load_balancer = self.get_load_balancer(load_balancer_name)
-        load_balancer.subnets = [s for s in load_balancer.subnets if s not in subnets]
-        return load_balancer.subnets
+        pass
 
 
 def register_certificate(

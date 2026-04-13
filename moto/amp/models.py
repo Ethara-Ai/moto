@@ -90,20 +90,10 @@ class PrometheusServiceBackend(BaseBackend):
         """
         The ClientToken-parameter is not yet implemented
         """
-        workspace = Workspace(
-            self.account_id,
-            self.region_name,
-            alias=alias,
-            tag_fn=self.list_tags_for_resource,
-        )
-        self.workspaces[workspace.workspace_id] = workspace
-        self.tag_resource(workspace.arn, tags)
-        return workspace
+        pass
 
     def describe_workspace(self, workspace_id: str) -> Workspace:
-        if workspace_id not in self.workspaces:
-            raise WorkspaceNotFound(workspace_id)
-        return self.workspaces[workspace_id]
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -112,26 +102,24 @@ class PrometheusServiceBackend(BaseBackend):
         """
         The ClientToken-parameter is not yet implemented
         """
-        self.workspaces[workspace_id].alias = alias
+        pass
 
     def delete_workspace(self, workspace_id: str) -> None:
         """
         The ClientToken-parameter is not yet implemented
         """
-        self.workspaces.pop(workspace_id, None)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_workspaces(self, alias: str) -> list[Workspace]:
-        if alias:
-            return [w for w in self.workspaces.values() if w.alias == alias]
-        return list(self.workspaces.values())
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         tag_list = self.tagger.convert_dict_to_tags_input(tags)
         self.tagger.tag_resource(resource_arn, tag_list)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def create_rule_groups_namespace(
         self, data: str, name: str, tags: dict[str, str], workspace_id: str
@@ -139,33 +127,18 @@ class PrometheusServiceBackend(BaseBackend):
         """
         The ClientToken-parameter is not yet implemented
         """
-        workspace = self.describe_workspace(workspace_id)
-        group = RuleGroupNamespace(
-            account_id=self.account_id,
-            region=self.region_name,
-            workspace_id=workspace_id,
-            name=name,
-            data=data,
-            tag_fn=self.list_tags_for_resource,
-        )
-        workspace.rule_group_namespaces[name] = group
-        self.tag_resource(group.arn, tags)
-        return group
+        pass
 
     def delete_rule_groups_namespace(self, name: str, workspace_id: str) -> None:
         """
         The ClientToken-parameter is not yet implemented
         """
-        ws = self.describe_workspace(workspace_id)
-        ws.rule_group_namespaces.pop(name, None)
+        pass
 
     def describe_rule_groups_namespace(
         self, name: str, workspace_id: str
     ) -> RuleGroupNamespace:
-        ws = self.describe_workspace(workspace_id)
-        if name not in ws.rule_group_namespaces:
-            raise RuleGroupNamespaceNotFound(name=name)
-        return ws.rule_group_namespaces[name]
+        pass
 
     def put_rule_groups_namespace(
         self, data: str, name: str, workspace_id: str
@@ -173,52 +146,29 @@ class PrometheusServiceBackend(BaseBackend):
         """
         The ClientToken-parameter is not yet implemented
         """
-        ns = self.describe_rule_groups_namespace(name=name, workspace_id=workspace_id)
-        ns.update(data)
-        return ns
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_rule_groups_namespaces(
         self, name: str, workspace_id: str
     ) -> list[RuleGroupNamespace]:
-        ws = self.describe_workspace(workspace_id)
-        if name:
-            return [
-                ns
-                for ns_name, ns in ws.rule_group_namespaces.items()
-                if ns_name.startswith(name)
-            ]
-        return list(ws.rule_group_namespaces.values())
+        pass
 
     def create_logging_configuration(
         self, workspace_id: str, log_group_arn: str
     ) -> dict[str, str]:
-        ws = self.describe_workspace(workspace_id)
-        ws.logging_config = {
-            "logGroupArn": log_group_arn,
-            "createdAt": unix_time(),
-            "status": {"statusCode": "ACTIVE"},
-            "workspace": workspace_id,
-        }
-        return ws.logging_config["status"]
+        pass
 
     def describe_logging_configuration(self, workspace_id: str) -> dict[str, Any]:
-        ws = self.describe_workspace(workspace_id)
-        if ws.logging_config is None:
-            return {}
-        return ws.logging_config
+        pass
 
     def delete_logging_configuration(self, workspace_id: str) -> None:
-        ws = self.describe_workspace(workspace_id)
-        ws.logging_config = None
+        pass
 
     def update_logging_configuration(
         self, workspace_id: str, log_group_arn: str
     ) -> dict[str, str]:
-        ws = self.describe_workspace(workspace_id)
-        ws.logging_config["logGroupArn"] = log_group_arn  # type: ignore[index]
-        ws.logging_config["modifiedAt"] = unix_time()  # type: ignore[index]
-        return ws.logging_config["status"]  # type: ignore[index]
+        pass
 
 
 amp_backends = BackendDict(PrometheusServiceBackend, "amp")

@@ -257,41 +257,7 @@ class KinesisAnalyticsV2Backend(BaseBackend):
         tags: Optional[list[dict[str, str]]],
         application_mode: Optional[str],
     ) -> dict[str, Any]:
-        app = Application(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            application_name=application_name,
-            application_description=application_description,
-            runtime_environment=runtime_environment,
-            service_execution_role=service_execution_role,
-            application_configuration=application_configuration,
-            cloud_watch_logging_options=cloud_watch_logging_options,
-            application_mode=application_mode,
-        )
-
-        self.applications[application_name] = app
-
-        if tags:
-            self.tag_resource(resource_arn=app.application_arn, tags=tags)
-        return {
-            "ApplicationARN": app.application_arn,
-            "ApplicationDescription": app.application_description,
-            "RuntimeEnvironment": app.runtime_environment,
-            "ServiceExecutionRole": app.service_execution_role,
-            "ApplicationStatus": app.application_status,
-            "ApplicationVersionId": app.application_version_id,
-            "CreateTimestamp": app.creation_date_time,
-            "LastUpdateTimestamp": app.last_updated_date_time,
-            "ApplicationConfigurationDescription": app.app_config_description,
-            "CloudWatchLoggingOptionDescriptions": app.cloud_watch_logging_description,
-            "ApplicationMaintenanceConfigurationDescription": {
-                "ApplicationMaintenanceWindowStartTime": "06:00",
-                "ApplicationMaintenanceWindowEndTime": "14:00",
-            },
-            "ApplicationVersionCreateTimestamp": str(app.creation_date_time),
-            "ConditionalToken": app.conditional_token,
-            "ApplicationMode": app.application_mode,
-        }
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
@@ -303,40 +269,10 @@ class KinesisAnalyticsV2Backend(BaseBackend):
         self,
         application_name: str,
     ) -> dict[str, Any]:
-        app = self.applications[application_name]
-        return {
-            "ApplicationARN": app.application_arn,
-            "ApplicationDescription": app.application_description,
-            "RuntimeEnvironment": app.runtime_environment,
-            "ServiceExecutionRole": app.service_execution_role,
-            "ApplicationStatus": app.application_status,
-            "ApplicationVersionId": app.application_version_id,
-            "CreateTimestamp": app.creation_date_time,
-            "LastUpdateTimestamp": app.last_updated_date_time,
-            "ApplicationConfigurationDescription": app.app_config_description,
-            "CloudWatchLoggingOptionDescriptions": app.cloud_watch_logging_description,
-            "ApplicationMaintenanceConfigurationDescription": {
-                "ApplicationMaintenanceWindowStartTime": "06:00",
-                "ApplicationMaintenanceWindowEndTime": "14:00",
-            },
-            "ApplicationVersionCreateTimestamp": str(app.creation_date_time),
-            "ConditionalToken": app.conditional_token,
-            "ApplicationMode": app.application_mode,
-        }
+        pass
 
     def list_applications(self) -> list[dict[str, Any]]:
-        application_summaries = [
-            {
-                "ApplicationName": app.application_name,
-                "ApplicationARN": app.application_arn,
-                "ApplicationStatus": app.application_status,
-                "ApplicationVersionId": app.application_version_id,
-                "RuntimeEnvironment": app.runtime_environment,
-                "ApplicationMode": app.application_mode,
-            }
-            for app in self.applications.values()
-        ]
-        return application_summaries
+        pass
 
 
 kinesisanalyticsv2_backends = BackendDict(

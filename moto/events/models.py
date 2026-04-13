@@ -99,7 +99,7 @@ class Rule(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     # This song and dance for targets is because we need order for Limits and NextTokens, but can't use OrderedDicts
     # with Python 2.6, so tracking it with an array it is.
@@ -110,10 +110,10 @@ class Rule(CloudFormationModel):
         return None
 
     def enable(self) -> None:
-        self.state = "ENABLED"
+        pass
 
     def disable(self) -> None:
-        self.state = "DISABLED"
+        pass
 
     def delete(self, account_id: str, region_name: str) -> None:
         event_backend: EventsBackend = events_backends[account_id][region_name]
@@ -402,16 +402,10 @@ class EventBus(CloudFormationModel):
 
     @property
     def policy(self) -> Optional[str]:
-        if self._statements:
-            policy = {
-                "Version": "2012-10-17",
-                "Statement": [stmt.describe() for stmt in self._statements.values()],
-            }
-            return json.dumps(policy)
-        return None
+        pass
 
     def has_permissions(self) -> bool:
-        return len(self._statements) > 0
+        pass
 
     def delete(self, account_id: str, region_name: str) -> None:
         event_backend = events_backends[account_id][region_name]
@@ -488,17 +482,7 @@ class EventBus(CloudFormationModel):
         event_backend.delete_event_bus(event_bus_name)
 
     def _remove_principals_statements(self, *principals: Any) -> None:
-        statements_to_delete = set()
-
-        for principal in principals:
-            for sid, statement in self._statements.items():
-                if statement.principal == principal:
-                    statements_to_delete.add(sid)
-
-        # This is done separately to avoid:
-        # RuntimeError: dictionary changed size during iteration
-        for sid in statements_to_delete:
-            del self._statements[sid]
+        pass
 
     def add_permission(
         self,
@@ -507,31 +491,16 @@ class EventBus(CloudFormationModel):
         principal: dict[str, str],
         condition: Optional[dict[str, Any]],
     ) -> None:
-        self._remove_principals_statements(principal)
-        statement = EventBusPolicyStatement(
-            sid=statement_id,
-            action=action,
-            principal=principal,
-            condition=condition,
-            resource=self.arn,
-        )
-        self._statements[statement_id] = statement
+        pass
 
     def add_policy(self, policy: dict[str, Any]) -> None:
-        policy_statements = policy["Statement"]
-
-        principals = [stmt["Principal"] for stmt in policy_statements]
-        self._remove_principals_statements(*principals)
-
-        for new_statement in policy_statements:
-            sid = new_statement["Sid"]
-            self._statements[sid] = EventBusPolicyStatement.from_dict(new_statement)
+        pass
 
     def remove_statement(self, sid: str) -> Optional["EventBusPolicyStatement"]:
-        return self._statements.pop(sid, None)
+        pass
 
     def remove_statements(self) -> None:
-        self._statements.clear()
+        pass
 
 
 class EventBusPolicyStatement:
@@ -789,22 +758,7 @@ class Replay(BaseModel):
         return result
 
     def replay_events(self, archive: Archive) -> None:
-        event_bus_name = self.destination["Arn"].split("/")[-1]
-
-        for event in archive.events:
-            event_backend = events_backends[self.account_id][self.region]
-            event_bus = event_backend.describe_event_bus(event_bus_name)
-            for rule in event_bus.rules.values():
-                rule.send_to_targets(
-                    dict(
-                        event,
-                        **{"id": str(random.uuid4()), "replay-name": self.name},  # type: ignore
-                    ),
-                    transform_input=False,
-                )
-
-        self.state = ReplayState.COMPLETED
-        self.end_time = unix_time()
+        pass
 
 
 class Connection(BaseModel):
@@ -951,7 +905,7 @@ class EventPattern:
         self._pattern = pattern
 
     def get_pattern(self) -> dict[str, Any]:
-        return self._pattern
+        pass
 
     def matches_event(self, event: EventMessageType) -> bool:
         if not self._pattern:
@@ -1026,71 +980,7 @@ class EventPattern:
             return False
 
         def evaluate(val: Any) -> bool:
-            if filter_name == "prefix":
-                if (
-                    isinstance(filter_value, dict)
-                    and "equals-ignore-case" in filter_value
-                ):
-                    target = filter_value["equals-ignore-case"]
-                    return isinstance(val, str) and val.lower().startswith(
-                        target.lower()
-                    )
-                if isinstance(filter_value, list):
-                    return isinstance(val, str) and any(
-                        val.startswith(v) for v in filter_value
-                    )
-                return isinstance(val, str) and val.startswith(filter_value)
-            if filter_name == "suffix":
-                if (
-                    isinstance(filter_value, dict)
-                    and "equals-ignore-case" in filter_value
-                ):
-                    target = filter_value["equals-ignore-case"]
-                    return isinstance(val, str) and val.lower().endswith(target.lower())
-                if isinstance(filter_value, list):
-                    return isinstance(val, str) and any(
-                        val.endswith(v) for v in filter_value
-                    )
-                return isinstance(val, str) and val.endswith(filter_value)
-            if filter_name == "equals-ignore-case":
-                if isinstance(filter_value, list):
-                    return isinstance(val, str) and any(
-                        val.lower() == v.lower() for v in filter_value
-                    )
-                return isinstance(val, str) and val.lower() == filter_value.lower()
-            if filter_name == "numeric":
-                if not isinstance(val, (int, float)):
-                    return False
-                as_function = {"<": lt, "<=": le, "=": eq, ">=": ge, ">": gt}
-                operators_and_values = zip(filter_value[::2], filter_value[1::2])
-                numeric_matches = [
-                    as_function[operator](val, value)
-                    for operator, value in operators_and_values
-                ]
-                return all(numeric_matches)
-            if filter_name == "anything-but":
-                if isinstance(filter_value, list):
-                    return val not in filter_value
-                if isinstance(filter_value, dict):
-                    # Recursive check for any-but with other filters (e.g. prefix)
-                    return not EventPattern._does_item_match_named_filter(
-                        val, filter_value
-                    )
-                return val != filter_value
-            if filter_name == "cidr":
-                try:
-                    ip_item = ipaddress.ip_address(val)
-                    network = ipaddress.ip_network(filter_value)
-                    return ip_item in network
-                except Exception:
-                    return False
-            if filter_name == "wildcard":
-                if isinstance(filter_value, list):
-                    return any(
-                        EventPattern._wildcard_match(val, v) for v in filter_value
-                    )
-                return EventPattern._wildcard_match(val, filter_value)
-            return True
+            pass
 
         if isinstance(item, list):
             return any(evaluate(i) for i in item)
@@ -1098,28 +988,7 @@ class EventPattern:
 
     @staticmethod
     def _wildcard_match(item: Any, pattern: str) -> bool:
-        if not isinstance(item, str):
-            return False
-        regex = ""
-        i = 0
-        while i < len(pattern):
-            c = pattern[i]
-            if c == "\\":
-                if i + 1 < len(pattern):
-                    next_c = pattern[i + 1]
-                    if next_c in ["*", "\\"]:
-                        regex += re.escape(next_c)
-                        i += 2
-                        continue
-                regex += re.escape(c)
-                i += 1
-            elif c == "*":
-                regex += ".*"
-                i += 1
-            else:
-                regex += re.escape(c)
-                i += 1
-        return re.fullmatch(regex, item) is not None
+        pass
 
     @classmethod
     def load(cls, raw_pattern: Optional[str]) -> "EventPattern":
@@ -1230,11 +1099,7 @@ class EventsBackend(BaseBackend):
         return event_bus
 
     def _get_replay(self, name: str) -> Replay:
-        replay = self.replays.get(name)
-        if not replay:
-            raise ResourceNotFoundException(f"Replay {name} does not exist.")
-
-        return replay
+        pass
 
     def put_rule(
         self,
@@ -1315,64 +1180,25 @@ class EventsBackend(BaseBackend):
         event_bus.rules.pop(name)
 
     def describe_rule(self, name: str, event_bus_arn: Optional[str]) -> Rule:
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        rule = event_bus.rules.get(name)
-        if not rule:
-            raise ResourceNotFoundException(f"Rule {name} does not exist.")
-        return rule
+        pass
 
     def disable_rule(self, name: str, event_bus_arn: Optional[str]) -> bool:
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        if name in event_bus.rules:
-            event_bus.rules[name].disable()
-            return True
-
-        return False
+        pass
 
     def enable_rule(self, name: str, event_bus_arn: Optional[str]) -> bool:
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        if name in event_bus.rules:
-            event_bus.rules[name].enable()
-            return True
-
-        return False
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_rule_names_by_target(
         self, target_arn: str, event_bus_arn: Optional[str]
     ) -> list[Rule]:
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        matching_rules = []
-
-        for _, rule in event_bus.rules.items():
-            if any(target["Arn"] == target_arn for target in rule.targets):
-                matching_rules.append(rule)
-
-        return matching_rules
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_rules(
         self, prefix: Optional[str] = None, event_bus_arn: Optional[str] = None
     ) -> list[Rule]:
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        match_string = ".*"
-        if prefix is not None:
-            match_string = "^" + prefix + match_string
-
-        match_regex = re.compile(match_string)
-
-        matching_rules = []
-
-        for name, rule in event_bus.rules.items():
-            if match_regex.match(name):
-                matching_rules.append(rule)
-
-        return matching_rules
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_targets_by_rule(  # type: ignore[misc]
@@ -1380,10 +1206,7 @@ class EventsBackend(BaseBackend):
     ) -> list[dict[str, Any]]:
         # We'll let a KeyError exception be thrown for response to handle if
         # rule doesn't exist.
-        event_bus_name = self._normalize_event_bus_arn(event_bus_arn)
-        event_bus = self._get_event_bus(event_bus_name)
-        rule = event_bus.rules[rule_id]
-        return rule.targets
+        pass
 
     def put_targets(
         self, name: str, event_bus_arn: Optional[str], targets: list[dict[str, Any]]
@@ -1528,24 +1351,13 @@ class EventsBackend(BaseBackend):
 
     @staticmethod
     def _put_permission_from_policy(event_bus: EventBus, policy: str) -> None:
-        try:
-            policy_doc = json.loads(policy)
-            event_bus.add_policy(policy_doc)
-        except JSONDecodeError:
-            raise JsonRESTError(
-                "ValidationException", "This policy contains invalid Json"
-            )
+        pass
 
     @staticmethod
     def _condition_param_to_stmt_condition(  # type: ignore[misc]
         condition: Optional[dict[str, Any]],
     ) -> Optional[dict[str, Any]]:
-        if condition:
-            key = condition["Key"]
-            value = condition["Value"]
-            condition_type = condition["Type"]
-            return {condition_type: {key: value}}
-        return None
+        pass
 
     def _put_permission_from_params(
         self,
@@ -1555,40 +1367,7 @@ class EventsBackend(BaseBackend):
         statement_id: str,
         condition: dict[str, str],
     ) -> None:
-        if principal is None:
-            raise JsonRESTError(
-                "ValidationException", "Parameter Principal must be specified."
-            )
-
-        if condition and principal != "*":
-            raise JsonRESTError(
-                "InvalidParameterValue",
-                "Value of the parameter 'principal' must be '*' when the parameter 'condition' is set.",
-            )
-
-        if not condition and self.ACCOUNT_ID.match(principal) is None:
-            raise JsonRESTError(
-                "InvalidParameterValue",
-                f"Value {principal} at 'principal' failed to satisfy constraint: "
-                r"Member must satisfy regular expression pattern: (\d{12}|\*)",
-            )
-
-        if action is None or action != "events:PutEvents":
-            raise JsonRESTError(
-                "ValidationException",
-                "Provided value in parameter 'action' is not supported.",
-            )
-
-        if statement_id is None or self.STATEMENT_ID.match(statement_id) is None:
-            raise JsonRESTError(
-                "InvalidParameterValue", r"StatementId must match ^[a-zA-Z0-9-_]{1,64}$"
-            )
-
-        principal_arn = {
-            "AWS": f"arn:{get_partition(self.region_name)}:iam::{principal}:root"
-        }
-        stmt_condition = self._condition_param_to_stmt_condition(condition)
-        event_bus.add_permission(statement_id, action, principal_arn, stmt_condition)
+        pass
 
     def put_permission(
         self,
@@ -1599,17 +1378,7 @@ class EventsBackend(BaseBackend):
         condition: dict[str, str],
         policy: str,
     ) -> None:
-        if not event_bus_name:
-            event_bus_name = "default"
-
-        event_bus = self.describe_event_bus(event_bus_name)
-
-        if policy:
-            self._put_permission_from_policy(event_bus, policy)
-        else:
-            self._put_permission_from_params(
-                event_bus, action, principal, statement_id, condition
-            )
+        pass
 
     def remove_permission(
         self,
@@ -1617,25 +1386,7 @@ class EventsBackend(BaseBackend):
         statement_id: str,
         remove_all_permissions: bool,
     ) -> None:
-        if not event_bus_name:
-            event_bus_name = "default"
-
-        event_bus = self.describe_event_bus(event_bus_name)
-
-        if remove_all_permissions:
-            event_bus.remove_statements()
-        else:
-            if not event_bus.has_permissions():
-                raise JsonRESTError(
-                    "ResourceNotFoundException", "EventBus does not have a policy."
-                )
-
-            statement = event_bus.remove_statement(statement_id)
-            if not statement:
-                raise JsonRESTError(
-                    "ResourceNotFoundException",
-                    "Statement with the provided id does not exist.",
-                )
+        pass
 
     def describe_event_bus(self, name: str) -> EventBus:
         if not name:
@@ -1686,14 +1437,7 @@ class EventsBackend(BaseBackend):
         return self.event_buses[name]
 
     def list_event_buses(self, name_prefix: Optional[str]) -> list[EventBus]:
-        if name_prefix:
-            return [
-                event_bus
-                for event_bus in self.event_buses.values()
-                if event_bus.name.startswith(name_prefix)
-            ]
-
-        return list(self.event_buses.values())
+        pass
 
     def delete_event_bus(self, name: str) -> None:
         if name == "default":
@@ -1726,15 +1470,7 @@ class EventsBackend(BaseBackend):
         )
 
     def untag_resource(self, arn: str, tag_names: list[str]) -> None:
-        name = arn.split("/")[-1]
-        rules = [bus.rules for bus in self.event_buses.values()]
-        for registry in rules + [self.event_buses]:
-            if name in registry:
-                self.tagger.untag_resource_using_names(registry[name].arn, tag_names)
-                return
-        raise ResourceNotFoundException(
-            f"Rule {name} does not exist on EventBus default."
-        )
+        pass
 
     def create_archive(
         self,
@@ -1798,12 +1534,7 @@ class EventsBackend(BaseBackend):
         return archive
 
     def describe_archive(self, name: str) -> dict[str, Any]:
-        archive = self.archives.get(name)
-
-        if not archive:
-            raise ResourceNotFoundException(f"Archive {name} does not exist.")
-
-        return archive.describe()
+        pass
 
     def list_archives(
         self,
@@ -1811,58 +1542,15 @@ class EventsBackend(BaseBackend):
         source_arn: Optional[str],
         state: Optional[str],
     ) -> list[dict[str, Any]]:
-        if [name_prefix, source_arn, state].count(None) < 2:
-            raise ValidationException(
-                "At most one filter is allowed for ListArchives. "
-                "Use either : State, EventSourceArn, or NamePrefix."
-            )
-
-        if state and state not in Archive.VALID_STATES:
-            valid_states = ", ".join(Archive.VALID_STATES)
-            raise ValidationException(
-                "1 validation error detected: "
-                f"Value '{state}' at 'state' failed to satisfy constraint: "
-                f"Member must satisfy enum value set: [{valid_states}]"
-            )
-
-        if [name_prefix, source_arn, state].count(None) == 3:
-            return [archive.describe_short() for archive in self.archives.values()]
-
-        result = []
-
-        for archive in self.archives.values():
-            if name_prefix and archive.name.startswith(name_prefix):
-                result.append(archive.describe_short())
-            elif source_arn and archive.source_arn == source_arn:
-                result.append(archive.describe_short())
-            elif state and archive.state == state:
-                result.append(archive.describe_short())
-
-        return result
+        pass
 
     def update_archive(
         self, name: str, description: str, event_pattern: str, retention: str
     ) -> dict[str, Any]:
-        archive = self.archives.get(name)
-
-        if not archive:
-            raise ResourceNotFoundException(f"Archive {name} does not exist.")
-
-        archive.update(description, event_pattern, retention)
-
-        return {
-            "ArchiveArn": archive.arn,
-            "CreationTime": archive.creation_time,
-            "State": archive.state,
-        }
+        pass
 
     def delete_archive(self, name: str) -> None:
-        archive = self.archives.get(name)
-
-        if not archive:
-            raise ResourceNotFoundException(f"Archive {name} does not exist.")
-
-        archive.delete(self.account_id, self.region_name)
+        pass
 
     def start_replay(
         self,
@@ -1873,114 +1561,18 @@ class EventsBackend(BaseBackend):
         end_time: str,
         destination: dict[str, Any],
     ) -> dict[str, Any]:
-        event_bus_arn = destination["Arn"]
-        event_bus_arn_pattern = (
-            rf"{ARN_PARTITION_REGEX}:events:[a-zA-Z0-9-]+:\d{{12}}:event-bus/"
-        )
-        if not re.match(event_bus_arn_pattern, event_bus_arn):
-            raise ValidationException(
-                "Parameter Destination.Arn is not valid. Reason: Must contain an event bus ARN."
-            )
-
-        self._get_event_bus(event_bus_arn)
-
-        archive_name = source_arn.split("/")[-1]
-        archive = self.archives.get(archive_name)
-        if not archive:
-            raise ValidationException(
-                f"Parameter EventSourceArn is not valid. Reason: Archive {archive_name} does not exist."
-            )
-
-        if event_bus_arn != archive.source_arn:
-            raise ValidationException(
-                "Parameter Destination.Arn is not valid. "
-                "Reason: Cross event bus replay is not permitted."
-            )
-
-        if start_time > end_time:
-            raise ValidationException(
-                "Parameter EventEndTime is not valid. "
-                "Reason: EventStartTime must be before EventEndTime."
-            )
-
-        if name in self.replays:
-            raise ResourceAlreadyExistsException(f"Replay {name} already exists.")
-
-        replay = Replay(
-            self.account_id,
-            self.region_name,
-            name,
-            description,
-            source_arn,
-            start_time,
-            end_time,
-            destination,
-        )
-
-        self.replays[name] = replay
-
-        replay.replay_events(archive)
-
-        return {
-            "ReplayArn": replay.arn,
-            "ReplayStartTime": replay.start_time,
-            "State": ReplayState.STARTING.value,  # the replay will be done before returning the response
-        }
+        pass
 
     def describe_replay(self, name: str) -> dict[str, Any]:
-        replay = self._get_replay(name)
-
-        return replay.describe()
+        pass
 
     def list_replays(
         self, name_prefix: str, source_arn: str, state: str
     ) -> list[dict[str, Any]]:
-        if [name_prefix, source_arn, state].count(None) < 2:  # type: ignore
-            raise ValidationException(
-                "At most one filter is allowed for ListReplays. "
-                "Use either : State, EventSourceArn, or NamePrefix."
-            )
-
-        valid_states = sorted([item.value for item in ReplayState])
-        if state and state not in valid_states:
-            all_states = ", ".join(valid_states)
-            raise ValidationException(
-                f"1 validation error detected: Value '{state}' at 'state' failed to satisfy constraint: Member must satisfy enum value set: [{all_states}]"
-            )
-
-        if [name_prefix, source_arn, state].count(None) == 3:  # type: ignore
-            return [replay.describe_short() for replay in self.replays.values()]
-
-        result = []
-
-        for replay in self.replays.values():
-            if name_prefix and replay.name.startswith(name_prefix):
-                result.append(replay.describe_short())
-            elif source_arn and replay.source_arn == source_arn:
-                result.append(replay.describe_short())
-            elif state and replay.state == state:  # type: ignore
-                result.append(replay.describe_short())
-
-        return result
+        pass
 
     def cancel_replay(self, name: str) -> dict[str, str]:
-        replay = self._get_replay(name)
-
-        # replays in the state 'COMPLETED' can't be canceled,
-        # but the implementation is done synchronously,
-        # so they are done right after the start
-        if replay.state not in [
-            ReplayState.STARTING,
-            ReplayState.RUNNING,
-            ReplayState.COMPLETED,
-        ]:
-            raise IllegalStatusException(
-                f"Replay {name} is not in a valid state for this operation."
-            )
-
-        replay.state = ReplayState.CANCELLED
-
-        return {"ReplayArn": replay.arn, "State": ReplayState.CANCELLING.value}
+        pass
 
     def create_connection(
         self,
@@ -1989,53 +1581,19 @@ class EventsBackend(BaseBackend):
         authorization_type: str,
         auth_parameters: dict[str, Any],
     ) -> Connection:
-        connection = Connection(
-            name,
-            self.account_id,
-            self.region_name,
-            description,
-            authorization_type,
-            auth_parameters,
-        )
-        self.connections[name] = connection
-        return connection
+        pass
 
     def update_connection(self, name: str, **kwargs: Any) -> dict[str, Any]:
-        connection = self.connections.get(name)
-        if not connection:
-            raise ResourceNotFoundException(f"Connection '{name}' does not exist.")
-
-        for attr, value in kwargs.items():
-            if value is not None and hasattr(connection, attr):
-                setattr(connection, attr, value)
-        return connection.describe_short()
+        pass
 
     def list_connections(self) -> list[Connection]:
-        return list(self.connections.values())
+        pass
 
     def describe_connection(self, name: str) -> dict[str, Any]:
-        connection = self.connections.get(name)
-        if not connection:
-            raise ResourceNotFoundException(f"Connection '{name}' does not exist.")
-
-        return connection.describe()
+        pass
 
     def delete_connection(self, name: str) -> dict[str, Any]:
-        connection = self.connections.pop(name, None)
-        if not connection:
-            raise ResourceNotFoundException(f"Connection '{name}' does not exist.")
-
-        # Delete Secret
-        secretsmanager_backend = get_secrets_manager_backend(
-            self.account_id, self.region_name
-        )
-        secretsmanager_backend.delete_secret(
-            secret_id=connection.secret_arn,
-            recovery_window_in_days=None,
-            force_delete_without_recovery=True,
-        )
-
-        return connection.describe_short()
+        pass
 
     def create_api_destination(
         self,
@@ -2046,80 +1604,38 @@ class EventsBackend(BaseBackend):
         invocation_rate_limit_per_second: str,
         http_method: str,
     ) -> dict[str, Any]:
-        destination = Destination(
-            name=name,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            description=description,
-            connection_arn=connection_arn,
-            invocation_endpoint=invocation_endpoint,
-            invocation_rate_limit_per_second=invocation_rate_limit_per_second,
-            http_method=http_method,
-        )
-
-        self.destinations[name] = destination
-        return destination.describe_short()
+        pass
 
     def list_api_destinations(self) -> list[Destination]:
-        return list(self.destinations.values())
+        pass
 
     def describe_api_destination(self, name: str) -> dict[str, Any]:
-        destination = self.destinations.get(name)
-        if not destination:
-            raise ResourceNotFoundException(
-                f"An api-destination '{name}' does not exist."
-            )
-        return destination.describe()
+        pass
 
     def update_api_destination(self, name: str, **kwargs: Any) -> dict[str, Any]:
-        destination = self.destinations.get(name)
-        if not destination:
-            raise ResourceNotFoundException(
-                f"An api-destination '{name}' does not exist."
-            )
-
-        for attr, value in kwargs.items():
-            if value is not None and hasattr(destination, attr):
-                setattr(destination, attr, value)
-        return destination.describe_short()
+        pass
 
     def delete_api_destination(self, name: str) -> None:
-        destination = self.destinations.pop(name, None)
-        if not destination:
-            raise ResourceNotFoundException(
-                f"An api-destination '{name}' does not exist."
-            )
+        pass
 
     def create_partner_event_source(self, name: str, account_id: str) -> None:
         # https://docs.aws.amazon.com/eventbridge/latest/onboarding/amazon_eventbridge_partner_onboarding_guide.html
-        if name not in self.partner_event_sources:
-            self.partner_event_sources[name] = PartnerEventSource(
-                region=self.region_name, name=name
-            )
-        self.partner_event_sources[name].accounts.append(account_id)
-        client_backend = events_backends[account_id][self.region_name]
-        client_backend.event_sources[name] = self.partner_event_sources[name]
+        pass
 
     def describe_event_source(self, name: str) -> PartnerEventSource:
-        return self.event_sources[name]
+        pass
 
     def describe_partner_event_source(self, name: str) -> PartnerEventSource:
-        return self.partner_event_sources[name]
+        pass
 
     def delete_partner_event_source(self, name: str, account_id: str) -> None:
-        client_backend = events_backends[account_id][self.region_name]
-        client_backend.event_sources[name].state = "DELETED"
+        pass
 
     def put_partner_events(self, entries: list[dict[str, Any]]) -> None:
         """
         Validation of the entries is not yet implemented.
         """
-        # This implementation is very basic currently, just to verify the behaviour
-        # In the future we could create a batch of events, grouped by source, and send them all at once
-        for entry in entries:
-            source = entry["Source"]
-            for account_id in self.partner_event_sources[source].accounts:
-                events_backends[account_id][self.region_name].put_events([entry])
+        pass
 
 
 events_backends = BackendDict(EventsBackend, "events")

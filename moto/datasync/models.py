@@ -72,26 +72,10 @@ class TaskExecution(BaseModel):
 
     # Simulate a task execution
     def iterate_status(self) -> None:
-        if self.status in self.TASK_EXECUTION_FAILURE_STATES:
-            return
-        if self.status in self.TASK_EXECUTION_SUCCESS_STATES:
-            return
-        if self.status in self.TASK_EXECUTION_INTERMEDIATE_STATES:
-            for i, status in enumerate(self.TASK_EXECUTION_INTERMEDIATE_STATES):
-                if status == self.status:
-                    if i < len(self.TASK_EXECUTION_INTERMEDIATE_STATES) - 1:
-                        self.status = self.TASK_EXECUTION_INTERMEDIATE_STATES[i + 1]
-                    else:
-                        self.status = self.TASK_EXECUTION_SUCCESS_STATES[0]
-                    return
-        raise Exception(f"TaskExecution.iterate_status: Unknown status={self.status}")
+        pass
 
     def cancel(self) -> None:
-        if self.status not in self.TASK_EXECUTION_INTERMEDIATE_STATES:
-            raise InvalidRequestException(
-                f"Sync task cannot be cancelled in its current status: {self.status}"
-            )
-        self.status = "ERROR"
+        pass
 
 
 class DataSyncBackend(BaseBackend):
@@ -113,32 +97,13 @@ class DataSyncBackend(BaseBackend):
             if location.uri == location_uri:
                 raise Exception('Location already exists')
         """
-        if not typ:
-            raise Exception("Location type must be specified")
-        self.arn_counter = self.arn_counter + 1
-        location = Location(
-            location_uri,
-            region_name=self.region_name,
-            arn_counter=self.arn_counter,
-            metadata=metadata,
-            typ=typ,
-        )
-        self.locations[location.arn] = location
-        return location.arn
+        pass
 
     def _get_location(self, location_arn: str, typ: str) -> Location:
-        if location_arn not in self.locations:
-            raise InvalidRequestException(f"Location {location_arn} is not found.")
-        location = self.locations[location_arn]
-        if location.typ != typ:
-            raise InvalidRequestException(f"Invalid Location type: {location.typ}")
-        return location
+        pass
 
     def delete_location(self, location_arn: str) -> None:
-        if location_arn in self.locations:
-            del self.locations[location_arn]
-        else:
-            raise InvalidRequestException
+        pass
 
     def create_task(
         self,
@@ -147,71 +112,25 @@ class DataSyncBackend(BaseBackend):
         name: str,
         metadata: dict[str, Any],
     ) -> str:
-        if source_location_arn not in self.locations:
-            raise InvalidRequestException(f"Location {source_location_arn} not found.")
-        if destination_location_arn not in self.locations:
-            raise InvalidRequestException(
-                f"Location {destination_location_arn} not found."
-            )
-        self.arn_counter = self.arn_counter + 1
-        task = Task(
-            source_location_arn,
-            destination_location_arn,
-            name,
-            region_name=self.region_name,
-            arn_counter=self.arn_counter,
-            metadata=metadata,
-        )
-        self.tasks[task.arn] = task
-        return task.arn
+        pass
 
     def _get_task(self, task_arn: str) -> Task:
-        if task_arn in self.tasks:
-            return self.tasks[task_arn]
-        else:
-            raise InvalidRequestException
+        pass
 
     def update_task(self, task_arn: str, name: str, metadata: dict[str, Any]) -> None:
-        if task_arn in self.tasks:
-            task = self.tasks[task_arn]
-            task.name = name
-            task.metadata = metadata
-        else:
-            raise InvalidRequestException(f"Sync task {task_arn} is not found.")
+        pass
 
     def delete_task(self, task_arn: str) -> None:
-        if task_arn in self.tasks:
-            del self.tasks[task_arn]
-        else:
-            raise InvalidRequestException
+        pass
 
     def start_task_execution(self, task_arn: str) -> str:
-        self.arn_counter = self.arn_counter + 1
-        if task_arn in self.tasks:
-            task = self.tasks[task_arn]
-            if task.status == "AVAILABLE":
-                task_execution = TaskExecution(task_arn, arn_counter=self.arn_counter)
-                self.task_executions[task_execution.arn] = task_execution
-                self.tasks[task_arn].current_task_execution_arn = task_execution.arn
-                self.tasks[task_arn].status = "RUNNING"
-                return task_execution.arn
-        raise InvalidRequestException("Invalid request.")
+        pass
 
     def _get_task_execution(self, task_execution_arn: str) -> TaskExecution:
-        if task_execution_arn in self.task_executions:
-            return self.task_executions[task_execution_arn]
-        else:
-            raise InvalidRequestException
+        pass
 
     def cancel_task_execution(self, task_execution_arn: str) -> None:
-        if task_execution_arn in self.task_executions:
-            task_execution = self.task_executions[task_execution_arn]
-            task_execution.cancel()
-            task_arn = task_execution.task_arn
-            self.tasks[task_arn].current_task_execution_arn = None
-            self.tasks[task_arn].status = "AVAILABLE"
-            return
-        raise InvalidRequestException(f"Sync task {task_execution_arn} is not found.")
+        pass
 
 
 datasync_backends = BackendDict(DataSyncBackend, "datasync")

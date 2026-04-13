@@ -16,10 +16,7 @@ class BedrockRuntimeBackend(BaseBackend):
         payload: dict[str, Any],
         model_id: str,
     ) -> dict[str, Any]:
-        assert payload is not None
-        assert model_id is not None
-        inference_result: dict[str, Any] = {}
-        return inference_result
+        pass
 
 
 # Using `ec2` for the service name to work around lack of regions for bedrock-runtime in Botocore.

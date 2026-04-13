@@ -119,18 +119,12 @@ class DaxCluster(BaseModel, ManagedState):
         return DaxNode(endpoint=self.endpoint, name=self.name, index=idx)
 
     def increase_replication_factor(self, new_replication_factor: int) -> None:
-        for idx in range(self.replication_factor, new_replication_factor):
-            self.nodes.append(self._create_new_node(idx))
-        self.replication_factor = new_replication_factor
+        pass
 
     def decrease_replication_factor(
         self, new_replication_factor: int, node_ids_to_remove: list[str]
     ) -> None:
-        if node_ids_to_remove:
-            self.nodes = [n for n in self.nodes if n.node_id not in node_ids_to_remove]
-        else:
-            self.nodes = self.nodes[0:new_replication_factor]
-        self.replication_factor = new_replication_factor
+        pass
 
     def delete(self) -> None:
         self.status = "deleting"
@@ -174,12 +168,7 @@ class DAXBackend(BaseBackend):
 
     @property
     def clusters(self) -> dict[str, DaxCluster]:
-        self._clusters = {
-            name: cluster
-            for name, cluster in self._clusters.items()
-            if cluster.status != "deleted"
-        }
-        return self._clusters
+        pass
 
     def create_cluster(
         self,
@@ -250,10 +239,7 @@ class DAXBackend(BaseBackend):
         """
         The AvailabilityZones-parameter is not yet implemented
         """
-        if cluster_name not in self.clusters:
-            raise ClusterNotFoundFault()
-        self.clusters[cluster_name].increase_replication_factor(new_replication_factor)
-        return self.clusters[cluster_name]
+        pass
 
     def decrease_replication_factor(
         self,
@@ -264,12 +250,7 @@ class DAXBackend(BaseBackend):
         """
         The AvailabilityZones-parameter is not yet implemented
         """
-        if cluster_name not in self.clusters:
-            raise ClusterNotFoundFault()
-        self.clusters[cluster_name].decrease_replication_factor(
-            new_replication_factor, node_ids_to_remove
-        )
-        return self.clusters[cluster_name]
+        pass
 
     def tag_resource(self, resource_name: str, tags: list[dict[str, str]]) -> None:
         name = resource_name.split("/")[-1]
@@ -279,10 +260,7 @@ class DAXBackend(BaseBackend):
         self._tagger.tag_resource(self.clusters[name].arn, tags)
 
     def untag_resource(self, resource_name: str, tag_keys: list[str]) -> None:
-        name = resource_name.split("/")[-1]
-        if name not in self.clusters:
-            raise ClusterNotFoundFault()
-        self._tagger.untag_resource_using_names(self.clusters[name].arn, tag_keys)
+        pass
 
 
 dax_backends = BackendDict(DAXBackend, "dax")

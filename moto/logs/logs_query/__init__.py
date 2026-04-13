@@ -66,13 +66,7 @@ def _create_parsed_events(
     def filter_func(event: "LogEvent") -> bool:
         # Start/End time is in epoch seconds
         # Event timestamp is in epoch milliseconds
-        if start_time and event.timestamp < (start_time * 1000):
-            return False
-
-        if end_time and event.timestamp > (end_time * 1000):
-            return False
-
-        return True
+        pass
 
     events: list[ParsedEvent] = []
     for group in log_groups:

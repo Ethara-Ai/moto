@@ -190,7 +190,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         """
         Pagination or the Filters-parameter is not yet implemented
         """
-        return list(self.namespaces.values())
+        pass
 
     def create_http_namespace(
         self,
@@ -199,23 +199,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         description: str,
         tags: list[dict[str, str]],
     ) -> str:
-        namespace = Namespace(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            ns_type="HTTP",
-            creator_request_id=creator_request_id,
-            description=description,
-            dns_properties={"SOA": {}},
-            http_properties={"HttpName": name},
-        )
-        self.namespaces[namespace.id] = namespace
-        if tags:
-            self.tagger.tag_resource(namespace.arn, tags)
-        operation_id = self._create_operation(
-            "CREATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def _create_operation(self, op_type: str, targets: dict[str, str]) -> str:
         operation = Operation(operation_type=op_type, targets=targets)
@@ -223,41 +207,25 @@ class ServiceDiscoveryBackend(BaseBackend):
         return operation.id
 
     def delete_namespace(self, namespace_id: str) -> str:
-        if namespace_id not in self.namespaces:
-            raise NamespaceNotFound(namespace_id)
-        del self.namespaces[namespace_id]
-        operation_id = self._create_operation(
-            op_type="DELETE_NAMESPACE", targets={"NAMESPACE": namespace_id}
-        )
-        return operation_id
+        pass
 
     def get_namespace(self, namespace_id: str) -> Namespace:
-        if namespace_id not in self.namespaces:
-            raise NamespaceNotFound(namespace_id)
-        return self.namespaces[namespace_id]
+        pass
 
     def list_operations(self) -> Iterable[Operation]:
         """
         Pagination or the Filters-argument is not yet implemented
         """
-        # Operations for namespaces will only be listed as long as namespaces exist
-        self.operations = {
-            op_id: op
-            for op_id, op in self.operations.items()
-            if op.targets.get("NAMESPACE") in self.namespaces
-        }
-        return self.operations.values()
+        pass
 
     def get_operation(self, operation_id: str) -> Operation:
-        if operation_id not in self.operations:
-            raise OperationNotFound()
-        return self.operations[operation_id]
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(
         self, resource_arn: str
@@ -273,39 +241,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         tags: list[dict[str, str]],
         properties: dict[str, Any],
     ) -> str:
-        for namespace in self.namespaces.values():
-            if namespace.vpc == vpc:
-                raise ConflictingDomainExists(vpc)
-        dns_properties = (properties or {}).get("DnsProperties", {})
-
-        # create the hosted zone
-        hosted_zone = route53_backends[self.account_id][
-            get_partition(self.region_name)
-        ].create_hosted_zone(
-            f"{name}-hz",
-            private_zone=True,
-            comment=f"hosted zone for private dns namespace {name}",
-        )
-
-        dns_properties["HostedZoneId"] = hosted_zone.id
-        namespace = Namespace(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            ns_type="DNS_PRIVATE",
-            creator_request_id=creator_request_id,
-            description=description,
-            dns_properties=dns_properties,
-            http_properties={},
-            vpc=vpc,
-        )
-        self.namespaces[namespace.id] = namespace
-        if tags:
-            self.tagger.tag_resource(namespace.arn, tags)
-        operation_id = self._create_operation(
-            "CREATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def create_public_dns_namespace(
         self,
@@ -315,35 +251,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         tags: list[dict[str, str]],
         properties: dict[str, Any],
     ) -> str:
-        dns_properties = (properties or {}).get("DnsProperties", {})
-
-        # create the hosted zone
-        hosted_zone = route53_backends[self.account_id][
-            get_partition(self.region_name)
-        ].create_hosted_zone(
-            f"{name}-hz",
-            private_zone=False,
-            comment=f"hosted zone for public dns namespace {name}",
-        )
-
-        dns_properties["HostedZoneId"] = hosted_zone.id
-        namespace = Namespace(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            ns_type="DNS_PUBLIC",
-            creator_request_id=creator_request_id,
-            description=description,
-            dns_properties=dns_properties,
-            http_properties={},
-        )
-        self.namespaces[namespace.id] = namespace
-        if tags:
-            self.tagger.tag_resource(namespace.arn, tags)
-        operation_id = self._create_operation(
-            "CREATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def create_service(
         self,
@@ -386,7 +294,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         """
         Pagination or the Filters-argument is not yet implemented
         """
-        return self.services.values()
+        pass
 
     def update_service(self, service_id: str, details: dict[str, Any]) -> str:
         service = self.get_service(service_id)
@@ -402,49 +310,17 @@ class ServiceDiscoveryBackend(BaseBackend):
         namespace_dict: dict[str, Any],
         updater_request_id: Optional[str] = None,
     ) -> str:
-        if "Description" not in namespace_dict:
-            raise InvalidInput("Description is required")
-
-        namespace = self.get_namespace(namespace_id=_id)
-        if updater_request_id is None:
-            # Unused as the operation cannot fail
-            updater_request_id = random_id(32)
-        namespace.description = namespace_dict["Description"]
-        if "Properties" in namespace_dict:
-            if "HttpProperties" in namespace_dict["Properties"]:
-                namespace.http_properties = namespace_dict["Properties"][
-                    "HttpProperties"
-                ]
-        operation_id = self._create_operation(
-            "UPDATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def update_private_dns_namespace(
         self, _id: str, description: str, properties: dict[str, Any]
     ) -> str:
-        namespace = self.get_namespace(namespace_id=_id)
-        if description is not None:
-            namespace.description = description
-        if properties is not None:
-            namespace.dns_properties = properties
-        operation_id = self._create_operation(
-            "UPDATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def update_public_dns_namespace(
         self, _id: str, description: str, properties: dict[str, Any]
     ) -> str:
-        namespace = self.get_namespace(namespace_id=_id)
-        if description is not None:
-            namespace.description = description
-        if properties is not None:
-            namespace.dns_properties = properties
-        operation_id = self._create_operation(
-            "UPDATE_NAMESPACE", targets={"NAMESPACE": namespace.id}
-        )
-        return operation_id
+        pass
 
     def register_instance(
         self,
@@ -453,38 +329,10 @@ class ServiceDiscoveryBackend(BaseBackend):
         creator_request_id: str,
         attributes: dict[str, str],
     ) -> str:
-        service = self.get_service(service_id)
-        instance = ServiceInstance(
-            service_id=service_id,
-            instance_id=instance_id,
-            creator_request_id=creator_request_id,
-            attributes=attributes,
-        )
-        service.instances.append(instance)
-        service.instances_revision[instance_id] = (
-            service.instances_revision.get(instance_id, 0) + 1
-        )
-        operation_id = self._create_operation(
-            "REGISTER_INSTANCE", targets={"INSTANCE": instance_id}
-        )
-        return operation_id
+        pass
 
     def deregister_instance(self, service_id: str, instance_id: str) -> str:
-        service = self.get_service(service_id)
-        i = 0
-        while i < len(service.instances):
-            instance = service.instances[i]
-            if instance.instance_id == instance_id:
-                service.instances.remove(instance)
-                service.instances_revision[instance_id] = (
-                    service.instances_revision.get(instance_id, 0) + 1
-                )
-                operation_id = self._create_operation(
-                    "DEREGISTER_INSTANCE", targets={"INSTANCE": instance_id}
-                )
-                return operation_id
-            i += 1
-        raise InstanceNotFound(instance_id)
+        pass
 
     def list_instances(self, service_id: str) -> list[ServiceInstance]:
         service = self.get_service(service_id)
@@ -501,28 +349,12 @@ class ServiceDiscoveryBackend(BaseBackend):
         service_id: str,
         instances: Optional[list[str]] = None,
     ) -> list[tuple[str, str]]:
-        service = self.get_service(service_id)
-        status = []
-        if instances is None:
-            instances = [instance.instance_id for instance in service.instances]
-        if not isinstance(instances, list):
-            raise InvalidInput("Instances must be a list")
-        filtered_instances = [
-            instance
-            for instance in service.instances
-            if instance.instance_id in instances
-        ]
-        for instance in filtered_instances:
-            status.append((instance.instance_id, instance.health_status))
-        return status
+        pass
 
     def update_instance_custom_health_status(
         self, service_id: str, instance_id: str, status: str
     ) -> None:
-        if status not in ["HEALTHY", "UNHEALTHY"]:
-            raise CustomHealthNotFound(service_id)
-        instance = self.get_instance(service_id, instance_id)
-        instance.health_status = status
+        pass
 
     def _filter_instances(
         self,
@@ -531,54 +363,7 @@ class ServiceDiscoveryBackend(BaseBackend):
         optional_parameters: Optional[dict[str, str]] = None,
         health_status: Optional[str] = None,
     ) -> list[ServiceInstance]:
-        if query_parameters is None:
-            query_parameters = {}
-        if optional_parameters is None:
-            optional_parameters = {}
-        if health_status is None:
-            health_status = "ALL"
-
-        filtered_instances = []
-        has_healthy = False
-        for instance in instances:
-            # Filter out instances with mismatching health status
-            if (
-                health_status not in ["ALL", "HEALTHY_OR_ELSE_ALL"]
-                and instance.health_status != health_status
-            ):
-                continue
-            # Record if there is at least one healthy instance for HEALTHY_OR_ELSE_ALL
-            if instance.health_status == "HEALTHY":
-                has_healthy = True
-            # Filter out instances with mismatching query parameters
-            matches_query = True
-            for param in query_parameters:
-                if instance.attributes.get(param) != query_parameters[param]:
-                    matches_query = False
-                    break
-            if not matches_query:
-                continue
-            # Add instance to the list if it passed all filters
-            filtered_instances.append(instance)
-        # Handle HEALTHY_OR_ELSE_ALL
-        if has_healthy and health_status == "HEALTHY_OR_ELSE_ALL":
-            filtered_instances = [
-                instance
-                for instance in filtered_instances
-                if instance.health_status == "HEALTHY"
-            ]
-        # Filter out instances with mismatching optional parameters
-        opt_filtered_instances = []
-        for instance in filtered_instances:
-            matches_optional = True
-            for param in optional_parameters:
-                if instance.attributes.get(param) != optional_parameters[param]:
-                    matches_optional = False
-                    break
-            if matches_optional:
-                opt_filtered_instances.append(instance)
-        # If no instances passed the optional parameters, return the original filtered list
-        return opt_filtered_instances if opt_filtered_instances else filtered_instances
+        pass
 
     def discover_instances(
         self,
@@ -588,46 +373,12 @@ class ServiceDiscoveryBackend(BaseBackend):
         optional_parameters: Optional[dict[str, str]] = None,
         health_status: Optional[str] = None,
     ) -> tuple[list[ServiceInstance], dict[str, int]]:
-        if query_parameters is None:
-            query_parameters = {}
-        if optional_parameters is None:
-            optional_parameters = {}
-        if health_status is None:
-            health_status = "ALL"
-        if health_status not in ["HEALTHY", "UNHEALTHY", "ALL", "HEALTHY_OR_ELSE_ALL"]:
-            raise InvalidInput("Invalid health status")
-        try:
-            namespace = [
-                ns for ns in self.list_namespaces() if ns.name == namespace_name
-            ][0]
-        except IndexError:
-            raise NamespaceNotFound(namespace_name)
-        try:
-            service = [
-                srv
-                for srv in self.list_services()
-                if srv.name == service_name and srv.namespace_id == namespace.id
-            ][0]
-        except IndexError:
-            raise ServiceNotFound(service_name)
-        instances = self.list_instances(service.id)
-        # Filter instances based on query parameters, optional parameters, and health status
-        final_instances = self._filter_instances(
-            instances, query_parameters, optional_parameters, health_status
-        )
-        # Get the revision number for each instance that passed the filters
-        instance_revisions = {
-            instance.instance_id: service.instances_revision.get(
-                instance.instance_id, 0
-            )
-            for instance in final_instances
-        }
-        return final_instances, instance_revisions
+        pass
 
     def discover_instances_revision(
         self, namespace_name: str, service_name: str
     ) -> int:
-        return sum(self.discover_instances(namespace_name, service_name)[1].values())
+        pass
 
     def paginate(
         self,

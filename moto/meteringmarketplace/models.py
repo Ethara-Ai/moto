@@ -31,27 +31,27 @@ class UsageRecord(BaseModel, dict[str, Any]):  # type: ignore[misc]
 
     @property
     def customer_identifier(self) -> str:
-        return self["CustomerIdentifier"]
+        pass
 
     @customer_identifier.setter
     def customer_identifier(self, value: str) -> None:
-        self["CustomerIdentifier"] = value
+        pass
 
     @property
     def dimension(self) -> str:
-        return self["Dimension"]
+        pass
 
     @dimension.setter
     def dimension(self, value: str) -> None:
-        self["Dimension"] = value
+        pass
 
     @property
     def quantity(self) -> int:
-        return self["Quantity"]
+        pass
 
     @quantity.setter
     def quantity(self, value: int) -> None:
-        self["Quantity"] = value
+        pass
 
 
 class Result(BaseModel, dict[str, Any]):  # type: ignore[misc]
@@ -71,23 +71,23 @@ class Result(BaseModel, dict[str, Any]):  # type: ignore[misc]
 
     @property
     def metering_record_id(self) -> str:
-        return self["MeteringRecordId"]
+        pass
 
     @property
     def status(self) -> str:
-        return self["Status"]
+        pass
 
     @status.setter
     def status(self, value: str) -> None:
-        self["Status"] = value
+        pass
 
     @property
     def usage_record(self) -> UsageRecord:
-        return self["UsageRecord"]
+        pass
 
     @usage_record.setter
     def usage_record(self, value: UsageRecord) -> None:
-        self["UsageRecord"] = value
+        pass
 
     def is_duplicate(self, other: Any) -> bool:
         """
@@ -95,24 +95,17 @@ class Result(BaseModel, dict[str, Any]):  # type: ignore[misc]
         A previously metered UsageRecord had the same customer, dimension, and time,
         but a different quantity.
         """
-        assert isinstance(other, Result), "Needs to be a Result type"
-        usage_record, other = other.usage_record, self.usage_record
-        return (
-            other.customer_identifier == usage_record.customer_identifier
-            and other.dimension == usage_record.dimension
-            and other.timestamp == usage_record.timestamp
-            and other.quantity != usage_record.quantity
-        )
+        pass
 
 
 class CustomerDeque(collections.deque[str]):
     def is_subscribed(self, customer: str) -> bool:
-        return customer in self
+        pass
 
 
 class ResultDeque(collections.deque[Result]):
     def is_duplicate(self, result: Result) -> bool:
-        return any(record.is_duplicate(result) for record in self)
+        pass
 
 
 class MeteringMarketplaceBackend(BaseBackend):
@@ -128,17 +121,7 @@ class MeteringMarketplaceBackend(BaseBackend):
     def batch_meter_usage(
         self, product_code: str, usage_records: list[dict[str, Any]]
     ) -> list[Result]:
-        results = []
-        for usage in usage_records:
-            result = Result(**usage)
-            if not self.customers_by_product[product_code].is_subscribed(
-                result.usage_record.customer_identifier
-            ):
-                result.status = result.CUSTOMER_NOT_SUBSCRIBED
-            elif self.records_by_product[product_code].is_duplicate(result):
-                result.status = result.DUPLICATE_RECORD
-            results.append(result)
-        return results
+        pass
 
 
 meteringmarketplace_backends = BackendDict(

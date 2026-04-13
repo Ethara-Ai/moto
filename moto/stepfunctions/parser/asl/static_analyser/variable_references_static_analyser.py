@@ -37,50 +37,28 @@ class VariableReferencesStaticAnalyser(StaticAnalyser):
         return self._variable_references
 
     def _enter_state(self, state_name: StateName) -> None:
-        self._fringe_state_names.append(state_name)
+        pass
 
     def _exit_state(self) -> None:
-        self._fringe_state_names.pop()
+        pass
 
     def visitState_decl(self, ctx: ASLParser.State_declContext) -> None:
-        state_name: str = ctx.string_literal().getText()[1:-1]
-        self._enter_state(state_name=state_name)
-        super().visitState_decl(ctx=ctx)
-        self._exit_state()
+        pass
 
     def _put_variable_reference(self, variable_reference: VariableReference) -> None:
-        variable_name: VariableName = variable_reference[1:]
-        self._put_variable_name(variable_name)
+        pass
 
     def _put_variable_name(self, variable_name: VariableName) -> None:
-        state_name = self._fringe_state_names[-1]
-        variable_name_list: VariableNameList = self._variable_references.get(
-            state_name, []
-        )
-        if variable_name in variable_name_list:
-            return
-        variable_name_list.append(variable_name)
-        if state_name not in self._variable_references:
-            self._variable_references[state_name] = variable_name_list
+        pass
 
     def visitString_variable_sample(self, ctx: ASLParser.String_variable_sampleContext):
-        reference_body = ctx.getText()[1:-1]
-        variable_references: set[VariableReference] = (
-            extract_jsonata_variable_references(reference_body)
-        )
-        for variable_reference in variable_references:
-            self._put_variable_reference(variable_reference)
+        pass
 
     def visitString_intrinsic_function(
         self, ctx: ASLParser.String_intrinsic_functionContext
     ):
-        definition_body = ctx.getText()[1:-1]
-        variable_name_list: VariableNameList = (
-            VariableNamesIntrinsicStaticAnalyser.process_and_get(definition_body)
-        )
-        for variable_name in variable_name_list:
-            self._put_variable_name(variable_name)
+        pass
 
     def visitString_literal(self, ctx: ASLParser.String_literalContext):
         # Prune everything parsed as a string literal.
-        return
+        pass

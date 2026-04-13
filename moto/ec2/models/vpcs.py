@@ -388,37 +388,7 @@ class VPCEndPoint(TaggedEC2Resource, CloudFormationModel):
         add_security_groups: Optional[list[str]],
         remove_security_groups: Optional[list[str]],
     ) -> None:
-        if policy_doc:
-            self.policy_document = policy_doc
-        if add_subnets:
-            self.subnet_ids.extend([s for s in add_subnets if s not in self.subnet_ids])  # type: ignore[union-attr,operator]
-        if remove_subnets:
-            self.subnet_ids = [
-                subnet_id
-                for subnet_id in self.subnet_ids  # type: ignore[union-attr]
-                if subnet_id not in remove_subnets
-            ]
-        if add_security_groups:
-            self.security_group_ids.extend(
-                [s for s in add_security_groups if s not in self.security_group_ids]
-            )
-
-        if remove_security_groups:
-            self.security_group_ids = [
-                sg_id
-                for sg_id in self.security_group_ids
-                if sg_id not in remove_security_groups
-            ]
-        if add_route_tables:
-            self.route_table_ids.extend(
-                [s for s in add_route_tables if s not in self.route_table_ids]
-            )
-        if remove_route_tables:
-            self.route_table_ids = [
-                rt_id
-                for rt_id in self.route_table_ids
-                if rt_id not in remove_route_tables
-            ]
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -432,11 +402,11 @@ class VPCEndPoint(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -519,35 +489,23 @@ class VPC(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def dhcp_options_id(self) -> str:
-        id_ = "default"
-        if self.dhcp_options:
-            id_ = self.dhcp_options.id
-        return id_
+        pass
 
     @property
     def cidr_block_association_set(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        return self.get_cidr_block_association_set(ipv6=False)
+        pass
 
     @property
     def ipv6_cidr_block_association_set(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        association_set = self.get_cidr_block_association_set(ipv6=True)
-        ipv6_association_sets = []
-        for association in association_set:
-            association_copy = copy.copy(association)
-            association_copy["ipv6CidrBlock"] = association_copy["cidr_block"]
-            association_copy["ipv6CidrBlockState"] = association_copy[
-                "cidr_block_state"
-            ]
-            ipv6_association_sets.append(association_copy)
-        return ipv6_association_sets
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @property
     def region(self) -> str:
-        return self.ec2_backend.region_name
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -613,7 +571,7 @@ class VPC(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -657,9 +615,7 @@ class VPC(TaggedEC2Resource, CloudFormationModel):
             return super().get_filter_value(filter_name, "DescribeVpcs")
 
     def modify_vpc_tenancy(self, tenancy: str) -> None:
-        if tenancy != "default":
-            raise UnsupportedTenancy(tenancy)
-        self.instance_tenancy = tenancy
+        pass
 
     def associate_vpc_cidr_block(
         self,
@@ -705,41 +661,19 @@ class VPC(TaggedEC2Resource, CloudFormationModel):
         # Check if current cidr block doesn't fall within the 10.0.0.0/8 block, excluding 10.0.0.0/16 and 10.1.0.0/16.
         # Doesn't check any route tables, maybe something for in the future?
         # See https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/vpc-classiclink.html#classiclink-limitations
-        network_address = ipaddress.ip_network(self.cidr_block).network_address
-        if (
-            network_address not in ipaddress.ip_network("10.0.0.0/8")
-            or network_address in ipaddress.ip_network("10.0.0.0/16")
-            or network_address in ipaddress.ip_network("10.1.0.0/16")
-        ):
-            self.classic_link_enabled = True
-
-        return self.classic_link_enabled
+        pass
 
     def disable_vpc_classic_link(self) -> bool:
-        self.classic_link_enabled = False
-        return self.classic_link_enabled
+        pass
 
     def enable_vpc_classic_link_dns_support(self) -> bool:
-        self.classic_link_dns_supported = True
-        return self.classic_link_dns_supported
+        pass
 
     def disable_vpc_classic_link_dns_support(self) -> bool:
-        self.classic_link_dns_supported = False
-        return self.classic_link_dns_supported
+        pass
 
     def disassociate_vpc_cidr_block(self, association_id: str) -> dict[str, Any]:
-        if self.cidr_block == self._cidr_block_association_set.get(
-            association_id, {}
-        ).get("cidr_block"):
-            raise VPCCidrBlockAssociationError(association_id)
-
-        entry = response = self._cidr_block_association_set.get(association_id, {})
-        if entry:
-            response = json.loads(json.dumps(entry))
-            response["vpc_id"] = self.id
-            response["cidr_block_state"]["state"] = "disassociating"
-            entry["cidr_block_state"]["state"] = "disassociated"
-        return response
+        pass
 
     def get_cidr_block_association_set(
         self, ipv6: bool = False
@@ -887,63 +821,30 @@ class VPCBackend:
         return vpc
 
     def describe_vpc_attribute(self, vpc_id: str, attr_name: str) -> Any:
-        vpc = self.get_vpc(vpc_id)
-        if attr_name in (
-            "enable_dns_support",
-            "enable_dns_hostnames",
-            "enable_network_address_usage_metrics",
-        ):
-            return getattr(vpc, attr_name)
-        else:
-            raise InvalidParameterValueError(attr_name)
+        pass
 
     def modify_vpc_tenancy(self, vpc_id: str, tenancy: str) -> None:
-        vpc = self.get_vpc(vpc_id)
-        vpc.modify_vpc_tenancy(tenancy)
+        pass
 
     def enable_vpc_classic_link(self, vpc_id: str) -> bool:
-        vpc = self.get_vpc(vpc_id)
-        return vpc.enable_vpc_classic_link()
+        pass
 
     def disable_vpc_classic_link(self, vpc_id: str) -> bool:
-        vpc = self.get_vpc(vpc_id)
-        return vpc.disable_vpc_classic_link()
+        pass
 
     def enable_vpc_classic_link_dns_support(self, vpc_id: str) -> bool:
-        vpc = self.get_vpc(vpc_id)
-        return vpc.enable_vpc_classic_link_dns_support()
+        pass
 
     def disable_vpc_classic_link_dns_support(self, vpc_id: str) -> bool:
-        vpc = self.get_vpc(vpc_id)
-        return vpc.disable_vpc_classic_link_dns_support()
+        pass
 
     def modify_vpc_attribute(
         self, vpc_id: str, attr_name: str, attr_value: str
     ) -> None:
-        vpc = self.get_vpc(vpc_id)
-        if attr_name in (
-            "enable_dns_support",
-            "enable_dns_hostnames",
-            "enable_network_address_usage_metrics",
-        ):
-            setattr(vpc, attr_name, attr_value)
-        else:
-            raise InvalidParameterValueError(attr_name)
+        pass
 
     def disassociate_vpc_cidr_block(self, association_id: str) -> dict[str, Any]:
-        for vpc in self.vpcs.copy().values():
-            response = vpc.disassociate_vpc_cidr_block(association_id)
-            for route_table in self.route_tables.copy().values():  # type: ignore[attr-defined]
-                if route_table.vpc_id == response.get("vpc_id"):
-                    if "::/" in response.get("cidr_block"):  # type: ignore[operator]
-                        self.delete_route(  # type: ignore[attr-defined]
-                            route_table.id, None, response.get("cidr_block")
-                        )
-                    else:
-                        self.delete_route(route_table.id, response.get("cidr_block"))  # type: ignore[attr-defined]
-            if response:
-                return response
-        raise InvalidVpcCidrBlockAssociationIdError(association_id)
+        pass
 
     def associate_vpc_cidr_block(
         self, vpc_id: str, cidr_block: str, amazon_provided_ipv6_cidr_block: bool
@@ -1045,30 +946,10 @@ class VPCBackend:
         add_security_groups: Optional[list[str]],
         remove_security_groups: Optional[list[str]],
     ) -> None:
-        endpoint = self.describe_vpc_endpoints(vpc_end_point_ids=[vpc_id])[0]
-        endpoint.modify(
-            policy_doc,
-            add_subnets,
-            remove_subnets,
-            add_route_tables,
-            remove_route_tables,
-            add_security_groups,
-            remove_security_groups,
-        )
+        pass
 
     def delete_vpc_endpoints(self, vpce_ids: Optional[list[str]] = None) -> None:
-        for vpce_id in vpce_ids or []:
-            vpc_endpoint = self.vpc_end_points.get(vpce_id, None)
-            if vpc_endpoint:
-                if vpc_endpoint.vpc_endpoint_type.lower() == "interface":  # type: ignore[union-attr]
-                    for eni_id in vpc_endpoint.network_interface_ids:
-                        self.enis.pop(eni_id, None)  # type: ignore[attr-defined]
-                else:
-                    for route_table_id in vpc_endpoint.route_table_ids:
-                        self.delete_route(  # type: ignore[attr-defined]
-                            route_table_id, vpc_endpoint.destination_prefix_list_id
-                        )
-                vpc_endpoint.state = "deleted"
+        pass
 
     def describe_vpc_endpoints(
         self, vpc_end_point_ids: Optional[list[str]], filters: Any = None
@@ -1096,47 +977,7 @@ class VPCBackend:
         account_id: str, region: str
     ) -> list[dict[str, str]]:
         """Return list of default services using list of backends."""
-        with ENDPOINT_SERVICE_COLLECTION_LOCK:
-            if region in DEFAULT_VPC_ENDPOINT_SERVICES:
-                return DEFAULT_VPC_ENDPOINT_SERVICES[region]
-
-            DEFAULT_VPC_ENDPOINT_SERVICES[region] = []
-            zones = [
-                zone.name
-                for zones in RegionsAndZonesBackend.zones.values()
-                for zone in zones
-                if zone.name.startswith(region)
-            ]
-
-            from moto import backends
-
-            for implemented_service in IMPLEMENTED_ENDPOINT_SERVICES:
-                _backends = backends.get_backend(implemented_service)  # type: ignore[call-overload]
-                account_backend = _backends[account_id]
-                if region in account_backend:
-                    service = account_backend[region].default_vpc_endpoint_service(
-                        region, zones
-                    )
-                    if service:
-                        DEFAULT_VPC_ENDPOINT_SERVICES[region].extend(service)
-
-                partition = get_partition(region)
-                if partition in account_backend:
-                    service = account_backend[partition].default_vpc_endpoint_service(
-                        region, zones
-                    )
-                    if service:
-                        DEFAULT_VPC_ENDPOINT_SERVICES[region].extend(service)
-
-            # Return sensible defaults, for services that do not offer a custom implementation
-            for aws_service in AWS_ENDPOINT_SERVICES:
-                if aws_service not in COVERED_ENDPOINT_SERVICES:
-                    service_configs = BaseBackend.default_vpc_endpoint_service_factory(
-                        region, zones, aws_service
-                    )
-                    DEFAULT_VPC_ENDPOINT_SERVICES[region].extend(service_configs)
-
-            return DEFAULT_VPC_ENDPOINT_SERVICES[region]
+        pass
 
     @staticmethod
     def _matches_service_by_tags(  # type: ignore[misc]
@@ -1147,30 +988,7 @@ class VPCBackend:
         Note that the API specifies a key of "Values" for a filter, but
         the botocore library returns "Value" instead.
         """
-        # For convenience, collect the tags for this service.
-        service_tag_keys = {x["Key"] for x in service["Tags"]}
-        if not service_tag_keys:
-            return False
-
-        matched = True  # assume the best
-        if filter_item["Name"] == "tag-key":
-            # Filters=[{"Name":"tag-key", "Values":["Name"]}],
-            # Any tag with this name, regardless of the tag value.
-            if not service_tag_keys & set(filter_item["Value"]):
-                matched = False
-
-        elif filter_item["Name"].startswith("tag:"):
-            # Filters=[{"Name":"tag:Name", "Values":["my-load-balancer"]}],
-            tag_name = filter_item["Name"].split(":")[1]
-            if not service_tag_keys & {tag_name}:
-                matched = False
-            else:
-                for tag in service["Tags"]:
-                    if tag["Key"] == tag_name and tag["Value"] in filter_item["Value"]:
-                        break
-                else:
-                    matched = False
-        return matched
+        pass
 
     @staticmethod
     def _filter_endpoint_services(  # type: ignore[misc]
@@ -1179,59 +997,7 @@ class VPCBackend:
         services: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         """Return filtered list of VPC endpoint services."""
-        if not service_names_filters and not filters:
-            return services
-
-        # Verify the filters are valid.
-        for filter_item in filters:
-            if filter_item["Name"] not in [
-                "service-name",
-                "service-type",
-                "tag-key",
-            ] and not filter_item["Name"].startswith("tag:"):
-                raise InvalidFilter(filter_item["Name"])
-
-        # Apply both the service_names filter and the filters themselves.
-        filtered_services = []
-        for service in services:
-            if (
-                service_names_filters
-                and service["ServiceName"] not in service_names_filters
-            ):
-                continue
-
-            # Note that the API specifies a key of "Values" for a filter, but
-            # the botocore library returns "Value" instead.
-            matched = True
-            for filter_item in filters:
-                if filter_item["Name"] == "service-name":
-                    if service["ServiceName"] not in filter_item["Value"]:
-                        matched = False
-
-                elif filter_item["Name"] == "service-type":
-                    service_types = {x["ServiceType"] for x in service["ServiceType"]}
-                    if not service_types & set(
-                        filter_item.get("Value", []) + filter_item.get("Values", [])
-                    ):
-                        matched = False
-
-                elif filter_item["Name"] == "tag-key" or filter_item["Name"].startswith(
-                    "tag:"
-                ):
-                    if not VPCBackend._matches_service_by_tags(service, filter_item):
-                        matched = False
-
-                # Exit early -- don't bother checking the remaining filters
-                # as a non-match was found.
-                if not matched:
-                    break
-
-            # Does the service have a matching service name or does it match
-            # a filter?
-            if matched:
-                filtered_services.append(service)
-
-        return filtered_services
+        pass
 
     def describe_vpc_endpoint_services(
         self,
@@ -1251,50 +1017,7 @@ class VPCBackend:
 
         The DryRun parameter is ignored.
         """
-        default_services = self._collect_default_endpoint_services(
-            self.account_id,  # type: ignore[attr-defined]
-            region,
-        )
-        custom_services = [x.to_dict() for x in self.configurations.values()]  # type: ignore
-        all_services = default_services + custom_services
-
-        for service_name in service_names:
-            if service_name not in [x["ServiceName"] for x in all_services]:
-                raise InvalidServiceName(service_name)
-
-        # Apply filters specified in the service_names and filters arguments.
-        filtered_services = sorted(
-            self._filter_endpoint_services(service_names, filters, all_services),
-            key=itemgetter("ServiceName"),
-        )
-
-        # Determine the start index into list of services based on the
-        # next_token argument.
-        start = 0
-        vpce_ids = [x["ServiceId"] for x in filtered_services]
-        if next_token:
-            if next_token not in vpce_ids:
-                raise InvalidNextToken(next_token)
-            start = vpce_ids.index(next_token)
-
-        # Determine the stop index into the list of services based on the
-        # max_results argument.
-        if not max_results or max_results > MAX_NUMBER_OF_ENDPOINT_SERVICES_RESULTS:
-            max_results = MAX_NUMBER_OF_ENDPOINT_SERVICES_RESULTS
-
-        # If necessary, set the value of the next_token.
-        next_token = None
-        if len(filtered_services) > (start + max_results):
-            service = filtered_services[start + max_results]
-            next_token = service["ServiceId"]
-
-        return {
-            "servicesDetails": filtered_services[start : start + max_results],
-            "serviceNames": [
-                x["ServiceName"] for x in filtered_services[start : start + max_results]
-            ],
-            "nextToken": next_token,
-        }
+        pass
 
     def get_vpc_end_point(self, vpc_end_point_id: str) -> VPCEndPoint:
         vpc_end_point = self.vpc_end_points.get(vpc_end_point_id)

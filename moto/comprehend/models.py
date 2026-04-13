@@ -326,13 +326,7 @@ class ComprehendBackend(BaseBackend):
         Pagination is not yet implemented.
         The following filters are not yet implemented: Status, SubmitTimeBefore, SubmitTimeAfter
         """
-        if "RecognizerName" in _filter:
-            return [
-                entity
-                for entity in self.recognizers.values()
-                if entity.name == _filter["RecognizerName"]
-            ]
-        return self.recognizers.values()
+        pass
 
     def create_entity_recognizer(
         self,
@@ -350,76 +344,36 @@ class ComprehendBackend(BaseBackend):
         """
         The ClientRequestToken-parameter is not yet implemented
         """
-        recognizer = EntityRecognizer(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            language_code=language_code,
-            input_data_config=input_data_config,
-            data_access_role_arn=data_access_role_arn,
-            version_name=version_name,
-            recognizer_name=recognizer_name,
-            volume_kms_key_id=volume_kms_key_id,
-            vpc_config=vpc_config,
-            model_kms_key_id=model_kms_key_id,
-            model_policy=model_policy,
-        )
-        self.recognizers[recognizer.arn] = recognizer
-        self.tagger.tag_resource(recognizer.arn, tags)
-        return recognizer.arn
+        pass
 
     def describe_entity_recognizer(
         self, entity_recognizer_arn: str
     ) -> EntityRecognizer:
-        if entity_recognizer_arn not in self.recognizers:
-            raise ResourceNotFound
-        return self.recognizers[entity_recognizer_arn]
+        pass
 
     def stop_training_entity_recognizer(self, entity_recognizer_arn: str) -> None:
-        recognizer = self.describe_entity_recognizer(entity_recognizer_arn)
-        if recognizer.status == "TRAINING":
-            recognizer.status = "STOP_REQUESTED"
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         return self.tagger.list_tags_for_resource(resource_arn)["Tags"]
 
     def delete_entity_recognizer(self, entity_recognizer_arn: str) -> None:
-        self.recognizers.pop(entity_recognizer_arn, None)
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def detect_pii_entities(self, text: str, language: str) -> list[dict[str, Any]]:
-        if language not in self.detect_pii_entities_languages:
-            raise DetectPIIValidationException(
-                language, self.detect_pii_entities_languages
-            )
-        text_size = len(text)
-        if text_size > 100000:
-            raise TextSizeLimitExceededException(text_size)
-        return CANNED_DETECT_RESPONSE
+        pass
 
     def detect_key_phrases(self, text: str, language: str) -> list[dict[str, Any]]:
-        if language not in self.detect_key_phrases_languages:
-            raise DetectPIIValidationException(
-                language, self.detect_key_phrases_languages
-            )
-        text_size = len(text)
-        if text_size > 100000:
-            raise TextSizeLimitExceededException(text_size)
-        return CANNED_PHRASES_RESPONSE
+        pass
 
     def detect_sentiment(self, text: str, language: str) -> dict[str, Any]:
-        if language not in self.detect_key_phrases_languages:
-            raise DetectPIIValidationException(
-                language, self.detect_key_phrases_languages
-            )
-        text_size = len(text)
-        if text_size > 5000:
-            raise TextSizeLimitExceededException(text_size)
-        return CANNED_SENTIMENT_RESPONSE
+        pass
 
     def create_document_classifier(
         self,
@@ -437,25 +391,7 @@ class ComprehendBackend(BaseBackend):
         model_kms_key_id: str,
         model_policy: str,
     ) -> str:
-        classifier = DocumentClassifier(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            language_code=language_code,
-            version_name=version_name,
-            input_data_config=input_data_config,
-            output_data_config=output_data_config,
-            client_request_token=client_request_token,
-            data_access_role_arn=data_access_role_arn,
-            document_classifier_name=document_classifier_name,
-            volume_kms_key_id=volume_kms_key_id,
-            mode=mode,
-            vpc_config=vpc_config,
-            model_kms_key_id=model_kms_key_id,
-            model_policy=model_policy,
-        )
-        self.classifiers[classifier.arn] = classifier
-        self.tagger.tag_resource(classifier.arn, tags)
-        return classifier.arn
+        pass
 
     def create_endpoint(
         self,
@@ -493,47 +429,27 @@ class ComprehendBackend(BaseBackend):
         client_request_token: str,
         tags: list[dict[str, str]],
     ) -> tuple[str, str]:
-        flywheel = Flywheel(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            flywheel_name=flywheel_name,
-            active_model_arn=active_model_arn,
-            data_access_role_arn=data_access_role_arn,
-            task_config=task_config,
-            model_type=model_type,
-            data_lake_s3_uri=data_lake_s3_uri,
-            data_security_config=data_security_config,
-            client_request_token=client_request_token,
-        )
-        self.flywheels[flywheel.arn] = flywheel
-        self.tagger.tag_resource(flywheel.arn, tags)
-        return flywheel.arn, active_model_arn
+        pass
 
     def describe_document_classifier(
         self, document_classifier_arn: str
     ) -> DocumentClassifier:
-        if document_classifier_arn not in self.classifiers:
-            raise ResourceNotFound
-        return self.classifiers[document_classifier_arn]
+        pass
 
     def describe_endpoint(self, endpoint_arn: str) -> Endpoint:
-        if endpoint_arn not in self.endpoints:
-            raise ResourceNotFound
-        return self.endpoints[endpoint_arn]
+        pass
 
     def describe_flywheel(self, flywheel_arn: str) -> Flywheel:
-        if flywheel_arn not in self.flywheels:
-            raise ResourceNotFound
-        return self.flywheels[flywheel_arn]
+        pass
 
     def delete_document_classifier(self, document_classifier_arn: str) -> None:
-        self.classifiers.pop(document_classifier_arn, None)
+        pass
 
     def delete_endpoint(self, endpoint_arn: str) -> None:
         self.endpoints.pop(endpoint_arn, None)
 
     def delete_flywheel(self, flywheel_arn: str) -> None:
-        self.flywheels.pop(flywheel_arn, None)
+        pass
 
     def list_document_classifiers(
         self,
@@ -545,26 +461,7 @@ class ComprehendBackend(BaseBackend):
         List document classifiers with optional filtering.
         Pagination is not yet implemented.
         """
-        filter = filter or {}
-
-        if "DocumentClassifierName" in filter:
-            classifiers = [
-                classifier.to_dict()
-                for classifier in self.classifiers.values()
-                if classifier.name == filter["DocumentClassifierName"]
-            ]
-        elif "Status" in filter:
-            classifiers = [
-                classifier.to_dict()
-                for classifier in self.classifiers.values()
-                if classifier.status == filter["Status"]
-            ]
-        else:
-            classifiers = [
-                classifier.to_dict() for classifier in self.classifiers.values()
-            ]
-
-        return classifiers, None
+        pass
 
     def list_endpoints(
         self,
@@ -576,24 +473,7 @@ class ComprehendBackend(BaseBackend):
         List endpoints with optional filtering.
         Pagination is not yet implemented.
         """
-        filter = filter or {}
-
-        if "ModelArn" in filter:
-            endpoints = [
-                endpoint.to_dict()
-                for endpoint in self.endpoints.values()
-                if endpoint.model_arn == filter["ModelArn"]
-            ]
-        elif "Status" in filter:
-            endpoints = [
-                endpoint.to_dict()
-                for endpoint in self.endpoints.values()
-                if endpoint.status == filter["Status"]
-            ]
-        else:
-            endpoints = [endpoint.to_dict() for endpoint in self.endpoints.values()]
-
-        return endpoints, None
+        pass
 
     def list_flywheels(
         self,
@@ -605,36 +485,15 @@ class ComprehendBackend(BaseBackend):
         List flywheels with optional filtering.
         Pagination is not yet implemented.
         """
-        # Ensure filter is not None
-        filter = filter or {}
-
-        # Apply filtering based on Status
-        if "Status" in filter:
-            flywheels = [
-                flywheel.to_dict()
-                for flywheel in self.flywheels.values()
-                if flywheel.status == filter["Status"]
-            ]
-        else:
-            flywheels = [flywheel.to_dict() for flywheel in self.flywheels.values()]
-
-        # Return the list of flywheels and a placeholder for next_token
-        return flywheels, None
+        pass
 
     def stop_training_document_classifier(self, document_classifier_arn: str) -> None:
-        if document_classifier_arn not in self.classifiers:
-            raise ResourceNotFound
-        classifier = self.describe_document_classifier(document_classifier_arn)
-        if classifier.status == "TRAINING":
-            classifier.status = "STOP_REQUESTED"
+        pass
 
     def start_flywheel_iteration(
         self, flywheel_arn: str, client_request_token: str
     ) -> tuple[str, int]:
-        if flywheel_arn not in self.flywheels:
-            raise ResourceNotFound
-        flywheel_iteration_id = int(random.randint(0, 1000000))
-        return flywheel_arn, flywheel_iteration_id
+        pass
 
     def update_endpoint(
         self,
@@ -644,7 +503,7 @@ class ComprehendBackend(BaseBackend):
         desired_data_access_role_arn: str,
         flywheel_arn: str,
     ) -> str:
-        return desired_model_arn
+        pass
 
     def put_resource_policy(
         self,
@@ -672,10 +531,7 @@ class ComprehendBackend(BaseBackend):
         return revision_id
 
     def describe_resource_policy(self, resource_arn: str) -> dict[str, Any]:
-        policy_details = self.resource_policies.get(resource_arn)
-        if not policy_details:
-            raise ResourceNotFound
-        return policy_details
+        pass
 
     def delete_resource_policy(
         self, resource_arn: str, policy_revision_id: Optional[str] = None
@@ -688,183 +544,136 @@ class ComprehendBackend(BaseBackend):
         self.resource_policies.pop(resource_arn)
 
     def _start_job(self, job_type: str, **kwargs: Any) -> ComprehendJob:
-        input_config = kwargs.pop("InputDataConfig")
-        output_config = kwargs.pop("OutputDataConfig")
-        role_arn = kwargs.pop("DataAccessRoleArn")
-        job_name = kwargs.pop("JobName", None)
-        # LanguageCode is optional for DominantLanguageDetectionJob
-        language_code = kwargs.pop("LanguageCode", None)
-
-        job = ComprehendJob(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            job_type=job_type,
-            job_name=job_name,
-            input_s3_config=input_config,
-            output_s3_config=output_config,
-            data_access_role_arn=role_arn,
-            language_code=language_code,
-            **kwargs,
-        )
-        self.jobs[job.job_id] = job
-
-        if "Tags" in kwargs:
-            self.tagger.tag_resource(job.job_arn, kwargs["Tags"])
-
-        return job
+        pass
 
     def _get_job(self, job_id: str) -> ComprehendJob:
-        if job_id not in self.jobs:
-            raise ResourceNotFound
-        return self.jobs[job_id]
+        pass
 
     def _list_jobs(
         self, job_type: str, job_filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
         """Generic method to list and filter jobs."""
-        # Pagination is not yet implemented
-        job_filter = job_filter or {}
-
-        results = [job for job in self.jobs.values() if job.job_type == job_type]
-
-        if "JobName" in job_filter:
-            results = [job for job in results if job.job_name == job_filter["JobName"]]
-        if "JobStatus" in job_filter:
-            results = [
-                job for job in results if job.job_status == job_filter["JobStatus"]
-            ]
-        if "SubmitTimeBefore" in job_filter:
-            before_time = job_filter["SubmitTimeBefore"]
-            results = [job for job in results if job.submit_time < before_time]
-        if "SubmitTimeAfter" in job_filter:
-            after_time = job_filter["SubmitTimeAfter"]
-            results = [job for job in results if job.submit_time > after_time]
-
-        return results
+        pass
 
     def start_pii_entities_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("PiiEntitiesDetection", **kwargs)
+        pass
 
     def describe_pii_entities_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_pii_entities_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_pii_entities_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("PiiEntitiesDetection", filter)
+        pass
 
     def start_key_phrases_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("KeyPhrasesDetection", **kwargs)
+        pass
 
     def describe_key_phrases_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_key_phrases_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_key_phrases_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("KeyPhrasesDetection", filter)
+        pass
 
     def start_sentiment_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("SentimentDetection", **kwargs)
+        pass
 
     def describe_sentiment_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_sentiment_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_sentiment_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("SentimentDetection", filter)
+        pass
 
     def start_dominant_language_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("DominantLanguageDetection", **kwargs)
+        pass
 
     def describe_dominant_language_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_dominant_language_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_dominant_language_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("DominantLanguageDetection", filter)
+        pass
 
     def start_entities_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("EntitiesDetection", **kwargs)
+        pass
 
     def describe_entities_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_entities_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_entities_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("EntitiesDetection", filter)
+        pass
 
     def start_topics_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("TopicsDetection", **kwargs)
+        pass
 
     def describe_topics_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def list_topics_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("TopicsDetection", filter)
+        pass
 
     def start_document_classification_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("DocumentClassification", **kwargs)
+        pass
 
     def describe_document_classification_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def list_document_classification_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("DocumentClassification", filter)
+        pass
 
     def start_events_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        if "TargetEventTypes" not in kwargs:
-            raise InvalidRequestException(
-                "The request is missing the required parameter: TargetEventTypes."
-            )
-        return self._start_job("EventsDetection", **kwargs)
+        pass
 
     def describe_events_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_events_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_events_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("EventsDetection", filter)
+        pass
 
     def start_targeted_sentiment_detection_job(self, **kwargs: Any) -> ComprehendJob:
-        return self._start_job("TargetedSentimentDetection", **kwargs)
+        pass
 
     def describe_targeted_sentiment_detection_job(self, job_id: str) -> ComprehendJob:
-        return self._get_job(job_id)
+        pass
 
     def stop_targeted_sentiment_detection_job(self, job_id: str) -> None:
-        self._get_job(job_id).stop()
+        pass
 
     def list_targeted_sentiment_detection_jobs(
         self, filter: Optional[dict[str, Any]]
     ) -> list[ComprehendJob]:
-        return self._list_jobs("TargetedSentimentDetection", filter)
+        pass
 
 
 comprehend_backends = BackendDict(ComprehendBackend, "comprehend")

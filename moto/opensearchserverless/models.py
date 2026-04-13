@@ -59,9 +59,7 @@ class SecurityPolicy(BaseModel):
         return {k: v for k, v in dct.items() if v}
 
     def to_dict_list(self) -> dict[str, Any]:
-        dct = self.to_dict()
-        dct.pop("policy")
-        return {k: v for k, v in dct.items() if v}
+        pass
 
 
 class Collection(BaseModel):
@@ -110,19 +108,10 @@ class Collection(BaseModel):
         return {k: v for k, v in dct.items() if v}
 
     def to_dict_list(self) -> dict[str, Any]:
-        dct = {"arn": self.arn, "id": self.id, "name": self.name, "status": self.status}
-        return {k: v for k, v in dct.items() if v}
+        pass
 
     def to_dict_batch(self) -> dict[str, Any]:
-        dct = self.to_dict()
-        dct_options = {
-            "collectionEndpoint": self.collection_endpoint,
-            "dashboardEndpoint": self.dashboard_endpoint,
-        }
-        for key, value in dct_options.items():
-            if value is not None:
-                dct[key] = value
-        return dct
+        pass
 
 
 class OSEndpoint(BaseModel):
@@ -163,37 +152,10 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
     def create_security_policy(
         self, client_token: str, description: str, name: str, policy: str, type: str
     ) -> SecurityPolicy:
-        if not client_token:
-            client_token = mock_random.get_random_string(10)
-
-        if (name, type) in [
-            (sp.name, sp.type) for sp in list(self.security_policies.values())
-        ]:
-            raise ConflictException(
-                msg=f"Policy with name {name} and type {type} already exists"
-            )
-        if type not in ["encryption", "network"]:
-            raise ValidationException(
-                msg=f"1 validation error detected: Value '{type}' at 'type' failed to satisfy constraint: Member must satisfy enum value set: [encryption, network]"
-            )
-
-        security_policy = SecurityPolicy(
-            client_token=client_token,
-            description=description,
-            name=name,
-            policy=policy,
-            type=type,
-        )
-        self.security_policies[security_policy.client_token] = security_policy
-        return security_policy
+        pass
 
     def get_security_policy(self, name: str, type: str) -> SecurityPolicy:
-        for sp in list(self.security_policies.values()):
-            if sp.name == name and sp.type == type:
-                return sp
-        raise ResourceNotFoundException(
-            msg=f"Policy with name {name} and type {type} is not found"
-        )
+        pass
 
     def list_security_policies(
         self, resource: list[str], type: str
@@ -201,21 +163,7 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        security_policy_summaries = []
-        if resource:
-            for res in resource:
-                security_policy_summaries.extend(
-                    [
-                        sp
-                        for sp in list(self.security_policies.values())
-                        if res in sp.resources and type == sp.type
-                    ]
-                )
-        else:
-            security_policy_summaries = [
-                sp for sp in list(self.security_policies.values()) if sp.type == type
-            ]
-        return security_policy_summaries
+        pass
 
     def update_security_policy(
         self,
@@ -226,33 +174,7 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
         policy_version: str,
         type: str,
     ) -> SecurityPolicy:
-        if not client_token:
-            client_token = mock_random.get_random_string(10)
-
-        for sp in list(self.security_policies.values()):
-            if sp.name == name and sp.type == type:
-                if sp.policy_version == policy_version:
-                    last_modified_date = sp.last_modified_date
-                    if sp.policy != json.loads(policy):
-                        last_modified_date = int(unix_time() * 1000)
-                        # Updating policy version
-                        policy_version = mock_random.get_random_string(20)
-
-                    sp.client_token = client_token
-                    sp.description = description
-                    sp.name = name
-                    sp.policy = json.loads(policy)
-                    sp.last_modified_date = last_modified_date
-                    sp.policy_version = policy_version
-                    return sp
-                else:
-                    raise ValidationException(
-                        msg="Policy version specified in the request refers to an older version and policy has since changed"
-                    )
-
-        raise ResourceNotFoundException(
-            msg=f"Policy with name {name} and type {type} is not found"
-        )
+        pass
 
     def create_collection(
         self,
@@ -263,47 +185,13 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
         tags: list[dict[str, str]],
         type: str,
     ) -> Collection:
-        policy = ""
-        if not client_token:
-            client_token = mock_random.get_random_string(10)
-
-        for sp in list(self.security_policies.values()):
-            if f"collection/{name}" in sp.resources:
-                policy = sp.policy
-        if not policy:
-            raise ValidationException(
-                msg=f"No matching security policy of encryption type found for collection name: {name}. Please create security policy of encryption type for this collection."
-            )
-
-        collection = Collection(
-            client_token=client_token,
-            description=description,
-            name=name,
-            standby_replicas=standby_replicas,
-            tags=tags,
-            type=type,
-            policy=policy,
-            region=self.region_name,
-            account_id=self.account_id,
-        )
-        self.collections[collection.id] = collection
-        self.tag_resource(collection.arn, tags)
-        return collection
+        pass
 
     def list_collections(self, collection_filters: dict[str, str]) -> list[Collection]:
         """
         Pagination is not yet implemented
         """
-        collection_summaries = []
-        if (collection_filters) and ("name" in collection_filters):
-            collection_summaries = [
-                collection
-                for collection in list(self.collections.values())
-                if collection.name == collection_filters["name"]
-            ]
-        else:
-            collection_summaries = list(self.collections.values())
-        return collection_summaries
+        pass
 
     def create_vpc_endpoint(
         self,
@@ -334,19 +222,13 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
         return os_endpoint
 
     def delete_collection(self, client_token: str, id: str) -> Collection:
-        if not client_token:
-            client_token = mock_random.get_random_string(10)
-
-        if id in self.collections:
-            self.collections[id].status = "DELETING"
-            return self.collections.pop(id)
-        raise ResourceNotFoundException(f"Collection with ID {id} cannot be found.")
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         return self.tagger.list_tags_for_resource(resource_arn)["tags"]
@@ -354,33 +236,7 @@ class OpenSearchServiceServerlessBackend(BaseBackend):
     def batch_get_collection(
         self, ids: list[str], names: list[str]
     ) -> tuple[list[Any], list[dict[str, str]]]:
-        collection_details = []
-        collection_error_details = []
-        collection_error_detail = {
-            "errorCode": "NOT_FOUND",
-            "errorMessage": "The specified Collection is not found.",
-        }
-        if ids and names:
-            raise ValidationException(
-                msg="You need to provide IDs or names. You can't provide both IDs and names in the same request"
-            )
-        if ids:
-            for i in ids:
-                if i in self.collections:
-                    collection_details.append(self.collections[i].to_dict_batch())
-                else:
-                    collection_error_detail["id"] = i
-                    collection_error_details.append(collection_error_detail)
-
-        if names:
-            for n in names:
-                for collection in self.collections.values():
-                    if collection.name == n:
-                        collection_details.append(collection.to_dict_batch())
-                    else:
-                        collection_error_detail["name"] = n
-                        collection_error_details.append(collection_error_detail)
-        return collection_details, collection_error_details
+        pass
 
 
 opensearchserverless_backends = BackendDict(

@@ -11,130 +11,31 @@ class DatabaseMigrationServiceResponse(BaseResponse):
 
     @property
     def dms_backend(self) -> DatabaseMigrationServiceBackend:
-        return dms_backends[self.current_account][self.region]
+        pass
 
     def create_replication_task(self) -> str:
-        replication_task_identifier = self._get_param("ReplicationTaskIdentifier")
-        source_endpoint_arn = self._get_param("SourceEndpointArn")
-        target_endpoint_arn = self._get_param("TargetEndpointArn")
-        replication_instance_arn = self._get_param("ReplicationInstanceArn")
-        migration_type = self._get_param("MigrationType")
-        table_mappings = self._get_param("TableMappings")
-        replication_task_settings = self._get_param("ReplicationTaskSettings")
-        tags = self._get_param("Tags")
-        replication_task = self.dms_backend.create_replication_task(
-            replication_task_identifier=replication_task_identifier,
-            source_endpoint_arn=source_endpoint_arn,
-            target_endpoint_arn=target_endpoint_arn,
-            replication_instance_arn=replication_instance_arn,
-            migration_type=migration_type,
-            table_mappings=table_mappings,
-            replication_task_settings=replication_task_settings,
-            tags=tags,
-        )
-
-        return json.dumps({"ReplicationTask": replication_task.to_dict()})
+        pass
 
     def start_replication_task(self) -> str:
-        replication_task_arn = self._get_param("ReplicationTaskArn")
-        replication_task = self.dms_backend.start_replication_task(
-            replication_task_arn=replication_task_arn
-        )
-
-        return json.dumps({"ReplicationTask": replication_task.to_dict()})
+        pass
 
     def stop_replication_task(self) -> str:
-        replication_task_arn = self._get_param("ReplicationTaskArn")
-        replication_task = self.dms_backend.stop_replication_task(
-            replication_task_arn=replication_task_arn
-        )
-
-        return json.dumps({"ReplicationTask": replication_task.to_dict()})
+        pass
 
     def delete_replication_task(self) -> str:
-        replication_task_arn = self._get_param("ReplicationTaskArn")
-        replication_task = self.dms_backend.delete_replication_task(
-            replication_task_arn=replication_task_arn
-        )
-
-        return json.dumps({"ReplicationTask": replication_task.to_dict()})
+        pass
 
     def describe_replication_tasks(self) -> str:
-        filters = self._get_param("Filters", [])
-        max_records = self._get_int_param("MaxRecords", 100)
-        replication_tasks = self.dms_backend.describe_replication_tasks(
-            filters=filters, max_records=max_records
-        )
-
-        return json.dumps(
-            {"ReplicationTasks": [t.to_dict() for t in replication_tasks]}
-        )
+        pass
 
     def create_replication_instance(self) -> str:
-        params = json.loads(self.body)
-        replication_instance_identifier = params.get("ReplicationInstanceIdentifier")
-        allocated_storage = params.get("AllocatedStorage")
-        replication_instance_class = params.get("ReplicationInstanceClass")
-        vpc_security_group_ids = self._get_param("VpcSecurityGroupIds")
-        availability_zone = params.get("AvailabilityZone")
-        replication_subnet_group_identifier = params.get(
-            "ReplicationSubnetGroupIdentifier"
-        )
-        preferred_maintenance_window = params.get("PreferredMaintenanceWindow")
-        multi_az = params.get("MultiAZ")
-        engine_version = params.get("EngineVersion")
-        auto_minor_version_upgrade = params.get("AutoMinorVersionUpgrade")
-        tags = params.get("Tags")
-        kms_key_id = params.get("KmsKeyId")
-        publicly_accessible = params.get("PubliclyAccessible")
-        dns_name_servers = params.get("DnsNameServers")
-        resource_identifier = params.get("ResourceIdentifier")
-        network_type = params.get("NetworkType")
-        kerberos_authentication_settings = params.get("KerberosAuthenticationSettings")
-        replication_instance = self.dms_backend.create_replication_instance(
-            replication_instance_identifier=replication_instance_identifier,
-            allocated_storage=allocated_storage,
-            replication_instance_class=replication_instance_class,
-            vpc_security_group_ids=vpc_security_group_ids,
-            availability_zone=availability_zone,
-            replication_subnet_group_identifier=replication_subnet_group_identifier,
-            preferred_maintenance_window=preferred_maintenance_window,
-            multi_az=multi_az,
-            engine_version=engine_version,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            tags=tags,
-            kms_key_id=kms_key_id,
-            publicly_accessible=publicly_accessible,
-            dns_name_servers=dns_name_servers,
-            resource_identifier=resource_identifier,
-            network_type=network_type,
-            kerberos_authentication_settings=kerberos_authentication_settings,
-        )
-        return json.dumps({"ReplicationInstance": replication_instance.to_dict()})
+        pass
 
     def describe_replication_instances(self) -> str:
-        data = json.loads(self.body)
-        filters = data.get("Filters", [])
-        max_records = data.get("MaxRecords")
-        marker = data.get("Marker")
-
-        replication_instances = self.dms_backend.describe_replication_instances(
-            filters=filters,
-            max_records=max_records,
-            marker=marker,
-        )
-
-        instances_dict = [i.to_dict() for i in replication_instances]
-
-        # TODO: Add Marker (optional) to the response
-        return json.dumps({"ReplicationInstances": instances_dict})
+        pass
 
     def delete_replication_instance(self) -> str:
-        replication_instance_arn = self._get_param("ReplicationInstanceArn")
-        replication_instance = self.dms_backend.delete_replication_instance(
-            replication_instance_arn=replication_instance_arn,
-        )
-        return json.dumps({"ReplicationInstance": replication_instance.to_dict()})
+        pass
 
     def create_endpoint(self) -> str:
         params = json.loads(self.body)
@@ -216,21 +117,7 @@ class DatabaseMigrationServiceResponse(BaseResponse):
         )
 
     def describe_endpoints(self) -> str:
-        params = json.loads(self.body)
-        filters = params.get("Filters", [])
-        max_records = params.get("MaxRecords")
-        marker = params.get("Marker")
-        endpoints = self.dms_backend.describe_endpoints(
-            filters=filters, max_records=max_records, marker=marker
-        )
-        return json.dumps(
-            {
-                "Endpoints": [
-                    {k: v for k, v in endpoint.to_dict().items() if v is not None}
-                    for endpoint in endpoints
-                ]
-            }
-        )
+        pass
 
     def delete_endpoint(self) -> str:
         endpoint_arn = self._get_param("EndpointArn")
@@ -261,74 +148,16 @@ class DatabaseMigrationServiceResponse(BaseResponse):
         return json.dumps({"TagList": tag_list})
 
     def create_replication_subnet_group(self) -> str:
-        params = json.loads(self.body)
-        replication_subnet_group_identifier = params.get(
-            "ReplicationSubnetGroupIdentifier"
-        )
-        replication_subnet_group_description = params.get(
-            "ReplicationSubnetGroupDescription"
-        )
-        subnet_ids = params.get("SubnetIds")
-        tags = params.get("Tags")
-        replication_subnet_group = self.dms_backend.create_replication_subnet_group(
-            replication_subnet_group_identifier=replication_subnet_group_identifier,
-            replication_subnet_group_description=replication_subnet_group_description,
-            subnet_ids=subnet_ids,
-            tags=tags,
-        )
-        return json.dumps(
-            {"ReplicationSubnetGroup": replication_subnet_group.to_dict()}
-        )
+        pass
 
     def describe_replication_subnet_groups(self) -> str:
-        params = json.loads(self.body)
-        filters = params.get("Filters", [])
-        max_records = params.get("MaxRecords")
-        marker = params.get("Marker")
-        replication_subnet_groups = self.dms_backend.describe_replication_subnet_groups(
-            filters=filters, max_records=max_records, marker=marker
-        )
-
-        return json.dumps(
-            {
-                "ReplicationSubnetGroups": [
-                    {
-                        k: v
-                        for k, v in replication_subnet_group.to_dict().items()
-                        if v is not None
-                    }
-                    for replication_subnet_group in replication_subnet_groups
-                ]
-            }
-        )
+        pass
 
     def delete_replication_subnet_group(self) -> str:
-        replication_subnet_group_identifier = self._get_param(
-            "ReplicationSubnetGroupIdentifier"
-        )
-        self.dms_backend.delete_replication_subnet_group(
-            replication_subnet_group_identifier=replication_subnet_group_identifier,
-        )
-        return json.dumps({})
+        pass
 
     def test_connection(self) -> str:
-        replication_instance_arn = self._get_param("ReplicationInstanceArn")
-        endpoint_arn = self._get_param("EndpointArn")
-        connection = self.dms_backend.test_connection(
-            replication_instance_arn=replication_instance_arn,
-            endpoint_arn=endpoint_arn,
-        )
-        return json.dumps({"Connection": connection.to_dict()})
+        pass
 
     def describe_connections(self) -> str:
-        data = json.loads(self.body)
-        filters = data.get("Filters", [])
-        max_records = data.get("MaxRecords")
-        marker = data.get("Marker")
-
-        connections = self.dms_backend.describe_connections(
-            filters=filters, max_records=max_records, marker=marker
-        )
-        connection_list = [c.to_dict() for c in connections]
-        # TODO: Add Marker (optional) to the response
-        return json.dumps({"Connections": connection_list})
+        pass

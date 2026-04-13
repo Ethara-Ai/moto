@@ -232,74 +232,13 @@ class BedrockBackend(BaseBackend):
         validation_data_config: Optional[dict[str, Any]],
         vpc_config: Optional[dict[str, Any]],
     ) -> str:
-        if job_name in self.model_customization_jobs.keys():
-            raise ResourceInUseException(
-                f"Model customization job {job_name} already exists"
-            )
-        if custom_model_name in self.custom_models.keys():
-            raise ResourceInUseException(
-                f"Custom model {custom_model_name} already exists"
-            )
-        model_customization_job = ModelCustomizationJob(
-            job_name,
-            custom_model_name,
-            role_arn,
-            base_model_identifier,
-            training_data_config,
-            output_data_config,
-            hyper_parameters,
-            self.region_name,
-            self.account_id,
-            client_request_token,
-            customization_type,
-            custom_model_kms_key_id,
-            job_tags,
-            custom_model_tags,
-            validation_data_config,
-            vpc_config,
-        )
-        self.model_customization_jobs[job_name] = model_customization_job
-        if job_tags:
-            self.tag_resource(model_customization_job.job_arn, job_tags)
-        # Create associated custom model
-        custom_model = CustomModel(
-            custom_model_name,
-            job_name,
-            model_customization_job.job_arn,
-            model_customization_job.base_model_arn,
-            model_customization_job.hyper_parameters,
-            model_customization_job.output_data_config,
-            model_customization_job.training_data_config,
-            model_customization_job.training_metrics,
-            model_customization_job.base_model_identifier,
-            self.region_name,
-            self.account_id,
-            model_customization_job.customization_type,
-            model_customization_job.output_model_kms_key_arn,
-            model_customization_job.validation_data_config,
-            model_customization_job.validation_metrics,
-        )
-        self.custom_models[custom_model_name] = custom_model
-        if custom_model_tags:
-            self.tag_resource(custom_model.model_arn, custom_model_tags)
-        return model_customization_job.job_arn
+        pass
 
     def get_model_customization_job(self, job_identifier: str) -> ModelCustomizationJob:
-        if job_identifier not in self.model_customization_jobs:
-            raise ResourceNotFoundException(
-                f"Model customization job {job_identifier} not found"
-            )
-        else:
-            return self.model_customization_jobs[job_identifier]
+        pass
 
     def stop_model_customization_job(self, job_identifier: str) -> None:
-        if job_identifier in self.model_customization_jobs:
-            self.model_customization_jobs[job_identifier].status = "Stopped"
-        else:
-            raise ResourceNotFoundException(
-                f"Model customization job {job_identifier} not found"
-            )
-        return
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_model_customization_jobs(
@@ -311,94 +250,21 @@ class BedrockBackend(BaseBackend):
         sort_by: Optional[str],
         sort_order: Optional[str],
     ) -> list[ModelCustomizationJob]:
-        customization_jobs_fetched = list(self.model_customization_jobs.values())
-
-        if name_contains is not None:
-            customization_jobs_fetched = list(
-                filter(
-                    lambda x: name_contains in x.job_name,
-                    customization_jobs_fetched,
-                )
-            )
-
-        if creation_time_after is not None:
-            customization_jobs_fetched = list(
-                filter(
-                    lambda x: x.creation_time > str(creation_time_after),
-                    customization_jobs_fetched,
-                )
-            )
-
-        if creation_time_before is not None:
-            customization_jobs_fetched = list(
-                filter(
-                    lambda x: x.creation_time < str(creation_time_before),
-                    customization_jobs_fetched,
-                )
-            )
-        if status_equals is not None:
-            customization_jobs_fetched = list(
-                filter(
-                    lambda x: x.status == status_equals,
-                    customization_jobs_fetched,
-                )
-            )
-
-        if sort_by is not None:
-            if sort_by == "CreationTime":
-                if sort_order is not None and sort_order == "Ascending":
-                    customization_jobs_fetched = sorted(
-                        customization_jobs_fetched, key=lambda x: x.creation_time
-                    )
-                elif sort_order is not None and sort_order == "Descending":
-                    customization_jobs_fetched = sorted(
-                        customization_jobs_fetched,
-                        key=lambda x: x.creation_time,
-                        reverse=True,
-                    )
-                else:
-                    raise ValidationException(f"Invalid sort order: {sort_order}")
-            else:
-                raise ValidationException(f"Invalid sort by field: {sort_by}")
-
-        return customization_jobs_fetched
+        pass
 
     def get_model_invocation_logging_configuration(self) -> Optional[dict[str, Any]]:
-        if self.model_invocation_logging_configuration:
-            return self.model_invocation_logging_configuration.logging_config
-        else:
-            return {}
+        pass
 
     def put_model_invocation_logging_configuration(
         self, logging_config: dict[str, Any]
     ) -> None:
-        invocation_logging = model_invocation_logging_configuration(logging_config)
-        self.model_invocation_logging_configuration = invocation_logging
-        return
+        pass
 
     def get_custom_model(self, model_identifier: str) -> CustomModel:
-        if model_identifier[:3] == "arn":
-            for model in self.custom_models.values():
-                if model.model_arn == model_identifier:
-                    return model
-            raise ResourceNotFoundException(
-                f"Custom model {model_identifier} not found"
-            )
-        elif model_identifier in self.custom_models:
-            return self.custom_models[model_identifier]
-        else:
-            raise ResourceNotFoundException(
-                f"Custom model {model_identifier} not found"
-            )
+        pass
 
     def delete_custom_model(self, model_identifier: str) -> None:
-        if model_identifier in self.custom_models:
-            del self.custom_models[model_identifier]
-        else:
-            raise ResourceNotFoundException(
-                f"Custom model {model_identifier} not found"
-            )
-        return
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_custom_models(
@@ -414,56 +280,7 @@ class BedrockBackend(BaseBackend):
         """
         The foundation_model_arn_equals-argument is not yet supported
         """
-        custom_models_fetched = list(self.custom_models.values())
-
-        if name_contains is not None:
-            custom_models_fetched = list(
-                filter(
-                    lambda x: name_contains in x.job_name,
-                    custom_models_fetched,
-                )
-            )
-
-        if creation_time_after is not None:
-            custom_models_fetched = list(
-                filter(
-                    lambda x: x.creation_time > str(creation_time_after),
-                    custom_models_fetched,
-                )
-            )
-
-        if creation_time_before is not None:
-            custom_models_fetched = list(
-                filter(
-                    lambda x: x.creation_time < str(creation_time_before),
-                    custom_models_fetched,
-                )
-            )
-        if base_model_arn_equals is not None:
-            custom_models_fetched = list(
-                filter(
-                    lambda x: x.base_model_arn == base_model_arn_equals,
-                    custom_models_fetched,
-                )
-            )
-
-        if sort_by is not None:
-            if sort_by == "CreationTime":
-                if sort_order is not None and sort_order == "Ascending":
-                    custom_models_fetched = sorted(
-                        custom_models_fetched, key=lambda x: x.creation_time
-                    )
-                elif sort_order is not None and sort_order == "Descending":
-                    custom_models_fetched = sorted(
-                        custom_models_fetched,
-                        key=lambda x: x.creation_time,
-                        reverse=True,
-                    )
-                else:
-                    raise ValidationException(f"Invalid sort order: {sort_order}")
-            else:
-                raise ValidationException(f"Invalid sort by field: {sort_by}")
-        return custom_models_fetched
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         if resource_arn not in self._list_arns():
@@ -479,10 +296,7 @@ class BedrockBackend(BaseBackend):
         return
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        if resource_arn not in self._list_arns():
-            raise ResourceNotFoundException(f"Resource {resource_arn} not found")
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
-        return
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         if resource_arn not in self._list_arns():
@@ -494,9 +308,7 @@ class BedrockBackend(BaseBackend):
         return fixed_tags
 
     def delete_model_invocation_logging_configuration(self) -> None:
-        if self.model_invocation_logging_configuration:
-            self.model_invocation_logging_configuration.logging_config = {}
-        return
+        pass
 
 
 bedrock_backends = BackendDict(BedrockBackend, "bedrock")

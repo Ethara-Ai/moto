@@ -64,7 +64,7 @@ class Activity:
 
     @property
     def auto_scaling_group_name(self) -> str:
-        return self.auto_scaling_group.name
+        pass
 
 
 class TerminateInstanceActivity(Activity):
@@ -143,25 +143,11 @@ class InstanceState:
 
     @property
     def launch_template(self) -> Optional[dict[str, Any]]:
-        if (
-            self.auto_scaling_group is not None
-            and self.auto_scaling_group.ec2_launch_template is None
-        ):
-            return None
-        lt = {
-            "LaunchTemplateId": self.auto_scaling_group.ec2_launch_template.id,
-            "LaunchTemplateName": self.auto_scaling_group.ec2_launch_template.name,
-            "Version": self.auto_scaling_group.ec2_launch_template.default_version_number,
-        }
-        return lt
+        pass
 
     @property
     def launch_configuration_name(self) -> Optional[str]:
-        return (
-            self.auto_scaling_group.launch_configuration_name
-            if self.auto_scaling_group is not None
-            else None
-        )
+        pass
 
 
 class LifecycleHook(BaseModel):
@@ -400,56 +386,18 @@ class FakeLaunchConfiguration(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def block_device_mappings(self) -> list[dict[str, Any]]:
-        if not self.block_device_mapping_dict:
-            return []
-        parsed = self._parse_block_device_mappings()
-        value = [
-            {
-                "VirtualName": mapping.ephemeral_name,
-                "DeviceName": mount_point,
-                "Ebs": {
-                    "SnapshotId": mapping.snapshot_id,
-                    "VolumeSize": mapping.size,
-                    "VolumeType": mapping.volume_type,
-                    "DeleteOnTermination": mapping.delete_on_termination,
-                    "Iops": mapping.iops,
-                    "Encrypted": mapping.encrypted,
-                    "Throughput": mapping.throughput,
-                },
-                "NoDevice": mapping.no_device,
-            }
-            for mount_point, mapping in parsed.items()
-        ]
-        return value
+        pass
 
     @property
     def instance_monitoring(self) -> dict[str, bool]:
-        return {"Enabled": self.instance_monitoring_enabled}
+        pass
 
     def _parse_block_device_mappings(self) -> BlockDeviceMapping:
-        block_device_map = BlockDeviceMapping()
-        for mapping in self.block_device_mapping_dict:
-            block_type = BlockDeviceType()
-            mount_point = mapping.get("DeviceName")
-            if mapping.get("VirtualName") and "ephemeral" in mapping.get("VirtualName"):  # type: ignore[operator]
-                block_type.ephemeral_name = mapping.get("VirtualName")
-            elif mapping.get("NoDevice", "false") == "true":
-                block_type.no_device = "true"
-            else:
-                ebs = mapping.get("Ebs", {})
-                block_type.volume_type = ebs.get("VolumeType")
-                block_type.snapshot_id = ebs.get("SnapshotId")
-                block_type.delete_on_termination = ebs.get("DeleteOnTermination")
-                block_type.size = ebs.get("VolumeSize")
-                block_type.iops = ebs.get("Iops")
-                block_type.throughput = ebs.get("Throughput")
-                block_type.encrypted = ebs.get("Encrypted")
-            block_device_map[mount_point] = block_type
-        return block_device_map
+        pass
 
 
 class FakeScheduledAction(CloudFormationModel):
@@ -631,44 +579,27 @@ class FakeAutoScalingGroup(CloudFormationModel):
 
     @property
     def launch_template(self) -> Optional[dict[str, Any]]:
-        if self.ec2_launch_template is None:
-            return None
-        lt = {
-            "LaunchTemplateId": self.ec2_launch_template.id,
-            "LaunchTemplateName": self.ec2_launch_template.name,
-            "Version": self.provided_launch_template_version,
-        }
-        return lt
+        pass
 
     @property
     def enabled_metrics(self) -> list[dict[str, str]]:
-        return [{"Metric": metric, "Granularity": "1Minute"} for metric in self.metrics]
+        pass
 
     @property
     def suspended_processes(self) -> list[dict[str, str]]:
-        return [
-            {"ProcessName": process, "SuspensionReason": ""}
-            for process in self._suspended_processes
-        ]
+        pass
 
     @suspended_processes.setter
     def suspended_processes(self, processes: list[str]) -> None:
-        self._suspended_processes = processes
+        pass
 
     @property
     def tags(self) -> list[dict[str, str]]:
-        return self._tags
+        pass
 
     @tags.setter
     def tags(self, tags: list[dict[str, Any]]) -> None:
-        for tag in tags:
-            if "ResourceId" not in tag or not tag["ResourceId"]:
-                tag["ResourceId"] = self.name
-            if "ResourceType" not in tag or not tag["ResourceType"]:
-                tag["ResourceType"] = "auto-scaling-group"
-            if "PropagateAtLaunch" not in tag:
-                tag["PropagateAtLaunch"] = False
-        self._tags = tags
+        pass
 
     @property
     def arn(self) -> str:
@@ -874,46 +805,27 @@ class FakeAutoScalingGroup(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def image_id(self) -> str:
-        if self.ec2_launch_template:
-            version = self.ec2_launch_template.get_version(self.launch_template_version)
-            return version.image_id
-
-        return self.launch_config.image_id  # type: ignore[union-attr]
+        pass
 
     @property
     def instance_type(self) -> str:
-        if self.ec2_launch_template:
-            version = self.ec2_launch_template.get_version(self.launch_template_version)
-            return version.instance_type
-
-        return self.launch_config.instance_type  # type: ignore[union-attr]
+        pass
 
     @property
     def user_data(self) -> Optional[Base64EncodedString]:
-        if self.ec2_launch_template:
-            version = self.ec2_launch_template.get_version(self.launch_template_version)
-            return version.user_data
-
-        return self.launch_config.user_data
+        pass
 
     @property
     def security_groups(self) -> list[str]:
-        if self.ec2_launch_template:
-            version = self.ec2_launch_template.get_version(self.launch_template_version)
-            return version.security_groups
-
-        return self.launch_config.security_groups  # type: ignore[union-attr]
+        pass
 
     @property
     def instance_tags(self) -> dict[str, str]:
-        if self.ec2_launch_template:
-            version = self.ec2_launch_template.get_version(self.launch_template_version)
-            return version.instance_tags
-        return {}
+        pass
 
     @property
     def instances(self) -> list[InstanceState]:
@@ -921,7 +833,7 @@ class FakeAutoScalingGroup(CloudFormationModel):
 
     @property
     def warm_pool_configuration(self) -> Optional[FakeWarmPool]:
-        return self.warm_pool
+        pass
 
     def update(
         self,
@@ -1118,11 +1030,10 @@ class FakeAutoScalingGroup(CloudFormationModel):
             )
 
     def append_target_groups(self, target_group_arns: list[str]) -> None:
-        append = [x for x in target_group_arns if x not in self.target_group_arns]
-        self.target_group_arns.extend(append)
+        pass
 
     def enable_metrics_collection(self, metrics: list[str]) -> None:
-        self.metrics = metrics or []
+        pass
 
     def put_warm_pool(
         self,
@@ -1131,15 +1042,10 @@ class FakeAutoScalingGroup(CloudFormationModel):
         pool_state: Optional[str],
         instance_reuse_policy: Optional[dict[str, bool]],
     ) -> None:
-        self.warm_pool = FakeWarmPool(
-            max_group_prepared_capacity=max_group_prepared_capacity,
-            min_size=min_size,
-            pool_state=pool_state,
-            instance_reuse_policy=instance_reuse_policy,
-        )
+        pass
 
     def get_warm_pool(self) -> Optional[FakeWarmPool]:
-        return self.warm_pool
+        pass
 
 
 class AutoScalingBackend(BaseBackend):
@@ -1213,15 +1119,7 @@ class AutoScalingBackend(BaseBackend):
     def describe_launch_configurations(
         self, names: Optional[list[str]]
     ) -> list[FakeLaunchConfiguration]:
-        configurations = self.launch_configurations.values()
-        if names:
-            return [
-                configuration
-                for configuration in configurations
-                if configuration.name in names
-            ]
-        else:
-            return list(configurations)
+        pass
 
     def delete_launch_configuration(self, launch_configuration_name: str) -> None:
         self.launch_configurations.pop(launch_configuration_name, None)
@@ -1260,78 +1158,24 @@ class AutoScalingBackend(BaseBackend):
     def batch_put_scheduled_update_group_action(
         self, name: str, actions: list[dict[str, Any]]
     ) -> list[FailedScheduledUpdateGroupActionRequest]:
-        result = []
-        for action in actions:
-            try:
-                self.put_scheduled_update_group_action(
-                    name=name,
-                    desired_capacity=action.get("DesiredCapacity"),
-                    max_size=action.get("MaxSize"),
-                    min_size=action.get("MinSize"),
-                    scheduled_action_name=action["ScheduledActionName"],
-                    start_time=action.get("StartTime"),
-                    end_time=action.get("EndTime"),
-                    recurrence=action.get("Recurrence"),
-                    timezone=action.get("TimeZone"),
-                )
-            except AutoscalingClientError as err:
-                result.append(
-                    FailedScheduledUpdateGroupActionRequest(
-                        scheduled_action_name=action["ScheduledActionName"],
-                        error_code=err.code,
-                        error_message=err.message,
-                    )
-                )
-        return result
+        pass
 
     def describe_scheduled_actions(
         self,
         autoscaling_group_name: Optional[str] = None,
         scheduled_action_names: Optional[list[str]] = None,
     ) -> list[FakeScheduledAction]:
-        scheduled_actions = []
-        for scheduled_action in self.scheduled_actions.values():
-            if (
-                not autoscaling_group_name
-                or scheduled_action.auto_scaling_group_name == autoscaling_group_name
-            ):
-                if (
-                    not scheduled_action_names
-                    or scheduled_action.scheduled_action_name in scheduled_action_names
-                ):
-                    scheduled_actions.append(scheduled_action)
-
-        return scheduled_actions
+        pass
 
     def delete_scheduled_action(
         self, auto_scaling_group_name: str, scheduled_action_name: str
     ) -> None:
-        scheduled_action = self.describe_scheduled_actions(
-            auto_scaling_group_name, [scheduled_action_name]
-        )
-        if scheduled_action:
-            self.scheduled_actions.pop(scheduled_action_name, None)
-        else:
-            raise ValidationError("Scheduled action name not found")
+        pass
 
     def batch_delete_scheduled_action(
         self, auto_scaling_group_name: str, scheduled_action_names: list[str]
     ) -> list[FailedScheduledUpdateGroupActionRequest]:
-        result = []
-        for scheduled_action_name in scheduled_action_names:
-            try:
-                self.delete_scheduled_action(
-                    auto_scaling_group_name, scheduled_action_name
-                )
-            except AutoscalingClientError as err:
-                result.append(
-                    FailedScheduledUpdateGroupActionRequest(
-                        scheduled_action_name=scheduled_action_name,
-                        error_code=err.code,
-                        error_message=err.message,
-                    )
-                )
-        return result
+        pass
 
     def create_auto_scaling_group(
         self,
@@ -1433,30 +1277,7 @@ class AutoScalingBackend(BaseBackend):
         """
         The parameter DefaultCooldown, PlacementGroup, TerminationPolicies are not yet implemented
         """
-        # Verify only a single launch config-like parameter is provided.
-        if launch_config_name and launch_template:
-            raise ValidationError(
-                "Valid requests must contain either LaunchTemplate, LaunchConfigurationName "
-                "or MixedInstancesPolicy parameter."
-            )
-        if name not in self.autoscaling_groups:
-            raise ValidationError("AutoScalingGroup name not found - null")
-
-        group = self.autoscaling_groups[name]
-        group.update(
-            availability_zones=availability_zones,
-            desired_capacity=desired_capacity,
-            max_size=max_size,
-            min_size=min_size,
-            launch_config_name=launch_config_name,
-            launch_template=launch_template,
-            vpc_zone_identifier=vpc_zone_identifier,
-            health_check_period=health_check_period,
-            health_check_type=health_check_type,
-            new_instances_protected_from_scale_in=new_instances_protected_from_scale_in,
-            mixed_instances_policy=mixed_instances_policy,
-        )
-        return group
+        pass
 
     def describe_auto_scaling_groups(
         self, names: list[str], filters: Optional[list[dict[str, str]]] = None
@@ -1505,79 +1326,21 @@ class AutoScalingBackend(BaseBackend):
     def describe_auto_scaling_instances(
         self, instance_ids: list[str]
     ) -> list[InstanceState]:
-        instance_states = []
-        for group in self.autoscaling_groups.values():
-            instance_states.extend(
-                [
-                    x
-                    for x in group.instance_states
-                    if not instance_ids or x.instance.id in instance_ids
-                ]
-            )
-        return instance_states
+        pass
 
     def attach_instances(self, group_name: str, instance_ids: list[str]) -> None:
-        group = self.autoscaling_groups[group_name]
-        original_size = len(group.instance_states)
-
-        if (original_size + len(instance_ids)) > group.max_size:  # type: ignore[operator]
-            raise ResourceContentionError
-        else:
-            group.desired_capacity = original_size + len(instance_ids)
-            new_instances = [
-                InstanceState(
-                    self.ec2_backend.get_instance(x),
-                    protected_from_scale_in=group.new_instances_protected_from_scale_in,
-                    autoscaling_group=group,
-                )
-                for x in instance_ids
-            ]
-            for instance in new_instances:
-                self.ec2_backend.create_tags(
-                    [instance.instance.id], {ASG_NAME_TAG: group.name}
-                )
-            group.instance_states.extend(new_instances)
-            self.update_attached_elbs(group.name)
-            self.update_attached_target_groups(group.name)
+        pass
 
     def set_instance_health(self, instance_id: str, health_status: str) -> None:
         """
         The ShouldRespectGracePeriod-parameter is not yet implemented
         """
-        instance = self.ec2_backend.get_instance(instance_id)
-        instance_state = next(
-            instance_state
-            for group in self.autoscaling_groups.values()
-            for instance_state in group.instance_states
-            if instance_state.instance.id == instance.id
-        )
-        instance_state.health_status = health_status
+        pass
 
     def detach_instances(
         self, group_name: str, instance_ids: list[str], should_decrement: bool
     ) -> list[DetachInstanceActivity]:
-        group = self.autoscaling_groups[group_name]
-        original_size = group.desired_capacity
-        activities = []
-        detached_instance_states = [
-            x for x in group.instance_states if x.instance.id in instance_ids
-        ]
-        for instance_state in detached_instance_states:
-            instance = instance_state.instance
-            self.ec2_backend.delete_tags([instance.id], {ASG_NAME_TAG: group.name})
-            activity = DetachInstanceActivity(instance)
-            activities.append(activity)
-
-        new_instance_state = [
-            x for x in group.instance_states if x.instance.id not in instance_ids
-        ]
-        group.instance_states = new_instance_state
-
-        if should_decrement:
-            group.desired_capacity = original_size - len(instance_ids)  # type: ignore[operator]
-
-        group.set_desired_capacity(group.desired_capacity)
-        return activities
+        pass
 
     def set_desired_capacity(
         self, group_name: str, desired_capacity: Optional[int]
@@ -1619,25 +1382,15 @@ class AutoScalingBackend(BaseBackend):
         timeout: Optional[int],
         result: str,
     ) -> LifecycleHook:
-        lifecycle_hook = LifecycleHook(name, as_name, transition, timeout, result)
-
-        self.lifecycle_hooks[f"{as_name}_{name}"] = lifecycle_hook
-        return lifecycle_hook
+        pass
 
     def describe_lifecycle_hooks(
         self, as_name: str, lifecycle_hook_names: Optional[list[str]] = None
     ) -> list[LifecycleHook]:
-        return [
-            lifecycle_hook
-            for lifecycle_hook in self.lifecycle_hooks.values()
-            if (lifecycle_hook.auto_scaling_group_name == as_name)
-            and (
-                not lifecycle_hook_names or lifecycle_hook.name in lifecycle_hook_names
-            )
-        ]
+        pass
 
     def delete_lifecycle_hook(self, as_name: str, name: str) -> None:
-        self.lifecycle_hooks.pop(f"{as_name}_{name}", None)
+        pass
 
     def put_scaling_policy(
         self,
@@ -1654,24 +1407,7 @@ class AutoScalingBackend(BaseBackend):
         estimated_instance_warmup: str,
         predictive_scaling_configuration: str,
     ) -> FakeScalingPolicy:
-        policy = FakeScalingPolicy(
-            name,
-            policy_type,
-            metric_aggregation_type,
-            adjustment_type=adjustment_type,
-            as_name=as_name,
-            min_adjustment_magnitude=min_adjustment_magnitude,
-            scaling_adjustment=scaling_adjustment,
-            cooldown=cooldown,
-            target_tracking_config=target_tracking_config,
-            step_adjustments=step_adjustments,
-            estimated_instance_warmup=estimated_instance_warmup,
-            predictive_scaling_configuration=predictive_scaling_configuration,
-            autoscaling_backend=self,
-        )
-
-        self.policies[name] = policy
-        return policy
+        pass
 
     def describe_policies(
         self,
@@ -1679,23 +1415,13 @@ class AutoScalingBackend(BaseBackend):
         policy_names: Optional[list[str]] = None,
         policy_types: Optional[list[str]] = None,
     ) -> list[FakeScalingPolicy]:
-        return [
-            policy
-            for policy in self.policies.values()
-            if (
-                not autoscaling_group_name
-                or policy.auto_scaling_group_name == autoscaling_group_name
-            )
-            and (not policy_names or policy.name in policy_names)
-            and (not policy_types or policy.policy_type in policy_types)
-        ]
+        pass
 
     def delete_policy(self, group_name: str) -> None:
         self.policies.pop(group_name, None)
 
     def execute_policy(self, group_name: str) -> None:
-        policy = self.policies[group_name]
-        policy.execute()
+        pass
 
     def update_attached_elbs(self, group_name: str) -> None:
         group = self.autoscaling_groups[group_name]
@@ -1743,41 +1469,15 @@ class AutoScalingBackend(BaseBackend):
             self.elbv2_backend.register_targets(target_group.arn, (asg_targets))
 
     def create_or_update_tags(self, tags: list[dict[str, str]]) -> None:
-        for tag in tags:
-            group_name = tag["ResourceId"]
-            group = self.autoscaling_groups[group_name]
-            old_tags = group.tags
-
-            new_tags = []
-            # if key was in old_tags, update old tag
-            for old_tag in old_tags:
-                if old_tag["Key"] == tag["Key"]:
-                    new_tags.append(tag)
-                else:
-                    new_tags.append(old_tag)
-
-            # if key was never in old_tag's add it (create tag)
-            if not any(new_tag["Key"] == tag["Key"] for new_tag in new_tags):
-                new_tags.append(tag)
-
-            group.tags = new_tags
+        pass
 
     def delete_tags(self, tags: list[dict[str, str]]) -> None:
-        for tag_to_delete in tags:
-            group_name = tag_to_delete["ResourceId"]
-            key_to_delete = tag_to_delete["Key"]
-            group = self.autoscaling_groups[group_name]
-            old_tags = group.tags
-            group.tags = [x for x in old_tags if x["Key"] != key_to_delete]
+        pass
 
     def attach_load_balancers(
         self, group_name: str, load_balancer_names: list[str]
     ) -> None:
-        group = self.autoscaling_groups[group_name]
-        group.load_balancer_names.extend(
-            [x for x in load_balancer_names if x not in group.load_balancer_names]
-        )
-        self.update_attached_elbs(group_name)
+        pass
 
     def describe_load_balancers(self, group_name: str) -> list[str]:
         return self.autoscaling_groups[group_name].load_balancer_names
@@ -1785,64 +1485,26 @@ class AutoScalingBackend(BaseBackend):
     def detach_load_balancers(
         self, group_name: str, load_balancer_names: list[str]
     ) -> None:
-        group = self.autoscaling_groups[group_name]
-        group_instance_ids = {state.instance.id for state in group.instance_states}
-        elbs = self.elb_backend.describe_load_balancers(names=group.load_balancer_names)
-        for elb in elbs:
-            self.elb_backend.deregister_instances(
-                elb.name, group_instance_ids, from_autoscaling=True
-            )
-        group.load_balancer_names = [
-            x for x in group.load_balancer_names if x not in load_balancer_names
-        ]
+        pass
 
     def attach_load_balancer_target_groups(
         self, group_name: str, target_group_arns: list[str]
     ) -> None:
-        group = self.autoscaling_groups[group_name]
-        group.append_target_groups(target_group_arns)
-        self.update_attached_target_groups(group_name)
+        pass
 
     def describe_load_balancer_target_groups(self, group_name: str) -> list[str]:
-        return self.autoscaling_groups[group_name].target_group_arns
+        pass
 
     def detach_load_balancer_target_groups(
         self, group_name: str, target_group_arns: list[str]
     ) -> None:
-        group = self.autoscaling_groups[group_name]
-        group.target_group_arns = [
-            x for x in group.target_group_arns if x not in target_group_arns
-        ]
-        for target_group in target_group_arns:
-            asg_targets = [{"Id": x.instance.id} for x in group.instance_states]
-            self.elbv2_backend.deregister_targets(target_group, (asg_targets))
+        pass
 
     def suspend_processes(self, group_name: str, scaling_processes: list[str]) -> None:
-        all_proc_names = [
-            "Launch",
-            "Terminate",
-            "AddToLoadBalancer",
-            "AlarmNotification",
-            "AZRebalance",
-            "HealthCheck",
-            "InstanceRefresh",
-            "ReplaceUnhealthy",
-            "ScheduledActions",
-        ]
-        group = self.autoscaling_groups[group_name]
-        set_to_add = set(scaling_processes or all_proc_names)
-        suspended_processes = [p["ProcessName"] for p in group.suspended_processes]
-        group.suspended_processes = list(set(suspended_processes).union(set_to_add))
+        pass
 
     def resume_processes(self, group_name: str, scaling_processes: list[str]) -> None:
-        group = self.autoscaling_groups[group_name]
-        if scaling_processes:
-            suspended_processes = [p["ProcessName"] for p in group.suspended_processes]
-            group.suspended_processes = list(
-                set(suspended_processes).difference(set(scaling_processes))
-            )
-        else:
-            group.suspended_processes = []
+        pass
 
     def set_instance_protection(
         self,
@@ -1850,12 +1512,7 @@ class AutoScalingBackend(BaseBackend):
         instance_ids: list[str],
         protected_from_scale_in: Optional[bool],
     ) -> None:
-        group = self.autoscaling_groups[group_name]
-        protected_instances = [
-            x for x in group.instance_states if x.instance.id in instance_ids
-        ]
-        for instance in protected_instances:
-            instance.protected_from_scale_in = protected_from_scale_in
+        pass
 
     def notify_terminate_instances(self, instance_ids: list[str]) -> None:
         for (
@@ -1881,51 +1538,17 @@ class AutoScalingBackend(BaseBackend):
     def enter_standby_instances(
         self, group_name: str, instance_ids: list[str], should_decrement: bool
     ) -> list[EnterStandbyActivity]:
-        group = self.autoscaling_groups[group_name]
-        activities = []
-        for instance_state in group.instance_states:
-            if instance_state.instance.id in instance_ids:
-                instance_state.lifecycle_state = "Standby"
-                original_size = group.desired_capacity
-                instance = instance_state.instance
-                if should_decrement:
-                    group.desired_capacity -= 1  # type: ignore[operator]
-                activity = EnterStandbyActivity(instance, original_size)
-                activities.append(activity)
-        group.set_desired_capacity(group.desired_capacity)
-        return activities
+        pass
 
     def exit_standby_instances(
         self, group_name: str, instance_ids: list[str]
     ) -> list[ExitStandbyActivity]:
-        group = self.autoscaling_groups[group_name]
-        activities = []
-        for instance_state in group.instance_states:
-            if instance_state.instance.id in instance_ids:
-                instance_state.lifecycle_state = "InService"
-                original_size = group.desired_capacity
-                instance = instance_state.instance
-                group.desired_capacity += 1  # type: ignore[operator]
-                activity = ExitStandbyActivity(instance, original_size)
-                activities.append(activity)
-        group.set_desired_capacity(group.desired_capacity)
-        return activities
+        pass
 
     def terminate_instance(
         self, instance_id: str, should_decrement: bool
     ) -> TerminateInstanceActivity:
-        instance_state = next(
-            instance_state
-            for group in self.autoscaling_groups.values()
-            for instance_state in group.instance_states
-            if instance_state.instance.id == instance_id
-        )
-        instance = instance_state.instance
-        group = instance.autoscaling_group  # type: ignore[attr-defined]
-        original_size = group.desired_capacity
-        self.detach_instances(group.name, [instance.id], should_decrement)
-        self.ec2_backend.terminate_instances([instance.id])
-        return TerminateInstanceActivity(instance, original_size)
+        pass
 
     def describe_tags(self, filters: list[dict[str, str]]) -> list[dict[str, str]]:
         """
@@ -1948,8 +1571,7 @@ class AutoScalingBackend(BaseBackend):
         return tags
 
     def enable_metrics_collection(self, group_name: str, metrics: list[str]) -> None:
-        group = self.describe_auto_scaling_groups([group_name])[0]
-        group.enable_metrics_collection(metrics)
+        pass
 
     def put_warm_pool(
         self,
@@ -1959,24 +1581,16 @@ class AutoScalingBackend(BaseBackend):
         pool_state: Optional[str],
         instance_reuse_policy: Optional[dict[str, bool]],
     ) -> None:
-        group = self.describe_auto_scaling_groups([group_name])[0]
-        group.put_warm_pool(
-            max_group_prepared_capacity=max_group_prepared_capacity,
-            min_size=min_size,
-            pool_state=pool_state,
-            instance_reuse_policy=instance_reuse_policy,
-        )
+        pass
 
     def describe_warm_pool(self, group_name: str) -> Optional[FakeWarmPool]:
         """
         Pagination is not yet implemented. Does not create/return any Instances currently.
         """
-        group = self.describe_auto_scaling_groups([group_name])[0]
-        return group.get_warm_pool()
+        pass
 
     def delete_warm_pool(self, group_name: str) -> None:
-        group = self.describe_auto_scaling_groups([group_name])[0]
-        group.warm_pool = None
+        pass
 
 
 autoscaling_backends = BackendDict(AutoScalingBackend, "autoscaling")

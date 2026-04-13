@@ -71,7 +71,7 @@ class Alias(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.alias_name
+        pass
 
     def delete(self, account_id: str, region_name: str) -> None:
         backend: KmsBackend = kms_backends[account_id][region_name]
@@ -178,41 +178,22 @@ class Key(CloudFormationModel):
         constraints: dict[str, Any],
         retiring_principal: str,
     ) -> Grant:
-        grant = Grant(
-            self.id,
-            name,
-            grantee_principal,
-            operations,
-            constraints=constraints,
-            retiring_principal=retiring_principal,
-        )
-        self.grants[grant.id] = grant
-        return grant
+        pass
 
     def list_grants(self, grant_id: str) -> list[Grant]:
-        grant_ids = [grant_id] if grant_id else self.grants.keys()
-        return [grant for _id, grant in self.grants.items() if _id in grant_ids]
+        pass
 
     def list_retirable_grants(self, retiring_principal: str) -> list[Grant]:
-        return [
-            grant
-            for grant in self.grants.values()
-            if grant.retiring_principal == retiring_principal
-        ]
+        pass
 
     def revoke_grant(self, grant_id: str) -> None:
-        if not self.grants.pop(grant_id, None):
-            raise JsonRESTError("NotFoundException", f"Grant ID {grant_id} not found")
+        pass
 
     def retire_grant(self, grant_id: str) -> None:
-        self.grants.pop(grant_id, None)
+        pass
 
     def retire_grant_by_token(self, grant_token: str) -> None:
-        self.grants = {
-            _id: grant
-            for _id, grant in self.grants.items()
-            if grant.token != grant_token
-        }
+        pass
 
     def generate_default_policy(self) -> str:
         return json.dumps(
@@ -235,16 +216,11 @@ class Key(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def encryption_algorithms(self) -> Optional[list[str]]:
-        if self.key_usage == "SIGN_VERIFY":
-            return None
-        elif self.key_spec == "SYMMETRIC_DEFAULT":
-            return ["SYMMETRIC_DEFAULT"]
-        else:
-            return ["RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"]
+        pass
 
     @property
     def signing_algorithms(self) -> list[str]:
@@ -416,32 +392,10 @@ class KmsBackend(BaseBackend):
         # Using copy() instead of deepcopy(), as the latter results in exception:
         #    TypeError: cannot pickle '_cffi_backend.FFI' object
         # Since we only update top level properties, copy() should suffice.
-        replica_key = copy(self.keys[key_id])
-        replica_key.region = replica_region
-        replica_key.arn = replica_key.arn.replace(self.region_name, replica_region)
-
-        if replica_key.multi_region:
-            existing_replica = any(
-                replica["Region"] == replica_region
-                for replica in replica_key.multi_region_configuration["ReplicaKeys"]
-            )
-
-            if not existing_replica:
-                replica_payload = {"Arn": replica_key.arn, "Region": replica_region}
-                replica_key.multi_region_configuration["ReplicaKeys"].append(
-                    replica_payload
-                )
-
-        to_region_backend = kms_backends[self.account_id][replica_region]
-        to_region_backend.keys[replica_key.id] = replica_key
-
-        self.multi_region_configuration = copy(replica_key.multi_region_configuration)
-
-        return replica_key
+        pass
 
     def update_key_description(self, key_id: str, description: str) -> None:
-        key = self.keys[self.get_key_id(key_id)]
-        key.description = description
+        pass
 
     def delete_key(self, key_id: str) -> None:
         if key_id in self.keys:
@@ -529,9 +483,7 @@ class KmsBackend(BaseBackend):
                 key.aliases.pop(alias_name, None)
 
     def list_aliases(self, key_id: Optional[str] = None) -> Iterable[Alias]:
-        for key in self.keys.values():
-            if not key_id or key.id == key_id:
-                yield from key.aliases.values()
+        pass
 
     def get_key_id_from_alias(self, alias_name: str) -> Optional[str]:
         for key in self.keys.values():
@@ -542,19 +494,19 @@ class KmsBackend(BaseBackend):
         return None
 
     def enable_key_rotation(self, key_id: str) -> None:
-        self.keys[self.get_key_id(key_id)].key_rotation_status = True
+        pass
 
     def disable_key_rotation(self, key_id: str) -> None:
-        self.keys[self.get_key_id(key_id)].key_rotation_status = False
+        pass
 
     def get_key_rotation_status(self, key_id: str) -> bool:
-        return self.keys[self.get_key_id(key_id)].key_rotation_status
+        pass
 
     def put_key_policy(self, key_id: str, policy: str) -> None:
-        self.keys[self.get_key_id(key_id)].policy = policy
+        pass
 
     def get_key_policy(self, key_id: str) -> str:
-        return self.keys[self.get_key_id(key_id)].policy
+        pass
 
     def list_key_policies(self) -> None:
         # Marker to indicate this is implemented
@@ -562,25 +514,16 @@ class KmsBackend(BaseBackend):
         pass
 
     def disable_key(self, key_id: str) -> None:
-        self.keys[key_id].enabled = False
-        self.keys[key_id].key_state = "Disabled"
+        pass
 
     def enable_key(self, key_id: str) -> None:
-        self.keys[key_id].enabled = True
-        self.keys[key_id].key_state = "Enabled"
+        pass
 
     def cancel_key_deletion(self, key_id: str) -> None:
-        self.keys[key_id].key_state = "Disabled"
-        self.keys[key_id].deletion_date = None
+        pass
 
     def schedule_key_deletion(self, key_id: str, pending_window_in_days: int) -> float:  # type: ignore[return]
-        if 7 <= pending_window_in_days <= 30:
-            self.keys[key_id].enabled = False
-            self.keys[key_id].key_state = "PendingDeletion"
-            self.keys[key_id].deletion_date = utcnow() + timedelta(
-                days=pending_window_in_days
-            )
-            return unix_time(self.keys[key_id].deletion_date)
+        pass
 
     def encrypt(
         self, key_id: str, plaintext: bytes, encryption_context: dict[str, str]
@@ -614,18 +557,7 @@ class KmsBackend(BaseBackend):
         destination_key_id: str,
         destination_encryption_context: dict[str, str],
     ) -> tuple[bytes, str, str]:
-        destination_key_id = self.any_id_to_key_id(destination_key_id)
-
-        plaintext, decrypting_arn = self.decrypt(
-            ciphertext_blob=ciphertext_blob,
-            encryption_context=source_encryption_context,
-        )
-        new_ciphertext_blob, encrypting_arn = self.encrypt(
-            key_id=destination_key_id,
-            plaintext=plaintext,
-            encryption_context=destination_encryption_context,
-        )
-        return new_ciphertext_blob, decrypting_arn, encrypting_arn
+        pass
 
     def generate_random(self) -> None:
         # Marker to indicate this is implemented
@@ -683,14 +615,7 @@ class KmsBackend(BaseBackend):
         )
 
     def untag_resource(self, key_id_or_arn: str, tag_names: list[str]) -> None:
-        key_id = self.get_key_id(key_id_or_arn)
-        if key_id in self.keys:
-            self.tagger.untag_resource_using_names(key_id, tag_names)
-            return
-        raise JsonRESTError(
-            "NotFoundException",
-            "The request was rejected because the specified entity or resource could not be found.",
-        )
+        pass
 
     def create_grant(
         self,
@@ -701,37 +626,19 @@ class KmsBackend(BaseBackend):
         constraints: dict[str, Any],
         retiring_principal: str,
     ) -> tuple[str, str]:
-        key = self.describe_key(key_id)
-        grant = key.add_grant(
-            name,
-            grantee_principal,
-            operations,
-            constraints=constraints,
-            retiring_principal=retiring_principal,
-        )
-        return grant.id, grant.token
+        pass
 
     def list_grants(self, key_id: str, grant_id: str) -> list[Grant]:
-        key = self.describe_key(key_id)
-        return key.list_grants(grant_id)
+        pass
 
     def list_retirable_grants(self, retiring_principal: str) -> list[Grant]:
-        grants = []
-        for key in self.keys.values():
-            grants.extend(key.list_retirable_grants(retiring_principal))
-        return grants
+        pass
 
     def revoke_grant(self, key_id: str, grant_id: str) -> None:
-        key = self.describe_key(key_id)
-        key.revoke_grant(grant_id)
+        pass
 
     def retire_grant(self, key_id: str, grant_id: str, grant_token: str) -> None:
-        if grant_token:
-            for key in self.keys.values():
-                key.retire_grant_by_token(grant_token)
-        else:
-            key = self.describe_key(key_id)
-            key.retire_grant(grant_id)
+        pass
 
     def __ensure_valid_sign_and_verify_key(self, key: Key) -> None:
         if key.key_usage != "SIGN_VERIFY":
@@ -784,49 +691,19 @@ class KmsBackend(BaseBackend):
         - grant_tokens are not implemented
         - The MessageType-parameter DIGEST is not yet implemented
         """
-        key = self.describe_key(key_id)
-
-        self.__ensure_valid_sign_and_verify_key(key)
-        self.__ensure_valid_signing_algorithm(key, signing_algorithm)
-
-        if signing_algorithm not in key.signing_algorithms:
-            raise ValidationException(
-                f"1 validation error detected: Value '{signing_algorithm}' at 'SigningAlgorithm' failed "
-                "to satisfy constraint: Member must satisfy enum value set: "
-                f"{key.signing_algorithms}"
-            )
-
-        return (
-            key.arn,
-            key.private_key.verify(message, signature, signing_algorithm),
-            signing_algorithm,
-        )
+        pass
 
     def get_public_key(self, key_id: str) -> tuple[Key, bytes]:
-        key = self.describe_key(key_id)
-        return key, key.private_key.public_key()
+        pass
 
     def rotate_key_on_demand(self, key_id: str) -> str:
-        key: Key = self.keys[self.get_key_id(key_id)]
-
-        rotation = {
-            "KeyId": key_id,
-            "RotationDate": unix_time(),
-            "RotationType": "ON_DEMAND",
-        }
-
-        # Add to key rotations
-        key.rotations.append(rotation)
-
-        return key_id
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_key_rotations(
         self, key_id: str, limit: int, next_marker: str
     ) -> list[dict[str, Union[str, float]]]:
-        key: Key = self.keys[self.get_key_id(key_id)]
-
-        return key.rotations
+        pass
 
     def generate_mac(
         self,
@@ -836,19 +713,7 @@ class KmsBackend(BaseBackend):
         grant_tokens: list[str],
         dry_run: bool,
     ) -> tuple[str, str, str]:
-        key_id = self.any_id_to_key_id(key_id)
-        key = self.keys[key_id]
-
-        if (
-            key.key_usage != "GENERATE_VERIFY_MAC"
-            or key.key_spec not in KeySpec.hmac_key_specs()
-        ):
-            raise InvalidKeyUsageException()
-
-        mac = generate_hmac(
-            key=key.key_material, message=message, mac_algorithm=mac_algorithm
-        )
-        return mac, mac_algorithm, key_id
+        pass
 
     def verify_mac(
         self,
@@ -859,16 +724,7 @@ class KmsBackend(BaseBackend):
         grant_tokens: list[str],
         dry_run: bool,
     ) -> None:
-        regenerated_mac, _, _ = self.generate_mac(
-            message=message,
-            key_id=key_id,
-            mac_algorithm=mac_algorithm,
-            grant_tokens=grant_tokens,
-            dry_run=dry_run,
-        )
-
-        if mac != regenerated_mac:
-            raise KMSInvalidMacException()
+        pass
 
 
 kms_backends = BackendDict(KmsBackend, "kms")

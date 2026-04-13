@@ -374,31 +374,13 @@ class TimestreamInfluxDBBackend(BaseBackend):
         return self.db_instances.pop(id)
 
     def get_db_instance(self, id: str) -> DBInstance:
-        if id not in self.db_instances:
-            raise ResourceNotFoundException(f"DB Instance with id {id} not found")
-
-        return self.db_instances[id]
+        pass
 
     def list_db_instances(self) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        return [
-            {
-                "allocatedStorage": instance.allocated_storage,
-                "arn": instance.arn,
-                "dbInstanceType": instance.db_instance_type,
-                "dbStorageType": instance.db_storage_type,
-                "deploymentType": instance.deployment_type,
-                "endpoint": instance.endpoint,
-                "id": instance.id,
-                "name": instance.name,
-                "networkType": instance.network_type,
-                "port": instance.port,
-                "status": instance.status,
-            }
-            for instance in self.db_instances.values()
-        ]
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         tag_list = self.tagger.convert_dict_to_tags_input(tags)
@@ -408,7 +390,7 @@ class TimestreamInfluxDBBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tag_list)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -444,43 +426,18 @@ class TimestreamInfluxDBBackend(BaseBackend):
         return param_group
 
     def get_db_parameter_group(self, identifier: str) -> ParameterGroup:
-        param_group = self.db_parameter_groups.get(identifier)
-        if not param_group:
-            raise ResourceNotFoundException(
-                f"DB parameter group with identifier {identifier} not found"
-            )
-
-        return param_group
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_db_parameter_groups(self) -> list[dict[str, str]]:
-        if not self.db_parameter_groups:
-            return []
-
-        return [
-            param_group.to_summary_dict()
-            for param_group in self.db_parameter_groups.values()
-        ]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_db_clusters(self) -> list[dict[str, object]]:
-        if not self.db_clusters:
-            return []
-
-        return [
-            cluster.to_summary_dict()
-            for cluster in self.db_clusters.values()
-            if cluster.status != "DELETED"
-        ]
+        pass
 
     def get_db_cluster(self, db_cluster_id: str) -> Cluster:
-        cluster = self.db_clusters.get(db_cluster_id)
-        if not cluster:
-            raise ResourceNotFoundException(
-                f"DB cluster with ID {db_cluster_id} not found"
-            )
-
-        return cluster
+        pass
 
     def create_db_cluster(
         self,

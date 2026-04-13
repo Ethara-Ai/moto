@@ -117,115 +117,36 @@ class ConnectCampaignServiceBackend(BaseBackend):
         outbound_call_config: dict[str, Any],
         tags: Optional[dict[str, str]],
     ) -> tuple[str, str, dict[str, str]]:
-        campaign = ConnectCampaign(
-            name=name,
-            connect_instance_id=connect_instance_id,
-            dialer_config=dialer_config,
-            outbound_call_config=outbound_call_config,
-            region=self.region_name,
-            tags=tags,
-        )
-        self.campaigns[campaign.id] = campaign
-        return campaign.id, campaign.arn, campaign.tags
+        pass
 
     def delete_campaign(self, id: str) -> None:
-        del self.campaigns[id]
+        pass
 
     def describe_campaign(self, id: str) -> dict[str, Any]:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-
-        campaign = self.campaigns[id]
-        return campaign.to_dict()
+        pass
 
     def get_connect_instance_config(self, connect_instance_id: str) -> dict[str, Any]:
-        if not connect_instance_id:
-            raise ValidationException("connectInstanceId is a required parameter")
-
-        if connect_instance_id == "invalid-id":
-            raise ResourceNotFoundException(
-                f"Connect instance with id {connect_instance_id} not found"
-            )
-
-        if connect_instance_id in self.instance_configs:
-            return self.instance_configs[connect_instance_id].to_dict()
-
-        instance_config = ConnectInstanceConfig(
-            connect_instance_id=connect_instance_id, region=self.region_name
-        )
-        self.instance_configs[connect_instance_id] = instance_config
-
-        return instance_config.to_dict()
+        pass
 
     def start_instance_onboarding_job(
         self, connect_instance_id: str, encryption_config: dict[str, Any]
     ) -> dict[str, Any]:
-        if not connect_instance_id:
-            raise ValidationException("connectInstanceId is a required parameter")
-
-        if connect_instance_id == "invalid-id":
-            raise ResourceNotFoundException(
-                f"Connect instance with id {connect_instance_id} not found"
-            )
-
-        if not encryption_config:
-            raise ValidationException("encryptionConfig is a required parameter")
-
-        if "enabled" not in encryption_config:
-            raise ValidationException(
-                "enabled is a required parameter in encryptionConfig"
-            )
-
-        if encryption_config.get("enabled") and "keyArn" not in encryption_config:
-            raise ValidationException("keyArn is required when encryption is enabled")
-
-        job_status = ConnectInstanceOnboardingJobStatus(
-            connect_instance_id=connect_instance_id
-        )
-
-        self.onboarding_jobs[connect_instance_id] = job_status
-
-        instance_config = ConnectInstanceConfig(
-            connect_instance_id=connect_instance_id,
-            region=self.region_name,
-            encryption_enabled=encryption_config.get("enabled", False),
-        )
-
-        if encryption_config.get("enabled") and "keyArn" in encryption_config:
-            instance_config.encryption_config["keyArn"] = encryption_config["keyArn"]
-
-        self.instance_configs[connect_instance_id] = instance_config
-
-        return job_status.to_dict()
+        pass
 
     def start_campaign(self, id: str) -> None:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-        self.campaigns[id].state = "Running"
-        return
+        pass
 
     def stop_campaign(self, id: str) -> None:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-        self.campaigns[id].state = "Stopped"
-        return
+        pass
 
     def pause_campaign(self, id: str) -> None:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-        self.campaigns[id].state = "Paused"
-        return
+        pass
 
     def resume_campaign(self, id: str) -> None:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-        self.campaigns[id].state = "Running"
-        return
+        pass
 
     def get_campaign_state(self, id: str) -> str:
-        if id not in self.campaigns:
-            raise ResourceNotFoundException(f"Campaign with id {id} not found")
-        return self.campaigns[id].state
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_campaigns(
@@ -234,39 +155,7 @@ class ConnectCampaignServiceBackend(BaseBackend):
         max_results: Optional[int],
         next_token: Optional[str],
     ) -> list[dict[str, str]]:
-        filtered_campaigns = list(self.campaigns.values())
-
-        if filters and "instanceIdFilter" in filters:
-            filter_value = filters["instanceIdFilter"]["value"]
-            filter_operator = filters["instanceIdFilter"]["operator"]
-
-            operator_logic = {
-                "Eq": lambda campaign: campaign.connect_instance_id == filter_value,
-                "Ne": lambda campaign: campaign.connect_instance_id != filter_value,
-                "Contains": lambda campaign: filter_value
-                in campaign.connect_instance_id,
-                "StartsWith": lambda campaign: campaign.connect_instance_id.startswith(
-                    filter_value
-                ),
-            }
-
-            if filter_operator not in operator_logic:
-                raise ValidationException(f"Unsupported operator: {filter_operator}")
-
-            filtered_campaigns = list(
-                filter(operator_logic[filter_operator], filtered_campaigns)
-            )
-
-        campaign_summary_list = [
-            {
-                "id": campaign.id,
-                "arn": campaign.arn,
-                "name": campaign.name,
-                "connectInstanceId": campaign.connect_instance_id,
-            }
-            for campaign in filtered_campaigns
-        ]
-        return campaign_summary_list
+        pass
 
     def tag_resource(self, arn: str, tags: dict[str, str]) -> None:
         arn = unquote(arn)
@@ -285,25 +174,7 @@ class ConnectCampaignServiceBackend(BaseBackend):
         return
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        arn = unquote(arn)
-        campaign = None
-        for c in self.campaigns.values():
-            if c.arn == arn:
-                campaign = c
-                break
-
-        if campaign is None:
-            raise ResourceNotFoundException(f"Resource {arn} not found")
-
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-        if not tag_keys:
-            raise ValidationException("tagKeys is a required parameter")
-
-        for tag in tag_keys:
-            campaign.tags.pop(tag, None)
-        self.tagger.untag_resource_using_names(arn, tag_keys)
-        return
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, str]:
         arn = unquote(arn)

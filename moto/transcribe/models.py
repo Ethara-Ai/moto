@@ -496,41 +496,7 @@ class TranscribeBackend(BaseBackend):
         language_options: Optional[list[str]],
         subtitles: Optional[dict[str, Any]],
     ) -> dict[str, Any]:
-        if transcription_job_name in self.transcriptions:
-            raise ConflictException(
-                message="The requested job name already exists. Use a different job name."
-            )
-
-        vocabulary_name = settings.get("VocabularyName") if settings else None
-        if vocabulary_name and vocabulary_name not in self.vocabularies:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. "
-                "Check the vocabulary name and try your request again."
-            )
-
-        transcription_job_object = FakeTranscriptionJob(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            transcription_job_name=transcription_job_name,
-            language_code=language_code,
-            media_sample_rate_hertz=media_sample_rate_hertz,
-            media_format=media_format,
-            media=media,
-            output_bucket_name=output_bucket_name,
-            output_key=output_key,
-            output_encryption_kms_key_id=output_encryption_kms_key_id,
-            settings=settings,
-            model_settings=model_settings,
-            job_execution_settings=job_execution_settings,
-            content_redaction=content_redaction,
-            identify_language=identify_language,
-            identify_multiple_languages=identify_multiple_languages,
-            language_options=language_options,
-            subtitles=subtitles,
-        )
-        self.transcriptions[transcription_job_name] = transcription_job_object
-
-        return transcription_job_object.response_object("CREATE")
+        pass
 
     def start_medical_transcription_job(
         self,
@@ -545,81 +511,23 @@ class TranscribeBackend(BaseBackend):
         specialty: str,
         type_: str,
     ) -> dict[str, Any]:
-        if medical_transcription_job_name in self.medical_transcriptions:
-            raise ConflictException(
-                message="The requested job name already exists. Use a different job name."
-            )
-
-        vocabulary_name = settings.get("VocabularyName") if settings else None
-        if vocabulary_name and vocabulary_name not in self.medical_vocabularies:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. "
-                "Check the vocabulary name and try your request again."
-            )
-
-        transcription_job_object = FakeMedicalTranscriptionJob(
-            region_name=self.region_name,
-            medical_transcription_job_name=medical_transcription_job_name,
-            language_code=language_code,
-            media_sample_rate_hertz=media_sample_rate_hertz,
-            media_format=media_format,
-            media=media,
-            output_bucket_name=output_bucket_name,
-            output_encryption_kms_key_id=output_encryption_kms_key_id,
-            settings=settings,
-            specialty=specialty,
-            job_type=type_,
-        )
-
-        self.medical_transcriptions[medical_transcription_job_name] = (
-            transcription_job_object
-        )
-
-        return transcription_job_object.response_object("CREATE")
+        pass
 
     def get_transcription_job(self, transcription_job_name: str) -> dict[str, Any]:
-        try:
-            job = self.transcriptions[transcription_job_name]
-            job.advance()  # Fakes advancement through statuses.
-            return job.response_object("GET")
-        except KeyError:
-            raise BadRequestException(
-                message="The requested job couldn't be found. "
-                "Check the job name and try your request again."
-            )
+        pass
 
     def get_medical_transcription_job(
         self, medical_transcription_job_name: str
     ) -> dict[str, Any]:
-        try:
-            job = self.medical_transcriptions[medical_transcription_job_name]
-            job.advance()  # Fakes advancement through statuses.
-            return job.response_object("GET")
-        except KeyError:
-            raise BadRequestException(
-                message="The requested job couldn't be found. "
-                "Check the job name and try your request again."
-            )
+        pass
 
     def delete_transcription_job(self, transcription_job_name: str) -> None:
-        try:
-            del self.transcriptions[transcription_job_name]
-        except KeyError:
-            raise BadRequestException(
-                message="The requested job couldn't be found. "
-                "Check the job name and try your request again."
-            )
+        pass
 
     def delete_medical_transcription_job(
         self, medical_transcription_job_name: str
     ) -> None:
-        try:
-            del self.medical_transcriptions[medical_transcription_job_name]
-        except KeyError:
-            raise BadRequestException(
-                message="The requested job couldn't be found. "
-                "Check the job name and try your request again."
-            )
+        pass
 
     def list_transcription_jobs(
         self,
@@ -628,64 +536,12 @@ class TranscribeBackend(BaseBackend):
         next_token: str,
         max_results: int,
     ) -> dict[str, Any]:
-        jobs = list(self.transcriptions.values())
-
-        if state_equals:
-            jobs = [job for job in jobs if job.status == state_equals]
-
-        if job_name_contains:
-            jobs = [
-                job for job in jobs if job_name_contains in job.transcription_job_name
-            ]
-
-        start_offset = int(next_token) if next_token else 0
-        end_offset = start_offset + (
-            max_results if max_results else 100
-        )  # Arbitrarily selected...
-        jobs_paginated = jobs[start_offset:end_offset]
-
-        response: dict[str, Any] = {
-            "TranscriptionJobSummaries": [
-                job.response_object("LIST") for job in jobs_paginated
-            ]
-        }
-        if end_offset < len(jobs):
-            response["NextToken"] = str(end_offset)
-        if state_equals:
-            response["Status"] = state_equals
-        return response
+        pass
 
     def list_medical_transcription_jobs(
         self, status: str, job_name_contains: str, next_token: str, max_results: int
     ) -> dict[str, Any]:
-        jobs = list(self.medical_transcriptions.values())
-
-        if status:
-            jobs = [job for job in jobs if job.status == status]
-
-        if job_name_contains:
-            jobs = [
-                job
-                for job in jobs
-                if job_name_contains in job.medical_transcription_job_name
-            ]
-
-        start_offset = int(next_token) if next_token else 0
-        end_offset = start_offset + (
-            max_results if max_results else 100
-        )  # Arbitrarily selected...
-        jobs_paginated = jobs[start_offset:end_offset]
-
-        response: dict[str, Any] = {
-            "MedicalTranscriptionJobSummaries": [
-                job.response_object("LIST") for job in jobs_paginated
-            ]
-        }
-        if end_offset < len(jobs):
-            response["NextToken"] = str(end_offset)
-        if status:
-            response["Status"] = status
-        return response
+        pass
 
     def create_vocabulary(
         self,
@@ -694,39 +550,7 @@ class TranscribeBackend(BaseBackend):
         phrases: Optional[list[str]],
         vocabulary_file_uri: Optional[str],
     ) -> dict[str, Any]:
-        if (
-            phrases is not None
-            and vocabulary_file_uri is not None
-            or phrases is None
-            and vocabulary_file_uri is None
-        ):
-            raise BadRequestException(
-                message="Either Phrases or VocabularyFileUri field should be provided."
-            )
-        if phrases is not None and len(phrases) < 1:
-            raise BadRequestException(
-                message="1 validation error detected: Value '[]' at 'phrases' failed to "
-                "satisfy constraint: Member must have length greater than or "
-                "equal to 1"
-            )
-        if vocabulary_name in self.vocabularies:
-            raise ConflictException(
-                message="The requested vocabulary name already exists. "
-                "Use a different vocabulary name."
-            )
-
-        vocabulary_object = FakeVocabulary(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            vocabulary_name=vocabulary_name,
-            language_code=language_code,
-            phrases=phrases,
-            vocabulary_file_uri=vocabulary_file_uri,
-        )
-
-        self.vocabularies[vocabulary_name] = vocabulary_object
-
-        return vocabulary_object.response_object("CREATE")
+        pass
 
     def create_medical_vocabulary(
         self,
@@ -734,135 +558,29 @@ class TranscribeBackend(BaseBackend):
         language_code: str,
         vocabulary_file_uri: Optional[str],
     ) -> dict[str, Any]:
-        if vocabulary_name in self.medical_vocabularies:
-            raise ConflictException(
-                message="The requested vocabulary name already exists. "
-                "Use a different vocabulary name."
-            )
-
-        medical_vocabulary_object = FakeMedicalVocabulary(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            vocabulary_name=vocabulary_name,
-            language_code=language_code,
-            vocabulary_file_uri=vocabulary_file_uri,
-        )
-
-        self.medical_vocabularies[vocabulary_name] = medical_vocabulary_object
-
-        return medical_vocabulary_object.response_object("CREATE")
+        pass
 
     def get_vocabulary(self, vocabulary_name: str) -> dict[str, Any]:
-        try:
-            job = self.vocabularies[vocabulary_name]
-            job.advance()  # Fakes advancement through statuses.
-            return job.response_object("GET")
-        except KeyError:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. "
-                "Check the vocabulary name and try your request again."
-            )
+        pass
 
     def get_medical_vocabulary(self, vocabulary_name: str) -> dict[str, Any]:
-        try:
-            job = self.medical_vocabularies[vocabulary_name]
-            job.advance()  # Fakes advancement through statuses.
-            return job.response_object("GET")
-        except KeyError:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. "
-                "Check the vocabulary name and try your request again."
-            )
+        pass
 
     def delete_vocabulary(self, vocabulary_name: str) -> None:
-        try:
-            del self.vocabularies[vocabulary_name]
-        except KeyError:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. Check the vocabulary name and try your request again."
-            )
+        pass
 
     def delete_medical_vocabulary(self, vocabulary_name: str) -> None:
-        try:
-            del self.medical_vocabularies[vocabulary_name]
-        except KeyError:
-            raise BadRequestException(
-                message="The requested vocabulary couldn't be found. Check the vocabulary name and try your request again."
-            )
+        pass
 
     def list_vocabularies(
         self, state_equals: str, name_contains: str, next_token: str, max_results: int
     ) -> dict[str, Any]:
-        vocabularies = list(self.vocabularies.values())
-
-        if state_equals:
-            vocabularies = [
-                vocabulary
-                for vocabulary in vocabularies
-                if vocabulary.status == state_equals
-            ]
-
-        if name_contains:
-            vocabularies = [
-                vocabulary
-                for vocabulary in vocabularies
-                if name_contains in vocabulary.vocabulary_name
-            ]
-
-        start_offset = int(next_token) if next_token else 0
-        end_offset = start_offset + (
-            max_results if max_results else 100
-        )  # Arbitrarily selected...
-        vocabularies_paginated = vocabularies[start_offset:end_offset]
-
-        response: dict[str, Any] = {
-            "Vocabularies": [
-                vocabulary.response_object("LIST")
-                for vocabulary in vocabularies_paginated
-            ]
-        }
-        if end_offset < len(vocabularies):
-            response["NextToken"] = str(end_offset)
-        if state_equals:
-            response["Status"] = state_equals
-        return response
+        pass
 
     def list_medical_vocabularies(
         self, state_equals: str, name_contains: str, next_token: str, max_results: int
     ) -> dict[str, Any]:
-        vocabularies = list(self.medical_vocabularies.values())
-
-        if state_equals:
-            vocabularies = [
-                vocabulary
-                for vocabulary in vocabularies
-                if vocabulary.status == state_equals
-            ]
-
-        if name_contains:
-            vocabularies = [
-                vocabulary
-                for vocabulary in vocabularies
-                if name_contains in vocabulary.vocabulary_name
-            ]
-
-        start_offset = int(next_token) if next_token else 0
-        end_offset = start_offset + (
-            max_results if max_results else 100
-        )  # Arbitrarily selected...
-        vocabularies_paginated = vocabularies[start_offset:end_offset]
-
-        response: dict[str, Any] = {
-            "Vocabularies": [
-                vocabulary.response_object("LIST")
-                for vocabulary in vocabularies_paginated
-            ]
-        }
-        if end_offset < len(vocabularies):
-            response["NextToken"] = str(end_offset)
-        if state_equals:
-            response["Status"] = state_equals
-        return response
+        pass
 
 
 transcribe_backends = BackendDict(TranscribeBackend, "transcribe")

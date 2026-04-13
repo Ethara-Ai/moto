@@ -26,28 +26,14 @@ def compose_new_shard_iterator(
     starting_sequence_number: int,
     at_timestamp: datetime,
 ) -> str:
-    if shard_iterator_type == "AT_SEQUENCE_NUMBER":
-        last_sequence_id = int(starting_sequence_number) - 1
-    elif shard_iterator_type == "AFTER_SEQUENCE_NUMBER":
-        last_sequence_id = int(starting_sequence_number)
-    elif shard_iterator_type == "TRIM_HORIZON":
-        last_sequence_id = 0
-    elif shard_iterator_type == "LATEST":
-        last_sequence_id = shard.get_max_sequence_number()
-    elif shard_iterator_type == "AT_TIMESTAMP":
-        last_sequence_id = shard.get_sequence_number_at(at_timestamp)
-    else:
-        raise InvalidArgumentError(f"Invalid ShardIteratorType: {shard_iterator_type}")
-    return compose_shard_iterator(stream_name, shard, last_sequence_id)
+    pass
 
 
 def compose_shard_iterator(
     stream_name: Optional[str], shard: Any, last_sequence_id: int
 ) -> str:
-    return encode_method(
-        f"{stream_name}:{shard.shard_id}:{last_sequence_id}".encode()
-    ).decode("utf-8")
+    pass
 
 
 def decompose_shard_iterator(shard_iterator: str) -> list[str]:
-    return decode_method(shard_iterator.encode("utf-8")).decode("utf-8").split(":")
+    pass

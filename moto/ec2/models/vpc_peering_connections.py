@@ -26,24 +26,20 @@ class PeeringConnectionStatus:
         self.message = message
 
     def deleted(self, deleter_id: str) -> None:
-        self.code = "deleted"
-        self.message = f"Deleted by {deleter_id}"
+        pass
 
     def initiating(self) -> None:
-        self.code = "initiating-request"
-        self.message = f"Initiating Request to {self.accepter_id}"
+        pass
 
     def pending(self) -> None:
         self.code = "pending-acceptance"
         self.message = f"Pending Acceptance by {self.accepter_id}"
 
     def accept(self) -> None:
-        self.code = "active"
-        self.message = "Active"
+        pass
 
     def reject(self) -> None:
-        self.code = "rejected"
-        self.message = "Inactive"
+        pass
 
 
 class VPCPeeringConnection(TaggedEC2Resource, CloudFormationModel):
@@ -72,31 +68,19 @@ class VPCPeeringConnection(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def vpc_peering_connection_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def requester_vpc_info(self) -> dict[str, Any]:
-        return {
-            "OwnerId": self.vpc.owner_id,
-            "Region": self.vpc.region,
-            "VpcId": self.vpc.id,
-            "CidrBlock": self.vpc.cidr_block,
-            "PeeringOptions": self.requester_options,
-        }
+        pass
 
     @property
     def accepter_vpc_info(self) -> dict[str, Any]:
-        return {
-            "OwnerId": self.peer_vpc.owner_id,
-            "Region": self.peer_vpc.region,
-            "VpcId": self.peer_vpc.id,
-            "CidrBlock": self.peer_vpc.cidr_block,
-            "PeeringOptions": self.accepter_options,
-        }
+        pass
 
     @property
     def status(self) -> dict[str, str]:
-        return {"Code": self._status.code, "Message": self._status.message}
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -130,7 +114,7 @@ class VPCPeeringConnection(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
 
 class VPCPeeringConnectionBackend:
@@ -169,10 +153,7 @@ class VPCPeeringConnectionBackend:
     def describe_vpc_peering_connections(
         self, vpc_peering_ids: Optional[list[str]] = None
     ) -> list[VPCPeeringConnection]:
-        all_pcxs = list(self.vpc_pcxs.values())
-        if vpc_peering_ids:
-            return [pcx for pcx in all_pcxs if pcx.id in vpc_peering_ids]
-        return all_pcxs
+        pass
 
     def get_vpc_peering_connection(self, vpc_pcx_id: str) -> VPCPeeringConnection:
         if vpc_pcx_id not in self.vpc_pcxs:
@@ -180,49 +161,13 @@ class VPCPeeringConnectionBackend:
         return self.vpc_pcxs[vpc_pcx_id]
 
     def delete_vpc_peering_connection(self, vpc_pcx_id: str) -> VPCPeeringConnection:
-        deleted = self.get_vpc_peering_connection(vpc_pcx_id)
-        deleted._status.deleted(deleter_id=self.account_id)  # type: ignore[attr-defined]
-        return deleted
+        pass
 
     def accept_vpc_peering_connection(self, vpc_pcx_id: str) -> VPCPeeringConnection:
-        vpc_pcx = self.get_vpc_peering_connection(vpc_pcx_id)
-
-        # validate cross-account acceptance
-        req_account_id = vpc_pcx.vpc.owner_id
-        acp_account_id = vpc_pcx.peer_vpc.owner_id
-        if req_account_id != acp_account_id and self.account_id != acp_account_id:  # type: ignore[attr-defined]
-            raise OperationNotPermitted5(self.account_id, vpc_pcx_id, "accept")  # type: ignore[attr-defined]
-
-        # validate cross-region acceptance
-        pcx_req_region = vpc_pcx.vpc.region
-        pcx_acp_region = vpc_pcx.peer_vpc.region
-        if pcx_req_region != pcx_acp_region and self.region_name == pcx_req_region:  # type: ignore[attr-defined]
-            raise OperationNotPermitted2(self.region_name, vpc_pcx.id, pcx_acp_region)  # type: ignore[attr-defined]
-
-        if vpc_pcx._status.code != "pending-acceptance":
-            raise InvalidVPCPeeringConnectionStateTransitionError(vpc_pcx.id)
-        vpc_pcx._status.accept()
-        return vpc_pcx
+        pass
 
     def reject_vpc_peering_connection(self, vpc_pcx_id: str) -> VPCPeeringConnection:
-        vpc_pcx = self.get_vpc_peering_connection(vpc_pcx_id)
-
-        # validate cross-account rejection
-        req_account_id = vpc_pcx.vpc.owner_id
-        acp_account_id = vpc_pcx.peer_vpc.owner_id
-        if req_account_id != acp_account_id and self.account_id != acp_account_id:  # type: ignore[attr-defined]
-            raise OperationNotPermitted5(self.account_id, vpc_pcx_id, "reject")  # type: ignore[attr-defined]
-
-        # validate cross-region acceptance
-        pcx_req_region = vpc_pcx.vpc.region
-        pcx_acp_region = vpc_pcx.peer_vpc.region
-        if pcx_req_region != pcx_acp_region and self.region_name == pcx_req_region:  # type: ignore[attr-defined]
-            raise OperationNotPermitted3(self.region_name, vpc_pcx.id, pcx_acp_region)  # type: ignore[attr-defined]
-
-        if vpc_pcx._status.code != "pending-acceptance":
-            raise InvalidVPCPeeringConnectionStateTransitionError(vpc_pcx.id)
-        vpc_pcx._status.reject()
-        return vpc_pcx
+        pass
 
     def modify_vpc_peering_connection_options(
         self,
@@ -230,12 +175,4 @@ class VPCPeeringConnectionBackend:
         accepter_options: Optional[dict[str, Any]] = None,
         requester_options: Optional[dict[str, Any]] = None,
     ) -> VPCPeeringConnection:
-        vpc_pcx = self.get_vpc_peering_connection(vpc_pcx_id)
-        if not vpc_pcx:
-            raise InvalidVPCPeeringConnectionIdError(vpc_pcx_id)
-        # TODO: check if actual vpc has this options enabled
-        if accepter_options:
-            vpc_pcx.accepter_options.update(accepter_options)
-        if requester_options:
-            vpc_pcx.requester_options.update(requester_options)
-        return vpc_pcx
+        pass

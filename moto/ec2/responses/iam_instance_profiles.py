@@ -40,11 +40,4 @@ class IamInstanceProfiles(EC2BaseResponse):
         return ActionResult(result)
 
     def replace_iam_instance_profile_association(self) -> ActionResult:
-        association_id = self._get_param("AssociationId")
-        iam_instance_profile_name = self._get_param("IamInstanceProfile.Name")
-        iam_instance_profile_arn = self._get_param("IamInstanceProfile.Arn")
-        iam_association = self.ec2_backend.replace_iam_instance_profile_association(
-            association_id, iam_instance_profile_name, iam_instance_profile_arn
-        )
-        result = {"IamInstanceProfileAssociation": iam_association}
-        return ActionResult(result)
+        pass

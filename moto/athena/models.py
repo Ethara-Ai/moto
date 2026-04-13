@@ -37,8 +37,7 @@ class TaggableResourceMixin:
         return self.tags
 
     def delete_tags(self, tag_keys: list[str]) -> list[dict[str, str]]:
-        self.tags = [tag_set for tag_set in self.tags if tag_set["Key"] not in tag_keys]
-        return self.tags
+        pass
 
 
 class WorkGroup(TaggableResourceMixin, BaseModel):
@@ -249,30 +248,13 @@ class AthenaBackend(BaseBackend):
         return work_group
 
     def list_work_groups(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "Name": wg.name,
-                "State": wg.state,
-                "Description": wg.description,
-                "CreationTime": time.time(),
-            }
-            for wg in self.work_groups.values()
-        ]
+        pass
 
     def get_work_group(self, name: str) -> Optional[dict[str, Any]]:
-        if name not in self.work_groups:
-            return None
-        wg = self.work_groups[name]
-        return {
-            "Name": wg.name,
-            "State": wg.state,
-            "Configuration": wg.configuration,
-            "Description": wg.description,
-            "CreationTime": time.time(),
-        }
+        pass
 
     def delete_work_group(self, name: str) -> None:
-        self.work_groups.pop(name, None)
+        pass
 
     def start_query_execution(
         self,
@@ -282,41 +264,19 @@ class AthenaBackend(BaseBackend):
         workgroup: str,
         execution_parameters: Optional[list[str]],
     ) -> str:
-        execution = Execution(
-            query=query,
-            context=context,
-            config=config,
-            workgroup=self.work_groups.get(workgroup),
-            execution_parameters=execution_parameters,
-        )
-        self.executions[execution.id] = execution
-
-        self._store_predefined_query_results(execution.id)
-
-        return execution.id
+        pass
 
     def _store_predefined_query_results(self, exec_id: str) -> None:
-        if exec_id not in self.query_results and self.query_results_queue:
-            self.query_results[exec_id] = self.query_results_queue.pop(0)
-
-            self._store_query_result_in_s3(exec_id)
+        pass
 
     def get_query_execution(self, exec_id: str) -> Execution:
-        execution = self.executions[exec_id]
-        execution.advance()
-        return execution
+        pass
 
     def list_query_executions(self, workgroup: Optional[str]) -> dict[str, Execution]:
         # Note: We do not advance the execution status here, only in `get_query_execution`
         # This method simply returns the QueryExecutionIds to the user
         # They will always have to call `get_query_execution` to get the status
-        if workgroup is not None:
-            return {
-                exec_id: execution
-                for exec_id, execution in self.executions.items()
-                if execution.workgroup and execution.workgroup.name == workgroup
-            }
-        return self.executions
+        pass
 
     def get_query_results(self, exec_id: str) -> QueryResults:
         """
@@ -366,46 +326,13 @@ class AthenaBackend(BaseBackend):
         Query results will also be stored in the S3 output location (in CSV format).
 
         """
-        if (exctn := self.executions.get(exec_id)) and exctn.status != "SUCCEEDED":
-            raise QueryStillRunning(current_status=exctn.status)
-
-        self._store_predefined_query_results(exec_id)
-
-        results = (
-            self.query_results[exec_id]
-            if exec_id in self.query_results
-            else QueryResults(rows=[], column_info=[])
-        )
-        return results
+        pass
 
     def _store_query_result_in_s3(self, exec_id: str) -> None:
-        try:
-            output_location = self.executions[exec_id].config["OutputLocation"]
-            bucket, key = bucket_and_name_from_url(output_location)
-
-            query_result = ""
-            for row in self.query_results[exec_id].rows:
-                query_result += ",".join(
-                    [
-                        f'"{r["VarCharValue"]}"' if "VarCharValue" in r else ""
-                        for r in row["Data"]
-                    ]
-                )
-                query_result += "\n"
-
-            s3_backends[self.account_id][self.partition].put_object(
-                bucket_name=bucket,  # type: ignore
-                key_name=key,  # type: ignore
-                value=query_result.encode("utf-8"),
-            )
-        except:  # noqa
-            # Execution may not exist
-            # OutputLocation may not exist
-            pass
+        pass
 
     def stop_query_execution(self, exec_id: str) -> None:
-        execution = self.executions[exec_id]
-        execution.status = "CANCELLED"
+        pass
 
     def create_capacity_reservation(
         self,
@@ -413,25 +340,16 @@ class AthenaBackend(BaseBackend):
         target_dpus: int,
         tags: list[dict[str, str]],
     ) -> None:
-        cr = CapacityReservation(self, name, target_dpus, tags)
-        self.capacity_reservations[cr.name] = cr
-        self.tagger.tag_resource(cr.arn, tags)
-        return None
+        pass
 
     def get_capacity_reservation(self, name: str) -> Optional[CapacityReservation]:
-        return self.capacity_reservations.get(name)
+        pass
 
     def list_capacity_reservations(self) -> list[dict[str, Any]]:
-        return [
-            {"Name": cr.name, "TargetDpus": cr.target_dpus, "CreationTime": time.time()}
-            for cr in self.capacity_reservations.values()
-        ]
+        pass
 
     def update_capacity_reservation(self, name: str, target_dpus: int) -> None:
-        if name not in self.capacity_reservations:
-            raise InvalidArgumentException("Capacity Reservation does not exist")
-
-        self.capacity_reservations[name].target_dpus = target_dpus
+        pass
 
     def create_named_query(
         self,
@@ -441,35 +359,16 @@ class AthenaBackend(BaseBackend):
         query_string: str,
         workgroup: str,
     ) -> str:
-        nq = NamedQuery(
-            name=name,
-            description=description,
-            database=database,
-            query_string=query_string,
-            workgroup=self.work_groups[workgroup],
-        )
-        self.named_queries[nq.id] = nq
-        return nq.id
+        pass
 
     def get_named_query(self, query_id: str) -> Optional[NamedQuery]:
-        return self.named_queries[query_id] if query_id in self.named_queries else None
+        pass
 
     def list_data_catalogs(self) -> list[dict[str, str]]:
-        return [
-            {"CatalogName": dc.name, "Type": dc.type}
-            for dc in self.data_catalogs.values()
-        ]
+        pass
 
     def get_data_catalog(self, name: str) -> Optional[dict[str, str]]:
-        if name not in self.data_catalogs:
-            return None
-        dc = self.data_catalogs[name]
-        return {
-            "Name": dc.name,
-            "Description": dc.description,
-            "Type": dc.type,
-            "Parameters": dc.parameters,
-        }
+        pass
 
     def create_data_catalog(
         self,
@@ -479,21 +378,11 @@ class AthenaBackend(BaseBackend):
         parameters: str,
         tags: list[dict[str, str]],
     ) -> Optional[DataCatalog]:
-        if name in self.data_catalogs:
-            return None
-        data_catalog = DataCatalog(
-            self, name, catalog_type, description, parameters, tags
-        )
-        self.data_catalogs[name] = data_catalog
-        self.tagger.tag_resource(data_catalog.arn, tags)
-        return data_catalog
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_named_queries(self, work_group: str) -> list[str]:
-        named_query_ids = [
-            q.id for q in self.named_queries.values() if q.workgroup.name == work_group
-        ]
-        return named_query_ids
+        pass
 
     def create_prepared_statement(
         self,
@@ -502,30 +391,17 @@ class AthenaBackend(BaseBackend):
         query_statement: str,
         description: str,
     ) -> None:
-        ps = PreparedStatement(
-            statement_name=statement_name,
-            workgroup=workgroup,
-            query_statement=query_statement,
-            description=description,
-        )
-        self.prepared_statements[ps.statement_name] = ps
-        return None
+        pass
 
     def get_prepared_statement(
         self, statement_name: str, work_group: WorkGroup
     ) -> Optional[PreparedStatement]:
-        if statement_name in self.prepared_statements:
-            ps = self.prepared_statements[statement_name]
-            if ps.workgroup == work_group:
-                return ps
-        return None
+        pass
 
     def get_query_runtime_statistics(
         self, query_execution_id: str
     ) -> Optional[Execution]:
-        if query_execution_id in self.executions:
-            return self.executions[query_execution_id]
-        return None
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> Optional[dict[str, Any]]:
         if self.tagger.has_tags(resource_arn):
@@ -539,8 +415,7 @@ class AthenaBackend(BaseBackend):
         return {}
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> dict[str, Any]:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
-        return {}
+        pass
 
 
 athena_backends = BackendDict(AthenaBackend, "athena")

@@ -81,12 +81,7 @@ class SecurityGroups(EC2BaseResponse):
             }
 
     def authorize_security_group_egress(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        for kwargs in self._process_rules_from_querystring():
-            rules, _ = self.ec2_backend.authorize_security_group_egress(**kwargs)
-        result = {"Return": True, "SecurityGroupRules": rules}
-        return ActionResult(result)
+        pass
 
     def authorize_security_group_ingress(self) -> ActionResult:
         self.error_on_dryrun()
@@ -143,54 +138,19 @@ class SecurityGroups(EC2BaseResponse):
         return ActionResult(result)
 
     def describe_security_group_rules(self) -> ActionResult:
-        self.error_on_dryrun()
-        sg_rule_ids = self._get_param("SecurityGroupRuleIds", [])
-        filters = self._filters_from_querystring()
-        rules = self.ec2_backend.describe_security_group_rules(sg_rule_ids, filters)
-        result = {"SecurityGroupRules": rules}
-        return ActionResult(result)
+        pass
 
     def revoke_security_group_egress(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        for args in self._process_rules_from_querystring():
-            # we don't need this parameter to revoke
-            del args["sgrule_tags"]
-            self.ec2_backend.revoke_security_group_egress(**args)
-        return ActionResult({"Return": True})
+        pass
 
     def revoke_security_group_ingress(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        for args in self._process_rules_from_querystring():
-            # we don't need this parameter to revoke
-            del args["sgrule_tags"]
-            self.ec2_backend.revoke_security_group_ingress(**args)
-        return ActionResult({"Return": True})
+        pass
 
     def modify_security_group_rules(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        rules = {}
-        security_group_rules_param = self._get_param("SecurityGroupRules", [])
-        for sgr in security_group_rules_param:
-            rules[sgr["SecurityGroupRuleId"]] = sgr["SecurityGroupRule"]
-
-        group_id = self._get_param("GroupId")
-        self.ec2_backend.modify_security_group_rules(group_id, rules)
-
-        return ActionResult({"Return": True})
+        pass
 
     def update_security_group_rule_descriptions_ingress(self) -> ActionResult:
-        for args in self._process_rules_from_querystring():
-            # we don't need this parameter to revoke
-            del args["sgrule_tags"]
-            self.ec2_backend.update_security_group_rule_descriptions_ingress(**args)
-        return EmptyResult()
+        pass
 
     def update_security_group_rule_descriptions_egress(self) -> ActionResult:
-        for args in self._process_rules_from_querystring():
-            # we don't need this parameter to revoke
-            del args["sgrule_tags"]
-            self.ec2_backend.update_security_group_rule_descriptions_egress(**args)
-        return EmptyResult()
+        pass

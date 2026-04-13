@@ -127,21 +127,7 @@ class SetExecutor(NodeExecutor):
         value_to_set: Any,
         expression_attribute_names: dict[str, str],
     ) -> None:
-        if isinstance(element_to_set, ExpressionAttribute):
-            attribute_name = element_to_set.get_attribute_name()
-            item_part_to_modify_with_set[attribute_name] = value_to_set
-        elif isinstance(element_to_set, ExpressionSelector):
-            index = element_to_set.get_index()
-            item_part_to_modify_with_set[index] = value_to_set
-        elif isinstance(element_to_set, ExpressionAttributeName):
-            attribute_name = expression_attribute_names[
-                element_to_set.get_attribute_name_placeholder()
-            ]
-            item_part_to_modify_with_set[attribute_name] = value_to_set
-        else:
-            raise NotImplementedError(
-                f"Moto does not support setting {type(element_to_set)} yet"
-            )
+        pass
 
 
 class DeleteExecutor(NodeExecutor):

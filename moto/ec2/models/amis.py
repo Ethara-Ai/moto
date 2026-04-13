@@ -125,25 +125,15 @@ class Ami(TaggedEC2Resource):
 
     @property
     def is_public(self) -> bool:
-        return {"Group": "all"} in self.launch_permissions
+        pass
 
     @property
     def block_device_mappings(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "DeviceName": self.root_device_name,
-                "Ebs": {
-                    "SnapshotId": self.ebs_snapshot.id,
-                    "VolumeSize": 15,
-                    "DeleteOnTermination": False,
-                    "VolumeType": "standard",
-                },
-            }
-        ]
+        pass
 
     @property
     def source_instance_id(self) -> Optional[str]:
-        return self.instance_id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -223,32 +213,7 @@ class AmiBackend:
         tag_specifications: list[dict[str, Any]],
     ) -> Ami:
         # TODO: check that instance exists and pull info from it.
-        ami_id = random_ami_id()
-        instance = self.get_instance(instance_id)  # type: ignore[attr-defined]
-        tags = []
-        for tag_specification in tag_specifications:
-            resource_type = tag_specification["ResourceType"]
-            if resource_type == "image":
-                tags += tag_specification["Tags"]
-            elif resource_type == "snapshot":
-                raise NotImplementedError()
-            else:
-                raise InvalidTaggableResourceType(resource_type)
-
-        ami = Ami(
-            self,
-            ami_id,
-            instance=instance,
-            source_ami=None,
-            name=name,
-            description=description,
-            owner_id=None,
-            snapshot_description=f"Created by CreateImage({instance_id}) for {ami_id}",
-        )
-        for tag in tags:
-            ami.add_tag(tag["Key"], tag["Value"])
-        self.amis[ami_id] = ami
-        return ami
+        pass
 
     def copy_image(
         self,
@@ -257,21 +222,7 @@ class AmiBackend:
         name: Optional[str] = None,
         description: Optional[str] = None,
     ) -> Ami:
-        from ..models import ec2_backends
-
-        source_backend = ec2_backends[self.account_id][source_region]  # type: ignore[attr-defined]
-        source_ami = source_backend.describe_images(ami_ids=[source_image_id])[0]
-        ami_id = random_ami_id()
-        ami = Ami(
-            self,
-            ami_id,
-            instance=None,
-            source_ami=source_ami,
-            name=name,
-            description=description,
-        )
-        self.amis[ami_id] = ami
-        return ami
+        pass
 
     def describe_images(
         self,
@@ -336,28 +287,10 @@ class AmiBackend:
         return images
 
     def deregister_image(self, ami_id: str) -> None:
-        if ami_id in self.amis:
-            self.amis.pop(ami_id)
-            self.deleted_amis.append(ami_id)
-        elif ami_id in self.deleted_amis:
-            raise UnvailableAMIIdError(ami_id)
-        else:
-            raise InvalidAMIIdError(ami_id)
+        pass
 
     def validate_permission_targets(self, permissions: list[dict[str, str]]) -> None:
-        for perm in permissions:
-            # If anything is invalid, nothing is added. (No partial success.)
-            # AWS docs:
-            # The AWS account ID is a 12-digit number, such as 123456789012, that you use to construct Amazon Resource Names (ARNs)."
-            # http://docs.aws.amazon.com/general/latest/gr/acct-identifiers.html
-
-            if "UserId" in perm and (
-                len(perm["UserId"]) != 12 or not perm["UserId"].isdigit()
-            ):
-                raise InvalidAMIAttributeItemValueError("userId", perm["UserId"])
-
-            if "Group" in perm and perm["Group"] != "all":
-                raise InvalidAMIAttributeItemValueError("UserGroup", perm["Group"])
+        pass
 
     def modify_image_attribute(
         self,
@@ -365,33 +298,12 @@ class AmiBackend:
         launch_permissions_to_add: list[dict[str, str]],
         launch_permissions_to_remove: list[dict[str, str]],
     ) -> None:
-        ami = self.describe_images(ami_ids=[ami_id])[0]
-        self.validate_permission_targets(launch_permissions_to_add)
-        self.validate_permission_targets(launch_permissions_to_remove)
-        for lp in launch_permissions_to_add:
-            if lp not in ami.launch_permissions:
-                ami.launch_permissions.append(lp)
-        for lp in launch_permissions_to_remove:
-            try:
-                ami.launch_permissions.remove(lp)
-            except ValueError:
-                # The LaunchPermission may not exist
-                pass
+        pass
 
     def register_image(
         self, name: Optional[str] = None, description: Optional[str] = None
     ) -> Ami:
-        ami_id = random_ami_id()
-        ami = Ami(
-            self,
-            ami_id,
-            instance=None,
-            source_ami=None,
-            name=name,
-            description=description,
-        )
-        self.amis[ami_id] = ami
-        return ami
+        pass
 
     def describe_image_attribute(self, ami_id: str, attribute_name: str) -> Any:
-        return self.amis[ami_id].__getattribute__(attribute_name)
+        pass

@@ -31,11 +31,11 @@ class EgressOnlyInternetGateway(TaggedEC2Resource):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def attachments(self) -> list[dict[str, str]]:
-        return [{"State": self.state, "VpcId": self.vpc_id}]
+        pass
 
 
 class EgressOnlyInternetGatewayBackend:
@@ -45,12 +45,7 @@ class EgressOnlyInternetGatewayBackend:
     def create_egress_only_internet_gateway(
         self, vpc_id: str, tags: Optional[dict[str, str]] = None
     ) -> EgressOnlyInternetGateway:
-        vpc = self.get_vpc(vpc_id)  # type: ignore[attr-defined]
-        if not vpc:
-            raise InvalidVPCIdError(vpc_id)
-        egress_only_igw = EgressOnlyInternetGateway(self, vpc_id, tags)
-        self.egress_only_internet_gateways[egress_only_igw.id] = egress_only_igw
-        return egress_only_igw
+        pass
 
     def describe_egress_only_internet_gateways(
         self, ids: Optional[list[str]] = None
@@ -58,22 +53,10 @@ class EgressOnlyInternetGatewayBackend:
         """
         The Filters-argument is not yet supported
         """
-        egress_only_igws = list(self.egress_only_internet_gateways.values())
-
-        if ids:
-            egress_only_igws = [
-                egress_only_igw
-                for egress_only_igw in egress_only_igws
-                if egress_only_igw.id in ids
-            ]
-        return egress_only_igws
+        pass
 
     def delete_egress_only_internet_gateway(self, gateway_id: str) -> None:
-        egress_only_igw = self.egress_only_internet_gateways.get(gateway_id)
-        if not egress_only_igw:
-            raise InvalidGatewayIDError(gateway_id)
-        if egress_only_igw:
-            self.egress_only_internet_gateways.pop(gateway_id)
+        pass
 
     def get_egress_only_igw(self, gateway_id: str) -> EgressOnlyInternetGateway:
         igw = self.egress_only_internet_gateways.get(gateway_id)
@@ -90,7 +73,7 @@ class InternetGateway(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -117,20 +100,15 @@ class InternetGateway(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def attachments(self) -> list[dict[str, str]]:
-        if self.vpc:
-            return [{"State": "available", "VpcId": self.vpc.id}]
-        return []
+        pass
 
     @property
     def attachment_state(self) -> str:
-        if self.vpc:
-            return "available"
-        else:
-            return "detached"
+        pass
 
 
 class InternetGatewayBackend:
@@ -163,18 +141,10 @@ class InternetGatewayBackend:
         return igws
 
     def delete_internet_gateway(self, internet_gateway_id: str) -> None:
-        igw = self.get_internet_gateway(internet_gateway_id)
-        if igw.vpc:
-            raise DependencyViolationError(
-                f"{internet_gateway_id} is being utilized by {igw.vpc.id}"
-            )
-        self.internet_gateways.pop(internet_gateway_id)
+        pass
 
     def detach_internet_gateway(self, internet_gateway_id: str, vpc_id: str) -> None:
-        igw = self.get_internet_gateway(internet_gateway_id)
-        if not igw.vpc or igw.vpc.id != vpc_id:
-            raise GatewayNotAttachedError(internet_gateway_id, vpc_id)
-        igw.vpc = None
+        pass
 
     def attach_internet_gateway(
         self, internet_gateway_id: str, vpc_id: str

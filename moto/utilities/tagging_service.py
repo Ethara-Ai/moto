@@ -64,38 +64,19 @@ class TaggingService:
 
         Note: the storage is internal to this class instance.
         """
-        if self.has_tags(from_arn):
-            self.tag_resource(
-                to_arn, self.list_tags_for_resource(from_arn)[self.tag_name]
-            )
+        pass
 
     def untag_resource_using_names(self, arn: str, tag_names: list[str]) -> None:
         """Remove tags associated with ARN using key names in 'tag_names'."""
-        for name in tag_names:
-            if name in self.tags.get(arn, {}):
-                del self.tags[arn][name]
+        pass
 
     def untag_resource_using_tags(self, arn: str, tags: list[dict[str, str]]) -> None:
         """Remove tags associated with ARN using key/value pairs in 'tags'."""
-        current_tags = self.tags.get(arn, {})
-        for tag in tags:
-            if self.key_name in tag:
-                if tag[self.key_name] in current_tags:
-                    if self.value_name in tag:
-                        if current_tags[tag[self.key_name]] != tag[self.value_name]:
-                            continue
-                    # If both key and value are provided, match both before deletion
-                    del current_tags[tag[self.key_name]]
+        pass
 
     def extract_tag_names(self, tags: list[dict[str, str]]) -> list[str]:
         """Return list of key names in list of 'tags' key/value dicts."""
-        results: list[str] = []
-        if len(tags) == 0:
-            return results
-        for tag in tags:
-            if self.key_name in tag:
-                results.append(tag[self.key_name])
-        return results
+        pass
 
     def flatten_tag_list(self, tags: list[dict[str, str]]) -> dict[str, Optional[str]]:
         """Return dict of key/value pairs with 'tag_name', 'value_name'."""

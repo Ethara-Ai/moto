@@ -19,11 +19,4 @@ Enabling fast FPU save and restore... done.
 
 class General(EC2BaseResponse):
     def get_console_output(self) -> ActionResult:
-        instance_id = self._get_param("InstanceId")
-        instance = self.ec2_backend.get_instance(instance_id)
-        result = {
-            "InstanceId": instance.id,
-            "Timestamp": utcnow(),
-            "Output": Base64EncodedString.from_raw_string(SAMPLE_CONSOLE_OUTPUT),
-        }
-        return ActionResult(result)
+        pass

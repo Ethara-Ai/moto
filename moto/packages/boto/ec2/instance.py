@@ -51,7 +51,7 @@ class InstancePlacement:
 
     @property
     def availability_zone(self) -> Optional[str]:
-        return self.zone
+        pass
 
     def __repr__(self) -> Any:
         return self.zone
@@ -168,8 +168,8 @@ class Instance(TaggedEC2Object):
 
     @property
     def placement(self) -> InstancePlacement:
-        return self._placement
+        pass
 
     @property
     def availability_zone(self) -> str:
-        return self._placement.zone
+        pass

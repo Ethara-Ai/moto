@@ -49,9 +49,7 @@ class EC2BaseResponse(BaseResponse):
 
     @property
     def ec2_backend(self) -> Any:  # type: ignore[misc]
-        from moto.ec2.models import ec2_backends
-
-        return ec2_backends[self.current_account][self.region]
+        pass
 
     def _filters_from_querystring(self) -> dict[str, str]:
         # [{"Name": x1, "Value": y1}, ..]

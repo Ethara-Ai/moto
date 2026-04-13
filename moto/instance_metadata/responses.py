@@ -48,48 +48,4 @@ class InstanceMetadataResponse(BaseResponse):
 
         http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AESDG-chapter-instancedata.html
         """
-
-        parsed_url = urlparse(full_url)
-        tomorrow = utcnow() + datetime.timedelta(days=1)
-        credentials = {
-            "AccessKeyId": "test-key",
-            "SecretAccessKey": "test-secret-key",
-            "Token": "test-session-token",
-            "Expiration": tomorrow.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        }
-
-        path = parsed_url.path
-
-        # IMDSv2 token endpoint
-        if path == "/latest/api/token":
-            result = "fake-imdsv2-token"
-            return 200, {}, result
-
-        meta_data_prefix = "/latest/meta-data/"
-        # Strip prefix if it is there
-        if path.startswith(meta_data_prefix):
-            path = path[len(meta_data_prefix) :]
-
-        if path == "":
-            result = "iam"
-        elif path == "iam":
-            result = json.dumps({"security-credentials": {"default-role": credentials}})
-        elif path == "iam/security-credentials/":
-            result = "default-role"
-        elif path == "iam/security-credentials/default-role":
-            result = json.dumps(credentials)
-        elif path in INSTANCE_METADATA:
-            result = INSTANCE_METADATA[path]
-        else:
-            raise NotImplementedError(
-                f"The {path} metadata path has not been implemented"
-            )
-        try:
-            from werkzeug.datastructures.headers import EnvironHeaders
-
-            if isinstance(headers, EnvironHeaders):
-                # We should be returning a generic dict here, not werkzeug-specific classes
-                headers = dict(headers)
-        except ImportError:
-            pass
-        return 200, headers, result
+        pass

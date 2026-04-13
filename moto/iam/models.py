@@ -68,39 +68,17 @@ SERVICE_NAME_CONVERSION = {
 
 def get_account_id_from(access_key: str) -> str:
     # wrapped in a list() to avoid thread pooling problems (issue #5881)
-    for account_id, account in list(iam_backends.items()):
-        for partition in PARTITION_NAMES:
-            if access_key in account[partition].access_keys:
-                return account_id
-    return DEFAULT_ACCOUNT_ID
+    pass
 
 
 def mark_account_as_visited(
     account_id: str, access_key: str, service: str, region: str
 ) -> None:
-    partition = get_partition(region)
-    account = iam_backends[account_id]
-    if access_key in account[partition].access_keys:
-        key = account[partition].access_keys[access_key]
-        key.last_used = AccessKeyLastUsed(
-            timestamp=utcnow(), service=service, region=region
-        )
-        if key.role_arn:
-            try:
-                role = account[partition].get_role_by_arn(key.role_arn)
-                role.last_used = utcnow()
-            except NotFoundException:
-                # User assumes a non-existing role
-                pass
-    else:
-        # User provided access credentials unknown to us
-        pass
+    pass
 
 
 def _serialize_version_datetime(value: Any) -> str:
-    if isinstance(value, date):
-        return value.strftime("%Y-%m-%d")
-    raise TypeError("Unable to serialize value.")
+    pass
 
 
 LIMIT_KEYS_PER_USER = 2
@@ -192,22 +170,14 @@ class Policy(CloudFormationModel):
 
     @property
     def policy_version_list(self) -> list[dict[str, bool | str | datetime | None]]:
-        return [
-            {
-                "Document": parse.quote(version.document),
-                "VersionId": version.version_id,
-                "IsDefaultVersion": version.is_default_version,
-                "CreateDate": version.create_date,
-            }
-            for version in self.versions
-        ]
+        pass
 
     def get_tags(self) -> list[dict[str, str]]:
         return [self.tags[tag] for tag in self.tags]
 
     @property
     def tag_list_type(self) -> list[dict[str, str]]:
-        return self.get_tags()
+        pass
 
 
 class SAMLProvider(BaseModel):
@@ -254,10 +224,7 @@ class OpenIDConnectProvider(BaseModel):
 
     @property
     def tag_list_type(self) -> list[dict[str, str]]:
-        tags = []
-        for key in self.tags:
-            tags.append(self.tags[key])
-        return tags
+        pass
 
     @property
     def arn(self) -> str:
@@ -347,7 +314,7 @@ class PolicyVersion:
 
     @property
     def is_default_version(self) -> bool:
-        return self.is_default
+        pass
 
 
 class ManagedPolicy(Policy, CloudFormationModel):
@@ -374,46 +341,7 @@ class ManagedPolicy(Policy, CloudFormationModel):
         )
 
     def to_config_dict(self) -> dict[str, Any]:
-        return {
-            "version": "1.3",
-            "configurationItemCaptureTime": str(self.create_date),
-            "configurationItemStatus": "OK",
-            "configurationStateId": str(int(unix_time())),
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:policy/{self.name}",
-            "resourceType": "AWS::IAM::Policy",
-            "resourceId": self.id,
-            "resourceName": self.name,
-            "awsRegion": "global",
-            "availabilityZone": "Not Applicable",
-            "resourceCreationTime": str(self.create_date),
-            "tags": self.tags,
-            "configuration": {
-                "policyName": self.name,
-                "policyId": self.id,
-                "arn": f"arn:{self.partition}:iam::{self.account_id}:policy/{self.name}",
-                "path": self.path,
-                "defaultVersionId": self.default_version_id,
-                "attachmentCount": self.attachment_count,
-                "permissionsBoundaryUsageCount": 0,
-                "isAttachable": ManagedPolicy.is_attachable,
-                "description": self.description,
-                "createDate": str(self.create_date.isoformat()),
-                "updateDate": str(self.create_date.isoformat()),
-                "tags": [
-                    {"key": key, "value": self.tags[key]["Value"]} for key in self.tags
-                ],
-                "policyVersionList": [
-                    {
-                        "document": parse.quote(version.document),
-                        "versionId": version.version_id,
-                        "isDefaultVersion": version.is_default,
-                        "createDate": str(version.create_date),
-                    }
-                    for version in self.versions
-                ],
-            },
-            "supplementaryConfiguration": {},
-        }
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -472,7 +400,7 @@ class ManagedPolicy(Policy, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
 
 class AWSManagedPolicy(ManagedPolicy):
@@ -638,7 +566,7 @@ class InlinePolicy(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     def apply_policy(self, backend: IAMBackend) -> None:
         if self.user_names:
@@ -705,49 +633,24 @@ class Role(CloudFormationModel):
 
     @property
     def attached_managed_policies(self) -> list[dict[str, str]]:
-        managed_policies = []
-        for policy in self.managed_policies.values():
-            managed_policies.append(
-                {
-                    "PolicyName": policy.name,
-                    "PolicyArn": policy.arn,
-                }
-            )
-        return managed_policies
+        pass
 
     @property
     def instance_profile_list(self) -> list[InstanceProfile]:
-        backend = iam_backends[self.account_id][self.partition]
-        instance_profiles = []
-        for instance_profile in backend.instance_profiles.values():
-            if self in instance_profile.roles:
-                instance_profiles.append(instance_profile)
-        return instance_profiles
+        pass
 
     @property
     def role_policy_list(self) -> list[dict[str, str]]:
-        policy_list = [
-            {"PolicyName": name, "PolicyDocument": parse.quote(policy)}
-            for name, policy in self.policies.items()
-        ]
-        return policy_list
+        pass
 
     @property
     def permissions_boundary(self) -> Optional[dict[str, str]]:
-        if self.permissions_boundary_arn:
-            return {
-                "PermissionsBoundaryType": "PermissionsBoundaryPolicy",
-                "PermissionsBoundaryArn": self.permissions_boundary_arn,
-            }
-        return None
+        pass
 
     @property
     def role_last_used(self) -> dict[str, Optional[str | datetime]]:
         """Returns a dict with the last used information of the role."""
-        return {
-            "LastUsedDate": self.last_used,
-            "Region": self.last_used_region,
-        }
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -845,68 +748,7 @@ class Role(CloudFormationModel):
         return f"arn:{self.partition}:iam::{self.account_id}:role{self.path}{self.name}"
 
     def to_config_dict(self) -> dict[str, Any]:
-        _managed_policies = []
-        for key in self.managed_policies.keys():
-            _managed_policies.append(
-                {
-                    "policyArn": key,
-                    "policyName": iam_backends[self.account_id][self.partition]
-                    .managed_policies[key]
-                    .name,
-                }
-            )
-
-        _role_policy_list = []
-        for key, value in self.policies.items():
-            _role_policy_list.append(
-                {"policyName": key, "policyDocument": parse.quote(value)}
-            )
-
-        _instance_profiles = []
-        backend = iam_backends[self.account_id][self.partition]
-        for instance_profile in backend.instance_profiles.values():
-            for _ in instance_profile.roles:
-                _instance_profiles.append(instance_profile.to_embedded_config_dict())
-                break
-
-        config_dict = {
-            "version": "1.3",
-            "configurationItemCaptureTime": str(self.create_date),
-            "configurationItemStatus": "ResourceDiscovered",
-            "configurationStateId": str(int(unix_time())),
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{self.name}",
-            "resourceType": "AWS::IAM::Role",
-            "resourceId": self.name,
-            "resourceName": self.name,
-            "awsRegion": "global",
-            "availabilityZone": "Not Applicable",
-            "resourceCreationTime": str(self.create_date),
-            "relatedEvents": [],
-            "relationships": [],
-            "tags": self.tags,
-            "configuration": {
-                "path": self.path,
-                "roleName": self.name,
-                "roleId": self.id,
-                "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{self.name}",
-                "assumeRolePolicyDocument": parse.quote(
-                    self.assume_role_policy_document
-                )
-                if self.assume_role_policy_document
-                else None,
-                "instanceProfileList": _instance_profiles,
-                "rolePolicyList": _role_policy_list,
-                "createDate": self.create_date.isoformat(),
-                "attachedManagedPolicies": _managed_policies,
-                "permissionsBoundary": self.permissions_boundary_arn,
-                "tags": [
-                    {"key": tag["Key"], "value": tag["Value"]} for tag in self.tags
-                ],
-                "roleLastUsed": None,
-            },
-            "supplementaryConfiguration": {},
-        }
-        return config_dict
+        pass
 
     def put_policy(self, policy_name: str, policy_json: str) -> None:
         self.policies[policy_name] = policy_json
@@ -921,7 +763,7 @@ class Role(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -938,9 +780,7 @@ class Role(CloudFormationModel):
 
     @property
     def description_escaped(self) -> str:
-        import html
-
-        return html.escape(self.description or "")
+        pass
 
 
 class InstanceProfile(CloudFormationModel):
@@ -1013,7 +853,7 @@ class InstanceProfile(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1029,34 +869,7 @@ class InstanceProfile(CloudFormationModel):
     def to_embedded_config_dict(self) -> dict[str, Any]:
         # Instance Profiles aren't a config item itself, but they are returned in IAM roles with
         # a "config like" json structure. It's also different than Role.to_config_dict()
-        roles = []
-        for role in self.roles:
-            roles.append(
-                {
-                    "path": role.path,
-                    "roleName": role.name,
-                    "roleId": role.id,
-                    "arn": f"arn:{self.partition}:iam::{self.account_id}:role/{role.name}",
-                    "createDate": str(role.create_date),
-                    "assumeRolePolicyDocument": parse.quote(
-                        role.assume_role_policy_document
-                    ),
-                    "description": role.description,
-                    "maxSessionDuration": None,
-                    "permissionsBoundary": role.permissions_boundary_arn,
-                    "tags": role.tags,
-                    "roleLastUsed": None,
-                }
-            )
-
-        return {
-            "path": self.path,
-            "instanceProfileName": self.name,
-            "instanceProfileId": self.id,
-            "arn": f"arn:{self.partition}:iam::{self.account_id}:instance-profile/{role.name}",
-            "createDate": str(self.create_date),
-            "roles": roles,
-        }
+        pass
 
 
 class Certificate(BaseModel):
@@ -1082,7 +895,7 @@ class Certificate(BaseModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.cert_name
+        pass
 
     @property
     def arn(self) -> str:
@@ -1099,11 +912,11 @@ class SigningCertificate(BaseModel):
 
     @property
     def certificate_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def certificate_body(self) -> str:
-        return self.body
+        pass
 
 
 class AccessKeyLastUsed:
@@ -1238,7 +1051,7 @@ class AccessKey(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.access_key_id
+        pass
 
 
 class SshPublicKey(BaseModel):
@@ -1266,23 +1079,11 @@ class Group(BaseModel):
 
     @property
     def group_policy_list(self) -> list[dict[str, str]]:
-        policy_list = [
-            {"PolicyName": name, "PolicyDocument": parse.quote(policy)}
-            for name, policy in self.policies.items()
-        ]
-        return policy_list
+        pass
 
     @property
     def attached_managed_policies(self) -> list[dict[str, str]]:
-        attached_policies = []
-        for policy in self.managed_policies.values():
-            attached_policies.append(
-                {
-                    "PolicyName": policy.name,
-                    "PolicyArn": policy.arn,
-                }
-            )
-        return attached_policies
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1319,7 +1120,7 @@ class Group(BaseModel):
         self.policies[policy_name] = policy_json
 
     def list_policies(self) -> list[str]:
-        return list(self.policies.keys())
+        pass
 
     def delete_policy(self, policy_name: str) -> None:
         if policy_name not in self.policies:
@@ -1352,35 +1153,19 @@ class User(CloudFormationModel):
 
     @property
     def attached_managed_policies(self) -> list[dict[str, str]]:
-        managed_policies = []
-        for policy in self.managed_policies.values():
-            managed_policies.append(
-                {
-                    "PolicyName": policy.name,
-                    "PolicyArn": policy.arn,
-                }
-            )
-        return managed_policies
+        pass
 
     @property
     def user_policy_list(self) -> list[dict[str, str]]:
-        policy_list = [
-            {"PolicyName": name, "PolicyDocument": parse.quote(policy)}
-            for name, policy in self.policies.items()
-        ]
-        return policy_list
+        pass
 
     @property
     def group_list(self) -> list[str]:
-        backend = iam_backends[self.account_id][get_partition(self.region_name)]
-        groups = backend.get_groups_for_user(self.name)
-        return [group.name for group in groups]
+        pass
 
     @property
     def tags(self) -> Optional[list[dict[str, str]]]:
-        backend = iam_backends[self.account_id][get_partition(self.region_name)]
-        tags = backend.tagger.list_tags_for_resource(self.arn)["Tags"]
-        return tags if tags else None
+        pass
 
     @property
     def arn(self) -> str:
@@ -1403,7 +1188,7 @@ class User(CloudFormationModel):
         self.policies[policy_name] = policy_json
 
     def deactivate_mfa_device(self, serial_number: str) -> None:
-        self.mfa_devices.pop(serial_number)
+        pass
 
     def delete_policy(self, policy_name: str) -> None:
         if policy_name not in self.policies:
@@ -1421,9 +1206,7 @@ class User(CloudFormationModel):
     def enable_mfa_device(
         self, serial_number: str, authentication_code_1: str, authentication_code_2: str
     ) -> None:
-        self.mfa_devices[serial_number] = MFADevice(
-            serial_number, authentication_code_1, authentication_code_2
-        )
+        pass
 
     def get_all_access_keys(self) -> list[AccessKey]:
         return self.access_keys
@@ -1450,36 +1233,22 @@ class User(CloudFormationModel):
         )
 
     def has_access_key(self, access_key_id: str) -> bool:
-        return any(
-            access_key
-            for access_key in self.access_keys
-            if access_key.access_key_id == access_key_id
-        )
+        pass
 
     def upload_ssh_public_key(self, ssh_public_key_body: str) -> SshPublicKey:
-        pubkey = SshPublicKey(self.name, ssh_public_key_body)
-        self.ssh_public_keys.append(pubkey)
-        return pubkey
+        pass
 
     def get_ssh_public_key(self, ssh_public_key_id: str) -> SshPublicKey:
-        for key in self.ssh_public_keys:
-            if key.ssh_public_key_id == ssh_public_key_id:
-                return key
-
-        raise NotFoundException(
-            f"The SSH Public Key with id {ssh_public_key_id} cannot be found"
-        )
+        pass
 
     def get_all_ssh_public_keys(self) -> list[SshPublicKey]:
-        return self.ssh_public_keys
+        pass
 
     def update_ssh_public_key(self, ssh_public_key_id: str, status: str) -> None:
-        key = self.get_ssh_public_key(ssh_public_key_id)
-        key.status = status
+        pass
 
     def delete_ssh_public_key(self, ssh_public_key_id: str) -> None:
-        key = self.get_ssh_public_key(ssh_public_key_id)
-        self.ssh_public_keys.remove(key)
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1493,96 +1262,7 @@ class User(CloudFormationModel):
         raise UnformattedGetAttTemplateException()
 
     def to_csv(self) -> str:
-        date_format = "%Y-%m-%dT%H:%M:%S+00:00"
-        date_created = self.create_date
-        # aagrawal,arn:aws:iam::509284790694:user/aagrawal,2014-09-01T22:28:48+00:00,true,2014-11-12T23:36:49+00:00,2014-09-03T18:59:00+00:00,N/A,false,true,2014-09-01T22:28:48+00:00,false,N/A,false,N/A,false,N/A
-        if not self.password:
-            password_enabled = "false"
-            password_last_used = "not_supported"
-        else:
-            password_enabled = "true"
-            password_last_used = "no_information"
-            if self.password_last_used:
-                password_last_used = self.password_last_used.strftime(date_format)
-
-        if len(self.access_keys) == 0:
-            access_key_1_active = "false"
-            access_key_1_last_rotated = "N/A"
-            access_key_1_last_used = "N/A"
-            access_key_2_active = "false"
-            access_key_2_last_rotated = "N/A"
-            access_key_2_last_used = "N/A"
-        elif len(self.access_keys) == 1:
-            access_key_1_active = (
-                "true" if self.access_keys[0].status == "Active" else "false"
-            )
-            access_key_1_last_rotated = self.access_keys[0].create_date.strftime(
-                date_format
-            )
-            access_key_1_last_used = (
-                "N/A"
-                if self.access_keys[0].last_used is None
-                else self.access_keys[0].last_used.strftime(date_format)
-            )
-            access_key_2_active = "false"
-            access_key_2_last_rotated = "N/A"
-            access_key_2_last_used = "N/A"
-        else:
-            access_key_1_active = (
-                "true" if self.access_keys[0].status == "Active" else "false"
-            )
-            access_key_1_last_rotated = self.access_keys[0].create_date.strftime(
-                date_format
-            )
-            access_key_1_last_used = (
-                "N/A"
-                if self.access_keys[0].last_used is None
-                else self.access_keys[0].last_used.strftime(date_format)
-            )
-            access_key_2_active = (
-                "true" if self.access_keys[1].status == "Active" else "false"
-            )
-            access_key_2_last_rotated = self.access_keys[1].create_date.strftime(
-                date_format
-            )
-            access_key_2_last_used = (
-                "N/A"
-                if self.access_keys[1].last_used is None
-                else self.access_keys[1].last_used.strftime(date_format)
-            )
-
-        cert1_active = cert2_active = False
-        if len(self.signing_certificates) > 0:
-            cert1 = list(self.signing_certificates.values())[0]
-            cert1_active = cert1.status == "Active"
-        if len(self.signing_certificates) > 1:
-            cert2 = list(self.signing_certificates.values())[1]
-            cert2_active = cert2.status == "Active"
-        fields = [
-            self.name,
-            self.arn,
-            date_created.strftime(date_format),
-            password_enabled,
-            password_last_used,
-            date_created.strftime(date_format),
-            "not_supported",
-            "true" if len(self.mfa_devices) else "false",
-            access_key_1_active,
-            access_key_1_last_rotated,
-            access_key_1_last_used,
-            "not_supported",
-            "not_supported",
-            access_key_2_active,
-            access_key_2_last_rotated,
-            access_key_2_last_used,
-            "not_supported",
-            "not_supported",
-            "true" if cert1_active else "false",
-            "N/A",
-            "true" if cert2_active else "false",
-            "N/A",
-        ]
-        return ",".join(fields) + "\n"
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -1659,7 +1339,7 @@ class User(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
 
 class AccountPasswordPolicy(BaseModel):
@@ -1692,7 +1372,7 @@ class AccountPasswordPolicy(BaseModel):
 
     @property
     def expire_passwords(self) -> bool:
-        return True if self.max_password_age and self.max_password_age > 0 else False
+        pass
 
     def _validate(
         self,
@@ -1776,99 +1456,48 @@ class AccountSummary(BaseModel):
 
     @property
     def summary_map(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "GroupPolicySizeQuota": self._group_policy_size_quota,
-            "InstanceProfilesQuota": self._instance_profiles_quota,
-            "Policies": self._policies,
-            "GroupsPerUserQuota": self._groups_per_user_quota,
-            "InstanceProfiles": self._instance_profiles,
-            "AttachedPoliciesPerUserQuota": self._attached_policies_per_user_quota,
-            "Users": self._users,
-            "PoliciesQuota": self._policies_quota,
-            "Providers": self._providers,
-            "AccountMFAEnabled": self._account_mfa_enabled,
-            "AccessKeysPerUserQuota": self._access_keys_per_user_quota,
-            "AssumeRolePolicySizeQuota": self._assume_role_policy_size_quota,
-            "PolicyVersionsInUseQuota": self._policy_versions_in_use_quota,
-            "GlobalEndpointTokenVersion": self._global_endpoint_token_version,
-            "VersionsPerPolicyQuota": self._versions_per_policy_quota,
-            "AttachedPoliciesPerGroupQuota": self._attached_policies_per_group_quota,
-            "PolicySizeQuota": self._policy_size_quota,
-            "Groups": self._groups,
-            "AccountSigningCertificatesPresent": self._account_signing_certificates_present,
-            "UsersQuota": self._users_quota,
-            "ServerCertificatesQuota": self._server_certificates_quota,
-            "MFADevices": self._mfa_devices,
-            "UserPolicySizeQuota": self._user_policy_size_quota,
-            "PolicyVersionsInUse": self._policy_versions_in_use,
-            "ServerCertificates": self._server_certificates,
-            "Roles": self._roles,
-            "RolesQuota": self._roles_quota,
-            "SigningCertificatesPerUserQuota": self._signing_certificates_per_user_quota,
-            "MFADevicesInUse": self._mfa_devices_in_use,
-            "RolePolicySizeQuota": self._role_policy_size_quota,
-            "AttachedPoliciesPerRoleQuota": self._attached_policies_per_role_quota,
-            "AccountAccessKeysPresent": self._account_access_keys_present,
-            "GroupsQuota": self._groups_quota,
-        }
+        pass
 
     @property
     def _groups(self) -> int:
-        return len(self._iam_backend.groups)
+        pass
 
     @property
     def _instance_profiles(self) -> int:
-        return len(self._iam_backend.instance_profiles)
+        pass
 
     @property
     def _mfa_devices(self) -> int:
         # Don't know, if hardware devices are also counted here
-        return len(self._iam_backend.virtual_mfa_devices)
+        pass
 
     @property
     def _mfa_devices_in_use(self) -> int:
-        devices = 0
-
-        for user in self._iam_backend.users.values():
-            devices += len(user.mfa_devices)
-
-        return devices
+        pass
 
     @property
     def _policies(self) -> int:
-        customer_policies = [
-            policy
-            for policy in self._iam_backend.managed_policies
-            if not re.match(ARN_PARTITION_REGEX + ":iam::aws:policy", policy)
-        ]
-        return len(customer_policies)
+        pass
 
     @property
     def _policy_versions_in_use(self) -> int:
-        attachments = 0
-
-        for policy in self._iam_backend.managed_policies.values():
-            attachments += policy.attachment_count
-
-        return attachments
+        pass
 
     @property
     def _providers(self) -> int:
-        return len(self._iam_backend.saml_providers) + len(
-            self._iam_backend.open_id_providers
-        )
+        pass
 
     @property
     def _roles(self) -> int:
-        return len(self._iam_backend.roles)
+        pass
 
     @property
     def _server_certificates(self) -> int:
-        return len(self._iam_backend.certificates)
+        pass
 
     @property
     def _users(self) -> int:
-        return len(self._iam_backend.users)
+        pass
 
 
 def filter_items_with_path_prefix(
@@ -1941,9 +1570,7 @@ class IAMBackend(BaseBackend):
         policy.attach_to(self.get_role(role_name))
 
     def update_role_description(self, role_name: str, role_description: str) -> Role:
-        role = self.get_role(role_name)
-        role.description = role_description
-        return role
+        pass
 
     def update_role(
         self, role_name: str, role_description: str, max_session_duration: str
@@ -1956,19 +1583,10 @@ class IAMBackend(BaseBackend):
     def put_role_permissions_boundary(
         self, role_name: str, permissions_boundary: str
     ) -> None:
-        if permissions_boundary and not self.policy_arn_regex.match(
-            permissions_boundary
-        ):
-            raise RESTError(
-                "InvalidParameterValue",
-                f"Value ({permissions_boundary}) for parameter PermissionsBoundary is invalid.",
-            )
-        role = self.get_role(role_name)
-        role.permissions_boundary_arn = permissions_boundary
+        pass
 
     def delete_role_permissions_boundary(self, role_name: str) -> None:
-        role = self.get_role(role_name)
-        role.permissions_boundary_arn = None
+        pass
 
     def detach_role_policy(self, policy_arn: str, role_name: str) -> None:
         arns = {p.arn: p for p in self.managed_policies.values()}
@@ -1991,14 +1609,7 @@ class IAMBackend(BaseBackend):
         policy.attach_to(self.get_group(group_name))
 
     def detach_group_policy(self, policy_arn: str, group_name: str) -> None:
-        arns = {p.arn: p for p in self.managed_policies.values()}
-        try:
-            policy = arns[policy_arn]
-            if policy.arn not in self.get_group(group_name).managed_policies.keys():
-                raise KeyError
-        except KeyError:
-            raise NotFoundException(f"Policy {policy_arn} was not found.")
-        policy.detach_from(self.get_group(group_name))
+        pass
 
     def attach_user_policy(self, policy_arn: str, user_name: str) -> None:
         arns = {p.arn: p for p in self.managed_policies.values()}
@@ -2011,14 +1622,7 @@ class IAMBackend(BaseBackend):
         policy.attach_to(self.get_user(user_name))
 
     def detach_user_policy(self, policy_arn: str, user_name: str) -> None:
-        arns = {p.arn: p for p in self.managed_policies.values()}
-        try:
-            policy = arns[policy_arn]
-            if policy.arn not in self.get_user(user_name).managed_policies.keys():
-                raise KeyError
-        except KeyError:
-            raise NotFoundException(f"Policy {policy_arn} was not found.")
-        policy.detach_from(self.get_user(user_name))
+        pass
 
     def create_policy(
         self,
@@ -2070,8 +1674,7 @@ class IAMBackend(BaseBackend):
         max_items: int = 100,
         path_prefix: str = "/",
     ) -> tuple[Iterable[Any], Optional[str]]:
-        policies = self.get_group(group_name).managed_policies.values()
-        return self._filter_attached_policies(policies, marker, max_items, path_prefix)
+        pass
 
     def list_attached_user_policies(
         self,
@@ -2080,8 +1683,7 @@ class IAMBackend(BaseBackend):
         max_items: int = 100,
         path_prefix: str = "/",
     ) -> tuple[Iterable[Any], Optional[str]]:
-        policies = self.get_user(user_name).managed_policies.values()
-        return self._filter_attached_policies(policies, marker, max_items, path_prefix)
+        pass
 
     def list_policies(
         self,
@@ -2091,17 +1693,7 @@ class IAMBackend(BaseBackend):
         path_prefix: str,
         scope: str,
     ) -> tuple[Iterable[ManagedPolicy], Optional[str]]:
-        policies = list(self.managed_policies.values())
-
-        if only_attached:
-            policies = [p for p in policies if p.attachment_count > 0]
-
-        if scope == "AWS":
-            policies = [p for p in policies if isinstance(p, AWSManagedPolicy)]
-        elif scope == "Local":
-            policies = [p for p in policies if not isinstance(p, AWSManagedPolicy)]
-
-        return self._filter_attached_policies(policies, marker, max_items, path_prefix)
+        pass
 
     def set_default_policy_version(self, policy_arn: str, version_id: str) -> bool:
         if re.match(r"v[1-9][0-9]*(\.[A-Za-z0-9-]*)?", version_id) is None:
@@ -2182,7 +1774,7 @@ class IAMBackend(BaseBackend):
         return role
 
     def get_role_by_id(self, role_id: str) -> Optional[Role]:
-        return self.roles.get(role_id)
+        pass
 
     def get_role(self, role_name: str) -> Role:
         for role in self.get_roles():
@@ -2218,10 +1810,7 @@ class IAMBackend(BaseBackend):
         return self.roles.values()
 
     def update_assume_role_policy(self, role_name: str, policy_document: str) -> None:
-        role = self.get_role(role_name)
-        iam_policy_document_validator = IAMTrustPolicyDocumentValidator(policy_document)
-        iam_policy_document_validator.validate()
-        role.assume_role_policy_document = policy_document
+        pass
 
     def put_role_policy(
         self, role_name: str, policy_name: str, policy_json: str
@@ -2237,17 +1826,10 @@ class IAMBackend(BaseBackend):
         role.delete_policy(policy_name)
 
     def get_role_policy(self, role_name: str, policy_name: str) -> tuple[str, str]:
-        role = self.get_role(role_name)
-        for p, d in role.policies.items():
-            if p == policy_name:
-                return p, d
-        raise NotFoundException(
-            f"Policy Document {policy_name} not attached to role {role_name}"
-        )
+        pass
 
     def list_role_policies(self, role_name: str) -> list[str]:
-        role = self.get_role(role_name)
-        return list(role.policies.keys())
+        pass
 
     def _tag_verification(
         self, tags: list[dict[str, str]]
@@ -2304,77 +1886,24 @@ class IAMBackend(BaseBackend):
     def list_role_tags(
         self, role_name: str, marker: Optional[str], max_items: int = 100
     ) -> tuple[list[dict[str, str]], Optional[str]]:
-        role = self.get_role(role_name)
-
-        max_items = int(max_items)
-        tag_index = sorted(role.tags, key=lambda t: t["Key"])
-        start_idx = int(marker) if marker else 0
-
-        tag_index = tag_index[start_idx : start_idx + max_items]
-
-        if len(role.tags) <= (start_idx + max_items):
-            marker = None
-        else:
-            marker = str(start_idx + max_items)
-
-        return tag_index, marker
+        pass
 
     def tag_role(self, role_name: str, tags: list[dict[str, str]]) -> None:
-        self._tag_verification(tags)
-        role = self.get_role(role_name)
-        new_keys = [tag["Key"] for tag in tags]
-        updated_tags = [tag for tag in role.tags if tag["Key"] not in new_keys]
-        updated_tags.extend(tags)
-        role.tags = updated_tags
+        pass
 
     def untag_role(self, role_name: str, tag_keys: list[str]) -> None:
-        if len(tag_keys) > 50:
-            raise TooManyTags(tag_keys, param="tagKeys")
-
-        role = self.get_role(role_name)
-
-        for key in tag_keys:
-            self._validate_tag_key(key, exception_param="tagKeys")
-
-        role.tags = [tag for tag in role.tags if tag["Key"] not in tag_keys]
+        pass
 
     def list_policy_tags(
         self, policy_arn: str, marker: Optional[str], max_items: int = 100
     ) -> tuple[list[dict[str, str]], Optional[str]]:
-        policy = self.get_policy(policy_arn)
-
-        max_items = int(max_items)
-        tag_index = sorted(policy.tags)
-        start_idx = int(marker) if marker else 0
-
-        tag_index = tag_index[start_idx : start_idx + max_items]
-
-        if len(policy.tags) <= (start_idx + max_items):
-            marker = None
-        else:
-            marker = str(start_idx + max_items)
-
-        # Make the tag list of dict's:
-        tags = [policy.tags[tag] for tag in tag_index]
-
-        return tags, marker
+        pass
 
     def tag_policy(self, policy_arn: str, tags: list[dict[str, str]]) -> None:
-        clean_tags = self._tag_verification(tags)
-        policy = self.get_policy(policy_arn)
-        policy.tags.update(clean_tags)
+        pass
 
     def untag_policy(self, policy_arn: str, tag_keys: list[str]) -> None:
-        if len(tag_keys) > 50:
-            raise TooManyTags(tag_keys, param="tagKeys")
-
-        policy = self.get_policy(policy_arn)
-
-        for key in tag_keys:
-            ref_key = key.lower()
-            self._validate_tag_key(key, exception_param="tagKeys")
-
-            policy.tags.pop(ref_key, None)
+        pass
 
     def create_policy_version(
         self, policy_arn: str, policy_document: str, set_as_default: bool
@@ -2398,33 +1927,13 @@ class IAMBackend(BaseBackend):
         return version
 
     def get_policy_version(self, policy_arn: str, version_id: str) -> PolicyVersion:
-        policy = self.get_policy(policy_arn)
-        if not policy:
-            raise NotFoundException("Policy not found")
-        for version in policy.versions:
-            if version.version_id == version_id:
-                return version
-        raise NotFoundException("Policy version not found")
+        pass
 
     def list_policy_versions(self, policy_arn: str) -> list[PolicyVersion]:
-        policy = self.get_policy(policy_arn)
-        if not policy:
-            raise NotFoundException("Policy not found")
-        return policy.versions
+        pass
 
     def delete_policy_version(self, policy_arn: str, version_id: str) -> None:
-        policy = self.get_policy(policy_arn)
-        if not policy:
-            raise NotFoundException("Policy not found")
-        if version_id == policy.default_version_id:
-            raise DeleteConflictException(
-                "Cannot delete the default version of a policy."
-            )
-        for i, v in enumerate(policy.versions):
-            if v.version_id == version_id:
-                del policy.versions[i]
-                return
-        raise NotFoundException("Policy not found")
+        pass
 
     def create_instance_profile(
         self,
@@ -2481,14 +1990,7 @@ class IAMBackend(BaseBackend):
         return self.instance_profiles.values()
 
     def get_instance_profiles_for_role(self, role_name: str) -> list[InstanceProfile]:
-        found_profiles = []
-
-        for profile in self.get_instance_profiles():
-            if len(profile.roles) > 0:
-                if profile.roles[0].name == role_name:
-                    found_profiles.append(profile)
-
-        return found_profiles
+        pass
 
     def add_role_to_instance_profile(self, profile_name: str, role_name: str) -> None:
         profile = self.get_instance_profile(profile_name)
@@ -2503,15 +2005,13 @@ class IAMBackend(BaseBackend):
     def remove_role_from_instance_profile(
         self, profile_name: str, role_name: str
     ) -> None:
-        profile = self.get_instance_profile(profile_name)
-        role = self.get_role(role_name)
-        profile.roles.remove(role)
+        pass
 
     def list_server_certificates(self) -> Iterable[Certificate]:
         """
         Pagination is not yet implemented
         """
-        return self.certificates.values()
+        pass
 
     def upload_server_certificate(
         self,
@@ -2521,27 +2021,10 @@ class IAMBackend(BaseBackend):
         cert_chain: Optional[str] = None,
         path: Optional[str] = None,
     ) -> Certificate:
-        certificate_id = random_resource_id()
-        cert = Certificate(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            cert_name=cert_name,
-            cert_body=cert_body,
-            private_key=private_key,
-            cert_chain=cert_chain,
-            path=path,
-        )
-        self.certificates[certificate_id] = cert
-        return cert
+        pass
 
     def get_server_certificate(self, name: str) -> Certificate:
-        for cert in self.certificates.values():
-            if name == cert.cert_name:
-                return cert
-
-        raise NotFoundException(
-            f"The Server Certificate with name {name} cannot be found."
-        )
+        pass
 
     def get_certificate_by_arn(self, arn: str) -> Optional[Certificate]:
         for cert in self.certificates.values():
@@ -2550,26 +2033,10 @@ class IAMBackend(BaseBackend):
         return None
 
     def delete_server_certificate(self, name: str) -> None:
-        cert_id = None
-        for key, cert in self.certificates.items():
-            if name == cert.cert_name:
-                cert_id = key
-                break
-
-        if cert_id is None:
-            raise NotFoundException(
-                f"The Server Certificate with name {name} cannot be found."
-            )
-
-        self.certificates.pop(cert_id, None)
+        pass
 
     def create_group(self, group_name: str, path: str = "/") -> Group:
-        if group_name in self.groups:
-            raise EntityAlreadyExists(f"Group {group_name} already exists")
-
-        group = Group(self.account_id, self.region_name, group_name, path)
-        self.groups[group_name] = group
-        return group
+        pass
 
     def get_group(self, group_name: str) -> Group:
         """
@@ -2581,16 +2048,10 @@ class IAMBackend(BaseBackend):
             raise NotFoundException(f"Group {group_name} not found")
 
     def list_groups(self) -> Iterable[Group]:
-        return self.groups.values()
+        pass
 
     def get_groups_for_user(self, user_name: str) -> list[Group]:
-        user = self.get_user(user_name)
-        groups = []
-        for group in self.list_groups():
-            if user in group.users:
-                groups.append(group)
-
-        return groups
+        pass
 
     def put_group_policy(
         self, group_name: str, policy_name: str, policy_json: str
@@ -2605,47 +2066,22 @@ class IAMBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        group = self.get_group(group_name)
-        return group.list_policies()
+        pass
 
     def delete_group_policy(self, group_name: str, policy_name: str) -> None:
         group = self.get_group(group_name)
         group.delete_policy(policy_name)
 
     def get_group_policy(self, group_name: str, policy_name: str) -> dict[str, str]:
-        group = self.get_group(group_name)
-        return group.get_policy(policy_name)
+        pass
 
     def delete_group(self, group_name: str) -> None:
-        try:
-            del self.groups[group_name]
-        except KeyError:
-            raise NotFoundException(
-                f"The group with name {group_name} cannot be found."
-            )
+        pass
 
     def update_group(
         self, group_name: str, new_group_name: Optional[str], new_path: Optional[str]
     ) -> None:
-        if new_group_name:
-            if new_group_name in self.groups:
-                raise EntityAlreadyExists(f"Group {new_group_name} already exists")
-            try:
-                group = self.groups[group_name]
-            except KeyError:
-                raise NotFoundException(
-                    f"The group with name {group_name} cannot be found."
-                )
-
-            existing_policies = group.managed_policies.copy()
-            for policy_arn in existing_policies:
-                self.detach_group_policy(policy_arn, group_name)
-            if new_path:
-                group.path = new_path
-            group.name = new_group_name
-            self.groups[new_group_name] = self.groups.pop(group_name)
-            for policy_arn in existing_policies:
-                self.attach_group_policy(policy_arn, new_group_name)
+        pass
 
     def create_user(
         self,
@@ -2694,16 +2130,7 @@ class IAMBackend(BaseBackend):
         new_path: Optional[str] = None,
         new_user_name: Optional[str] = None,
     ) -> None:
-        try:
-            user = self.users[user_name]
-        except KeyError:
-            raise NotFoundException(f"User {user_name} not found")
-
-        if new_path:
-            user.path = new_path
-        if new_user_name:
-            user.name = new_user_name
-            self.users[new_user_name] = self.users.pop(user_name)
+        pass
 
     def list_roles(
         self,
@@ -2711,50 +2138,12 @@ class IAMBackend(BaseBackend):
         marker: Optional[str] = None,
         max_items: Optional[int] = None,
     ) -> tuple[list[Role], Optional[str]]:
-        path_prefix = path_prefix if path_prefix else "/"
-        max_items = int(max_items) if max_items else 100
-        start_index = int(marker) if marker else 0
-
-        roles: Iterable[Role] = list(self.roles.values())
-        roles = filter_items_with_path_prefix(path_prefix, roles)
-        sorted_roles = sorted(roles, key=lambda role: role.id)
-
-        roles_to_return = sorted_roles[start_index : start_index + max_items]
-
-        if len(sorted_roles) <= (start_index + max_items):
-            marker = None
-        else:
-            marker = str(start_index + max_items)
-
-        return roles_to_return, marker
+        pass
 
     def upload_signing_certificate(
         self, user_name: str, body: str
     ) -> SigningCertificate:
-        user = self.get_user(user_name)
-        cert_id = random_resource_id(size=32)
-
-        # Validate the signing cert:
-        try:
-            data = bytes(body, "utf8")
-
-            x509.load_pem_x509_certificate(data, default_backend())
-
-        except Exception:
-            raise MalformedCertificate(body)
-
-        if (
-            len(user.signing_certificates)
-            >= self.account_summary._signing_certificates_per_user_quota
-        ):
-            raise LimitExceededException(
-                "Cannot exceed quota for CertificatesPerUser: 2"
-            )
-        user.signing_certificates[cert_id] = SigningCertificate(
-            cert_id, user_name, body
-        )
-
-        return user.signing_certificates[cert_id]
+        pass
 
     def delete_signing_certificate(self, user_name: str, cert_id: str) -> None:
         user = self.get_user(user_name)
@@ -2774,72 +2163,38 @@ class IAMBackend(BaseBackend):
     def update_signing_certificate(
         self, user_name: str, cert_id: str, status: str
     ) -> None:
-        user = self.get_user(user_name)
-
-        try:
-            user.signing_certificates[cert_id].status = status
-
-        except KeyError:
-            raise NotFoundException(
-                f"The Certificate with id {cert_id} cannot be found."
-            )
+        pass
 
     def create_login_profile(self, user_name: str, password: str) -> User:
         # This does not currently deal with PasswordPolicyViolation.
-        user = self.get_user(user_name)
-        if user.password:
-            raise EntityAlreadyExists(f"User {user_name} already has password")
-        user.password = password
-        return user
+        pass
 
     def get_login_profile(self, user_name: str) -> User:
-        user = self.get_user(user_name)
-        if not user.password:
-            raise NotFoundException(f"Login profile for {user_name} not found")
-        return user
+        pass
 
     def update_login_profile(
         self, user_name: str, password: str, password_reset_required: bool
     ) -> User:
         # This does not currently deal with PasswordPolicyViolation.
-        user = self.get_user(user_name)
-        if not user.password:
-            raise NotFoundException(f"Login profile for {user_name} not found")
-        user.password = password
-        user.password_reset_required = password_reset_required
-        return user
+        pass
 
     def delete_login_profile(self, user_name: str) -> None:
-        user = self.get_user(user_name)
-        if not user.password:
-            raise NotFoundException(f"Login profile for {user_name} not found")
-        user.password = None
+        pass
 
     def add_user_to_group(self, group_name: str, user_name: str) -> None:
-        user = self.get_user(user_name)
-        group = self.get_group(group_name)
-        if user not in group.users:
-            group.users.append(user)
+        pass
 
     def remove_user_from_group(self, group_name: str, user_name: str) -> None:
-        group = self.get_group(group_name)
-        user = self.get_user(user_name)
-        try:
-            group.users.remove(user)
-        except ValueError:
-            raise NotFoundException(f"User {user_name} not in group {group_name}")
+        pass
 
     def get_user_policy(self, user_name: str, policy_name: str) -> dict[str, str]:
-        user = self.get_user(user_name)
-        return user.get_policy(policy_name)
+        pass
 
     def list_user_policies(self, user_name: str) -> Iterable[str]:
-        user = self.get_user(user_name)
-        return user.policies.keys()
+        pass
 
     def list_user_tags(self, user_name: str) -> list[dict[str, str]]:
-        user = self.get_user(user_name)
-        return self.tagger.list_tags_for_resource(user.arn)["Tags"]
+        pass
 
     def put_user_policy(
         self, user_name: str, policy_name: str, policy_json: str
@@ -2873,10 +2228,7 @@ class IAMBackend(BaseBackend):
 
     def create_temp_access_key(self) -> AccessKey:
         # Temporary access keys such as the ones returned by STS when assuming a role temporarily
-        key = AccessKey(user_name=None, prefix="ASIA", account_id=self.account_id)
-
-        self.access_keys[key.physical_resource_id] = key
-        return key
+        pass
 
     def update_access_key(
         self, user_name: str, access_key_id: str, status: Optional[str] = None
@@ -2926,28 +2278,23 @@ class IAMBackend(BaseBackend):
     def upload_ssh_public_key(
         self, user_name: str, ssh_public_key_body: str
     ) -> SshPublicKey:
-        user = self.get_user(user_name)
-        return user.upload_ssh_public_key(ssh_public_key_body)
+        pass
 
     def get_ssh_public_key(
         self, user_name: str, ssh_public_key_id: str
     ) -> SshPublicKey:
-        user = self.get_user(user_name)
-        return user.get_ssh_public_key(ssh_public_key_id)
+        pass
 
     def get_all_ssh_public_keys(self, user_name: str) -> Iterable[SshPublicKey]:
-        user = self.get_user(user_name)
-        return user.get_all_ssh_public_keys()
+        pass
 
     def update_ssh_public_key(
         self, user_name: str, ssh_public_key_id: str, status: str
     ) -> None:
-        user = self.get_user(user_name)
-        user.update_ssh_public_key(ssh_public_key_id, status)
+        pass
 
     def delete_ssh_public_key(self, user_name: str, ssh_public_key_id: str) -> None:
-        user = self.get_user(user_name)
-        user.delete_ssh_public_key(ssh_public_key_id)
+        pass
 
     def enable_mfa_device(
         self,
@@ -2957,120 +2304,27 @@ class IAMBackend(BaseBackend):
         authentication_code_2: str,
     ) -> None:
         """Enable MFA Device for user."""
-        user = self.get_user(user_name)
-        if serial_number in user.mfa_devices:
-            raise EntityAlreadyExists(f"Device {serial_number} already exists")
-
-        device = self.virtual_mfa_devices.get(serial_number, None)
-        if device:
-            device.enable_date = utcnow()
-            device.user = user
-            device.user_attribute = {
-                "Path": user.path,
-                "UserName": user.name,
-                "UserId": user.id,
-                "Arn": user.arn,
-                "CreateDate": user.create_date,
-                "PasswordLastUsed": None,  # not supported
-                "PermissionsBoundary": {},  # ToDo: add put_user_permissions_boundary() functionality
-                "Tags": self.tagger.list_tags_for_resource(user.arn)["Tags"],
-            }
-
-        user.enable_mfa_device(
-            serial_number, authentication_code_1, authentication_code_2
-        )
+        pass
 
     def deactivate_mfa_device(self, user_name: str, serial_number: str) -> None:
         """Deactivate and detach MFA Device from user if device exists."""
-        user = self.get_user(user_name)
-        if serial_number not in user.mfa_devices:
-            raise NotFoundException(f"Device {serial_number} not found")
-
-        device = self.virtual_mfa_devices.get(serial_number, None)
-        if device:
-            device.enable_date = None
-            device.user = None
-            device.user_attribute = None
-
-        user.deactivate_mfa_device(serial_number)
+        pass
 
     def list_mfa_devices(self, user_name: str) -> Iterable[MFADevice]:
-        user = self.get_user(user_name)
-        return user.mfa_devices.values()
+        pass
 
     def create_virtual_mfa_device(
         self, device_name: str, path: str
     ) -> VirtualMfaDevice:
-        if not path:
-            path = "/"
-
-        if not path.startswith("/") and not path.endswith("/"):
-            raise ValidationError(
-                "The specified value for path is invalid. "
-                "It must begin and end with / and contain only alphanumeric characters and/or / characters."
-            )
-
-        if any(not len(part) for part in path.split("/")[1:-1]):
-            raise ValidationError(
-                "The specified value for path is invalid. "
-                "It must begin and end with / and contain only alphanumeric characters and/or / characters."
-            )
-
-        if len(path) > 512:
-            raise ValidationError(
-                "1 validation error detected: "
-                'Value "{}" at "path" failed to satisfy constraint: '
-                "Member must have length less than or equal to 512"
-            )
-
-        device = VirtualMfaDevice(
-            self.account_id,
-            region_name=self.region_name,
-            device_name=path + device_name,
-        )
-
-        if device.serial_number in self.virtual_mfa_devices:
-            raise EntityAlreadyExists(
-                "MFADevice entity at the same path and name already exists."
-            )
-
-        self.virtual_mfa_devices[device.serial_number] = device
-        return device
+        pass
 
     def delete_virtual_mfa_device(self, serial_number: str) -> None:
-        device = self.virtual_mfa_devices.pop(serial_number, None)
-
-        if not device:
-            raise NotFoundException(
-                f"VirtualMFADevice with serial number {serial_number} doesn't exist."
-            )
+        pass
 
     def list_virtual_mfa_devices(
         self, assignment_status: str, marker: Optional[str], max_items: int
     ) -> tuple[list[VirtualMfaDevice], Optional[str]]:
-        devices = list(self.virtual_mfa_devices.values())
-
-        if assignment_status == "Assigned":
-            devices = [device for device in devices if device.enable_date]
-
-        if assignment_status == "Unassigned":
-            devices = [device for device in devices if not device.enable_date]
-
-        sorted(devices, key=lambda device: device.serial_number)
-        max_items = int(max_items)
-        start_idx = int(marker) if marker else 0
-
-        if start_idx > len(devices):
-            raise ValidationError("Invalid Marker.")
-
-        devices = devices[start_idx : start_idx + max_items]
-
-        if len(devices) < max_items:
-            marker = None
-        else:
-            marker = str(start_idx + max_items)
-
-        return devices, marker
+        pass
 
     def delete_user(self, user_name: str) -> None:
         user = self.get_user(user_name)
@@ -3086,93 +2340,47 @@ class IAMBackend(BaseBackend):
         del self.users[user_name]
 
     def report_generated(self) -> Optional[bool]:
-        return self.credential_report
+        pass
 
     def generate_report(self) -> None:
-        self.credential_report = True
+        pass
 
     def get_credential_report(self) -> str:
-        if not self.credential_report:
-            raise ReportNotPresentException("Credential report not present")
-        report = "user,arn,user_creation_time,password_enabled,password_last_used,password_last_changed,password_next_rotation,mfa_active,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_1_last_used_region,access_key_1_last_used_service,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date,access_key_2_last_used_region,access_key_2_last_used_service,cert_1_active,cert_1_last_rotated,cert_2_active,cert_2_last_rotated\n"
-        for user in self.users:
-            report += self.users[user].to_csv()
-        return report
+        pass
 
     def list_account_aliases(self) -> list[str]:
-        return self.account_aliases
+        pass
 
     def create_account_alias(self, alias: str) -> None:
         # alias is force updated
-        self.account_aliases = [alias]
+        pass
 
     def delete_account_alias(self) -> None:
-        self.account_aliases = []
+        pass
 
     def get_account_authorization_details(
         self, policy_filter: list[str]
     ) -> dict[str, Any]:
-        policies = self.managed_policies.values()
-        local_policies = set(policies) - set(self.aws_managed_policies)
-        returned_policies = []
-
-        if len(policy_filter) == 0:
-            return {
-                "instance_profiles": self.instance_profiles.values(),
-                "roles": self.roles.values(),
-                "groups": self.groups.values(),
-                "users": self.users.values(),
-                "managed_policies": self.managed_policies.values(),
-            }
-
-        if "AWSManagedPolicy" in policy_filter:
-            returned_policies = self.aws_managed_policies
-        if "LocalManagedPolicy" in policy_filter:
-            returned_policies = returned_policies + list(local_policies)
-
-        return {
-            "instance_profiles": self.instance_profiles.values(),
-            "roles": self.roles.values() if "Role" in policy_filter else [],
-            "groups": self.groups.values() if "Group" in policy_filter else [],
-            "users": self.users.values() if "User" in policy_filter else [],
-            "managed_policies": returned_policies,
-        }
+        pass
 
     def create_saml_provider(
         self, name: str, saml_metadata_document: str
     ) -> SAMLProvider:
-        saml_provider = SAMLProvider(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            name=name,
-            saml_metadata_document=saml_metadata_document,
-        )
-        self.saml_providers[name] = saml_provider
-        return saml_provider
+        pass
 
     def update_saml_provider(
         self, saml_provider_arn: str, saml_metadata_document: str
     ) -> SAMLProvider:
-        saml_provider = self.get_saml_provider(saml_provider_arn)
-        saml_provider.saml_metadata_document = saml_metadata_document
-        return saml_provider
+        pass
 
     def delete_saml_provider(self, saml_provider_arn: str) -> None:
-        try:
-            for saml_provider in list(self.list_saml_providers()):
-                if saml_provider.arn == saml_provider_arn:
-                    del self.saml_providers[saml_provider.name]
-        except KeyError:
-            raise NotFoundException(f"SAMLProvider {saml_provider_arn} not found")
+        pass
 
     def list_saml_providers(self) -> Iterable[SAMLProvider]:
-        return self.saml_providers.values()
+        pass
 
     def get_saml_provider(self, saml_provider_arn: str) -> SAMLProvider:
-        for saml_provider in self.list_saml_providers():
-            if saml_provider.arn == saml_provider_arn:
-                return saml_provider
-        raise NotFoundException(f"SamlProvider {saml_provider_arn} not found")
+        pass
 
     def get_user_from_access_key_id(self, access_key_id: str) -> Optional[User]:
         for user_name, user in self.users.items():
@@ -3189,75 +2397,34 @@ class IAMBackend(BaseBackend):
         client_id_list: list[str],
         tags: list[dict[str, str]],
     ) -> OpenIDConnectProvider:
-        clean_tags = self._tag_verification(tags)
-        open_id_provider = OpenIDConnectProvider(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            url=url,
-            thumbprint_list=thumbprint_list,
-            client_id_list=client_id_list,
-            tags=clean_tags,
-        )
-
-        if open_id_provider.arn in self.open_id_providers:
-            raise EntityAlreadyExists("Unknown")
-
-        self.open_id_providers[open_id_provider.arn] = open_id_provider
-        return open_id_provider
+        pass
 
     def update_open_id_connect_provider_thumbprint(
         self, arn: str, thumbprint_list: list[str]
     ) -> None:
-        open_id_provider = self.get_open_id_connect_provider(arn)
-        open_id_provider.thumbprint_list = thumbprint_list
+        pass
 
     def tag_open_id_connect_provider(
         self, arn: str, tags: list[dict[str, str]]
     ) -> None:
-        open_id_provider = self.get_open_id_connect_provider(arn)
-        clean_tags = self._tag_verification(tags)
-        open_id_provider.tags.update(clean_tags)
+        pass
 
     def untag_open_id_connect_provider(self, arn: str, tag_keys: list[str]) -> None:
-        open_id_provider = self.get_open_id_connect_provider(arn)
-
-        for key in tag_keys:
-            ref_key = key.lower()
-            self._validate_tag_key(key, exception_param="tagKeys")
-            open_id_provider.tags.pop(ref_key, None)
+        pass
 
     def list_open_id_connect_provider_tags(
         self, arn: str, marker: Optional[str], max_items: int = 100
     ) -> tuple[list[dict[str, str]], Optional[str]]:
-        open_id_provider = self.get_open_id_connect_provider(arn)
-
-        max_items = int(max_items)
-        tag_index = sorted(open_id_provider.tags)
-        start_idx = int(marker) if marker else 0
-
-        tag_index = tag_index[start_idx : start_idx + max_items]
-
-        if len(open_id_provider.tags) <= (start_idx + max_items):
-            marker = None
-        else:
-            marker = str(start_idx + max_items)
-
-        tags = [open_id_provider.tags[tag] for tag in tag_index]
-        return tags, marker
+        pass
 
     def delete_open_id_connect_provider(self, arn: str) -> None:
-        self.open_id_providers.pop(arn, None)
+        pass
 
     def get_open_id_connect_provider(self, arn: str) -> OpenIDConnectProvider:
-        open_id_provider = self.open_id_providers.get(arn)
-
-        if not open_id_provider:
-            raise NotFoundException(f"OpenIDConnect Provider not found for arn {arn}")
-
-        return open_id_provider
+        pass
 
     def list_open_id_connect_providers(self) -> list[str]:
-        return list(self.open_id_providers.keys())
+        pass
 
     def update_account_password_policy(
         self,
@@ -3271,36 +2438,16 @@ class IAMBackend(BaseBackend):
         require_symbols: bool,
         require_uppercase_characters: bool,
     ) -> None:
-        self.account_password_policy = AccountPasswordPolicy(
-            allow_change_password,
-            hard_expiry,
-            max_password_age,
-            minimum_password_length,
-            password_reuse_prevention,
-            require_lowercase_characters,
-            require_numbers,
-            require_symbols,
-            require_uppercase_characters,
-        )
+        pass
 
     def get_account_password_policy(self) -> AccountPasswordPolicy:
-        if not self.account_password_policy:
-            raise NoSuchEntity(
-                f"The Password Policy with domain name {self.account_id} cannot be found."
-            )
-
-        return self.account_password_policy
+        pass
 
     def delete_account_password_policy(self) -> None:
-        if not self.account_password_policy:
-            raise NoSuchEntity(
-                "The account policy with name PasswordPolicy cannot be found."
-            )
-
-        self.account_password_policy = None
+        pass
 
     def get_account_summary(self) -> AccountSummary:
-        return self.account_summary
+        pass
 
     def create_inline_policy(
         self,
@@ -3355,77 +2502,36 @@ class IAMBackend(BaseBackend):
         del self.inline_policies[policy_id]
 
     def tag_user(self, name: str, tags: list[dict[str, str]]) -> None:
-        user = self.get_user(name)
-
-        self.tagger.tag_resource(user.arn, tags)
+        pass
 
     def untag_user(self, name: str, tag_keys: list[str]) -> None:
-        user = self.get_user(name)
-
-        self.tagger.untag_resource_using_names(user.arn, tag_keys)
+        pass
 
     def create_service_linked_role(
         self, service_name: str, description: str, suffix: str
     ) -> Role:
         # service.amazonaws.com -> Service
         # some-thing.service.amazonaws.com -> Service_SomeThing
-        service = service_name.split(".")[-3]
-        prefix = service_name.split(".")[0]
-        if service != prefix:
-            prefix = "".join([x.capitalize() for x in prefix.split("-")])
-            service = SERVICE_NAME_CONVERSION.get(service, service) + "_" + prefix
-        else:
-            service = SERVICE_NAME_CONVERSION.get(service, service)
-        role_name = f"AWSServiceRoleFor{service}"
-        if suffix:
-            role_name = role_name + f"_{suffix}"
-        assume_role_policy_document = {
-            "Version": "2012-10-17",
-            "Statement": [
-                {
-                    "Action": ["sts:AssumeRole"],
-                    "Effect": "Allow",
-                    "Principal": {"Service": [service_name]},
-                }
-            ],
-        }
-        path = f"/aws-service-role/{service_name}/"
-        return self.create_role(
-            role_name,
-            json.dumps(assume_role_policy_document),
-            path,
-            permissions_boundary=None,
-            description=description,
-            tags=[],
-            max_session_duration="3600",
-            linked_service=service_name,
-        )
+        pass
 
     def delete_service_linked_role(self, role_name: str) -> str:
-        self.delete_role(role_name)
-        deletion_task_id = str(random.uuid4())
-        return deletion_task_id
+        pass
 
     def get_service_linked_role_deletion_status(self) -> bool:
         """
         This method always succeeds for now - we do not yet keep track of deletions
         """
-        return True
+        pass
 
     def tag_instance_profile(
         self, instance_profile_name: str, tags: list[dict[str, str]]
     ) -> None:
-        profile = self.get_instance_profile(profile_name=instance_profile_name)
-        new_keys = [tag["Key"] for tag in tags]
-        updated_tags = [tag for tag in profile.tags if tag["Key"] not in new_keys]
-        updated_tags.extend(tags)
-        profile.tags = updated_tags
+        pass
 
     def untag_instance_profile(
         self, instance_profile_name: str, tagKeys: list[str]
     ) -> None:
-        profile = self.get_instance_profile(profile_name=instance_profile_name)
-        profile.tags = [tag for tag in profile.tags if tag["Key"] not in tagKeys]
+        pass
 
 
 iam_backends = BackendDict(

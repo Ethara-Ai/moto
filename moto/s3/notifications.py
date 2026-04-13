@@ -279,25 +279,8 @@ def _invoke_awslambda(
 
 
 def _get_test_event(bucket_name: str) -> dict[str, Any]:
-    event_time = datetime.now().strftime(_EVENT_TIME_FORMAT)
-    return {
-        "Service": "Amazon S3",
-        "Event": "s3:TestEvent",
-        "Time": event_time,
-        "Bucket": bucket_name,
-    }
+    pass
 
 
 def send_test_event(account_id: str, bucket: Any) -> None:
-    arns = [n.arn for n in bucket.notification_configuration.queue]
-    for arn in set(arns):
-        region_name = _get_region_from_arn(arn)
-        queue_name = arn.split(":")[-1]
-        message_body = _get_test_event(bucket.name)
-        _send_sqs_message(account_id, message_body, queue_name, region_name)
-
-    arns = [n.arn for n in bucket.notification_configuration.topic]
-    for arn in set(arns):
-        region_name = _get_region_from_arn(arn)
-        message_body = _get_test_event(bucket.name)
-        _send_sns_message(account_id, message_body, arn, region_name)
+    pass

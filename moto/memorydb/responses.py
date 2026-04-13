@@ -16,7 +16,7 @@ class MemoryDBResponse(BaseResponse):
     @property
     def memorydb_backend(self) -> MemoryDBBackend:
         """Return backend instance specific for this region."""
-        return memorydb_backends[self.current_account][self.region]
+        pass
 
     def create_cluster(self) -> ActionResult:
         params = json.loads(self.body)
@@ -113,32 +113,10 @@ class MemoryDBResponse(BaseResponse):
         )
 
     def describe_snapshots(self) -> ActionResult:
-        params = json.loads(self.body)
-        cluster_name = params.get("ClusterName")
-        snapshot_name = params.get("SnapshotName")
-        source = params.get("Source")
-        show_detail = params.get("ShowDetail")
-        snapshots = self.memorydb_backend.describe_snapshots(
-            cluster_name=cluster_name,
-            snapshot_name=snapshot_name,
-            source=source,
-        )
-        return ActionResult(
-            {
-                "Snapshots": [
-                    snapshot.to_desc_dict() if show_detail else snapshot.to_dict()
-                    for snapshot in snapshots
-                ]
-            }
-        )
+        pass
 
     def describe_subnet_groups(self) -> ActionResult:
-        params = json.loads(self.body)
-        subnet_group_name = params.get("SubnetGroupName")
-        subnet_groups = self.memorydb_backend.describe_subnet_groups(
-            subnet_group_name=subnet_group_name,
-        )
-        return ActionResult({"SubnetGroups": [sg.to_dict() for sg in subnet_groups]})
+        pass
 
     def list_tags(self) -> ActionResult:
         params = json.loads(self.body)
@@ -159,48 +137,10 @@ class MemoryDBResponse(BaseResponse):
         return ActionResult({"TagList": tag_list})
 
     def untag_resource(self) -> ActionResult:
-        params = json.loads(self.body)
-        resource_arn = params.get("ResourceArn")
-        tag_keys = params.get("TagKeys")
-        tag_list = self.memorydb_backend.untag_resource(
-            resource_arn=resource_arn,
-            tag_keys=tag_keys,
-        )
-        return ActionResult({"TagList": tag_list})
+        pass
 
     def update_cluster(self) -> ActionResult:
-        params = json.loads(self.body)
-        cluster_name = params.get("ClusterName")
-        description = params.get("Description")
-        security_group_ids = params.get("SecurityGroupIds")
-        maintenance_window = params.get("MaintenanceWindow")
-        sns_topic_arn = params.get("SnsTopicArn")
-        sns_topic_status = params.get("SnsTopicStatus")
-        parameter_group_name = params.get("ParameterGroupName")
-        snapshot_window = params.get("SnapshotWindow")
-        snapshot_retention_limit = params.get("SnapshotRetentionLimit")
-        node_type = params.get("NodeType")
-        engine_version = params.get("EngineVersion")
-        replica_configuration = params.get("ReplicaConfiguration")
-        shard_configuration = params.get("ShardConfiguration")
-        acl_name = params.get("ACLName")
-        cluster = self.memorydb_backend.update_cluster(
-            cluster_name=cluster_name,
-            description=description,
-            security_group_ids=security_group_ids,
-            maintenance_window=maintenance_window,
-            sns_topic_arn=sns_topic_arn,
-            sns_topic_status=sns_topic_status,
-            parameter_group_name=parameter_group_name,
-            snapshot_window=snapshot_window,
-            snapshot_retention_limit=snapshot_retention_limit,
-            node_type=node_type,
-            engine_version=engine_version,
-            replica_configuration=replica_configuration,
-            shard_configuration=shard_configuration,
-            acl_name=acl_name,
-        )
-        return ActionResult({"Cluster": cluster.to_dict()})
+        pass
 
     def delete_cluster(self) -> ActionResult:
         params = json.loads(self.body)
@@ -213,12 +153,7 @@ class MemoryDBResponse(BaseResponse):
         return ActionResult({"Cluster": cluster.to_dict()})
 
     def delete_snapshot(self) -> ActionResult:
-        params = json.loads(self.body)
-        snapshot_name = params.get("SnapshotName")
-        snapshot = self.memorydb_backend.delete_snapshot(
-            snapshot_name=snapshot_name,
-        )
-        return ActionResult({"Snapshot": snapshot.to_dict()})
+        pass
 
     def delete_subnet_group(self) -> ActionResult:
         params = json.loads(self.body)

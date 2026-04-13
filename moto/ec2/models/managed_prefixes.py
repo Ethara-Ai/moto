@@ -39,11 +39,11 @@ class ManagedPrefixList(TaggedEC2Resource):
 
     @property
     def owner_id(self) -> str:
-        return self.resource_owner_id or self.ec2_backend.account_id
+        pass
 
     @property
     def prefix_list_id(self) -> str:
-        return self.id
+        pass
 
 
 class ManagedPrefixListBackend:
@@ -76,44 +76,15 @@ class ManagedPrefixListBackend:
     def describe_managed_prefix_lists(
         self, prefix_list_ids: Optional[list[str]] = None, filters: Any = None
     ) -> list[ManagedPrefixList]:
-        managed_prefix_lists = list(self.managed_prefix_lists.values())
-        attr_pairs = (
-            ("owner-id", "owner_id"),
-            ("prefix-list-id", "id"),
-            ("prefix-list-name", "prefix_list_name"),
-        )
-
-        if prefix_list_ids:
-            managed_prefix_lists = [
-                managed_prefix_list
-                for managed_prefix_list in managed_prefix_lists
-                if managed_prefix_list.id in prefix_list_ids
-            ]
-
-        result = managed_prefix_lists
-        if filters:
-            result = filter_resources(result, filters, attr_pairs)
-            result = describe_tag_filter(filters, result)
-
-        for item in result.copy():
-            if not item.delete_counter:
-                self.managed_prefix_lists.pop(item.id, None)
-                result.remove(item)
-            if item.state == "delete-complete":
-                item.delete_counter -= 1
-        return result
+        pass
 
     def get_managed_prefix_list_entries(
         self, prefix_list_id: str
     ) -> Optional[ManagedPrefixList]:
-        return self.managed_prefix_lists.get(prefix_list_id)
+        pass
 
     def delete_managed_prefix_list(self, prefix_list_id: str) -> ManagedPrefixList:
-        managed_prefix_list: ManagedPrefixList = self.managed_prefix_lists.get(
-            prefix_list_id
-        )  # type: ignore
-        managed_prefix_list.state = "delete-complete"
-        return managed_prefix_list
+        pass
 
     def modify_managed_prefix_list(
         self,
@@ -123,26 +94,7 @@ class ManagedPrefixListBackend:
         current_version: Optional[str] = None,
         prefix_list_name: Optional[str] = None,
     ) -> ManagedPrefixList:
-        managed_pl: ManagedPrefixList = self.managed_prefix_lists.get(prefix_list_id)  # type: ignore
-        managed_pl.prefix_list_name = prefix_list_name
-        if remove_entry or add_entry:
-            latest_version = managed_pl.entries.get(managed_pl.version)  # type: ignore[arg-type]
-            entries = (
-                managed_pl.entries.get(current_version, latest_version).copy()  # type: ignore
-                if managed_pl.entries
-                else []
-            )
-            for item in entries.copy():
-                if item.get("Cidr", "") in [entry["Cidr"] for entry in remove_entry]:
-                    entries.remove(item)
-
-            for item in add_entry:
-                if item not in entries.copy():
-                    entries.append(item)
-            managed_pl.version += 1  # type: ignore[operator]
-            managed_pl.entries[managed_pl.version] = entries
-        managed_pl.state = "modify-complete"
-        return managed_pl
+        pass
 
     def _create_aws_managed_prefix_list(
         self, name: str, address_family: str, entries: list[dict[str, str]]

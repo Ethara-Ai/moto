@@ -63,9 +63,4 @@ class FlowLogs(EC2BaseResponse):
         return ActionResult(result)
 
     def delete_flow_logs(self) -> ActionResult:
-        flow_log_ids = self._get_param("FlowLogIds", [])
-
-        self.error_on_dryrun()
-
-        self.ec2_backend.delete_flow_logs(flow_log_ids)
-        return EmptyResult()
+        pass

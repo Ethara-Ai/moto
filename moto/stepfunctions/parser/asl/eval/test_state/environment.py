@@ -70,14 +70,4 @@ class TestStateEnvironment(Environment):
         return frame
 
     def set_choice_selected(self, next_state_name: str) -> None:
-        with self._state_mutex:
-            if isinstance(self._program_state, ProgramRunning):
-                self._program_state = ProgramChoiceSelected(
-                    next_state_name=next_state_name
-                )
-                self.program_state_event.set()
-                self.program_state_event.clear()
-            else:
-                raise RuntimeError(
-                    "Cannot set choice selected for non running ProgramState."
-                )
+        pass

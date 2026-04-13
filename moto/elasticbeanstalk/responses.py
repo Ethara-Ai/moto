@@ -234,66 +234,25 @@ class EBResponse(BaseResponse):
         """
         :rtype: EBBackend
         """
-        return eb_backends[self.current_account][self.region]
+        pass
 
     def create_application(self) -> ActionResult:
-        app = self.elasticbeanstalk_backend.create_application(
-            application_name=self._get_param("ApplicationName")
-        )
-
-        result = {"Application": app}
-        return ActionResult(result)
+        pass
 
     def describe_applications(self) -> ActionResult:
-        applications = self.elasticbeanstalk_backend.applications.values()
-        result = {"Applications": applications}
-        return ActionResult(result)
+        pass
 
     def create_environment(self) -> ActionResult:
-        application_name = self._get_param("ApplicationName")
-        try:
-            app = self.elasticbeanstalk_backend.applications[application_name]
-        except KeyError:
-            raise InvalidParameterValueError(
-                f"No Application named '{application_name}' found."
-            )
-
-        tags = {tag["Key"]: tag["Value"] for tag in self._get_param("Tags", [])}
-        env = self.elasticbeanstalk_backend.create_environment(
-            app,
-            environment_name=self._get_param("EnvironmentName"),
-            stack_name=self._get_param("SolutionStackName"),
-            tags=tags,
-        )
-
-        result = env
-        return ActionResult(result)
+        pass
 
     def describe_environments(self) -> ActionResult:
-        envs = self.elasticbeanstalk_backend.describe_environments()
-
-        result = {"Environments": envs}
-        return ActionResult(result)
+        pass
 
     def list_available_solution_stacks(self) -> ActionResult:
-        solution_stacks = {
-            "SolutionStacks": [
-                stack["SolutionStackName"] for stack in SOLUTION_STACK_DETAILS
-            ],
-            "SolutionStackDetails": SOLUTION_STACK_DETAILS,
-        }
-        return ActionResult(solution_stacks)
+        pass
 
     def update_tags_for_resource(self) -> ActionResult:
-        resource_arn = self._get_param("ResourceArn")
-        tags_to_add = {
-            tag["Key"]: tag["Value"] for tag in self._get_param("TagsToAdd", [])
-        }
-        tags_to_remove = self._get_param("TagsToRemove", [])
-        self.elasticbeanstalk_backend.update_tags_for_resource(
-            resource_arn, tags_to_add, tags_to_remove
-        )
-        return EmptyResult()
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         resource_arn = self._get_param("ResourceArn")
@@ -305,8 +264,4 @@ class EBResponse(BaseResponse):
         return ActionResult(result)
 
     def delete_application(self) -> ActionResult:
-        application_name = self._get_param("ApplicationName")
-        self.elasticbeanstalk_backend.delete_application(
-            application_name=application_name,
-        )
-        return EmptyResult()
+        pass

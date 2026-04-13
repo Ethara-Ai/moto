@@ -23,11 +23,7 @@ class InternetGateways(EC2BaseResponse):
         return ActionResult({"InternetGateway": igw})
 
     def delete_internet_gateway(self) -> ActionResult:
-        igw_id = self._get_param("InternetGatewayId")
-        self.error_on_dryrun()
-
-        self.ec2_backend.delete_internet_gateway(igw_id)
-        return EmptyResult()
+        pass
 
     def describe_internet_gateways(self) -> ActionResult:
         filter_dict = self._filters_from_querystring()
@@ -38,9 +34,4 @@ class InternetGateways(EC2BaseResponse):
     def detach_internet_gateway(self) -> ActionResult:
         # TODO validate no instances with EIPs in VPC before detaching
         # raise else DependencyViolationError()
-        igw_id = self._get_param("InternetGatewayId")
-        vpc_id = self._get_param("VpcId")
-        self.error_on_dryrun()
-
-        self.ec2_backend.detach_internet_gateway(igw_id, vpc_id)
-        return EmptyResult()
+        pass

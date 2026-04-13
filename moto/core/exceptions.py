@@ -82,7 +82,7 @@ class _RESTError(HTTPException):
 
     @property
     def relative_error_type(self) -> str:
-        return self.error_type
+        pass
 
     def get_body(self, *args: Any, **kwargs: Any) -> str:
         return self.description or ""
@@ -105,7 +105,7 @@ class JsonRESTError(_RESTError):
     def relative_error_type(self) -> str:
         # https://smithy.io/2.0/aws/protocols/aws-json-1_1-protocol.html
         # If a # character is present, then take only the contents after the first # character in the value
-        return (self.error_type.split("#")[-1]) if self.error_type else ""
+        pass
 
     def get_body(self, *args: Any, **kwargs: Any) -> str:
         return self.description

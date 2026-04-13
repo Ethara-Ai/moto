@@ -191,14 +191,11 @@ def get_cognito_idp_user_pool_client_id_strategy() -> Optional[str]:
 
 
 def get_cognito_idp_user_pool_enable_totp() -> bool:
-    return (
-        os.environ.get("MOTO_COGNITO_IDP_USER_POOL_ENABLE_TOTP", "false").lower()
-        == "true"
-    )
+    pass
 
 
 def enable_iso_regions() -> bool:
-    return os.environ.get("MOTO_ENABLE_ISO_REGIONS", "false").lower() == "true"
+    pass
 
 
 def load_iam_aws_managed_policies() -> bool:

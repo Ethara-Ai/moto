@@ -146,7 +146,7 @@ class Cluster:
 
     @property
     def is_active(self) -> bool:
-        return self.status == "ACTIVE"
+        pass
 
 
 class FargateProfile:
@@ -554,64 +554,10 @@ class EKSBackend(BaseBackend):
     def delete_fargate_profile(
         self, cluster_name: str, fargate_profile_name: str
     ) -> FargateProfile:
-        try:
-            # Cluster exists.
-            cluster = self.clusters[cluster_name]
-        except KeyError:
-            # Cluster does not exist.
-            raise ResourceNotFoundException(
-                clusterName=cluster_name,
-                nodegroupName=None,
-                fargateProfileName=None,
-                addonName=None,
-                message=CLUSTER_NOT_FOUND_MSG.format(clusterName=cluster_name),
-            )
-        try:
-            # Fargate Profile exists.
-            deleted_fargate_profile = cluster.fargate_profiles.pop(fargate_profile_name)
-        except KeyError:
-            # Fargate Profile does not exist.
-            raise ResourceNotFoundException(
-                clusterName=cluster_name,
-                nodegroupName=None,
-                fargateProfileName=fargate_profile_name,
-                addonName=None,
-                message=FARGATE_PROFILE_NOT_FOUND_MSG.format(
-                    fargateProfileName=fargate_profile_name
-                ),
-            )
-
-        cluster.fargate_profile_count -= 1
-        return deleted_fargate_profile
+        pass
 
     def delete_nodegroup(self, cluster_name: str, nodegroup_name: str) -> Nodegroup:
-        try:
-            # Cluster exists.
-            cluster = self.clusters[cluster_name]
-        except KeyError:
-            # Cluster does not exist.
-            raise ResourceNotFoundException(
-                clusterName=None,
-                nodegroupName=None,
-                fargateProfileName=None,
-                addonName=None,
-                message=CLUSTER_NOT_FOUND_MSG.format(clusterName=cluster_name),
-            )
-        try:
-            # Nodegroup exists.
-            result = cluster.nodegroups.pop(nodegroup_name)
-        except KeyError:
-            # Nodegroup does not exist.
-            raise ResourceNotFoundException(
-                clusterName=cluster_name,
-                nodegroupName=nodegroup_name,
-                fargateProfileName=None,
-                addonName=None,
-                message=NODEGROUP_NOT_FOUND_MSG.format(nodegroupName=nodegroup_name),
-            )
-
-        cluster.nodegroup_count -= 1
-        return result
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         """
@@ -639,27 +585,7 @@ class EKSBackend(BaseBackend):
         """
         This function currently will remove tags on an EKS cluster only.  It does not remove tags from a managed node group
         """
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-
-        try:
-            cluster = next(
-                self.clusters[x]
-                for x in self.clusters
-                if self.clusters[x].arn == resource_arn
-            )
-        except StopIteration:
-            # Cluster does not exist.
-            raise ResourceNotFoundException(
-                clusterName=None,
-                nodegroupName=None,
-                fargateProfileName=None,
-                addonName=None,
-                message="An error occurred (NotFoundException) when calling the UntagResource operation: Resource was not found",
-            )
-        for name in tag_keys:
-            if name in cluster.tags:
-                del cluster.tags[name]
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         """
@@ -686,21 +612,17 @@ class EKSBackend(BaseBackend):
     def list_clusters(
         self, max_results: int, next_token: Optional[str]
     ) -> tuple[list[Cluster], Optional[Cluster]]:
-        return paginated_list(list(self.clusters.keys()), max_results, next_token)
+        pass
 
     def list_fargate_profiles(
         self, cluster_name: str, max_results: int, next_token: Optional[str]
     ) -> tuple[list[FargateProfile], Optional[FargateProfile]]:
-        cluster = self.clusters[cluster_name]
-        return paginated_list(
-            list(cluster.fargate_profiles.keys()), max_results, next_token
-        )
+        pass
 
     def list_nodegroups(
         self, cluster_name: str, max_results: int, next_token: Optional[str]
     ) -> tuple[list[Nodegroup], Optional[Nodegroup]]:
-        cluster = self.clusters[cluster_name]
-        return paginated_list(list(cluster.nodegroups.keys()), max_results, next_token)
+        pass
 
     def update_cluster_config(
         self,
@@ -711,28 +633,7 @@ class EKSBackend(BaseBackend):
         kubernetes_network_config: Optional[dict[str, str]] = None,
         remote_network_config: Optional[dict[str, list[dict[str, list[str]]]]] = None,
     ) -> Cluster:
-        cluster = self.clusters.get(name)
-        if cluster:
-            if resources_vpc_config:
-                self.clusters[name].resources_vpc_config = resources_vpc_config
-            if logging:
-                self.clusters[name].logging = logging
-            if client_request_token:
-                self.clusters[name].client_request_token = client_request_token
-            if kubernetes_network_config:
-                self.clusters[
-                    name
-                ].kubernetes_network_config = kubernetes_network_config
-            if remote_network_config:
-                self.clusters[name].remote_network_config = remote_network_config
-            return cluster
-        raise ResourceNotFoundException(
-            clusterName=name,
-            nodegroupName=None,
-            fargateProfileName=None,
-            addonName=None,
-            message=CLUSTER_NOT_FOUND_MSG.format(clusterName=name),
-        )
+        pass
 
     def update_nodegroup_config(
         self,
@@ -746,101 +647,7 @@ class EKSBackend(BaseBackend):
         client_request_token: Optional[str] = None,
     ) -> dict[str, Any]:
         # Validate cluster exists
-        try:
-            cluster = self.clusters[cluster_name]
-        except KeyError:
-            raise ResourceNotFoundException(
-                clusterName=cluster_name,
-                nodegroupName=nodegroup_name,
-                fargateProfileName=None,
-                addonName=None,
-                message=CLUSTER_NOT_FOUND_MSG.format(clusterName=cluster_name),
-            )
-
-        # Validate nodegroup exists
-        try:
-            nodegroup = cluster.nodegroups[nodegroup_name]
-        except KeyError:
-            raise ResourceNotFoundException(
-                clusterName=cluster_name,
-                nodegroupName=nodegroup_name,
-                fargateProfileName=None,
-                addonName=None,
-                message=NODEGROUP_NOT_FOUND_MSG.format(nodegroupName=nodegroup_name),
-            )
-
-        # Update labels
-        if labels:
-            if "addOrUpdateLabels" in labels:
-                nodegroup.labels.update(labels["addOrUpdateLabels"])
-            if "removeLabels" in labels:
-                for key in labels["removeLabels"]:
-                    nodegroup.labels.pop(key, None)
-
-        # Update taints
-        if taints:
-            if "addOrUpdateTaints" in taints:
-                for new_taint in taints["addOrUpdateTaints"]:
-                    # Remove existing taint with same key+effect, then add new one
-                    nodegroup.taints = [
-                        t
-                        for t in nodegroup.taints
-                        if not (
-                            t["key"] == new_taint["key"]
-                            and t.get("effect") == new_taint.get("effect")
-                        )
-                    ]
-                    nodegroup.taints.append(new_taint)
-            if "removeTaints" in taints:
-                for taint_to_remove in taints["removeTaints"]:
-                    nodegroup.taints = [
-                        t
-                        for t in nodegroup.taints
-                        if not (
-                            t["key"] == taint_to_remove["key"]
-                            and t.get("effect") == taint_to_remove.get("effect")
-                        )
-                    ]
-
-        # Update scaling config
-        if scaling_config:
-            nodegroup.scaling_config.update(scaling_config)
-
-        # Update update_config
-        if update_config:
-            nodegroup.update_config = update_config
-
-        # Update node_repair_config
-        if node_repair_config:
-            nodegroup.node_repair_config = node_repair_config
-
-        # Update modified timestamp
-        nodegroup.modified_at = utcnow()
-
-        # Build params list for response
-        params = []
-        if labels:
-            params.append({"type": "Labels", "value": str(labels)})
-        if taints:
-            params.append({"type": "Taints", "value": str(taints)})
-        if scaling_config:
-            params.append({"type": "ScalingConfig", "value": str(scaling_config)})
-        if update_config:
-            params.append({"type": "UpdateConfig", "value": str(update_config)})
-        if node_repair_config:
-            params.append(
-                {"type": "NodeRepairConfig", "value": str(node_repair_config)}
-            )
-
-        # Return update object (not nodegroup)
-        return {
-            "id": str(random.uuid4()),
-            "status": "Successful",
-            "type": "ConfigUpdate",
-            "params": params,
-            "createdAt": utcnow(),
-            "errors": [],
-        }
+        pass
 
 
 def paginated_list(
@@ -853,14 +660,7 @@ def paginated_list(
     next_token which can be passed back in for the next
     segment of the full list.
     """
-    sorted_list = sorted(full_list)
-    list_len = len(sorted_list)
-
-    start = sorted_list.index(next_token) if next_token else 0
-    end = min(start + max_results, list_len)
-    new_next = None if end == list_len else sorted_list[end]
-
-    return sorted_list[start:end], new_next
+    pass
 
 
 def validate_safe_to_delete(cluster: Cluster) -> None:

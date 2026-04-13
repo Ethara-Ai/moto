@@ -58,27 +58,7 @@ boto3_service_name = {"awslambda": "lambda"}
 
 
 def _decode_dict(d: dict[Any, Any]) -> dict[str, Any]:
-    decoded: dict[str, Any] = OrderedDict()
-    for key, value in d.items():
-        if isinstance(key, bytes):
-            newkey = key.decode("utf-8")
-        else:
-            newkey = key
-
-        if isinstance(value, bytes):
-            decoded[newkey] = value.decode("utf-8")
-        elif isinstance(value, (list, tuple)):
-            newvalue = []
-            for v in value:
-                if isinstance(v, bytes):
-                    newvalue.append(v.decode("utf-8"))
-                else:
-                    newvalue.append(v)
-            decoded[newkey] = newvalue
-        else:
-            decoded[newkey] = value
-
-    return decoded
+    pass
 
 
 @functools.cache
@@ -133,7 +113,7 @@ class ActionResult:
 
     @property
     def result(self) -> object:
-        return self._result
+        pass
 
     def execute_result(self, context: ActionContext) -> TYPE_RESPONSE:
         """
@@ -170,7 +150,7 @@ class PaginatedResult(ActionResult):
             kwargs = kwargs.original_dict()
 
         def get_result_to_paginate(**_: Any) -> Any:
-            return get_value(self._result, paging_config["result_key"])
+            pass
 
         get_result_to_paginate.__name__ = operation_name
         paginator = paginate(pagination_model)(get_result_to_paginate)
@@ -210,13 +190,11 @@ class BaseResponse(ActionAuthenticatorMixin):
 
     @property
     def boto3_service_name(self) -> str:
-        if self.service_name is None:
-            return ""
-        return boto3_service_name.get(self.service_name, self.service_name)
+        pass
 
     @classmethod
     def dispatch(cls, *args: Any, **kwargs: Any) -> Any:  # type: ignore[misc]
-        return cls()._dispatch(*args, **kwargs)
+        pass
 
     def setup_class(
         self, request: Any, full_url: str, headers: Any, use_raw_body: bool = False
@@ -224,142 +202,10 @@ class BaseResponse(ActionAuthenticatorMixin):
         """
         use_raw_body: Use incoming bytes if True, encode to string otherwise
         """
-        self.is_werkzeug_request = "werkzeug" in str(type(request))
-        self.parsed_url = urlparse(full_url)
-        querystring: dict[str, Any] = OrderedDict()
-        if hasattr(request, "body"):
-            # Boto
-            self.body = request.body
-        else:
-            # Flask server
-
-            # FIXME: At least in Flask==0.10.1, request.data is an empty string
-            # and the information we want is in request.form. Keeping self.body
-            # definition for back-compatibility
-            self.body = request.data
-
-        if hasattr(request, "form"):
-            self.form_data = request.form
-            for key, value in request.form.items():
-                querystring[key] = [value]
-        else:
-            self.form_data = {}
-
-        if hasattr(request, "form") and "key" in request.form:
-            if "file" in request.form:
-                self.body = request.form["file"]
-            else:
-                # Body comes through as part of the form, if no content-type is set on the PUT-request
-                # form = ImmutableMultiDict([('some data 123 321', '')])
-                form = request.form
-                for k, _ in form.items():
-                    self.body = k
-        if hasattr(request, "files") and request.files:
-            for _, value in request.files.items():
-                self.body = value.stream.read()
-                value.stream.close()
-            if querystring.get("key"):
-                filename = os.path.basename(request.files["file"].filename)
-                querystring["key"] = [
-                    querystring["key"][0].replace("${filename}", filename)
-                ]
-
-        if hasattr(self.body, "read"):
-            self.body = self.body.read()
-        self.raw_body = self.body
-
-        # https://github.com/getmoto/moto/issues/6692
-        # Content coming from SDK's can be GZipped for performance reasons
-        if (
-            headers.get("Content-Encoding", "") == "gzip"
-            and self.allow_request_decompression
-        ):
-            self.body = gzip_decompress(self.body)
-
-        if isinstance(self.body, bytes) and not use_raw_body:
-            self.body = self.body.decode("utf-8")
-
-        if not querystring:
-            querystring.update(parse_qs(self.parsed_url.query, keep_blank_values=True))
-        if not querystring:
-            if self.body and not use_raw_body:
-                try:
-                    querystring.update(
-                        OrderedDict(
-                            (key, [value])
-                            for key, value in parse_qsl(
-                                self.body, keep_blank_values=True
-                            )
-                        )
-                    )
-                except (UnicodeEncodeError, UnicodeDecodeError, AttributeError):
-                    pass  # ignore encoding errors, as the body may not contain a legitimate querystring
-        if not querystring:
-            querystring.update(headers)
-
-        try:
-            querystring = _decode_dict(querystring)
-        except UnicodeDecodeError:
-            pass  # ignore decoding errors, as the body may not contain a legitimate querystring
-
-        self.uri = full_url
-
-        self.path = self.parsed_url.path
-        if self.is_werkzeug_request and "RAW_URI" in request.environ:
-            self.raw_path = urlparse(request.environ.get("RAW_URI")).path
-            if self.raw_path and not self.raw_path.startswith("/"):
-                self.raw_path = f"/{self.raw_path}"
-        else:
-            self.raw_path = self.path
-
-        self.querystring = querystring
-        self.data = querystring
-        self.method = request.method
-        self.region = self.get_region_from_url(request, full_url)
-        self.partition = get_partition(self.region)
-        self.uri_match: Optional[re.Match[str]] = None
-
-        self.headers = request.headers
-        if "host" not in self.headers:
-            self.headers["host"] = self.parsed_url.netloc
-        self.response_headers = {
-            "server": "amazon.com",
-        }
-        if not self.is_werkzeug_request:
-            self.response_headers["date"] = http_date(utcnow())
-
-        if self.automated_parameter_parsing and self._get_action():
-            self.parse_parameters(request)
-
-        # Register visit with IAM
-        from moto.iam.models import mark_account_as_visited
-
-        self.access_key = self.get_access_key()
-        self.current_account = self.get_current_account()
-        mark_account_as_visited(
-            account_id=self.current_account,
-            access_key=self.access_key,
-            service=self.service_name,  # type: ignore[arg-type]
-            region=self.region,
-        )
+        pass
 
     def get_region_from_url(self, request: Any, full_url: str) -> str:
-        url_match = self.region_regex.search(full_url)
-        user_agent_match = self.region_from_useragent_regex.search(
-            request.headers.get("User-Agent", "")
-        )
-        if url_match:
-            region = url_match.group(1)
-        elif user_agent_match:
-            region = user_agent_match.group(1)
-        elif (
-            "Authorization" in request.headers
-            and "AWS4" in request.headers["Authorization"]
-        ):
-            region = request.headers["Authorization"].split(",")[0].split("/")[2]
-        else:
-            region = self.default_region
-        return region
+        pass
 
     def get_access_key(self) -> str:
         """
@@ -377,22 +223,10 @@ class BaseResponse(ActionAuthenticatorMixin):
 
     def get_current_account(self) -> str:
         # PRIO 1: Check if we have a Environment Variable set
-        if "MOTO_ACCOUNT_ID" in os.environ:
-            return os.environ["MOTO_ACCOUNT_ID"]
-
-        # PRIO 2: Check if we have a specific request header that specifies the Account ID
-        if "x-moto-account-id" in self.headers:
-            return self.headers["x-moto-account-id"]
-
-        # PRIO 3: Use the access key to get the Account ID
-        # PRIO 4: This method will return the default Account ID as a last resort
-        from moto.iam.models import get_account_id_from
-
-        return get_account_id_from(self.get_access_key())
+        pass
 
     def _dispatch(self, request: Any, full_url: str, headers: Any) -> TYPE_RESPONSE:
-        self.setup_class(request, full_url, headers)
-        return self.call_action()
+        pass
 
     @staticmethod
     def uri_to_regexp(uri: str) -> str:
@@ -468,29 +302,7 @@ class BaseResponse(ActionAuthenticatorMixin):
         return self._get_action_from_method_and_request_uri(self.method, self.raw_path)
 
     def parse_parameters(self, request: Any) -> None:
-        from botocore.awsrequest import AWSPreparedRequest
-        from werkzeug import Request
-
-        assert isinstance(request, (AWSPreparedRequest, Request)), str(request)
-        normalized_request = normalize_request(request)
-        service_model = get_service_model(self.boto3_service_name)
-        operation_model = service_model.operation_model(self._get_action())
-        protocol = determine_request_protocol(
-            service_model, normalized_request.content_type
-        )
-        parser_cls = PROTOCOL_PARSERS[protocol]
-        parser = parser_cls(operation_model, map_type=self.PROTOCOL_PARSER_MAP_TYPE)
-        parsed = parser.parse(
-            {
-                "method": normalized_request.method,
-                "values": normalized_request.values,
-                "headers": normalized_request.headers,
-                "body": normalized_request.data,
-                "url_path": normalized_request.path,
-                "url_params": self.uri_match.groupdict() if self.uri_match else {},
-            }
-        )
-        self.params = cast(Any, parsed)
+        pass
 
     def determine_response_protocol(self, service_model: ServiceModel) -> str:
         content_type = self.headers.get("Content-Type", "")
@@ -514,84 +326,18 @@ class BaseResponse(ActionAuthenticatorMixin):
         return status_code, headers, body
 
     def call_action(self) -> TYPE_RESPONSE:
-        headers = self.response_headers
-        if hasattr(self, "_determine_resource"):
-            resource = self._determine_resource()
-        else:
-            resource = "*"
-
-        try:
-            self._authenticate_and_authorize_normal_action(resource)
-        except HTTPException as http_error:
-            response = http_error.description, {"status": http_error.code}
-            status, headers, body = self._transform_response(headers, response)
-            headers, body = self._enrich_response(headers, body)
-
-            return status, headers, body
-
-        action = camelcase_to_underscores(self._get_action())
-        method_names = method_names_from_class(self.__class__)
-
-        if action in method_names:
-            method = getattr(self, action)
-            try:
-                response = method()
-            except ServiceException as e:
-                se_status, se_headers, se_body = self.serialized(ActionResult(e))
-                se_headers["status"] = se_status
-                response = se_body, se_headers  # type: ignore[assignment]
-            except HTTPException as http_error:
-                response_headers: dict[str, Union[str, int]] = dict(
-                    http_error.get_headers() or []
-                )
-                response_headers["status"] = http_error.code  # type: ignore[assignment]
-                response = http_error.description, response_headers  # type: ignore[assignment]
-
-            if isinstance(response, ActionResult):
-                status, headers, body = self.serialized(response)
-            elif isinstance(response, str):
-                status = 200
-                body = response
-            else:
-                status, headers, body = self._transform_response(headers, response)
-
-            headers, body = self._enrich_response(headers, body)
-
-            return status, headers, body
-
-        if not action:
-            return 404, headers, ""
-
-        raise NotImplementedError(f"The {action} action has not been implemented")
+        pass
 
     @staticmethod
     def _transform_response(headers: dict[str, str], response: Any) -> TYPE_RESPONSE:  # type: ignore[misc]
-        if response is None:
-            response = "", {}
-        if len(response) == 2:
-            body, new_headers = response
-        else:
-            status, new_headers, body = response
-        status = int(new_headers.get("status", 200))
-        headers.update(new_headers)
-        return status, headers, body
+        pass
 
     @staticmethod
     def _enrich_response(  # type: ignore[misc]
         headers: dict[str, str], body: Any
     ) -> tuple[dict[str, str], Any]:
         # Cast status to string
-        if "status" in headers:
-            headers["status"] = str(headers["status"])
-        # add request id
-        request_id = gen_amzn_requestid_long(headers)
-
-        # Update request ID in XML
-        try:
-            body = re.sub(r"(?<=<RequestId>).*(?=<\/RequestId>)", request_id, body)
-        except Exception:  # Will just ignore if it cant work
-            pass
-        return headers, body
+        pass
 
     def _get_param(self, param_name: str, if_none: Any = None) -> Any:
         if self.automated_parameter_parsing:
@@ -632,10 +378,7 @@ class BaseResponse(ActionAuthenticatorMixin):
         param_name: str,
         if_none: TYPE_IF_NONE = None,  # type: ignore[assignment]
     ) -> Union[float, TYPE_IF_NONE]:
-        val = self._get_param(param_name)
-        if val is not None:
-            return float(val)
-        return if_none
+        pass
 
     def _get_bool_param(
         self,
@@ -730,7 +473,7 @@ class BaseResponse(ActionAuthenticatorMixin):
 
     @property
     def request_json(self) -> bool:
-        return "JSON" in self.querystring.get("ContentType", [])
+        pass
 
     def _include_in_response(self, response_key_path: str) -> None:
         self.RESPONSE_KEY_PATH_TO_TRANSFORMER[response_key_path] = lambda x: x

@@ -52,13 +52,7 @@ class BaseBackend:
 
     @property
     def _url_module(self) -> Any:  # type: ignore[misc]
-        backend_module = self.__class__.__module__
-        # moto.service.models --> moto.service.urls
-        backend_urls_module_name = backend_module.rstrip("models") + "urls"
-        backend_urls_module = __import__(
-            backend_urls_module_name, fromlist=["url_bases", "url_paths"]
-        )
-        return backend_urls_module
+        pass
 
     @property
     def urls(self) -> dict[str, Callable[[Any, str, Any], TYPE_RESPONSE]]:  # type: ignore[misc]
@@ -66,26 +60,7 @@ class BaseBackend:
         A dictionary of the urls to be mocked with this service and the handlers
         that should be called in their place
         """
-        url_bases = self.url_bases
-        unformatted_paths = self._url_module.url_paths
-
-        urls = {}
-        for url_base in url_bases:
-            # The default URL_base will look like: http://service.[..].amazonaws.com/...
-            # This extension ensures support for the China & ISO regions
-            alt_dns_suffixes = {"cn": "amazonaws.com.cn"}
-            if enable_iso_regions():
-                alt_dns_suffixes.update(ISO_REGION_DOMAINS)
-
-            for url_path, handler in unformatted_paths.items():
-                url = url_path.format(url_base)
-                urls[url] = handler
-                for dns_suffix in alt_dns_suffixes.values():
-                    alt_url_base = re.sub(r"amazonaws\\?.com$", dns_suffix, url_base)
-                    alt_url = url_path.format(alt_url_base)
-                    urls[alt_url] = handler
-
-        return urls
+        pass
 
     @property
     def url_paths(self) -> dict[str, Callable[[Any, str, Any], TYPE_RESPONSE]]:  # type: ignore[misc]
@@ -93,33 +68,21 @@ class BaseBackend:
         A dictionary of the paths of the urls to be mocked with this service and
         the handlers that should be called in their place
         """
-        unformatted_paths = self._url_module.url_paths
-
-        paths = {}
-        for unformatted_path, handler in unformatted_paths.items():
-            path = unformatted_path.format("")
-            paths[path] = handler
-
-        return paths
+        pass
 
     @property
     def url_bases(self) -> list[str]:
         """
         A list containing the url_bases extracted from urls.py
         """
-        return self._url_module.url_bases
+        pass
 
     @property
     def flask_paths(self) -> dict[str, Callable[[Any, str, Any], TYPE_RESPONSE]]:  # type: ignore[misc]
         """
         The url paths that will be used for the flask server
         """
-        paths = {}
-        for url_path, handler in self.url_paths.items():
-            url_path = convert_regex_to_flask_path(url_path)
-            paths[url_path] = handler
-
-        return paths
+        pass
 
     @staticmethod
     def default_vpc_endpoint_service(
@@ -127,14 +90,11 @@ class BaseBackend:
         zones: list[str],
     ) -> list[dict[str, str]]:
         """Invoke the factory method for any VPC endpoint(s) services."""
-        return []
+        pass
 
     @staticmethod
     def vpce_random_number() -> str:
-        from moto.moto_api._internal import mock_random as random
-
-        """Return random number for a VPC endpoint service ID."""
-        return "".join([random.choice(string.hexdigits.lower()) for i in range(17)])
+        pass
 
     @staticmethod
     def default_vpc_endpoint_service_factory(  # type: ignore[misc]
@@ -148,38 +108,7 @@ class BaseBackend:
         base_endpoint_dns_names: Optional[list[str]] = None,
     ) -> list[dict[str, Any]]:
         """List of dicts representing default VPC endpoints for this service."""
-        if special_service_name:
-            service_name = f"com.amazonaws.{service_region}.{special_service_name}"
-        else:
-            service_name = f"com.amazonaws.{service_region}.{service}"
-
-        if not base_endpoint_dns_names:
-            base_endpoint_dns_names = [f"{service}.{service_region}.vpce.amazonaws.com"]
-
-        endpoint_service = {
-            "AcceptanceRequired": False,
-            "AvailabilityZones": zones,
-            "BaseEndpointDnsNames": base_endpoint_dns_names,
-            "ManagesVpcEndpoints": False,
-            "Owner": "amazon",
-            "ServiceId": f"vpce-svc-{BaseBackend.vpce_random_number()}",
-            "ServiceName": service_name,
-            "ServiceType": [{"ServiceType": service_type}],
-            "Tags": [],
-            "VpcEndpointPolicySupported": policy_supported,
-        }
-
-        # Don't know how private DNS names are different, so for now just
-        # one will be added.
-        if private_dns_names:
-            endpoint_service["PrivateDnsName"] = (
-                f"{service}.{service_region}.amazonaws.com"
-            )
-            endpoint_service["PrivateDnsNameVerificationState"] = "verified"
-            endpoint_service["PrivateDnsNames"] = [
-                {"PrivateDnsName": f"{service}.{service_region}.amazonaws.com"}
-            ]
-        return [endpoint_service]
+        pass
 
     # def list_config_service_resources(self, resource_ids, resource_name, limit, next_token):
     #     """For AWS Config. This will list all of the resources of the given type and optional resource name and region"""
@@ -384,6 +313,4 @@ class BackendDict(dict[str, AccountSpecificBackend[SERVICE_BACKEND]]):
         Iterate over a flattened view of all base backends in a BackendDict.
         Each record is a tuple of account id, region name, and the base backend within that account and region.
         """
-        for account_id, account_specific_backend in self.items():
-            for region_name, backend in account_specific_backend.items():
-                yield account_id, region_name, backend
+        pass

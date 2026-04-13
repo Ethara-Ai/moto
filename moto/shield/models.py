@@ -83,22 +83,7 @@ class SubscriptionLimits:
 
 
 def default_subscription_limits() -> SubscriptionLimits:
-    protection_limits = ProtectionLimits(
-        protected_resource_type_limits=[
-            Limit(type="ELASTIC_IP_ADDRESS", max=100),
-            Limit(type="APPLICATION_LOAD_BALANCER", max=50),
-        ]
-    )
-    protection_group_limits = ProtectionGroupLimits(
-        max_protection_groups=20,
-        pattern_type_limits=PatternTypeLimits(
-            arbitrary_pattern_limits=ArbitraryPatternLimits(max_members=100)
-        ),
-    )
-    return SubscriptionLimits(
-        protection_limits=protection_limits,
-        protection_group_limits=protection_group_limits,
-    )
+    pass
 
 
 @dataclass
@@ -194,126 +179,24 @@ class ShieldBackend(BaseBackend):
 
     def validate_resource_arn(self, resource_arn: str) -> None:
         """Raise exception if the resource arn is invalid."""
-
-        # Shield offers protection to only certain services.
-        self.valid_resource_types = [
-            ("elasticloadbalancing", "loadbalancer"),
-            ("cloudfront", "distribution"),
-            ("globalaccelerator", "accelerator"),
-            ("route53", "hostedzone"),
-            ("ec2", "eip-allocation"),
-        ]
-        arn_parts = parse_arn(resource_arn)
-        resource_type = arn_parts.resource_type
-        service = arn_parts.service
-        if (service, resource_type) not in self.valid_resource_types:
-            if resource_type:
-                msg = f"Unrecognized resource '{resource_type}' of service '{service}'."
-            else:
-                msg = "Relative ID must be in the form '<resource>/<id>'."
-            raise InvalidResourceException(msg)
+        pass
 
     def create_protection(
         self, name: str, resource_arn: str, tags: list[dict[str, str]]
     ) -> str:
-        for protection in self.protections.values():
-            if protection.resource_arn == resource_arn:
-                raise ResourceAlreadyExistsException(
-                    "The referenced protection already exists."
-                )
-        self.validate_resource_arn(resource_arn)
-        protection = Protection(
-            account_id=self.account_id, name=name, resource_arn=resource_arn, tags=tags
-        )
-        self.protections[protection.protection_id] = protection
-        self.tag_resource(protection.protection_arn, tags)
-        return protection.protection_id
+        pass
 
     def describe_protection(self, protection_id: str, resource_arn: str) -> Protection:  # type: ignore[return]
-        if protection_id and resource_arn:
-            msg = "Invalid parameter. You must provide one value, either protectionId or resourceArn, but not both."
-            raise InvalidParameterException(msg)
-
-        if resource_arn:
-            for protection in self.protections.values():
-                if protection.resource_arn == resource_arn:
-                    return protection
-            raise ResourceNotFoundException("The referenced protection does not exist.")
-
-        if protection_id:
-            if protection_id not in self.protections:
-                raise ResourceNotFoundException(
-                    "The referenced protection does not exist."
-                )
-            return self.protections[protection_id]
+        pass
 
     def list_protections(self, inclusion_filters: dict[str, str]) -> list[Protection]:
         """
         Pagination has not yet been implemented
         """
-        resource_protections = []
-        name_protections = []
-        type_protections = []
-
-        if inclusion_filters:
-            resource_arns = inclusion_filters.get("ResourceArns")
-            if resource_arns:
-                if len(resource_arns) > 1:
-                    raise ValidationException(
-                        "Error validating the following inputs: inclusionFilters.resourceArns"
-                    )
-                resource_protections = [
-                    protection
-                    for protection in self.protections.values()
-                    if protection.resource_arn == resource_arns[0]
-                ]
-            protection_names = inclusion_filters.get("ProtectionNames")
-            if protection_names:
-                if len(protection_names) > 1:
-                    raise ValidationException(
-                        "Error validating the following inputs: inclusionFilters.protectionNames"
-                    )
-                name_protections = [
-                    protection
-                    for protection in self.protections.values()
-                    if protection.name == protection_names[0]
-                ]
-            resource_types = inclusion_filters.get("ResourceTypes")
-            if resource_types:
-                if len(resource_types) > 1:
-                    raise ValidationException(
-                        "Error validating the following inputs: inclusionFilters.resourceTypes"
-                    )
-                type_protections = [
-                    protection
-                    for protection in self.protections.values()
-                    if protection.resource_type == resource_types[0]
-                ]
-            try:
-                protections = list(
-                    set.intersection(
-                        *(
-                            set(x)
-                            for x in [
-                                resource_protections,
-                                name_protections,
-                                type_protections,
-                            ]
-                            if x
-                        )
-                    )
-                )
-            except TypeError:
-                protections = []
-        else:
-            protections = list(self.protections.values())
-        return protections
+        pass
 
     def delete_protection(self, protection_id: str) -> None:
-        if protection_id in self.protections:
-            del self.protections[protection_id]
-            return
-        raise ResourceNotFoundException("The referenced protection does not exist.")
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         return self.tagger.list_tags_for_resource(resource_arn)["Tags"]
@@ -322,16 +205,13 @@ class ShieldBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def create_subscription(self) -> None:
-        self.subscription = Subscription(account_id=self.account_id)
-        return
+        pass
 
     def describe_subscription(self) -> Subscription:
-        if self.subscription is None:
-            raise ResourceNotFoundException("The subscription does not exist.")
-        return self.subscription
+        pass
 
 
 shield_backends = BackendDict(

@@ -93,19 +93,7 @@ class CostExplorerBackend(BaseBackend):
         """
         The EffectiveOn and ResourceTags-parameters are not yet implemented
         """
-        ccd = CostCategoryDefinition(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            name=name,
-            effective_start=effective_start,
-            rule_version=rule_version,
-            rules=rules,
-            default_value=default_value,
-            split_charge_rules=split_charge_rules,
-        )
-        self.cost_categories[ccd.arn] = ccd
-        self.tag_resource(ccd.arn, tags)
-        return ccd.arn, ccd.effective_start
+        pass
 
     def describe_cost_category_definition(
         self, cost_category_arn: str
@@ -113,10 +101,7 @@ class CostExplorerBackend(BaseBackend):
         """
         The EffectiveOn-parameter is not yet implemented
         """
-        if cost_category_arn not in self.cost_categories:
-            ccd_id = cost_category_arn.split("/")[-1]
-            raise CostCategoryNotFound(ccd_id)
-        return self.cost_categories[cost_category_arn]
+        pass
 
     def delete_cost_category_definition(
         self, cost_category_arn: str
@@ -124,8 +109,7 @@ class CostExplorerBackend(BaseBackend):
         """
         The EffectiveOn-parameter is not yet implemented
         """
-        self.cost_categories.pop(cost_category_arn, None)
-        return cost_category_arn, ""
+        pass
 
     def update_cost_category_definition(
         self,
@@ -139,16 +123,7 @@ class CostExplorerBackend(BaseBackend):
         """
         The EffectiveOn-parameter is not yet implemented
         """
-        cost_category = self.describe_cost_category_definition(cost_category_arn)
-        cost_category.update(
-            rule_version=rule_version,
-            rules=rules,
-            default_value=default_value,
-            split_charge_rules=split_charge_rules,
-            effective_start=effective_start,
-        )
-
-        return cost_category_arn, cost_category.effective_start
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         return self.tagger.list_tags_for_resource(arn=resource_arn)["Tags"]
@@ -157,7 +132,7 @@ class CostExplorerBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def get_cost_and_usage(self, body: str) -> dict[str, Any]:
         """
@@ -202,13 +177,7 @@ class CostExplorerBackend(BaseBackend):
             ce = boto3.client("ce", region_name="us-east-1")
             resp = ce.get_cost_and_usage(...)
         """
-        default_result: dict[str, Any] = {
-            "ResultsByTime": [],
-            "DimensionValueAttributes": [],
-        }
-        if body not in self.cost_usage_results and self.cost_usage_results_queue:
-            self.cost_usage_results[body] = self.cost_usage_results_queue.pop(0)
-        return self.cost_usage_results.get(body, default_result)
+        pass
 
 
 ce_backends = BackendDict(

@@ -17,11 +17,4 @@ class Windows(EC2BaseResponse):
         )
 
     def get_password_data(self) -> ActionResult:
-        instance_id = self._get_param("InstanceId")
-        password_data = self.ec2_backend.get_password_data(instance_id)
-        result = {
-            "InstanceId": instance_id,
-            "Timestamp": utcnow(),
-            "PasswordData": password_data,
-        }
-        return ActionResult(result)
+        pass

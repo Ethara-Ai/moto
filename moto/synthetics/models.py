@@ -123,32 +123,13 @@ class SyntheticsBackend(BaseBackend):
         tags: Optional[dict[str, str]],
         artifact_config: Optional[dict[str, object]],
     ) -> Canary:
-        canary = Canary(
-            name,
-            code,
-            artifact_s3_location,
-            execution_role_arn,
-            schedule,
-            run_config,
-            success_retention_period_in_days,
-            failure_retention_period_in_days,
-            runtime_version,
-            vpc_config,
-            resources_to_replicate_tags,
-            provisioned_resource_cleanup,
-            browser_configs,
-            tags,
-            artifact_config,
-        )
-        self.canaries[name] = canary
-        return canary
+        pass
 
     def get_canary(self, name: str, dry_run_id: Optional[str] = None) -> Canary:
         """
         The dry-run_id-parameter is not yet supported
         """
-        # dry_run_id is unused, included for API compatibility
-        return self.canaries[name]
+        pass
 
     def describe_canaries(
         self,
@@ -159,11 +140,7 @@ class SyntheticsBackend(BaseBackend):
         """
         Pagination is not yet supported
         """
-        canaries = list(self.canaries.values())
-        if names:
-            canaries = [c for c in canaries if c.name in names]
-
-        return canaries, None
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         # Simplified: assume resource_arn is actually the canary name

@@ -15,17 +15,7 @@ def convert_to_tree(parameters: list[dict[str, Any]]) -> dict[str, Any]:
     Input: [{"Name": "/a/b/c", "Value": "af-south-1", ...}, ..]
     Output: {"a": {"b": {"c": {"Value": af-south-1}, ..}, ..}, ..}
     """
-    tree_dict: dict[str, Any] = {}
-    for p in parameters:
-        current_level = tree_dict
-        for path in p["Name"].split("/"):
-            if path == "":
-                continue
-            if path not in current_level:
-                current_level[path] = {}
-            current_level = current_level[path]
-        current_level["Value"] = p["Value"]
-    return tree_dict
+    pass
 
 
 def convert_to_params(tree: dict[str, Any]) -> list[dict[str, Any]]:

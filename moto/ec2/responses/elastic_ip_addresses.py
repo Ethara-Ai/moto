@@ -75,59 +75,13 @@ class ElasticIPAddresses(EC2BaseResponse):
         return ActionResult({"AssociationId": eip.association_id})
 
     def describe_addresses(self) -> ActionResult:
-        self.error_on_dryrun()
-        allocation_ids = self._get_param("AllocationIds", [])
-        public_ips = self._get_param("PublicIps", [])
-        filters = self._filters_from_querystring()
-        addresses = self.ec2_backend.describe_addresses(
-            allocation_ids, public_ips, filters
-        )
-        return ActionResult({"Addresses": addresses})
+        pass
 
     def describe_addresses_attribute(self) -> ActionResult:
-        self.error_on_dryrun()
-        allocation_ids = self._get_param("AllocationIds", [])
-        addresses = self.ec2_backend.describe_addresses_attribute(allocation_ids)
-        return ActionResult({"Addresses": addresses})
+        pass
 
     def disassociate_address(self) -> ActionResult:
-        if (
-            "PublicIp" not in self._get_params()
-            and "AssociationId" not in self._get_params()
-        ):
-            self.ec2_backend.raise_error(
-                "MissingParameter",
-                "Invalid request, expect PublicIp/AssociationId parameter.",
-            )
-
-        self.error_on_dryrun()
-
-        if "PublicIp" in self._get_params():
-            self.ec2_backend.disassociate_address(address=self._get_param("PublicIp"))
-        elif "AssociationId" in self._get_params():
-            self.ec2_backend.disassociate_address(
-                association_id=self._get_param("AssociationId")
-            )
-
-        return EmptyResult()
+        pass
 
     def release_address(self) -> ActionResult:
-        if (
-            "PublicIp" not in self._get_params()
-            and "AllocationId" not in self._get_params()
-        ):
-            self.ec2_backend.raise_error(
-                "MissingParameter",
-                "Invalid request, expect PublicIp/AllocationId parameter.",
-            )
-
-        self.error_on_dryrun()
-
-        if "PublicIp" in self._get_params():
-            self.ec2_backend.release_address(address=self._get_param("PublicIp"))
-        elif "AllocationId" in self._get_params():
-            self.ec2_backend.release_address(
-                allocation_id=self._get_param("AllocationId")
-            )
-
-        return EmptyResult()
+        pass

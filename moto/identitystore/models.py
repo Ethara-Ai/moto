@@ -109,27 +109,7 @@ class IdentityStoreBackend(BaseBackend):
     def create_group(
         self, identity_store_id: str, display_name: str, description: str
     ) -> tuple[str, str]:
-        identity_store = self.__get_identity_store(identity_store_id)
-
-        matching = [
-            g for g in identity_store.groups.values() if g.DisplayName == display_name
-        ]
-        if len(matching) > 0:
-            raise ConflictException(
-                message="Duplicate GroupDisplayName",
-                reason="UNIQUENESS_CONSTRAINT_VIOLATION",
-            )
-
-        group_id = str(mock_random.uuid4())
-        group = Group(
-            group_id,
-            display_name,
-            [],
-            description,
-            identity_store_id,
-        )
-        identity_store.groups[group_id] = group
-        return group_id, identity_store_id
+        pass
 
     def get_group_id(
         self, identity_store_id: str, alternate_identifier: dict[str, Any]
@@ -137,45 +117,13 @@ class IdentityStoreBackend(BaseBackend):
         """
         The ExternalId alternate identifier is not yet implemented
         """
-        identity_store = self.__get_identity_store(identity_store_id)
-        if "UniqueAttribute" in alternate_identifier:
-            if (
-                "AttributeValue" in alternate_identifier["UniqueAttribute"]
-                and alternate_identifier["UniqueAttribute"]["AttributePath"].lower()
-                == "displayname"
-            ):
-                for g in identity_store.groups.values():
-                    if (
-                        g.DisplayName
-                        == alternate_identifier["UniqueAttribute"]["AttributeValue"]
-                    ):
-                        return g.GroupId, identity_store_id
-
-        raise ResourceNotFoundException(
-            message="GROUP not found.", resource_type="GROUP"
-        )
+        pass
 
     def describe_group(self, identity_store_id: str, group_id: str) -> Group:
-        identity_store = self.__get_identity_store(identity_store_id)
-        if group_id in identity_store.groups:
-            g = identity_store.groups[group_id]
-            # External Ids are not implemented
-            external_ids: list[Any] = []
-            return Group(
-                g.GroupId,
-                g.DisplayName,
-                external_ids,
-                g.Description,
-                identity_store_id,
-            )
-        raise ResourceNotFoundException(
-            message="GROUP not found.", resource_type="GROUP"
-        )
+        pass
 
     def delete_group(self, identity_store_id: str, group_id: str) -> None:
-        identity_store = self.__get_identity_store(identity_store_id)
-        if group_id in identity_store.groups:
-            del identity_store.groups[group_id]
+        pass
 
     def create_user(
         self,
@@ -226,39 +174,10 @@ class IdentityStoreBackend(BaseBackend):
         """
         The ExternalId alternate identifier is not yet implemented
         """
-        identity_store = self.__get_identity_store(identity_store_id)
-        if "UniqueAttribute" in alternate_identifier:
-            value = alternate_identifier["UniqueAttribute"].get("AttributeValue")
-            if not value:
-                raise ValidationException(
-                    message="attribute value cannot be empty or null for attribute path"
-                )
-
-            path = alternate_identifier["UniqueAttribute"].get("AttributePath")
-            if path.lower() not in ["username", "emails.value"]:
-                raise ValidationException(
-                    message=f"The attribute {path} is not a unique attribute",
-                )
-
-            path = path.lower()
-            for user in identity_store.users.values():
-                if path == "username" and user.UserName == value:
-                    return user.UserId, identity_store_id
-
-                if path == "emails.value":
-                    for email in user.Emails:
-                        if email.get("Value") == value:
-                            return user.UserId, identity_store_id
-
-        raise ResourceNotFoundException(message="USER not found.", resource_type="USER")
+        pass
 
     def describe_user(self, identity_store_id: str, user_id: str) -> User:
-        identity_store = self.__get_identity_store(identity_store_id)
-
-        if user_id in identity_store.users:
-            return identity_store.users[user_id]
-
-        raise ResourceNotFoundException(message="USER not found.", resource_type="USER")
+        pass
 
     def delete_user(self, identity_store_id: str, user_id: str) -> None:
         identity_store = self.__get_identity_store(identity_store_id)
@@ -269,69 +188,25 @@ class IdentityStoreBackend(BaseBackend):
     def create_group_membership(
         self, identity_store_id: str, group_id: str, member_id: dict[str, str]
     ) -> tuple[str, str]:
-        identity_store = self.__get_identity_store(identity_store_id)
-        user_id = member_id["UserId"]
-        if user_id not in identity_store.users:
-            raise ResourceNotFoundException(
-                message="Member does not exist", resource_type="USER"
-            )
-
-        if group_id not in identity_store.groups:
-            raise ResourceNotFoundException(
-                message="Group does not exist", resource_type="GROUP"
-            )
-
-        membership_id = str(mock_random.uuid4())
-        identity_store.group_memberships[membership_id] = {
-            "IdentityStoreId": identity_store_id,
-            "MembershipId": membership_id,
-            "GroupId": group_id,
-            "MemberId": {"UserId": user_id},
-        }
-
-        return membership_id, identity_store_id
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)  # type: ignore
     def list_group_memberships(  # type: ignore[misc]
         self, identity_store_id: str, group_id: str
     ) -> list[Any]:
-        identity_store = self.__get_identity_store(identity_store_id)
-
-        return [
-            m
-            for m in identity_store.group_memberships.values()
-            if m["GroupId"] == group_id
-        ]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)  # type: ignore[misc]
     def list_group_memberships_for_member(  # type: ignore[misc]
         self, identity_store_id: str, member_id: dict[str, str]
     ) -> list[Any]:
-        identity_store = self.__get_identity_store(identity_store_id)
-        user_id = member_id["UserId"]
-
-        return [
-            m
-            for m in identity_store.group_memberships.values()
-            if m["MemberId"]["UserId"] == user_id
-        ]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_groups(
         self, identity_store_id: str, filters: list[dict[str, str]]
     ) -> list[Group]:
-        identity_store = self.__get_identity_store(identity_store_id)
-
-        if filters:
-            if filters[0].get("AttributePath") == "DisplayName":
-                displayname = filters[0].get("AttributeValue")
-                return [
-                    m
-                    for m in identity_store.groups.values()
-                    if m.DisplayName == displayname
-                ]
-
-        return list(identity_store.groups.values())
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_users(
@@ -362,9 +237,7 @@ class IdentityStoreBackend(BaseBackend):
     def delete_group_membership(
         self, identity_store_id: str, membership_id: str
     ) -> None:
-        identity_store = self.__get_identity_store(identity_store_id)
-        if membership_id in identity_store.group_memberships:
-            del identity_store.group_memberships[membership_id]
+        pass
 
     def __get_identity_store(self, store_id: str) -> IdentityStoreData:
         if len(store_id) < 1:

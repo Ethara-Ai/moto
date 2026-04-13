@@ -185,12 +185,7 @@ class CloudHSMV2Backend(BaseBackend):
     def untag_resource(
         self, resource_id: str, tag_key_list: list[str]
     ) -> dict[str, Any]:
-        if resource_id in self.tags:
-            self.tags[resource_id] = [
-                tag for tag in self.tags[resource_id] if tag["Key"] not in tag_key_list
-            ]
-
-        return {}
+        pass
 
     def create_cluster(
         self,
@@ -263,27 +258,7 @@ class CloudHSMV2Backend(BaseBackend):
         shared: Optional[bool],
         sort_ascending: Optional[bool],
     ) -> list[Backup]:
-        backups = list(self.backups.values())
-
-        if filters:
-            for key, values in filters.items():
-                if key == "backupIds":
-                    backups = [b for b in backups if b.backup_id in values]
-                elif key == "sourceBackupIds":
-                    backups = [b for b in backups if b.source_backup in values]
-                elif key == "clusterIds":
-                    backups = [b for b in backups if b.cluster_id in values]
-                elif key == "states":
-                    backups = [b for b in backups if b.backup_state in values]
-                elif key == "neverExpires":
-                    never_expires = values[0].lower() == "true"
-                    backups = [b for b in backups if b.never_expires == never_expires]
-
-        backups.sort(
-            key=lambda x: x.create_timestamp,
-            reverse=not sort_ascending if sort_ascending is not None else True,
-        )
-        return backups
+        pass
 
     def put_resource_policy(self, resource_arn: str, policy: str) -> dict[str, str]:
         self.resource_policies[resource_arn] = policy

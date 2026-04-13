@@ -31,10 +31,7 @@ class StatesErrorNameType(Enum):
 
     @classmethod
     def from_name(cls, name: str) -> StatesErrorNameType:
-        error_name = _REVERSE_NAME_LOOKUP.get(name, None)
-        if error_name is None:
-            raise ValueError(f"Unknown ErrorName type, got: '{name}'.")
-        return cls(error_name.value)
+        pass
 
 
 def _error_name(error_name: StatesErrorNameType) -> str:

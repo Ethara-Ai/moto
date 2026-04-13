@@ -32,30 +32,19 @@ class ProgramRunning(ProgramState):
 
     @property
     def next_state_name(self) -> str:
-        next_state_name = self._next_state_name
-        if next_state_name is None:
-            raise RuntimeError(
-                "Could not retrieve NextState from uninitialised ProgramState."
-            )
-        return next_state_name
+        pass
 
     @next_state_name.setter
     def next_state_name(self, next_state_name) -> None:
-        self._next_state_name = next_state_name
-        self._next_field_name = None
+        pass
 
     @property
     def next_field_name(self) -> str:
-        return self._next_field_name
+        pass
 
     @next_field_name.setter
     def next_field_name(self, next_field_name) -> None:
-        next_state_name = self._next_state_name
-        if next_state_name is None:
-            raise RuntimeError(
-                "Could not set NextField from uninitialised ProgramState."
-            )
-        self._next_field_name = next_field_name
+        pass
 
 
 class ProgramError(ProgramState):

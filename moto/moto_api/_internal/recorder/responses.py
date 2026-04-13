@@ -13,8 +13,7 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        recorder.reset_recording()
-        return 200, {}, ""
+        pass
 
     def start_recording(
         self,
@@ -22,8 +21,7 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        recorder.start_recording()
-        return 200, {}, "Recording is set to True"
+        pass
 
     def stop_recording(
         self,
@@ -31,8 +29,7 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        recorder.stop_recording()
-        return 200, {}, "Recording is set to False"
+        pass
 
     def upload_recording(
         self,
@@ -40,9 +37,7 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        data = req.data
-        recorder.upload_recording(data)
-        return 200, {}, ""
+        pass
 
     def download_recording(
         self,
@@ -50,8 +45,7 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        data = recorder.download_recording()
-        return 200, {}, data
+        pass
 
     # NOTE: Replaying assumes, for simplicity, that it is the only action
     # running against moto at the time. No recording happens while replaying.
@@ -61,5 +55,4 @@ class RecorderResponse(BaseResponse):
         url: str,
         headers: Any,
     ) -> TYPE_RESPONSE:
-        recorder.replay_recording(target_host=url)
-        return 200, {}, ""
+        pass

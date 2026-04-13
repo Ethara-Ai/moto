@@ -129,22 +129,11 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def ipv6_cidr_block_association_set(self) -> list[dict[str, str]]:
-        association_set = [
-            {
-                "ipv6CidrBlock": association["ipv6CidrBlock"],
-                "associationId": association["associationId"],
-                "ipv6CidrBlockState": {
-                    "state": association["ipv6CidrBlockState"],
-                },
-            }
-            for association in self.ipv6_cidr_block_associations.values()
-            if association["ipv6CidrBlockState"]["State"] == "associated"
-        ]
-        return association_set
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -196,28 +185,19 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def available_ip_address_count(self) -> int:
-        enis = [
-            eni
-            for eni in self.ec2_backend.get_all_network_interfaces()
-            if eni.subnet.id == self.id
-        ]
-        addresses_taken = []
-        for eni in enis:
-            if eni.private_ip_addresses:
-                addresses_taken.extend(eni.private_ip_addresses)
-        return self._available_ip_addresses - len(addresses_taken)
+        pass
 
     @property
     def availability_zone(self) -> str:
-        return self._availability_zone.name
+        pass
 
     @property
     def availability_zone_id(self) -> str:
-        return self._availability_zone.zone_id
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -320,10 +300,7 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
         return association
 
     def detach_subnet_cidr_block(self, association_id: str) -> dict[str, Any]:
-        association = self.ipv6_cidr_block_associations.get(association_id)
-        assert association is not None
-        association["ipv6CidrBlockState"] = {"State": "disassociated"}
-        return association
+        pass
 
     def create_cidr_reservation(
         self,
@@ -331,32 +308,7 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
         cidr_block: ipaddress.IPv4Network | ipaddress.IPv6Network,
         tag_specifications: Optional[list[dict[str, Any]]] = None,
     ) -> SubnetCidrReservation:
-        if not self._cidr_within_subnet_cidr_blocks(cidr_block):
-            raise InvalidCidrReservationNotWithinSubnetCidr(str(self.cidr))
-
-        if self._cidr_overlaps_with_existing_reservation(cidr_block):
-            raise InvalidCidrReservationOverlapExisting(str(cidr_block))
-
-        reservation = SubnetCidrReservation(
-            ec2_backend=self.ec2_backend,
-            subnet_id=self.id,
-            cidr=cidr_block,
-            reservation_type=reservation_type,
-            owner_id=self.owner_id,
-            tag_specifications=tag_specifications,
-            subnet_cidr_reservation_id=random_subnet_cidr_reservation_id(),
-        )
-
-        for ip in cidr_block:
-            self._reserved_ips.add(ip)
-
-        if reservation_type == "prefix":
-            # prefix reservations impact the avail ip count immediately
-            self._available_ip_addresses -= cidr_block.num_addresses
-
-        self._cidr_reservations.append(reservation)
-
-        return reservation
+        pass
 
     @cache
     def _base_avail_ip_iterator(
@@ -367,75 +319,29 @@ class Subnet(TaggedEC2Resource, CloudFormationModel):
         | Iterator[ipaddress.IPv6Address]
         | list[ipaddress.IPv6Address]
     ):
-        return self.cidr.hosts()
+        pass
 
     @property
     def _subnet_ip_generator(
         self,
     ) -> Iterator[ipaddress.IPv4Address | ipaddress.IPv6Address]:
-        for host in self._base_avail_ip_iterator():
-            # Skip any reserved ips
-            if host in self._reserved_ips:
-                continue
-            yield host
+        pass
 
     def _cidr_within_subnet_cidr_blocks(
         self, cidr_to_reserve: ipaddress.IPv4Network | ipaddress.IPv6Network
     ) -> bool:
-        if isinstance(cidr_to_reserve, ipaddress.IPv4Network):
-            if isinstance(self.cidr, ipaddress.IPv4Network):
-                return cidr_to_reserve.subnet_of(self.cidr)
-            return False
-
-        for _, ipv6_block_association in self.ipv6_cidr_block_associations.items():
-            ipv6_block = ipaddress.ip_network(ipv6_block_association["ipv6CidrBlock"])
-            if isinstance(
-                ipv6_block, ipaddress.IPv6Network
-            ) and cidr_to_reserve.subnet_of(ipv6_block):
-                return True
-        return False
+        pass
 
     def _cidr_overlaps_with_existing_reservation(
         self, cidr_to_reserve: ipaddress.IPv4Network | ipaddress.IPv6Network
     ) -> bool:
-        cidr_to_reserve_is_ipv4: bool = isinstance(
-            cidr_to_reserve, ipaddress.IPv4Network
-        )
-        for reservation in self._cidr_reservations:
-            existing_block = reservation.cidr
-            if (
-                isinstance(existing_block, ipaddress.IPv4Network)
-                and cidr_to_reserve_is_ipv4
-                and cidr_to_reserve.overlaps(existing_block)
-            ):
-                return True
-            elif (
-                isinstance(existing_block, ipaddress.IPv6Network)
-                and not cidr_to_reserve_is_ipv4
-                and cidr_to_reserve.overlaps(existing_block)
-            ):
-                return True
-
-        return False
+        pass
 
     def delete_subnet_cidr_reservation(
         self,
         reservation_id: str,
     ) -> Optional[SubnetCidrReservation]:
-        for index, reservation in enumerate(self._cidr_reservations):
-            if reservation.id == reservation_id:
-                self._cidr_reservations.pop(index)
-
-                if reservation.reservation_type == "prefix":
-                    for ip in reservation.cidr:
-                        if (
-                            ip not in self._subnet_ips
-                            and ip not in self.aws_reserved_ips
-                        ):
-                            self._available_ip_addresses += 1
-                return reservation
-
-        return None
+        pass
 
 
 class SubnetRouteTableAssociation(CloudFormationModel):
@@ -445,7 +351,7 @@ class SubnetRouteTableAssociation(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.route_table_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -640,40 +546,20 @@ class SubnetBackend:
     def modify_subnet_attribute(
         self, subnet_id: str, attr_name: str, attr_value: bool
     ) -> None:
-        subnet = self.get_subnet(subnet_id)
-        if attr_name in ("map_public_ip_on_launch", "assign_ipv6_address_on_creation"):
-            setattr(subnet, attr_name, attr_value)
-        elif attr_name == "enable_resource_name_dns_a_record_on_launch":
-            subnet.private_dns_name_options_on_launch[
-                "EnableResourceNameDnsARecord"
-            ] = attr_value
-        else:
-            raise InvalidParameterValueError(attr_name)
+        pass
 
     def get_subnet_from_ipv6_association(self, association_id: str) -> Optional[Subnet]:
-        subnet = None
-        for s in self.describe_subnets():
-            if association_id in s.ipv6_cidr_block_associations:
-                subnet = s
-        return subnet
+        pass
 
     def associate_subnet_cidr_block(
         self, subnet_id: str, ipv6_cidr_block: str
     ) -> dict[str, Any]:
-        subnet = self.get_subnet(subnet_id)
-        if not subnet:
-            raise InvalidSubnetIdError(subnet_id)
-        association = subnet.attach_ipv6_cidr_block_associations(ipv6_cidr_block)
-        return association
+        pass
 
     def disassociate_subnet_cidr_block(
         self, association_id: str
     ) -> tuple[str, dict[str, str]]:
-        subnet = self.get_subnet_from_ipv6_association(association_id)
-        if not subnet:
-            raise InvalidSubnetCidrBlockAssociationID(association_id)
-        association = subnet.detach_subnet_cidr_block(association_id)
-        return subnet.id, association
+        pass
 
     def create_subnet_association(
         self, route_table_id: str, subnet_id: str
@@ -689,62 +575,17 @@ class SubnetBackend:
         cidr: str,
         tags: Optional[list[dict[str, Any]]] = None,
     ) -> SubnetCidrReservation:
-        if reservation_type not in {"prefix", "explicit"}:
-            raise InvalidPrefixReservationType(reservation_type)
-
-        reservation_type_lit: Literal["prefix", "explicit"] = cast(
-            Literal["prefix", "explicit"], reservation_type
-        )
-
-        cidr_to_reserve: ipaddress.IPv4Network | ipaddress.IPv6Network
-        try:
-            cidr_to_reserve = ipaddress.ip_network(cidr)
-        except ValueError:
-            raise InvalidCIDRBlockParameterError(cidr)
-
-        subnet = self.get_subnet(subnet_id)
-
-        scr = subnet.create_cidr_reservation(
-            reservation_type_lit, cidr_to_reserve, tags
-        )
-        return scr
+        pass
 
     def get_subnet_cidr_reservations(
         self,
         subnet_id: str,
         filters: Optional[Any] = None,
     ) -> dict[str, list[SubnetCidrReservation]]:
-        matches: list[SubnetCidrReservation] = self.get_subnet(
-            subnet_id
-        )._cidr_reservations
-
-        if filters:
-            matches = generic_filter(filters, matches)
-
-        ipv4_reservations = []
-        ipv6_reservations = []
-
-        for reservation in matches:
-            if isinstance(reservation.cidr, ipaddress.IPv4Network):
-                ipv4_reservations.append(reservation)
-            else:
-                ipv6_reservations.append(reservation)
-
-        return {
-            "SubnetIpv4CidrReservations": ipv4_reservations,
-            "SubnetIpv6CidrReservations": ipv6_reservations,
-        }
+        pass
 
     def delete_subnet_cidr_reservation(
         self,
         reservation_id: str,
     ) -> SubnetCidrReservation:
-        for az_subnet in self.subnets.values():
-            for subnet in az_subnet.values():
-                deleted_reservation = subnet.delete_subnet_cidr_reservation(
-                    reservation_id
-                )
-                if deleted_reservation:
-                    return deleted_reservation
-
-        raise InvalidCidrReservationNotFound(reservation_id)
+        pass

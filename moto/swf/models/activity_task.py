@@ -39,61 +39,33 @@ class ActivityTask(BaseModel):
         self.scheduled_at = utcnow()
 
     def _check_workflow_execution_open(self) -> None:
-        if not self.workflow_execution.open:
-            raise SWFWorkflowExecutionClosedError()
+        pass
 
     @property
     def open(self) -> bool:
-        return self.state in ["SCHEDULED", "STARTED"]
+        pass
 
     def to_full_dict(self) -> dict[str, Any]:
-        hsh: dict[str, Any] = {
-            "activityId": self.activity_id,
-            "activityType": self.activity_type.to_short_dict(),
-            "taskToken": self.task_token,
-            "startedEventId": self.started_event_id,
-            "workflowExecution": self.workflow_execution.to_short_dict(),
-        }
-        if self.input:
-            hsh["input"] = self.input
-        return hsh
+        pass
 
     def start(self, started_event_id: int) -> None:
         self.state = "STARTED"
         self.started_event_id = started_event_id
 
     def complete(self) -> None:
-        self._check_workflow_execution_open()
-        self.state = "COMPLETED"
+        pass
 
     def fail(self) -> None:
-        self._check_workflow_execution_open()
-        self.state = "FAILED"
+        pass
 
     def reset_heartbeat_clock(self) -> None:
-        self.last_heartbeat_timestamp = unix_time()
+        pass
 
     def first_timeout(self) -> Optional[Timeout]:
-        if not self.open or not self.workflow_execution.open:
-            return None
-
-        if self.timeouts["heartbeatTimeout"] == "NONE":
-            return None
-
-        heartbeat_timeout_at = self.last_heartbeat_timestamp + int(
-            self.timeouts["heartbeatTimeout"]
-        )
-        _timeout = Timeout(self, heartbeat_timeout_at, "HEARTBEAT")
-        if _timeout.reached:
-            return _timeout
-        return None
+        pass
 
     def process_timeouts(self) -> None:
-        _timeout = self.first_timeout()
-        if _timeout:
-            self.timeout(_timeout)
+        pass
 
     def timeout(self, _timeout: Timeout) -> None:
-        self._check_workflow_execution_open()
-        self.state = "TIMED_OUT"
-        self.timeout_type = _timeout.kind
+        pass

@@ -45,31 +45,19 @@ class PersonalizeBackend(BaseBackend):
         self.schemas: dict[str, Schema] = {}
 
     def create_schema(self, name: str, schema_dict: dict[str, Any], domain: str) -> str:
-        schema = Schema(
-            region=self.region_name,
-            account_id=self.account_id,
-            name=name,
-            schema=schema_dict,
-            domain=domain,
-        )
-        self.schemas[schema.arn] = schema
-        return schema.arn
+        pass
 
     def delete_schema(self, schema_arn: str) -> None:
-        if schema_arn not in self.schemas:
-            raise ResourceNotFoundException(schema_arn)
-        self.schemas.pop(schema_arn, None)
+        pass
 
     def describe_schema(self, schema_arn: str) -> Schema:
-        if schema_arn not in self.schemas:
-            raise ResourceNotFoundException(schema_arn)
-        return self.schemas[schema_arn]
+        pass
 
     def list_schemas(self) -> Iterable[Schema]:
         """
         Pagination is not yet implemented
         """
-        return self.schemas.values()
+        pass
 
 
 personalize_backends = BackendDict(PersonalizeBackend, "personalize")

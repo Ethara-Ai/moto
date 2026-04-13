@@ -8,11 +8,7 @@ class CountDownLatch:
         self.lock = threading.Condition()
 
     def count_down(self) -> None:
-        self.lock.acquire()
-        self._num -= 1
-        if self._num <= 0:
-            self.lock.notify_all()
-        self.lock.release()
+        pass
 
     def wait(self) -> None:
         self.lock.acquire()

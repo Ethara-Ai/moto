@@ -28,20 +28,15 @@ class Host(TaggedEC2Resource):
 
     @property
     def availability_zone(self) -> str:
-        return self.zone
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @property
     def host_properties(self) -> dict[str, Any]:
-        props: dict[str, Any] = {}
-        if self.instance_type:
-            props["InstanceType"] = self.instance_type
-        if self.instance_family:
-            props["InstanceFamily"] = self.instance_family
-        return props
+        pass
 
     def release(self) -> None:
         self.state = "released"
@@ -74,22 +69,7 @@ class HostsBackend:
         auto_placement: str,
         tags: dict[str, str],
     ) -> list[str]:
-        hosts = [
-            Host(
-                host_recovery,
-                zone,
-                instance_type,
-                instance_family,
-                auto_placement,
-                self,
-            )
-            for _ in range(quantity)
-        ]
-        for host in hosts:
-            self.hosts[host.id] = host
-            if tags:
-                host.add_tags(tags)
-        return [host.id for host in hosts]
+        pass
 
     def describe_hosts(
         self, host_ids: list[str], filters: dict[str, Any]
@@ -97,12 +77,7 @@ class HostsBackend:
         """
         Pagination is not yet implemented
         """
-        results = list(self.hosts.values())
-        if host_ids:
-            results = [r for r in results if r.id in host_ids]
-        if filters:
-            results = generic_filter(filters, results)
-        return results
+        pass
 
     def modify_hosts(
         self,
@@ -112,19 +87,7 @@ class HostsBackend:
         instance_type: str,
         instance_family: str,
     ) -> None:
-        for _id in host_ids:
-            host = self.hosts[_id]
-            if auto_placement is not None:
-                host.auto_placement = auto_placement
-            if host_recovery is not None:
-                host.host_recovery = host_recovery
-            if instance_type is not None:
-                host.instance_type = instance_type
-                host.instance_family = None
-            if instance_family is not None:
-                host.instance_family = instance_family
-                host.instance_type = None
+        pass
 
     def release_hosts(self, host_ids: list[str]) -> None:
-        for host_id in host_ids:
-            self.hosts[host_id].release()
+        pass

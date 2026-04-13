@@ -71,23 +71,13 @@ class MacieBackend(BaseBackend):
         }
 
     def create_invitations(self, account_ids: list[str]) -> None:
-        for account_id in account_ids:
-            invitation = Invitation(
-                account_id=account_id,
-                region_name=self.region_name,
-                admin_account_id=self.account_id,
-            )
-            self.invitations[account_id] = invitation
+        pass
 
     def list_invitations(self) -> list[Invitation]:
-        return list(self.invitations.values())
+        pass
 
     def decline_invitations(self, account_ids: list[str]) -> None:
-        for account_id in account_ids:
-            for backend_dict in macie2_backends.values():
-                backend = backend_dict.get(self.region_name)
-                if backend and account_id in backend.invitations:
-                    backend.invitations.pop(account_id)
+        pass
 
     def accept_invitation(
         self, administrator_account_id: str, invitation_id: str
@@ -95,30 +85,13 @@ class MacieBackend(BaseBackend):
         # Loop through every account backend to find the matching invitation
         # Invitations can only be sent to the same region
         # If the region does not exist, then the user hasn't used Macie in this account yet, and we can safely skip it
-        for backend_dict in macie2_backends.values():
-            backend = backend_dict.get(self.region_name)
-            if not backend:
-                continue
-
-            invitation = backend.invitations.get(self.account_id)
-            if invitation and invitation.invitation_id == invitation_id:
-                # Create member relationship
-                member = Member(
-                    account_id=self.account_id,
-                    region_name=self.region_name,
-                    admin_account_id=administrator_account_id,
-                    invitation=invitation,
-                )
-                backend.members[self.account_id] = member
-                self.administrator_account = member
-                backend.invitations.pop(self.account_id)
-                return
+        pass
 
     def list_members(self) -> list[Member]:
-        return list(self.members.values())
+        pass
 
     def get_administrator_account(self) -> Optional[Member]:
-        return self.administrator_account
+        pass
 
     def delete_member(self, member_account_id: str) -> None:
         if member_account_id not in self.members:
@@ -135,66 +108,26 @@ class MacieBackend(BaseBackend):
                 break
 
     def disassociate_member(self, member_account_id: str) -> None:
-        if member_account_id not in self.members:
-            raise ResourceNotFoundException(
-                "The request failed because the resource doesn't exist."
-            )
-
-        self.members.pop(member_account_id)
-
-        for backend_dict in macie2_backends.values():
-            backend = backend_dict.get(self.region_name)
-            if backend and backend.account_id == member_account_id:
-                backend.administrator_account = None
-                break
+        pass
 
     def get_macie_session(self) -> dict[str, Any]:
-        if not self.macie_session:
-            raise ResourceNotFoundException(
-                "The request failed because the specified resource doesn't exist."
-            )
-        return {
-            "createdAt": self.macie_session["createdAt"].isoformat(),
-            "findingPublishingFrequency": self.macie_session[
-                "findingPublishingFrequency"
-            ],
-            "serviceRole": self.macie_session["serviceRole"],
-            "status": self.macie_session["status"],
-            "updatedAt": self.macie_session["updatedAt"].isoformat(),
-        }
+        pass
 
     def enable_macie(
         self,
         finding_publishing_frequency: str = "FIFTEEN_MINUTES",
         status: str = "ENABLED",
     ) -> None:
-        now = utcnow()
-        self.macie_session = {
-            "createdAt": now,
-            "findingPublishingFrequency": finding_publishing_frequency,
-            "serviceRole": f"arn:aws:iam::{self.account_id}:role/aws-service-role/macie.amazonaws.com/AWSServiceRoleForAmazonMacie",
-            "status": status,
-            "updatedAt": now,
-        }
+        pass
 
     def enable_organization_admin_account(self, admin_account_id: str) -> None:
-        self.organization_admin_account_id = admin_account_id
+        pass
 
     def list_organization_admin_accounts(self) -> list[dict[str, str]]:
-        if self.organization_admin_account_id:
-            return [
-                {
-                    "accountId": self.organization_admin_account_id,
-                    "status": "ENABLED",
-                }
-            ]
-        return []
+        pass
 
     def disable_macie(self) -> None:
-        self.invitations.clear()
-        self.members.clear()
-        self.administrator_account = None
-        self.macie_session = None
+        pass
 
 
 macie2_backends = BackendDict(MacieBackend, "macie2")

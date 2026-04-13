@@ -14,8 +14,8 @@ def is_responses_0_17_x() -> bool:
 
 
 def is_werkzeug_2_0_x_or_older() -> bool:
-    return LooseVersion(WERKZEUG_VERSION) < LooseVersion("2.1.0")
+    pass
 
 
 def is_werkzeug_2_3_x() -> bool:
-    return LooseVersion(WERKZEUG_VERSION) >= LooseVersion("2.3.0")
+    pass

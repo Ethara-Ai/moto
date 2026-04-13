@@ -175,19 +175,7 @@ class DynamoType:
 
     @property
     def cast_value(self) -> Any:  # type: ignore[misc]
-        if self.is_number():
-            return Decimal(self.value)
-        elif self.is_set():
-            sub_type = self.type[0]
-            return {DynamoType({sub_type: v}).cast_value for v in self.value}
-        elif self.is_list():
-            return [DynamoType(v).cast_value for v in self.value]
-        elif self.is_map():
-            return {k: DynamoType(v).cast_value for k, v in self.value.items()}
-        elif self.is_null():
-            return None
-        else:
-            return self.value
+        pass
 
     def child_attr(self, key: Union[int, str, None]) -> Optional["DynamoType"]:
         """
@@ -277,10 +265,10 @@ class DynamoType:
         return self.type == DDBType.BINARY
 
     def is_null(self) -> bool:
-        return self.type == DDBType.NULL
+        pass
 
     def same_type(self, other: "DynamoType") -> bool:
-        return self.type == other.type
+        pass
 
     def pop(self, key: str, *args: Any, **kwargs: Any) -> None:
         if self.is_map() or self.is_list():
@@ -510,20 +498,4 @@ class Item(BaseModel):
 
         Segment membership is computed based on the value of the hash key
         """
-        if segments == (None, None):
-            return True
-
-        segment, total_segments = segments
-        # Creates a reproducible hash number for this item (between 0 and 256)
-        # Note that we can't use the builtin hash() method, as that is not deterministic between executions
-        #
-        # Using a hash based on the hash key ensures parity with how AWS seems to behave:
-        #  - Items are not divided equally between segment
-        #  - Items always fall in the same segment, regardless of how often you call `scan()`
-        #  - Items with the same hash key but different range keys always fall in the same segment
-        #  - Items with different hash keys may be part of different segments
-        #
-        item_hash = md5_hash(self.hash_key.value.encode("utf8")).digest()[0]
-        # Modulo ensures that we always get a number between 0 and (total_segments)
-        item_segment = item_hash % total_segments
-        return segment == item_segment
+        pass

@@ -25,8 +25,7 @@ make_layer_arn = partial(make_arn, "layer")
 def make_ver_arn(
     resource_type: str, region: str, account: str, name: str, version: Any = "1"
 ) -> str:
-    arn = make_arn(resource_type, region, account, name)
-    return f"{arn}:{version}"
+    pass
 
 
 make_function_ver_arn = partial(make_ver_arn, "function")
@@ -34,12 +33,7 @@ make_layer_ver_arn = partial(make_ver_arn, "layer")
 
 
 def split_arn(arn_type: Union[type[ARN], type[LAYER_ARN]], arn: str) -> Any:
-    for partition in PARTITION_NAMES:
-        arn = arn.replace(f"arn:{partition}:lambda:", "")
-
-    region, account, _, name, version = arn.split(":")
-
-    return arn_type(region, account, name, version)
+    pass
 
 
 split_function_arn = partial(split_arn, ARN)

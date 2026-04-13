@@ -67,13 +67,8 @@ def random_policy_id() -> str:
 def format_incoming_conditional_values(
     data: dict[str, str],
 ) -> dict[str, str]:
-    incoming_conditional_values: dict[str, str] = {}
-
-    if "ExternalId" in data:
-        incoming_conditional_values["sts:ExternalId"] = data["ExternalId"][0]
-
-    return incoming_conditional_values
+    pass
 
 
 def is_role_resource(data: dict[str, Any]) -> bool:
-    return "RoleName" in data
+    pass

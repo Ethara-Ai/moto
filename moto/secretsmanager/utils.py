@@ -21,51 +21,7 @@ def random_password(
     include_space: bool,
     require_each_included_type: bool,
 ) -> str:
-    password = ""
-    required_characters = ""
-
-    if not exclude_lowercase and not exclude_uppercase:
-        password += string.ascii_letters
-        required_characters += random.choice(
-            _exclude_characters(string.ascii_lowercase, exclude_characters)
-        )
-        required_characters += random.choice(
-            _exclude_characters(string.ascii_uppercase, exclude_characters)
-        )
-    elif not exclude_lowercase:
-        password += string.ascii_lowercase
-        required_characters += random.choice(
-            _exclude_characters(string.ascii_lowercase, exclude_characters)
-        )
-    elif not exclude_uppercase:
-        password += string.ascii_uppercase
-        required_characters += random.choice(
-            _exclude_characters(string.ascii_uppercase, exclude_characters)
-        )
-    if not exclude_numbers:
-        password += string.digits
-        required_characters += random.choice(
-            _exclude_characters(string.digits, exclude_characters)
-        )
-    if not exclude_punctuation:
-        password += string.punctuation
-        required_characters += random.choice(
-            _exclude_characters(string.punctuation, exclude_characters)
-        )
-    if include_space:
-        password += " "
-        required_characters += " "
-    if exclude_characters:
-        password = _exclude_characters(password, exclude_characters)
-
-    password = "".join(str(random.choice(password)) for x in range(password_length))
-
-    if require_each_included_type:
-        password = _add_password_require_each_included_type(
-            password, required_characters
-        )
-
-    return password
+    pass
 
 
 def get_secret_name_from_partial_arn(partial_arn: str) -> str:
@@ -85,21 +41,13 @@ def get_secret_name_from_partial_arn(partial_arn: str) -> str:
 
 
 def _exclude_characters(password: str, exclude_characters: str) -> str:
-    for c in exclude_characters:
-        if c in string.punctuation:
-            # Escape punctuation regex usage
-            c = rf"\{c}"
-        password = re.sub(c, "", str(password))
-    return password
+    pass
 
 
 def _add_password_require_each_included_type(
     password: str, required_characters: str
 ) -> str:
-    password_with_required_char = password[: -len(required_characters)]
-    password_with_required_char += required_characters
-
-    return password_with_required_char
+    pass
 
 
 class SecretsManagerSecretIdentifier(ResourceIdentifier):

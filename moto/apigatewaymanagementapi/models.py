@@ -35,14 +35,13 @@ class ApiGatewayManagementApiBackend(BaseBackend):
         self.connections: dict[str, Connection] = defaultdict(Connection)
 
     def delete_connection(self, connection_id: str) -> None:
-        self.connections.pop(connection_id, None)
+        pass
 
     def get_connection(self, connection_id: str) -> Connection:
-        return self.connections[connection_id]
+        pass
 
     def post_to_connection(self, data: bytes, connection_id: str) -> None:
-        cnctn = self.get_connection(connection_id)
-        cnctn.data += data
+        pass
 
 
 apigatewaymanagementapi_backends = BackendDict(

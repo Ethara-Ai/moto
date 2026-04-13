@@ -158,40 +158,19 @@ class Environment:
 
     @property
     def next_state_name(self) -> Optional[str]:
-        next_state_name: Optional[str] = None
-        program_state = self._program_state
-        if isinstance(program_state, ProgramRunning):
-            next_state_name = program_state.next_state_name
-        return next_state_name
+        pass
 
     @next_state_name.setter
     def next_state_name(self, next_state_name: str) -> None:
-        if self._program_state is None:
-            self._program_state = ProgramRunning()
-
-        if isinstance(self._program_state, ProgramRunning):
-            self._program_state.next_state_name = next_state_name
-        else:
-            raise RuntimeError(
-                f"Could not set NextState value when in state '{type(self._program_state)}'."
-            )
+        pass
 
     @property
     def next_field_name(self) -> Optional[str]:
-        next_field_name: Optional[str] = None
-        program_state = self._program_state
-        if isinstance(program_state, ProgramRunning):
-            next_field_name = program_state.next_field_name
-        return next_field_name
+        pass
 
     @next_field_name.setter
     def next_field_name(self, next_field_name: str) -> None:
-        if isinstance(self._program_state, ProgramRunning):
-            self._program_state.next_field_name = next_field_name
-        else:
-            raise RuntimeError(
-                f"Could not set NextField value when in state '{type(self._program_state)}'."
-            )
+        pass
 
     def program_state(self) -> ProgramState:
         return copy.deepcopy(self._program_state)
@@ -277,7 +256,7 @@ class Environment:
         return self._is_frame
 
     def is_standard_workflow(self) -> bool:
-        return self.execution_type == StateMachineType.STANDARD
+        pass
 
     def is_mocked_mode(self) -> bool:
         """

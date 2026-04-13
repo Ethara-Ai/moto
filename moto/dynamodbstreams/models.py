@@ -69,7 +69,7 @@ class DynamoDBStreamsBackend(BaseBackend):
 
     @property
     def dynamodb(self) -> DynamoDBBackend:
-        return dynamodb_backends[self.account_id][self.region_name]
+        pass
 
     def _get_table_from_arn(self, arn: str) -> Table:
         table_name = arn.split(":", 6)[5].split("/")[1]
@@ -112,22 +112,10 @@ class DynamoDBStreamsBackend(BaseBackend):
         shard_iterator_type: str,
         sequence_number: Optional[str] = None,
     ) -> ShardIterator:
-        table = self._get_table_from_arn(arn)
-        assert table.stream_shard.id == shard_id  # type: ignore[union-attr]
-
-        shard_iterator = ShardIterator(
-            self,
-            table.stream_shard,  # type: ignore[arg-type]
-            shard_iterator_type,
-            sequence_number,  # type: ignore[arg-type]
-        )
-        self.shard_iterators[shard_iterator.arn] = shard_iterator
-
-        return shard_iterator
+        pass
 
     def get_records(self, iterator_arn: str, limit: int) -> dict[str, Any]:
-        shard_iterator = self.shard_iterators[iterator_arn]
-        return shard_iterator.get(limit)
+        pass
 
 
 dynamodbstreams_backends = BackendDict(DynamoDBStreamsBackend, "dynamodbstreams")

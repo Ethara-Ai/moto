@@ -19,7 +19,7 @@ class TimestreamInfluxDBResponse(BaseResponse):
 
     @property
     def timestreaminfluxdb_backend(self) -> TimestreamInfluxDBBackend:
-        return timestreaminfluxdb_backends[self.current_account][self.region]
+        pass
 
     def create_db_instance(self) -> str:
         params = json.loads(self.body)
@@ -69,18 +69,13 @@ class TimestreamInfluxDBResponse(BaseResponse):
         return json.dumps(deleted_instance.to_dict())
 
     def get_db_instance(self) -> str:
-        params = json.loads(self.body)
-        id = params.get("identifier")
-        instance = self.timestreaminfluxdb_backend.get_db_instance(id=id)
-        return json.dumps(instance.to_dict())
+        pass
 
     def list_db_instances(self) -> str:
         """
         Pagination is not yet implemented
         """
-        instances = self.timestreaminfluxdb_backend.list_db_instances()
-
-        return json.dumps({"items": instances})
+        pass
 
     def tag_resource(self) -> str:
         params = json.loads(self.body)
@@ -90,13 +85,7 @@ class TimestreamInfluxDBResponse(BaseResponse):
         return "{}"
 
     def untag_resource(self) -> str:
-        params = json.loads(self.body)
-        arn = params.get("resourceArn")
-        tag_keys = params.get("tagKeys")
-        self.timestreaminfluxdb_backend.untag_resource(
-            resource_arn=arn, tag_keys=tag_keys
-        )
-        return "{}"
+        pass
 
     def list_tags_for_resource(self) -> str:
         params = json.loads(self.body)
@@ -121,50 +110,16 @@ class TimestreamInfluxDBResponse(BaseResponse):
         return json.dumps(param_group.to_dict())
 
     def get_db_parameter_group(self) -> str:
-        params = json.loads(self.body)
-        identifier = params.get("identifier")
-
-        param_group = self.timestreaminfluxdb_backend.get_db_parameter_group(
-            identifier=identifier,
-        )
-
-        return json.dumps(param_group.to_dict())
+        pass
 
     def list_db_parameter_groups(self) -> str:
-        params = json.loads(self.body)
-        next_token = params.get("nextToken")
-        max_results = params.get("maxResults")
-
-        items, next_token = self.timestreaminfluxdb_backend.list_db_parameter_groups(
-            next_token=next_token,
-            max_results=max_results,
-        )
-
-        response = {"items": items, "nextToken": next_token}
-        return json.dumps(response)
+        pass
 
     def list_db_clusters(self) -> str:
-        params = json.loads(self.body)
-        next_token = params.get("nextToken")
-        max_results = params.get("maxResults")
-
-        items, next_token = self.timestreaminfluxdb_backend.list_db_clusters(
-            next_token=next_token,
-            max_results=max_results,
-        )
-
-        response = {"items": items, "nextToken": next_token}
-        return json.dumps(response)
+        pass
 
     def get_db_cluster(self) -> str:
-        params = json.loads(self.body)
-        db_cluster_id = params.get("dbClusterId")
-
-        cluster = self.timestreaminfluxdb_backend.get_db_cluster(
-            db_cluster_id=db_cluster_id,
-        )
-
-        return json.dumps(cluster.to_dict())
+        pass
 
     def create_db_cluster(self) -> str:
         params = json.loads(self.body)

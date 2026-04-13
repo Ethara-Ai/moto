@@ -107,40 +107,10 @@ class IAMUserAccessKey:
         )
 
     def create_credentials(self) -> Credentials:
-        return Credentials(self._access_key_id, self._secret_access_key)
+        pass
 
     def collect_policies(self) -> list[dict[str, str]]:
-        user_policies = []
-
-        inline_policy_names = self.backend.list_user_policies(self._owner_user_name)
-        for inline_policy_name in inline_policy_names:
-            inline_policy = self.backend.get_user_policy(
-                self._owner_user_name, inline_policy_name
-            )
-            user_policies.append(inline_policy)
-
-        attached_policies, _ = self.backend.list_attached_user_policies(
-            self._owner_user_name
-        )
-        user_policies += attached_policies
-
-        user_groups = self.backend.get_groups_for_user(self._owner_user_name)
-        for user_group in user_groups:
-            inline_group_policy_names = self.backend.list_group_policies(
-                user_group.name
-            )
-            for inline_group_policy_name in inline_group_policy_names:
-                inline_user_group_policy = self.backend.get_group_policy(
-                    user_group.name, inline_group_policy_name
-                )
-                user_policies.append(inline_user_group_policy)
-
-            attached_group_policies, _ = self.backend.list_attached_group_policies(
-                user_group.name
-            )
-            user_policies += attached_group_policies
-
-        return user_policies
+        pass
 
 
 class AssumedRoleAccessKey:
@@ -174,26 +144,10 @@ class AssumedRoleAccessKey:
         return f"arn:{self.partition}:sts::{self.account_id}:assumed-role/{self._owner_role_name}/{self._session_name}"
 
     def create_credentials(self) -> Credentials:
-        return Credentials(
-            self._access_key_id, self._secret_access_key, self._session_token
-        )
+        pass
 
     def collect_policies(self) -> list[str]:
-        role_policies = []
-
-        inline_policy_names = self.backend.list_role_policies(self._owner_role_name)
-        for inline_policy_name in inline_policy_names:
-            _, inline_policy = self.backend.get_role_policy(
-                self._owner_role_name, inline_policy_name
-            )
-            role_policies.append(inline_policy)
-
-        attached_policies, _ = self.backend.list_attached_role_policies(
-            self._owner_role_name
-        )
-        role_policies += attached_policies  # type: ignore[arg-type]
-
-        return role_policies
+        pass
 
 
 class CreateAccessKeyFailure(Exception):
@@ -251,62 +205,19 @@ class IAMRequestBase(metaclass=ABCMeta):
         return iam_backends[self.account_id][get_partition(self._region)]
 
     def check_signature(self) -> None:
-        original_signature = self._get_string_between(
-            "Signature=", ",", self._headers["Authorization"]
-        )
-        calculated_signature = self._calculate_signature()
-        if original_signature != calculated_signature:
-            self._raise_signature_does_not_match()
+        pass
 
     def check_action_permitted(self, resource: str) -> None:
-        if (
-            self._action == "sts:GetCallerIdentity"
-        ):  # always allowed, even if there's an explicit Deny for it
-            return
-        policies = self._access_key.collect_policies()
-
-        permitted = False
-        for policy in policies:
-            iam_policy = IAMPolicy(policy)
-            permission_result = iam_policy.is_action_permitted(self._action, resource)
-            if permission_result == PermissionResult.DENIED:
-                self._raise_access_denied()
-            elif permission_result == PermissionResult.PERMITTED:
-                permitted = True
-
-        if self._is_assuming_role_operation(resource):
-            permitted = permitted and self._check_role_trust_relationship(resource)
-
-        if not permitted:
-            self._raise_access_denied()
+        pass
 
     def _is_assuming_role_operation(self, resource_arn: str) -> bool:
-        if ":role" not in resource_arn.lower():
-            return False
-        try:
-            self.backend.get_role_by_arn(resource_arn)
-            return self._action in REQUIRE_RESOURCE_ACCESS_POLICIES_CHECK
-        except NotFoundException:
-            return False
+        pass
 
     def _check_role_trust_relationship(
         self,
         role_arn: str,
     ) -> bool:
-        target_principal = self._access_key.arn
-        incoming_condition_values = format_incoming_conditional_values(self._data)
-
-        role = self.backend.get_role_by_arn(role_arn)
-        role_assume_policy = IAMPolicy(role.assume_role_policy_document)
-
-        permission_result = role_assume_policy.is_action_permitted(
-            self._action,
-            role_arn,
-            target_principal,
-            incoming_condition_values,
-        )
-
-        return permission_result == PermissionResult.PERMITTED
+        pass
 
     @abstractmethod
     def _raise_signature_does_not_match(self) -> None:
@@ -328,34 +239,13 @@ class IAMRequestBase(metaclass=ABCMeta):
     def _create_headers_for_aws_request(
         signed_headers: list[str], original_headers: dict[str, str]
     ) -> dict[str, str]:
-        headers = {}
-        for key, value in original_headers.items():
-            if key.lower() in signed_headers:
-                headers[key] = value
-        return headers
+        pass
 
     def _create_aws_request(self) -> AWSRequest:
-        signed_headers = self._get_string_between(
-            "SignedHeaders=", ",", self._headers["Authorization"]
-        ).split(";")
-        headers = self._create_headers_for_aws_request(signed_headers, self._headers)
-        request = AWSRequest(
-            method=self._method,
-            url=self._path,
-            data=self._body or self._data,
-            headers=headers,
-        )
-        request.context["timestamp"] = headers["X-Amz-Date"]
-
-        return request
+        pass
 
     def _calculate_signature(self) -> str:
-        credentials = self._access_key.create_credentials()
-        auth = self._create_auth(credentials)
-        request = self._create_aws_request()
-        canonical_request = auth.canonical_request(request)
-        string_to_sign = auth.string_to_sign(request, canonical_request)
-        return auth.signature(string_to_sign, request)
+        pass
 
     @staticmethod
     def _get_string_between(
@@ -366,10 +256,7 @@ class IAMRequestBase(metaclass=ABCMeta):
 
 class IAMRequest(IAMRequestBase):
     def _raise_signature_does_not_match(self) -> None:
-        if self._service == "ec2":
-            raise AuthFailureError()
-        else:
-            raise SignatureDoesNotMatchError()
+        pass
 
     def _raise_invalid_access_key(self, _: str) -> None:
         if self._service == "ec2":
@@ -378,7 +265,7 @@ class IAMRequest(IAMRequestBase):
             raise InvalidClientTokenIdError()
 
     def _create_auth(self, credentials: Any) -> SigV4Auth:
-        return SigV4Auth(credentials, self._service, self._region)
+        pass
 
     def _raise_access_denied(self) -> None:
         raise AccessDeniedError(user_arn=self._access_key.arn, action=self._action)
@@ -386,10 +273,7 @@ class IAMRequest(IAMRequestBase):
 
 class S3IAMRequest(IAMRequestBase):
     def _raise_signature_does_not_match(self) -> None:
-        if "BucketName" in self._data:
-            raise BucketSignatureDoesNotMatchError(bucket=self._data["BucketName"])
-        else:
-            raise S3SignatureDoesNotMatchError()
+        pass
 
     def _raise_invalid_access_key(self, reason: str) -> None:
         if reason == "InvalidToken":
@@ -404,13 +288,10 @@ class S3IAMRequest(IAMRequestBase):
                 raise S3InvalidAccessKeyIdError()
 
     def _create_auth(self, credentials: Any) -> S3SigV4Auth:
-        return S3SigV4Auth(credentials, self._service, self._region)
+        pass
 
     def _raise_access_denied(self) -> None:
-        if "BucketName" in self._data:
-            raise BucketAccessDeniedError(bucket=self._data["BucketName"])
-        else:
-            raise S3AccessDeniedError()
+        pass
 
 
 class IAMPolicy:
@@ -436,30 +317,7 @@ class IAMPolicy:
         principal: Optional[str] = None,
         incoming_condition_values: Optional[dict[str, str]] = None,
     ) -> "PermissionResult":
-        permitted = False
-        if isinstance(self._policy_json["Statement"], list):
-            for policy_statement in self._policy_json["Statement"]:
-                iam_policy_statement = IAMPolicyStatement(policy_statement)
-                permission_result = iam_policy_statement.is_action_permitted(
-                    action,
-                    resource,
-                    principal,
-                    incoming_condition_values,
-                )
-                if permission_result == PermissionResult.DENIED:
-                    return permission_result
-                elif permission_result == PermissionResult.PERMITTED:
-                    permitted = True
-        else:  # dict
-            iam_policy_statement = IAMPolicyStatement(self._policy_json["Statement"])
-            return iam_policy_statement.is_action_permitted(
-                action, resource, principal, incoming_condition_values
-            )
-
-        if permitted:
-            return PermissionResult.PERMITTED
-        else:
-            return PermissionResult.NEUTRAL
+        pass
 
 
 class IAMPolicyStatement:
@@ -473,38 +331,7 @@ class IAMPolicyStatement:
         principal: Optional[str] = None,
         incoming_condition_values: Optional[dict[str, str]] = None,
     ) -> "PermissionResult":
-        is_action_concerned = False
-
-        if "NotAction" in self._statement:
-            if not self._check_element_matches("NotAction", action):
-                is_action_concerned = True
-        else:  # Action is present
-            if self._check_element_matches("Action", action):
-                is_action_concerned = True
-
-        if is_action_concerned:
-            if self.is_unknown_principal(self._statement.get("Principal")):
-                return PermissionResult.NEUTRAL
-            elif principal and not self._check_principal(principal):
-                return PermissionResult.DENIED
-
-            if not self._check_conditions(incoming_condition_values):
-                return PermissionResult.DENIED
-
-            # For trust policies, which doesn't contain resource segments
-            # if the previous checks passed the actions is PERMITTED
-            if not self._statement.get("Resource"):
-                return PermissionResult.PERMITTED
-
-            same_resource = self._check_element_matches("Resource", resource)
-            if not same_resource:
-                return PermissionResult.NEUTRAL
-            if self._statement["Effect"] == "Allow" and same_resource:
-                return PermissionResult.PERMITTED
-            else:  # Deny
-                return PermissionResult.DENIED
-        else:
-            return PermissionResult.NEUTRAL
+        pass
 
     def is_unknown_principal(self, principal: Optional[str]) -> bool:
         # https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-bucket-user-policy-specifying-principal-intro.html
@@ -515,62 +342,22 @@ class IAMPolicyStatement:
         # - Can the principal be empty? How behaves AWS?
         # - allow one/multiple account ARN's
         # - allow one/multiple rules
-        if principal is None:
-            return False
-        if isinstance(principal, str) and principal != "*":
-            return True
-        return False
+        pass
 
     def _check_element_matches(self, statement_element: Any, value: str) -> bool:
-        if isinstance(self._statement[statement_element], list):
-            for statement_element_value in self._statement[statement_element]:
-                if self._match(statement_element_value, value):
-                    return True
-            return False
-        else:  # string
-            return self._match(self._statement[statement_element], value) is not None
+        pass
 
     def _check_principal(self, principal: str) -> bool:
-        expected_principals = self._statement.get("Principal")
-        if not expected_principals:
-            return True
-
-        aws_expected_principals = expected_principals.get("AWS")
-        return (
-            aws_expected_principals == "*"
-            or principal == aws_expected_principals
-            or principal in aws_expected_principals
-        )
+        pass
 
     def _check_conditions(
         self, incoming_condition_values: Optional[dict[str, str]]
     ) -> bool:
-        expected_conditions = self._statement.get("Condition")
-        if not expected_conditions:
-            return True
-
-        trust_conditions = TrustRelationShipConditions(expected_conditions)
-        for condition in trust_conditions:
-            actual_values: list[str] = []
-
-            for context_key in condition.context_keys:
-                # TODO: expand functionality for covering internal data sources with backend component
-                if (
-                    incoming_condition_values
-                    and context_key in incoming_condition_values
-                ):
-                    actual_values.append(incoming_condition_values[context_key])
-
-            if not condition.verify_condition(actual_values):
-                return False
-
-        return True
+        pass
 
     @staticmethod
     def _match(pattern: str, string: str) -> Optional[Match[str]]:
-        pattern = pattern.replace("*", ".*")
-        pattern = f"^{pattern}$"
-        return re.match(pattern, string)
+        pass
 
 
 class PermissionResult(Enum):

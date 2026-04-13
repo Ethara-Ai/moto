@@ -20,15 +20,14 @@ class CustomModel(CloudFormationModel):
         self._finished = False
 
     def set_data(self, data: dict[str, Any]) -> None:
-        self.data = data
-        self._finished = True
+        pass
 
     def is_created(self) -> bool:
         return self._finished
 
     @property
     def physical_resource_id(self) -> str:
-        return self.resource_name
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:

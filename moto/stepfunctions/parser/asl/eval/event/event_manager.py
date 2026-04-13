@@ -212,5 +212,4 @@ class EventManager:
         self._cloud_watch_logging_session.publish_history_log(history_log=history_log)
 
     def get_event_history(self) -> HistoryEventList:
-        with self._mutex:
-            return copy.deepcopy(self._history_event_list)
+        pass

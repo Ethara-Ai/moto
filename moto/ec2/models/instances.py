@@ -204,69 +204,39 @@ class Instance(TaggedEC2Resource, BotoInstance, CloudFormationModel):
 
     @property
     def instance_state(self) -> InstanceState:
-        return self._state
+        pass
 
     @property
     def state_transition_reason(self) -> Optional[str]:
-        return self._reason
+        pass
 
     @property
     def state(self) -> str:
-        return self._state.name  # type: ignore
+        pass
 
     @property
     def state_code(self) -> int:
-        return self._state.code  # type: ignore
+        pass
 
     @property
     def instance_status(self) -> dict[str, Any]:
-        if self.state_code != 16:
-            return {"Status": "not-applicable"}
-        return {
-            "Details": [
-                {
-                    "Name": "reachability",
-                    "Status": "passed",
-                }
-            ],
-            "Status": "ok",
-        }
+        pass
 
     @property
     def system_status(self) -> dict[str, Any]:
-        if self.state_code != 16:
-            return {"Status": "not-applicable"}
-        return {
-            "Details": [
-                {
-                    "Name": "reachability",
-                    "Status": "passed",
-                }
-            ],
-            "Status": "ok",
-        }
+        pass
 
     @property
     def monitoring(self) -> dict[str, str | None]:
-        return {"State": self.monitoring_state}
+        pass
 
     @property
     def vpc_id(self) -> Optional[str]:
-        if self.subnet_id:
-            with contextlib.suppress(InvalidSubnetIdError):
-                subnet: Subnet = self.ec2_backend.get_subnet(self.subnet_id)
-                return subnet.vpc_id
-        if self.nics and 0 in self.nics:
-            return self.nics[0].subnet.vpc_id
-        return None
+        pass
 
     @property
     def subnet_id(self) -> Optional[str]:
-        if self._subnet_id:
-            return self._subnet_id
-        if self.nics:
-            return self.nics[0].subnet.id
-        return None
+        pass
 
     def __del__(self) -> None:
         try:
@@ -316,64 +286,44 @@ class Instance(TaggedEC2Resource, BotoInstance, CloudFormationModel):
 
     @property
     def get_block_device_mapping(self) -> ItemsView[str, Any]:  # type: ignore[misc]
-        return self.block_device_mapping.items()
+        pass
 
     @staticmethod
     def get_block_device_status(volume_status: str) -> str:
         """Convert volume status to attachment status"""
-        if volume_status == "in-use":
-            return "attached"
-        elif volume_status == "available":
-            return "detached"
-
-        return volume_status
+        pass
 
     @property
     def block_device_mappings(self) -> list[dict[str, Any]]:
-        result = []
-        for device_name, block in self.get_block_device_mapping:
-            block_copy = copy.copy(block)
-            block_copy.status = self.get_block_device_status(block.status)
-            result.append({"DeviceName": device_name, "Ebs": block_copy})
-        return result
+        pass
 
     @property
     def network_interfaces(self) -> list[NetworkInterface]:
-        return list(self.nics.values())
+        pass
 
     @property
     def private_ip(self) -> Optional[str]:
-        return self.nics[0].private_ip_address
+        pass
 
     @property
     def private_ip_address(self) -> Optional[str]:
-        return self.nics[0].private_ip_address
+        pass
 
     @property
     def private_dns_name(self) -> str:
-        formatted_ip = self.private_ip.replace(".", "-")  # type: ignore[union-attr]
-        if self.region_name == "us-east-1":
-            return f"ip-{formatted_ip}.ec2.internal"
-        else:
-            return f"ip-{formatted_ip}.{self.region_name}.compute.internal"
+        pass
 
     @property
     def public_ip(self) -> Optional[str]:
-        return self.nics[0].public_ip
+        pass
 
     @property
     def public_ip_address(self) -> Optional[str]:
-        return self.nics[0].public_ip
+        pass
 
     @property
     def public_dns_name(self) -> Optional[str]:
-        if self.public_ip:
-            formatted_ip = self.public_ip.replace(".", "-")
-            if self.region_name == "us-east-1":
-                return f"ec2-{formatted_ip}.compute-1.amazonaws.com"
-            else:
-                return f"ec2-{formatted_ip}.{self.region_name}.compute.amazonaws.com"
-        return None
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -460,7 +410,7 @@ class Instance(TaggedEC2Resource, BotoInstance, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def start(self) -> InstanceState:
         previous_state = copy.copy(self._state)
@@ -557,15 +507,11 @@ class Instance(TaggedEC2Resource, BotoInstance, CloudFormationModel):
         return previous_state
 
     def reboot(self) -> None:
-        self._state.name = "running"
-        self._state.code = 16
-
-        self._reason = ""
-        self.state_reason = StateReason()
+        pass
 
     @property
     def dynamic_group_list(self) -> list[SecurityGroup]:
-        return self.security_groups
+        pass
 
     def _get_private_ip_from_nic(self, nic: dict[str, Any]) -> Optional[str]:
         private_ip = nic.get("PrivateIpAddress")
@@ -694,12 +640,7 @@ class Instance(TaggedEC2Resource, BotoInstance, CloudFormationModel):
         return eni.attachment_id
 
     def detach_eni(self, eni: NetworkInterface) -> None:
-        self.nics.pop(eni.device_index, None)  # type: ignore[arg-type]
-        eni.instance = None
-        eni.attachment_id = None
-        eni.attach_time = None
-        eni.status = "available"
-        eni.device_index = None
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -905,24 +846,12 @@ class InstanceBackend:
     def start_instances(
         self, instance_ids: list[str]
     ) -> list[tuple[Instance, InstanceState]]:
-        started_instances = []
-        for instance in self.get_multi_instances_by_id(instance_ids):
-            previous_state = instance.start()
-            started_instances.append((instance, previous_state))
-
-        return started_instances
+        pass
 
     def stop_instances(
         self, instance_ids: list[str]
     ) -> list[tuple[Instance, InstanceState]]:
-        stopped_instances = []
-        for instance in self.get_multi_instances_by_id(instance_ids):
-            if instance.disable_api_stop is True:
-                raise OperationDisableApiStopNotPermitted(instance.id)
-            previous_state = instance.stop()
-            stopped_instances.append((instance, previous_state))
-
-        return stopped_instances
+        pass
 
     def terminate_instances(
         self, instance_ids: list[str]
@@ -939,12 +868,7 @@ class InstanceBackend:
         return terminated_instances
 
     def reboot_instances(self, instance_ids: list[str]) -> list[Instance]:
-        rebooted_instances = []
-        for instance in self.get_multi_instances_by_id(instance_ids):
-            instance.reboot()
-            rebooted_instances.append(instance)
-
-        return rebooted_instances
+        pass
 
     def modify_instance_attribute(
         self, instance_id: str, key: str, value: Any
@@ -963,50 +887,22 @@ class InstanceBackend:
         http_protocol: Optional[str] = None,
         metadata_tags: Optional[str] = None,
     ) -> MetadataOptions:
-        instance = self.get_instance(instance_id)
-        metadata_dict = {
-            "State": "applied",
-            "HttpTokens": http_tokens,
-            "HttpPutResponseHopLimit": hop_limit,
-            "HttpEndpoint": http_endpoint,
-            "HttpProtocolIpv6": http_protocol,
-            "InstanceMetadataTags": metadata_tags,
-        }
-        metadata_options = MetadataOptions(metadata_dict)
-        instance.metadata_options = metadata_options
-        return metadata_options
+        pass
 
     def modify_instance_security_groups(
         self, instance_id: str, new_group_id_list: list[str]
     ) -> Instance:
-        instance = self.get_instance(instance_id)
-        new_group_list = []
-        for new_group_id in new_group_id_list:
-            new_group_list.append(self.get_security_group_from_id(new_group_id))  # type: ignore[attr-defined]
-        instance.security_groups = new_group_list
-        return instance
+        pass
 
     def describe_instance_attribute(
         self, instance_id: str, attribute: str
     ) -> tuple[Instance, Any]:
-        if attribute not in Instance.VALID_ATTRIBUTES:
-            raise InvalidParameterValueErrorUnknownAttribute(attribute)
-
-        if attribute == "groupSet":
-            key = "security_groups"
-        else:
-            key = camelcase_to_underscores(attribute)
-        instance = self.get_instance(instance_id)
-        value = getattr(instance, key)
-        return instance, value
+        pass
 
     def describe_instance_credit_specifications(
         self, instance_ids: list[str]
     ) -> list[Instance]:
-        queried_instances = []
-        for instance in self.get_multi_instances_by_id(instance_ids):
-            queried_instances.append(instance)
-        return queried_instances
+        pass
 
     def all_instances(self, filters: Any = None) -> list[Instance]:
         instances = []
@@ -1017,12 +913,7 @@ class InstanceBackend:
         return instances
 
     def all_running_instances(self, filters: Any = None) -> list[Instance]:
-        instances = []
-        for reservation in self.all_reservations():
-            for instance in reservation.instances:
-                if instance.state_code == 16 and instance.applies(filters):
-                    instances.append(instance)
-        return instances
+        pass
 
     def get_multi_instances_by_id(
         self, instance_ids: list[str], filters: Any = None
@@ -1061,48 +952,15 @@ class InstanceBackend:
         """Go through all of the reservations and filter to only return those
         associated with the given instance_ids.
         """
-        reservations = []
-        for reservation in self.all_reservations():
-            reservation_instance_ids = [
-                instance.id for instance in reservation.instances
-            ]
-            matching_reservation = any(
-                instance_id in reservation_instance_ids for instance_id in instance_ids
-            )
-            if matching_reservation:
-                reservation.instances = [
-                    instance
-                    for instance in reservation.instances
-                    if instance.id in instance_ids
-                ]
-                reservations.append(reservation)
-        found_instance_ids = [
-            instance.id
-            for reservation in reservations
-            for instance in reservation.instances
-        ]
-        if len(found_instance_ids) != len(instance_ids):
-            invalid_id = list(set(instance_ids).difference(set(found_instance_ids)))[0]
-            raise InvalidInstanceIdError(invalid_id)
-        if filters is not None:
-            reservations = filter_reservations(reservations, filters)
-        return reservations
+        pass
 
     def describe_instances(self, filters: Any = None) -> list[Reservation]:
-        return self.all_reservations(filters)
+        pass
 
     def describe_instance_status(
         self, instance_ids: list[str], include_all_instances: bool, filters: Any
     ) -> list[Instance]:
-        if instance_ids:
-            instances = self.get_multi_instances_by_id(instance_ids, filters)
-            if include_all_instances:
-                return instances
-            return [instance for instance in instances if instance.is_running()]
-        elif include_all_instances:
-            return self.all_instances(filters)
-        else:
-            return self.all_running_instances(filters)
+        pass
 
     def all_reservations(self, filters: Any = None) -> list[Reservation]:
         reservations = [
@@ -1114,8 +972,7 @@ class InstanceBackend:
 
     def get_instance_uefi_data(self, instance_id: str) -> bytes:
         # Just a stub for now, doesn't return any actual data.
-        _ = self.get_instance(instance_id)
-        return b""
+        pass
 
     def _get_template_from_args(
         self, launch_template_arg: dict[str, Any]

@@ -448,35 +448,7 @@ def parse_condition(  # type: ignore[return]
     resources_map: "ResourceMap",
     condition_map: dict[str, Any],
 ) -> bool:
-    if isinstance(condition, bool):
-        return condition
-
-    condition_operator = list(condition.keys())[0]
-
-    condition_values = []
-    for value in list(condition.values())[0]:
-        # Check if we are referencing another Condition
-        if isinstance(value, dict) and "Condition" in value:
-            condition_values.append(condition_map[value["Condition"]])
-        else:
-            condition_values.append(clean_json(value, resources_map))
-
-    if condition_operator == "Fn::Equals":
-        if condition_values[1] in [True, False]:
-            return str(condition_values[0]).lower() == str(condition_values[1]).lower()
-        return condition_values[0] == condition_values[1]
-    elif condition_operator == "Fn::Not":
-        return not parse_condition(condition_values[0], resources_map, condition_map)
-    elif condition_operator == "Fn::And":
-        return all(
-            parse_condition(condition_value, resources_map, condition_map)
-            for condition_value in condition_values
-        )
-    elif condition_operator == "Fn::Or":
-        return any(
-            parse_condition(condition_value, resources_map, condition_map)
-            for condition_value in condition_values
-        )
+    pass
 
 
 def parse_output(
@@ -610,7 +582,7 @@ class ResourceMap(collections_abc.Mapping):  # type: ignore[type-arg]
 
     @property
     def resources(self) -> Iterable[str]:
-        return self._resource_json_map.keys()
+        pass
 
     def load_mapping(self) -> None:
         self._parsed_resources.update(self._template.get("Mappings", {}))
@@ -763,12 +735,7 @@ class ResourceMap(collections_abc.Mapping):  # type: ignore[type-arg]
         return all_resources_ready
 
     def creation_complete(self) -> bool:
-        all_resources_ready = True
-        for resource in self.__get_resources_in_dependency_order():
-            instance = self[resource]
-            if instance and not instance.is_created():
-                all_resources_ready = False
-        return all_resources_ready
+        pass
 
     def build_resource_diff(
         self,
@@ -992,20 +959,11 @@ class OutputMap(collections_abc.Mapping):  # type: ignore[type-arg]
 
     @property
     def outputs(self) -> Iterable[str]:
-        return self._output_json_map.keys() if self._output_json_map else []
+        pass
 
     @property
     def exports(self) -> list["Export"]:
-        exports = []
-        if self.outputs:
-            for value in self._output_json_map.values():
-                if value.get("Export"):
-                    cleaned_name = clean_json(
-                        value["Export"].get("Name"), self._resource_map
-                    )
-                    cleaned_value = clean_json(value.get("Value"), self._resource_map)
-                    exports.append(Export(self._stack_id, cleaned_name, cleaned_value))
-        return exports
+        pass
 
 
 class Export:
@@ -1016,7 +974,7 @@ class Export:
 
     @property
     def exporting_stack_id(self) -> str:
-        return self._exporting_stack_id
+        pass
 
     @property
     def name(self) -> str:
@@ -1024,4 +982,4 @@ class Export:
 
     @property
     def value(self) -> str:
-        return self._value
+        pass

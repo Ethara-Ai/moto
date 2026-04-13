@@ -151,19 +151,7 @@ class InstanceTypeBackend:
     def describe_instance_types(
         self, instance_types: Optional[list[str]] = None, filters: Any = None
     ) -> list[InstanceType]:
-        matches = self.instance_types
-        if instance_types:
-            matches = [t for t in matches if t.get("InstanceType") in instance_types]
-            if len(instance_types) > len(matches):
-                unknown_ids = set(instance_types) - {
-                    t.get("InstanceType") for t in matches
-                }
-                raise InvalidInstanceTypeError(
-                    unknown_ids, error_type="InvalidInstanceType"
-                )
-        if filters:
-            matches = generic_filter(filters, matches)
-        return matches
+        pass
 
 
 class InstanceTypeOfferingBackend:
@@ -172,13 +160,7 @@ class InstanceTypeOfferingBackend:
         location_type: Optional[str] = None,
         filters: Optional[dict[str, Any]] = None,
     ) -> list[Any]:
-        location_type = location_type or "region"
-        matches = INSTANCE_TYPE_OFFERINGS[location_type]
-        matches = matches.get(self.region_name, [])  # type: ignore[attr-defined]
-        matches = [
-            o for o in matches if self.matches_filters(o, filters or {}, location_type)
-        ]
-        return matches
+        pass
 
     def matches_filters(
         self, offering: dict[str, Any], filters: Any, location_type: str

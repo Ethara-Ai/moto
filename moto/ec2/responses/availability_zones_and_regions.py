@@ -16,8 +16,4 @@ class AvailabilityZonesAndRegions(EC2BaseResponse):
         return ActionResult(result)
 
     def describe_regions(self) -> ActionResult:
-        self.error_on_dryrun()
-        region_names = self._get_param("RegionNames", [])
-        regions = self.ec2_backend.describe_regions(region_names)
-        result = {"Regions": regions}
-        return ActionResult(result)
+        pass

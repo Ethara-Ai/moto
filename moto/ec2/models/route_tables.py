@@ -45,41 +45,19 @@ class RouteTable(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def route_table_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def routes(self) -> list["Route"]:
-        return list(self._routes.values())
+        pass
 
     @property
     def associations(self) -> list[dict[str, Any]]:
-        result = []
-        if self.main_association_id is not None:
-            result.append(
-                {
-                    "RouteTableAssociationId": self.main_association_id,
-                    "RouteTableId": self.id,
-                    "Main": True,
-                    "AssociationState": {"State": "associated"},
-                }
-            )
-        for association_id, target_id in self._associations.items():
-            item: dict[str, Any] = {
-                "RouteTableAssociationId": association_id,
-                "RouteTableId": self.id,
-                "Main": False,
-                "AssociationState": {"State": "associated"},
-            }
-            if target_id.startswith("igw"):
-                item["GatewayId"] = target_id
-            elif target_id.startswith("subnet"):
-                item["SubnetId"] = target_id
-            result.append(item)
-        return result
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -110,7 +88,7 @@ class RouteTable(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -168,10 +146,7 @@ class RouteTable(TaggedEC2Resource, CloudFormationModel):
     @property
     def all_associations_ids(self) -> set[str]:
         # NOTE(yoctozepto): Doing an explicit copy to not touch the original.
-        all_associations = set(self._associations)
-        if self.main_association_id is not None:
-            all_associations.add(self.main_association_id)
-        return all_associations
+        pass
 
 
 class Route(CloudFormationModel):
@@ -215,57 +190,51 @@ class Route(CloudFormationModel):
 
     @property
     def gateway_id(self) -> Optional[str]:
-        if self.local:
-            return "local"
-        if self.gateway:
-            return self.gateway.id
-        if self.vpc_endpoint_id:
-            return self.vpc_endpoint_id
-        return None
+        pass
 
     @property
     def instance_id(self) -> Optional[str]:
-        return self.instance.id if self.instance else None
+        pass
 
     @property
     def nat_gateway_id(self) -> Optional[str]:
-        return self.nat_gateway.id if self.nat_gateway else None
+        pass
 
     @property
     def egress_only_internet_gateway_id(self) -> Optional[str]:
-        return self.egress_only_igw.id if self.egress_only_igw else None
+        pass
 
     @property
     def transit_gateway_id(self) -> Optional[str]:
-        return self.transit_gateway.id if self.transit_gateway else None
+        pass
 
     @property
     def network_interface_id(self) -> Optional[str]:
-        return self.interface.id if self.interface else None
+        pass
 
     @property
     def vpc_peering_connection_id(self) -> Optional[str]:
-        return self.vpc_pcx.id if self.vpc_pcx else None
+        pass
 
     @property
     def carrier_gateway_id(self) -> Optional[str]:
-        return self.carrier_gateway.id if self.carrier_gateway else None
+        pass
 
     @property
     def destination_prefix_list_id(self) -> Optional[str]:
-        return self.destination_prefix_list.id if self.destination_prefix_list else None
+        pass
 
     @property
     def origin(self) -> str:
-        return "CreateRouteTable" if self.local else "CreateRoute"
+        pass
 
     @property
     def state(self) -> str:
-        return "active"
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -389,61 +358,16 @@ class RouteBackend:
         subnet_id: Optional[str] = None,
     ) -> str:
         # Idempotent if association already exists.
-        route_tables_by_subnet = self.describe_route_tables(
-            filters={"association.subnet-id": [subnet_id]}
-        )
-        if route_tables_by_subnet:
-            for association_id, check_subnet_id in route_tables_by_subnet[
-                0
-            ]._associations.items():
-                if subnet_id == check_subnet_id:
-                    return association_id
-
-        # Association does not yet exist, so create it.
-        route_table = self.get_route_table(route_table_id)
-        if gateway_id is None:
-            self.get_subnet(subnet_id)  # type: ignore[attr-defined]  # Validate subnet exists
-            association_id = random_subnet_association_id()
-            route_table._associations[association_id] = subnet_id  # type: ignore[assignment]
-            return association_id
-        else:
-            association_id = random_subnet_association_id()
-            route_table._associations[association_id] = gateway_id
-            return association_id
+        pass
 
     def disassociate_route_table(self, association_id: str) -> Optional[str]:
-        for route_table in self.route_tables.values():
-            if association_id in route_table._associations:
-                return route_table._associations.pop(association_id, None)
-        raise InvalidAssociationIdError(association_id)
+        pass
 
     def replace_route_table_association(
         self, association_id: str, route_table_id: str
     ) -> str:
         # Idempotent if association already exists.
-        new_route_table = self.get_route_table(route_table_id)
-        if association_id in new_route_table.all_associations_ids:
-            return association_id
-
-        # Find route table which currently has the association, error if none.
-        route_tables_by_association_id = self.describe_route_tables(
-            filters={"association.route-table-association-id": [association_id]}
-        )
-        if not route_tables_by_association_id:
-            raise InvalidAssociationIdError(association_id)
-        previous_route_table = route_tables_by_association_id[0]
-
-        # Remove existing association, create new one.
-        new_association_id = random_subnet_association_id()
-        if previous_route_table.main_association_id == association_id:
-            previous_route_table.main_association_id = None
-            new_route_table.main_association_id = new_association_id
-        else:
-            association_target_id = previous_route_table._associations.pop(
-                association_id
-            )
-            new_route_table._associations[new_association_id] = association_target_id
-        return new_association_id
+        pass
 
     def create_route(
         self,
@@ -545,54 +469,7 @@ class RouteBackend:
         interface_id: Optional[str] = None,
         vpc_peering_connection_id: Optional[str] = None,
     ) -> Route:
-        cidr = destination_cidr_block
-        if destination_ipv6_cidr_block:
-            cidr = destination_ipv6_cidr_block
-        if destination_prefix_list_id:
-            cidr = destination_prefix_list_id
-        route_table = self.get_route_table(route_table_id)
-        route_id = generate_route_id(route_table.id, cidr, destination_ipv6_cidr_block)
-        try:
-            route = route_table._routes[route_id]
-        except KeyError:
-            # This should be 'raise InvalidRouteError(route_table_id, cidr)' in
-            # line with the delete_route() equivalent, but for some reason AWS
-            # returns InvalidParameterValue instead in this case.
-            raise InvalidParameterValueErrorReplaceRoute(cidr) from None
-
-        route.gateway = None
-        route.nat_gateway = None
-        route.egress_only_igw = None
-        route.transit_gateway = None
-        if gateway_id:
-            if EC2_RESOURCE_TO_PREFIX["vpn-gateway"] in gateway_id:
-                route.gateway = self.get_vpn_gateway(gateway_id)  # type: ignore[attr-defined]
-            elif EC2_RESOURCE_TO_PREFIX["internet-gateway"] in gateway_id:
-                route.gateway = self.get_internet_gateway(gateway_id)  # type: ignore[attr-defined]
-
-        if nat_gateway_id is not None:
-            route.nat_gateway = self.nat_gateways.get(nat_gateway_id)  # type: ignore[attr-defined]
-        if egress_only_igw_id is not None:
-            route.egress_only_igw = self.get_egress_only_igw(egress_only_igw_id)  # type: ignore[attr-defined]
-        if transit_gateway_id is not None:
-            route.transit_gateway = self.transit_gateways.get(transit_gateway_id)  # type: ignore[attr-defined]
-        if destination_prefix_list_id is not None:
-            route.prefix_list = self.managed_prefix_lists.get(  # type: ignore[attr-defined]
-                destination_prefix_list_id
-            )
-
-        route.instance = self.get_instance(instance_id) if instance_id else None  # type: ignore[attr-defined]
-        route.interface = (
-            self.get_network_interface(interface_id) if interface_id else None  # type: ignore[attr-defined]
-        )
-        route.vpc_pcx = (
-            self.get_vpc_peering_connection(vpc_peering_connection_id)  # type: ignore[attr-defined]
-            if vpc_peering_connection_id
-            else None
-        )
-
-        route_table._routes[route.id] = route
-        return route
+        pass
 
     def delete_route(
         self,
@@ -601,17 +478,7 @@ class RouteBackend:
         destination_ipv6_cidr_block: Optional[str] = None,
         destination_prefix_list_id: Optional[str] = None,
     ) -> Route:
-        cidr = destination_cidr_block
-        route_table = self.get_route_table(route_table_id)
-        if destination_ipv6_cidr_block:
-            cidr = destination_ipv6_cidr_block
-        if destination_prefix_list_id:
-            cidr = destination_prefix_list_id
-        route_id = generate_route_id(route_table_id, cidr)
-        deleted = route_table._routes.pop(route_id, None)
-        if not deleted:
-            raise InvalidRouteError(route_table_id, cidr)
-        return deleted
+        pass
 
     def __validate_destination_cidr_block(
         self, destination_cidr_block: str, route_table: RouteTable

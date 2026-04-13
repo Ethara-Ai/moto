@@ -236,15 +236,13 @@ class Integration(BaseModel):
         return response
 
     def delete_response(self, integration_response_id: str) -> None:
-        self.responses.pop(integration_response_id)
+        pass
 
     def get_response(self, integration_response_id: str) -> "IntegrationResponse":
-        if integration_response_id not in self.responses:
-            raise IntegrationResponseNotFound(integration_response_id)
-        return self.responses[integration_response_id]
+        pass
 
     def get_responses(self) -> list["IntegrationResponse"]:
-        return list(self.responses.values())
+        pass
 
     def update_response(
         self,
@@ -255,15 +253,7 @@ class Integration(BaseModel):
         response_templates: str,
         template_selection_expression: str,
     ) -> "IntegrationResponse":
-        int_response = self.responses[integration_response_id]
-        int_response.update(
-            content_handling_strategy=content_handling_strategy,
-            integration_response_key=integration_response_key,
-            response_parameters=response_parameters,
-            response_templates=response_templates,
-            template_selection_expression=template_selection_expression,
-        )
-        return int_response
+        pass
 
     def update(
         self,
@@ -481,24 +471,16 @@ class Route(BaseModel):
         model_selection_expression: str,
         response_models: str,
     ) -> RouteResponse:
-        route_response = RouteResponse(
-            route_response_key,
-            model_selection_expression=model_selection_expression,
-            response_models=response_models,
-        )
-        self.route_responses[route_response.id] = route_response
-        return route_response
+        pass
 
     def get_route_response(self, route_response_id: str) -> RouteResponse:
-        if route_response_id not in self.route_responses:
-            raise RouteResponseNotFound(route_response_id)
-        return self.route_responses[route_response_id]
+        pass
 
     def delete_route_response(self, route_response_id: str) -> None:
-        self.route_responses.pop(route_response_id, None)
+        pass
 
     def delete_route_request_parameter(self, request_param: str) -> None:
-        del self.request_parameters[request_param]
+        pass
 
     def update(
         self,
@@ -609,7 +591,7 @@ class Api(BaseModel):
         self.stages.clear()
 
     def delete_cors_configuration(self) -> None:
-        self.cors_configuration = None
+        pass
 
     def create_authorizer(
         self,
@@ -624,28 +606,13 @@ class Api(BaseModel):
         jwt_config: str,
         name: str,
     ) -> Authorizer:
-        authorizer = Authorizer(
-            auth_creds_arn=auth_creds_arn,
-            auth_payload_format_version=auth_payload_format_version,
-            auth_result_ttl=auth_result_ttl,
-            authorizer_type=authorizer_type,
-            authorizer_uri=authorizer_uri,
-            enable_simple_response=enable_simple_response,
-            identity_source=identity_source,
-            identity_validation_expr=identity_validation_expr,
-            jwt_config=jwt_config,
-            name=name,
-        )
-        self.authorizers[authorizer.id] = authorizer
-        return authorizer
+        pass
 
     def delete_authorizer(self, authorizer_id: str) -> None:
-        self.authorizers.pop(authorizer_id, None)
+        pass
 
     def get_authorizer(self, authorizer_id: str) -> Authorizer:
-        if authorizer_id not in self.authorizers:
-            raise AuthorizerNotFound(authorizer_id)
-        return self.authorizers[authorizer_id]
+        pass
 
     def update_authorizer(
         self,
@@ -661,20 +628,7 @@ class Api(BaseModel):
         jwt_config: str,
         name: str,
     ) -> Authorizer:
-        authorizer = self.authorizers[authorizer_id]
-        authorizer.update(
-            auth_creds_arn=auth_creds_arn,
-            auth_payload_format_version=auth_payload_format_version,
-            auth_result_ttl=auth_result_ttl,
-            authorizer_type=authorizer_type,
-            authorizer_uri=authorizer_uri,
-            enable_simple_response=enable_simple_response,
-            identity_source=identity_source,
-            identity_validation_expr=identity_validation_expr,
-            jwt_config=jwt_config,
-            name=name,
-        )
-        return authorizer
+        pass
 
     def create_model(
         self, content_type: str, description: str, name: str, schema: str
@@ -687,57 +641,15 @@ class Api(BaseModel):
         self.models.pop(model_id, None)
 
     def get_model(self, model_id: str) -> Model:
-        if model_id not in self.models:
-            raise ModelNotFound(model_id)
-        return self.models[model_id]
+        pass
 
     def update_model(
         self, model_id: str, content_type: str, description: str, name: str, schema: str
     ) -> Model:
-        model = self.models[model_id]
-        model.update(content_type, description, name, schema)
-        return model
+        pass
 
     def import_api(self, body_str: str, fail_on_warnings: bool) -> None:
-        self.clear()
-        body = yaml.safe_load(body_str)
-        for path, path_details in body.get("paths", {}).items():
-            for method, method_details in path_details.items():
-                route_key = f"{method.upper()} {path}"
-                for int_type, type_details in method_details.items():
-                    if int_type == "responses":
-                        for status_code, response_details in type_details.items():
-                            content = response_details.get("content", {})
-                            for content_type in content.values():
-                                for ref in content_type.get("schema", {}).values():
-                                    if ref not in self.models and fail_on_warnings:
-                                        attr = f"paths.'{path}'({method}).{int_type}.{status_code}.content.schema.{ref}"
-                                        raise BadRequestException(
-                                            f"Warnings found during import:\n\tParse issue: attribute {attr} is missing"
-                                        )
-                    if int_type == "x-amazon-apigateway-integration":
-                        integration = self.create_integration(
-                            connection_type="INTERNET",
-                            description="AutoCreate from OpenAPI Import",
-                            integration_type=type_details.get("type"),
-                            integration_method=type_details.get("httpMethod"),
-                            payload_format_version=type_details.get(
-                                "payloadFormatVersion"
-                            ),
-                            integration_uri=type_details.get("uri"),
-                        )
-                        self.create_route(
-                            api_key_required=False,
-                            authorization_scopes=[],
-                            route_key=route_key,
-                            target=f"integrations/{integration.id}",
-                        )
-        if "title" in body.get("info", {}):
-            self.name = body["info"]["title"]
-        if "version" in body.get("info", {}):
-            self.version = str(body["info"]["version"])
-        if "x-amazon-apigateway-cors" in body:
-            self.cors_configuration = body["x-amazon-apigateway-cors"]
+        pass
 
     def update(
         self,
@@ -787,30 +699,10 @@ class Api(BaseModel):
         timeout_in_millis: Optional[str] = None,
         tls_config: Optional[dict[str, str]] = None,
     ) -> Integration:
-        integration = Integration(
-            connection_id=connection_id,
-            connection_type=connection_type,
-            content_handling_strategy=content_handling_strategy,
-            credentials_arn=credentials_arn,
-            description=description,
-            integration_method=integration_method,
-            integration_type=integration_type,
-            integration_uri=integration_uri,
-            passthrough_behavior=passthrough_behavior,
-            payload_format_version=payload_format_version,
-            integration_subtype=integration_subtype,
-            request_parameters=request_parameters,
-            request_templates=request_templates,
-            response_parameters=response_parameters,
-            template_selection_expression=template_selection_expression,
-            timeout_in_millis=timeout_in_millis,
-            tls_config=tls_config,
-        )
-        self.integrations[integration.id] = integration
-        return integration
+        pass
 
     def delete_integration(self, integration_id: str) -> None:
-        self.integrations.pop(integration_id, None)
+        pass
 
     def get_integration(self, integration_id: str) -> Integration:
         if integration_id not in self.integrations:
@@ -818,7 +710,7 @@ class Api(BaseModel):
         return self.integrations[integration_id]
 
     def get_integrations(self) -> list[Integration]:
-        return list(self.integrations.values())
+        pass
 
     def update_integration(
         self,
@@ -841,27 +733,7 @@ class Api(BaseModel):
         timeout_in_millis: Optional[int],
         tls_config: dict[str, str],
     ) -> Integration:
-        integration = self.integrations[integration_id]
-        integration.update(
-            connection_id=connection_id,
-            connection_type=connection_type,
-            content_handling_strategy=content_handling_strategy,
-            credentials_arn=credentials_arn,
-            description=description,
-            integration_method=integration_method,
-            integration_type=integration_type,
-            integration_uri=integration_uri,
-            passthrough_behavior=passthrough_behavior,
-            payload_format_version=payload_format_version,
-            integration_subtype=integration_subtype,
-            request_parameters=request_parameters,
-            request_templates=request_templates,
-            response_parameters=response_parameters,
-            template_selection_expression=template_selection_expression,
-            timeout_in_millis=timeout_in_millis,
-            tls_config=tls_config,
-        )
-        return integration
+        pass
 
     def create_integration_response(
         self,
@@ -884,20 +756,17 @@ class Api(BaseModel):
     def delete_integration_response(
         self, integration_id: str, integration_response_id: str
     ) -> None:
-        integration = self.get_integration(integration_id)
-        integration.delete_response(integration_response_id)
+        pass
 
     def get_integration_response(
         self, integration_id: str, integration_response_id: str
     ) -> IntegrationResponse:
-        integration = self.get_integration(integration_id)
-        return integration.get_response(integration_response_id)
+        pass
 
     def get_integration_responses(
         self, integration_id: str
     ) -> list[IntegrationResponse]:
-        integration = self.get_integration(integration_id)
-        return integration.get_responses()
+        pass
 
     def update_integration_response(
         self,
@@ -909,15 +778,7 @@ class Api(BaseModel):
         response_templates: str,
         template_selection_expression: str,
     ) -> IntegrationResponse:
-        integration = self.get_integration(integration_id)
-        return integration.update_response(
-            integration_response_id=integration_response_id,
-            content_handling_strategy=content_handling_strategy,
-            integration_response_key=integration_response_key,
-            response_parameters=response_parameters,
-            response_templates=response_templates,
-            template_selection_expression=template_selection_expression,
-        )
+        pass
 
     def create_route(
         self,
@@ -950,19 +811,16 @@ class Api(BaseModel):
         return route
 
     def delete_route(self, route_id: str) -> None:
-        self.routes.pop(route_id, None)
+        pass
 
     def delete_route_request_parameter(self, route_id: str, request_param: str) -> None:
-        route = self.get_route(route_id)
-        route.delete_route_request_parameter(request_param)
+        pass
 
     def get_route(self, route_id: str) -> Route:
-        if route_id not in self.routes:
-            raise RouteNotFound(route_id)
-        return self.routes[route_id]
+        pass
 
     def get_routes(self) -> list[Route]:
-        return list(self.routes.values())
+        pass
 
     def update_route(
         self,
@@ -979,21 +837,7 @@ class Api(BaseModel):
         route_response_selection_expression: str,
         target: str,
     ) -> Route:
-        route = self.get_route(route_id)
-        route.update(
-            api_key_required=api_key_required,
-            authorization_scopes=authorization_scopes,
-            authorization_type=authorization_type,
-            authorizer_id=authorizer_id,
-            model_selection_expression=model_selection_expression,
-            operation_name=operation_name,
-            request_models=request_models,
-            request_parameters=request_parameters,
-            route_key=route_key,
-            route_response_selection_expression=route_response_selection_expression,
-            target=target,
-        )
-        return route
+        pass
 
     def create_route_response(
         self,
@@ -1002,27 +846,18 @@ class Api(BaseModel):
         model_selection_expression: str,
         response_models: str,
     ) -> RouteResponse:
-        route = self.get_route(route_id)
-        return route.create_route_response(
-            route_response_key,
-            model_selection_expression=model_selection_expression,
-            response_models=response_models,
-        )
+        pass
 
     def delete_route_response(self, route_id: str, route_response_id: str) -> None:
-        route = self.get_route(route_id)
-        route.delete_route_response(route_response_id)
+        pass
 
     def get_route_response(
         self, route_id: str, route_response_id: str
     ) -> RouteResponse:
-        route = self.get_route(route_id)
-        return route.get_route_response(route_response_id)
+        pass
 
     def create_stage(self, config: dict[str, Any]) -> Stage:
-        stage = Stage(api=self, config=config)
-        self.stages[stage.name] = stage
-        return stage
+        pass
 
     def get_stage(self, stage_name: str) -> Stage:
         if stage_name not in self.stages:
@@ -1030,7 +865,7 @@ class Api(BaseModel):
         return self.stages[stage_name]
 
     def delete_stage(self, stage_name: str) -> None:
-        self.stages.pop(stage_name, None)
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -1165,25 +1000,10 @@ class ApiGatewayV2Backend(BaseBackend):
         The following parameters are not yet implemented:
         CredentialsArn, RouteKey, Tags, Target
         """
-        api = Api(
-            region=self.region_name,
-            cors_configuration=cors_configuration,
-            description=description,
-            name=name,
-            api_key_selection_expression=api_key_selection_expression,
-            disable_execute_api_endpoint=disable_execute_api_endpoint,
-            disable_schema_validation=disable_schema_validation,
-            protocol_type=protocol_type,
-            route_selection_expression=route_selection_expression,
-            tags=tags,
-            version=version,
-            backend=self,
-        )
-        self.apis[api.api_id] = api
-        return api
+        pass
 
     def delete_api(self, api_id: str) -> None:
-        self.apis.pop(api_id, None)
+        pass
 
     def get_api(self, api_id: str) -> Api:
         if api_id not in self.apis:
@@ -1194,7 +1014,7 @@ class ApiGatewayV2Backend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        return list(self.apis.values())
+        pass
 
     def update_api(
         self,
@@ -1211,30 +1031,16 @@ class ApiGatewayV2Backend(BaseBackend):
         """
         The following parameters have not yet been implemented: CredentialsArn, RouteKey, Target
         """
-        api = self.get_api(api_id)
-        api.update(
-            api_key_selection_expression=api_key_selection_expression,
-            cors_configuration=cors_configuration,
-            description=description,
-            disable_schema_validation=disable_schema_validation,
-            disable_execute_api_endpoint=disable_execute_api_endpoint,
-            name=name,
-            route_selection_expression=route_selection_expression,
-            version=version,
-        )
-        return api
+        pass
 
     def reimport_api(self, api_id: str, body: str, fail_on_warnings: bool) -> Api:
         """
         Only YAML is supported at the moment. Full OpenAPI-support is not guaranteed. Only limited validation is implemented
         """
-        api = self.get_api(api_id)
-        api.import_api(body, fail_on_warnings)
-        return api
+        pass
 
     def delete_cors_configuration(self, api_id: str) -> None:
-        api = self.get_api(api_id)
-        api.delete_cors_configuration()
+        pass
 
     def create_authorizer(
         self,
@@ -1250,39 +1056,13 @@ class ApiGatewayV2Backend(BaseBackend):
         jwt_config: str,
         name: str,
     ) -> Authorizer:
-        api = self.get_api(api_id)
-
-        if (
-            api.protocol_type == "HTTP"
-            and authorizer_type == "REQUEST"
-            and not auth_payload_format_version
-        ):
-            raise BadRequestException(
-                "AuthorizerPayloadFormatVersion is a required parameter for REQUEST authorizer"
-            )
-
-        authorizer = api.create_authorizer(
-            auth_creds_arn=auth_creds_arn,
-            auth_payload_format_version=auth_payload_format_version,
-            auth_result_ttl=auth_result_ttl,
-            authorizer_type=authorizer_type,
-            authorizer_uri=authorizer_uri,
-            enable_simple_response=enable_simple_response,
-            identity_source=identity_source,
-            identity_validation_expr=identity_validation_expr,
-            jwt_config=jwt_config,
-            name=name,
-        )
-        return authorizer
+        pass
 
     def delete_authorizer(self, api_id: str, authorizer_id: str) -> None:
-        api = self.get_api(api_id)
-        api.delete_authorizer(authorizer_id=authorizer_id)
+        pass
 
     def get_authorizer(self, api_id: str, authorizer_id: str) -> Authorizer:
-        api = self.get_api(api_id)
-        authorizer = api.get_authorizer(authorizer_id=authorizer_id)
-        return authorizer
+        pass
 
     def update_authorizer(
         self,
@@ -1299,21 +1079,7 @@ class ApiGatewayV2Backend(BaseBackend):
         jwt_config: str,
         name: str,
     ) -> Authorizer:
-        api = self.get_api(api_id)
-        authorizer = api.update_authorizer(
-            authorizer_id=authorizer_id,
-            auth_creds_arn=auth_creds_arn,
-            auth_payload_format_version=auth_payload_format_version,
-            auth_result_ttl=auth_result_ttl,
-            authorizer_type=authorizer_type,
-            authorizer_uri=authorizer_uri,
-            enable_simple_response=enable_simple_response,
-            identity_source=identity_source,
-            identity_validation_expr=identity_validation_expr,
-            jwt_config=jwt_config,
-            name=name,
-        )
-        return authorizer
+        pass
 
     def create_model(
         self, api_id: str, content_type: str, description: str, name: str, schema: str
@@ -1329,8 +1095,7 @@ class ApiGatewayV2Backend(BaseBackend):
         api.delete_model(model_id=model_id)
 
     def get_model(self, api_id: str, model_id: str) -> Model:
-        api = self.get_api(api_id)
-        return api.get_model(model_id)
+        pass
 
     def update_model(
         self,
@@ -1341,8 +1106,7 @@ class ApiGatewayV2Backend(BaseBackend):
         name: str,
         schema: str,
     ) -> Model:
-        api = self.get_api(api_id)
-        return api.update_model(model_id, content_type, description, name, schema)
+        pass
 
     def get_tags(self, resource_id: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_id)
@@ -1352,7 +1116,7 @@ class ApiGatewayV2Backend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags_input)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def create_route(
         self,
@@ -1386,25 +1150,21 @@ class ApiGatewayV2Backend(BaseBackend):
         return route
 
     def delete_route(self, api_id: str, route_id: str) -> None:
-        api = self.get_api(api_id)
-        api.delete_route(route_id)
+        pass
 
     def delete_route_request_parameter(
         self, api_id: str, route_id: str, request_param: str
     ) -> None:
-        api = self.get_api(api_id)
-        api.delete_route_request_parameter(route_id, request_param)
+        pass
 
     def get_route(self, api_id: str, route_id: str) -> Route:
-        api = self.get_api(api_id)
-        return api.get_route(route_id)
+        pass
 
     def get_routes(self, api_id: str) -> list[Route]:
         """
         Pagination is not yet implemented
         """
-        api = self.get_api(api_id)
-        return api.get_routes()
+        pass
 
     def update_route(
         self,
@@ -1422,22 +1182,7 @@ class ApiGatewayV2Backend(BaseBackend):
         route_response_selection_expression: str,
         target: str,
     ) -> Route:
-        api = self.get_api(api_id)
-        route = api.update_route(
-            route_id=route_id,
-            api_key_required=api_key_required,
-            authorization_scopes=authorization_scopes,
-            authorization_type=authorization_type,
-            authorizer_id=authorizer_id,
-            model_selection_expression=model_selection_expression,
-            operation_name=operation_name,
-            request_models=request_models,
-            request_parameters=request_parameters,
-            route_key=route_key,
-            route_response_selection_expression=route_response_selection_expression,
-            target=target,
-        )
-        return route
+        pass
 
     def create_route_response(
         self,
@@ -1450,25 +1195,17 @@ class ApiGatewayV2Backend(BaseBackend):
         """
         The following parameters are not yet implemented: ResponseModels, ResponseParameters
         """
-        api = self.get_api(api_id)
-        return api.create_route_response(
-            route_id,
-            route_response_key,
-            model_selection_expression=model_selection_expression,
-            response_models=response_models,
-        )
+        pass
 
     def delete_route_response(
         self, api_id: str, route_id: str, route_response_id: str
     ) -> None:
-        api = self.get_api(api_id)
-        api.delete_route_response(route_id, route_response_id)
+        pass
 
     def get_route_response(
         self, api_id: str, route_id: str, route_response_id: str
     ) -> RouteResponse:
-        api = self.get_api(api_id)
-        return api.get_route_response(route_id, route_response_id)
+        pass
 
     def create_integration(
         self,
@@ -1491,27 +1228,7 @@ class ApiGatewayV2Backend(BaseBackend):
         timeout_in_millis: str,
         tls_config: dict[str, str],
     ) -> Integration:
-        api = self.get_api(api_id)
-        integration = api.create_integration(
-            connection_id=connection_id,
-            connection_type=connection_type,
-            content_handling_strategy=content_handling_strategy,
-            credentials_arn=credentials_arn,
-            description=description,
-            integration_method=integration_method,
-            integration_type=integration_type,
-            integration_uri=integration_uri,
-            passthrough_behavior=passthrough_behavior,
-            payload_format_version=payload_format_version,
-            integration_subtype=integration_subtype,
-            request_parameters=request_parameters,
-            request_templates=request_templates,
-            response_parameters=response_parameters,
-            template_selection_expression=template_selection_expression,
-            timeout_in_millis=timeout_in_millis,
-            tls_config=tls_config,
-        )
-        return integration
+        pass
 
     def get_integration(self, api_id: str, integration_id: str) -> Integration:
         api = self.get_api(api_id)
@@ -1522,12 +1239,10 @@ class ApiGatewayV2Backend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        api = self.get_api(api_id)
-        return api.get_integrations()
+        pass
 
     def delete_integration(self, api_id: str, integration_id: str) -> None:
-        api = self.get_api(api_id)
-        api.delete_integration(integration_id)
+        pass
 
     def update_integration(
         self,
@@ -1551,28 +1266,7 @@ class ApiGatewayV2Backend(BaseBackend):
         timeout_in_millis: Optional[int],
         tls_config: dict[str, str],
     ) -> Integration:
-        api = self.get_api(api_id)
-        integration = api.update_integration(
-            integration_id=integration_id,
-            connection_id=connection_id,
-            connection_type=connection_type,
-            content_handling_strategy=content_handling_strategy,
-            credentials_arn=credentials_arn,
-            description=description,
-            integration_method=integration_method,
-            integration_type=integration_type,
-            integration_uri=integration_uri,
-            passthrough_behavior=passthrough_behavior,
-            payload_format_version=payload_format_version,
-            integration_subtype=integration_subtype,
-            request_parameters=request_parameters,
-            request_templates=request_templates,
-            response_parameters=response_parameters,
-            template_selection_expression=template_selection_expression,
-            timeout_in_millis=timeout_in_millis,
-            tls_config=tls_config,
-        )
-        return integration
+        pass
 
     def create_integration_response(
         self,
@@ -1598,24 +1292,17 @@ class ApiGatewayV2Backend(BaseBackend):
     def delete_integration_response(
         self, api_id: str, integration_id: str, integration_response_id: str
     ) -> None:
-        api = self.get_api(api_id)
-        api.delete_integration_response(
-            integration_id, integration_response_id=integration_response_id
-        )
+        pass
 
     def get_integration_response(
         self, api_id: str, integration_id: str, integration_response_id: str
     ) -> IntegrationResponse:
-        api = self.get_api(api_id)
-        return api.get_integration_response(
-            integration_id, integration_response_id=integration_response_id
-        )
+        pass
 
     def get_integration_responses(
         self, api_id: str, integration_id: str
     ) -> list[IntegrationResponse]:
-        api = self.get_api(api_id)
-        return api.get_integration_responses(integration_id)
+        pass
 
     def update_integration_response(
         self,
@@ -1628,42 +1315,24 @@ class ApiGatewayV2Backend(BaseBackend):
         response_templates: str,
         template_selection_expression: str,
     ) -> IntegrationResponse:
-        api = self.get_api(api_id)
-        integration_response = api.update_integration_response(
-            integration_id=integration_id,
-            integration_response_id=integration_response_id,
-            content_handling_strategy=content_handling_strategy,
-            integration_response_key=integration_response_key,
-            response_parameters=response_parameters,
-            response_templates=response_templates,
-            template_selection_expression=template_selection_expression,
-        )
-        return integration_response
+        pass
 
     def create_vpc_link(
         self, name: str, sg_ids: list[str], subnet_ids: list[str], tags: dict[str, str]
     ) -> VpcLink:
-        vpc_link = VpcLink(
-            name, sg_ids=sg_ids, subnet_ids=subnet_ids, tags=tags, backend=self
-        )
-        self.vpc_links[vpc_link.id] = vpc_link
-        return vpc_link
+        pass
 
     def get_vpc_link(self, vpc_link_id: str) -> VpcLink:
-        if vpc_link_id not in self.vpc_links:
-            raise VpcLinkNotFound(vpc_link_id)
-        return self.vpc_links[vpc_link_id]
+        pass
 
     def delete_vpc_link(self, vpc_link_id: str) -> None:
-        self.vpc_links.pop(vpc_link_id, None)
+        pass
 
     def get_vpc_links(self) -> list[VpcLink]:
-        return list(self.vpc_links.values())
+        pass
 
     def update_vpc_link(self, vpc_link_id: str, name: str) -> VpcLink:
-        vpc_link = self.get_vpc_link(vpc_link_id)
-        vpc_link.update(name)
-        return vpc_link
+        pass
 
     def create_domain_name(
         self,
@@ -1672,123 +1341,51 @@ class ApiGatewayV2Backend(BaseBackend):
         mutual_tls_authentication: dict[str, str],
         tags: dict[str, str],
     ) -> DomainName:
-        if domain_name in self.domain_names.keys():
-            raise DomainNameAlreadyExists
-
-        domain = DomainName(
-            domain_name=domain_name,
-            domain_name_configurations=domain_name_configurations,
-            mutual_tls_authentication=mutual_tls_authentication,
-            tags=tags,
-            backend=self,
-        )
-        self.domain_names[domain.domain_name] = domain
-        return domain
+        pass
 
     def get_domain_name(self, domain_name: Union[str, None]) -> DomainName:
-        if domain_name is None or domain_name not in self.domain_names:
-            raise DomainNameNotFound
-        return self.domain_names[domain_name]
+        pass
 
     def get_domain_names(self) -> list[DomainName]:
         """
         Pagination is not yet implemented
         """
-        return list(self.domain_names.values())
+        pass
 
     def delete_domain_name(self, domain_name: str) -> None:
-        if domain_name not in self.domain_names.keys():
-            raise DomainNameNotFound
-
-        for mapping_id, mapping in self.api_mappings.items():
-            if mapping.domain_name == domain_name:
-                del self.api_mappings[mapping_id]
-
-        del self.domain_names[domain_name]
+        pass
 
     def _generate_api_maping_id(
         self, api_mapping_key: str, stage: str, domain_name: str
     ) -> str:
-        return str(
-            hashlib.sha256(
-                f"{stage} {domain_name}/{api_mapping_key}".encode()
-            ).hexdigest()
-        )[:5]
+        pass
 
     def create_api_mapping(
         self, api_id: str, api_mapping_key: str, domain_name: str, stage: str
     ) -> ApiMapping:
-        if domain_name not in self.domain_names.keys():
-            raise DomainNameNotFound
-
-        if api_id not in self.apis.keys():
-            raise ApiNotFound("The resource specified in the request was not found.")
-
-        if api_mapping_key.startswith("/") or "//" in api_mapping_key:
-            raise BadRequestException(
-                "API mapping key should not start with a '/' or have consecutive '/'s."
-            )
-
-        if api_mapping_key.endswith("/"):
-            raise BadRequestException("API mapping key should not end with a '/'.")
-
-        api_mapping_id = self._generate_api_maping_id(
-            api_mapping_key=api_mapping_key, stage=stage, domain_name=domain_name
-        )
-
-        mapping = ApiMapping(
-            domain_name=domain_name,
-            api_id=api_id,
-            api_mapping_key=api_mapping_key,
-            api_mapping_id=api_mapping_id,
-            stage=stage,
-        )
-
-        self.api_mappings[api_mapping_id] = mapping
-        return mapping
+        pass
 
     def get_api_mapping(self, api_mapping_id: str, domain_name: str) -> ApiMapping:
-        if domain_name not in self.domain_names.keys():
-            raise DomainNameNotFound
-
-        if api_mapping_id not in self.api_mappings.keys():
-            raise ApiMappingNotFound
-
-        return self.api_mappings[api_mapping_id]
+        pass
 
     def get_api_mappings(self, domain_name: str) -> list[ApiMapping]:
-        domain_mappings = []
-        for mapping in self.api_mappings.values():
-            if mapping.domain_name == domain_name:
-                domain_mappings.append(mapping)
-        return domain_mappings
+        pass
 
     def delete_api_mapping(self, api_mapping_id: str, domain_name: str) -> None:
-        if api_mapping_id not in self.api_mappings.keys():
-            raise ApiMappingNotFound
-
-        if self.api_mappings[api_mapping_id].domain_name != domain_name:
-            raise BadRequestException(
-                f"given domain name {domain_name} does not match with mapping definition of mapping {api_mapping_id}"
-            )
-
-        del self.api_mappings[api_mapping_id]
+        pass
 
     def create_stage(self, api_id: str, config: dict[str, Any]) -> Stage:
-        api = self.get_api(api_id)
-        return api.create_stage(config)
+        pass
 
     def get_stage(self, api_id: str, stage_name: str) -> Stage:
         api = self.get_api(api_id)
         return api.get_stage(stage_name)
 
     def delete_stage(self, api_id: str, stage_name: str) -> None:
-        api = self.get_api(api_id)
-        api.delete_stage(stage_name)
+        pass
 
     def get_stages(self, api_id: str) -> list[Stage]:
-        api = self.get_api(api_id)
-        return list(api.stages.values())
+        pass
 
 
 apigatewayv2_backends = BackendDict(ApiGatewayV2Backend, "apigatewayv2")

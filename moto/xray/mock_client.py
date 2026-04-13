@@ -20,7 +20,7 @@ class MockEmitter(UDPEmitter):  # type: ignore
         self._ip, self._port = self._parse_address(address)
 
     def _xray_backend(self, account_id: str, region: str) -> XRayBackend:
-        return xray_backends[account_id][region]
+        pass
 
     def send_entity(self, entity: Any) -> None:
         # Hack to get region
@@ -50,11 +50,7 @@ class MockXrayClient:
             return self
 
         def wrapped_f(*args: Any, **kwargs: Any) -> Any:
-            self.start()
-            try:
-                f(*args, **kwargs)
-            finally:
-                self.stop()
+            pass
 
         return wrapped_f
 

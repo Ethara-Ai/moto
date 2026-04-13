@@ -90,17 +90,4 @@ class StringFormat(StatesFunction):
         # Is mapped to the string
         # {Arg1=1, Arg2=[]}
 
-        if isinstance(value, str):
-            return value
-        elif isinstance(value, list):
-            value_parts: list[str] = list(map(StringFormat._to_str_repr, value))
-            return f"[{', '.join(value_parts)}]"
-        elif isinstance(value, dict):
-            dict_items = []
-            for d_key, d_value in value.items():
-                d_value_lit = StringFormat._to_str_repr(d_value)
-                dict_items.append(f"{d_key}={d_value_lit}")
-            return f"{{{', '.join(dict_items)}}}"
-        else:
-            # Return json representation of terminal value.
-            return json.dumps(value)
+        pass

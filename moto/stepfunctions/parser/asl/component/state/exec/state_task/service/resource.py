@@ -46,30 +46,11 @@ class ResourceARN:
 
     @staticmethod
     def _consume_until(text: str, symbol: str) -> tuple[str, str]:
-        value = "".join(takewhile(lambda c: c != symbol, text))
-        tail_idx = len(value) + 1
-        return value, text[tail_idx:]
+        pass
 
     @classmethod
     def from_arn(cls, arn: str) -> ResourceARN:
-        _, arn_tail = ResourceARN._consume_until(arn, ":")
-        partition, arn_tail = ResourceARN._consume_until(arn_tail, ":")
-        service, arn_tail = ResourceARN._consume_until(arn_tail, ":")
-        region, arn_tail = ResourceARN._consume_until(arn_tail, ":")
-        account, arn_tail = ResourceARN._consume_until(arn_tail, ":")
-        task_type, arn_tail = ResourceARN._consume_until(arn_tail, ":")
-        name, arn_tail = ResourceARN._consume_until(arn_tail, ".")
-        option = arn_tail
-        return cls(
-            arn=arn,
-            partition=partition,
-            service=service,
-            region=region,
-            account=account,
-            task_type=task_type,
-            name=name,
-            option=option,
-        )
+        pass
 
 
 class ResourceRuntimePart:
@@ -95,13 +76,7 @@ class Resource(EvalComponent, abc.ABC):
 
     @staticmethod
     def from_resource_arn(arn: str) -> Resource:
-        resource_arn = ResourceARN.from_arn(arn)
-        if (resource_arn.service, resource_arn.task_type) == ("lambda", "function"):
-            return LambdaResource(resource_arn=resource_arn)
-        if (resource_arn.service, resource_arn.task_type) == ("states", "activity"):
-            return ActivityResource(resource_arn=resource_arn)
-        if resource_arn.service == "states":
-            return ServiceResource(resource_arn=resource_arn)
+        pass
 
     def _eval_runtime_part(self, env: Environment) -> ResourceRuntimePart:
         region = self._region if self._region else env.aws_execution_details.region

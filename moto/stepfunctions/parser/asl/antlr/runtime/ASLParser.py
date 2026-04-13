@@ -10823,10 +10823,10 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Program_declContext, 0)
 
         def EOF(self):
-            return self.getToken(ASLParser.EOF, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_state_machine
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_machine"):
@@ -10837,10 +10837,7 @@ class ASLParser(Parser):
                 listener.exitState_machine(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_machine"):
-                return visitor.visitState_machine(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_machine(self):
         localctx = ASLParser.State_machineContext(self, self._ctx, self.state)
@@ -10869,7 +10866,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def top_layer_stmt(self, i: int = None):
             if i is None:
@@ -10878,16 +10875,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Top_layer_stmtContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_program_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterProgram_decl"):
@@ -10898,10 +10892,7 @@ class ASLParser(Parser):
                 listener.exitProgram_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitProgram_decl"):
-                return visitor.visitProgram_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def program_decl(self):
         localctx = ASLParser.Program_declContext(self, self._ctx, self.state)
@@ -10963,7 +10954,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Timeout_seconds_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_top_layer_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterTop_layer_stmt"):
@@ -10974,10 +10965,7 @@ class ASLParser(Parser):
                 listener.exitTop_layer_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTop_layer_stmt"):
-                return visitor.visitTop_layer_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def top_layer_stmt(self):
         localctx = ASLParser.Top_layer_stmtContext(self, self._ctx, self.state)
@@ -11037,16 +11025,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STARTAT(self):
-            return self.getToken(ASLParser.STARTAT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_startat_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterStartat_decl"):
@@ -11057,10 +11045,7 @@ class ASLParser(Parser):
                 listener.exitStartat_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitStartat_decl"):
-                return visitor.visitStartat_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def startat_decl(self):
         localctx = ASLParser.Startat_declContext(self, self._ctx, self.state)
@@ -11091,16 +11076,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def COMMENT(self):
-            return self.getToken(ASLParser.COMMENT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comment_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterComment_decl"):
@@ -11111,10 +11096,7 @@ class ASLParser(Parser):
                 listener.exitComment_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComment_decl"):
-                return visitor.visitComment_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comment_decl(self):
         localctx = ASLParser.Comment_declContext(self, self._ctx, self.state)
@@ -11145,16 +11127,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def VERSION(self):
-            return self.getToken(ASLParser.VERSION, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_version_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterVersion_decl"):
@@ -11165,10 +11147,7 @@ class ASLParser(Parser):
                 listener.exitVersion_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitVersion_decl"):
-                return visitor.visitVersion_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def version_decl(self):
         localctx = ASLParser.Version_declContext(self, self._ctx, self.state)
@@ -11199,19 +11178,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def QUERYLANGUAGE(self):
-            return self.getToken(ASLParser.QUERYLANGUAGE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def JSONPATH(self):
-            return self.getToken(ASLParser.JSONPATH, 0)
+            pass
 
         def JSONATA(self):
-            return self.getToken(ASLParser.JSONATA, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_query_language_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterQuery_language_decl"):
@@ -11222,10 +11201,7 @@ class ASLParser(Parser):
                 listener.exitQuery_language_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitQuery_language_decl"):
-                return visitor.visitQuery_language_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def query_language_decl(self):
         localctx = ASLParser.Query_language_declContext(self, self._ctx, self.state)
@@ -11380,7 +11356,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Credentials_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_state_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_stmt"):
@@ -11391,10 +11367,7 @@ class ASLParser(Parser):
                 listener.exitState_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_stmt"):
-                return visitor.visitState_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_stmt(self):
         localctx = ASLParser.State_stmtContext(self, self._ctx, self.state)
@@ -11614,13 +11587,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STATES(self):
-            return self.getToken(ASLParser.STATES, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def state_decl(self, i: int = None):
             if i is None:
@@ -11629,16 +11602,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.State_declContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_states_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterStates_decl"):
@@ -11649,10 +11619,7 @@ class ASLParser(Parser):
                 listener.exitStates_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitStates_decl"):
-                return visitor.visitStates_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def states_decl(self):
         localctx = ASLParser.States_declContext(self, self._ctx, self.state)
@@ -11703,13 +11670,13 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def state_decl_body(self):
             return self.getTypedRuleContext(ASLParser.State_decl_bodyContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_state_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_decl"):
@@ -11720,10 +11687,7 @@ class ASLParser(Parser):
                 listener.exitState_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_decl"):
-                return visitor.visitState_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_decl(self):
         localctx = ASLParser.State_declContext(self, self._ctx, self.state)
@@ -11754,7 +11718,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def state_stmt(self, i: int = None):
             if i is None:
@@ -11763,16 +11727,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.State_stmtContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_state_decl_body
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_decl_body"):
@@ -11783,10 +11744,7 @@ class ASLParser(Parser):
                 listener.exitState_decl_body(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_decl_body"):
-                return visitor.visitState_decl_body(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_decl_body(self):
         localctx = ASLParser.State_decl_bodyContext(self, self._ctx, self.state)
@@ -11830,16 +11788,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def TYPE(self):
-            return self.getToken(ASLParser.TYPE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def state_type(self):
             return self.getTypedRuleContext(ASLParser.State_typeContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_type_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterType_decl"):
@@ -11850,10 +11808,7 @@ class ASLParser(Parser):
                 listener.exitType_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitType_decl"):
-                return visitor.visitType_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def type_decl(self):
         localctx = ASLParser.Type_declContext(self, self._ctx, self.state)
@@ -11884,16 +11839,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def NEXT(self):
-            return self.getToken(ASLParser.NEXT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_next_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterNext_decl"):
@@ -11904,10 +11859,7 @@ class ASLParser(Parser):
                 listener.exitNext_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitNext_decl"):
-                return visitor.visitNext_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def next_decl(self):
         localctx = ASLParser.Next_declContext(self, self._ctx, self.state)
@@ -11938,16 +11890,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RESOURCE(self):
-            return self.getToken(ASLParser.RESOURCE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_resource_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResource_decl"):
@@ -11958,10 +11910,7 @@ class ASLParser(Parser):
                 listener.exitResource_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResource_decl"):
-                return visitor.visitResource_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def resource_decl(self):
         localctx = ASLParser.Resource_declContext(self, self._ctx, self.state)
@@ -11992,19 +11941,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def INPUTPATH(self):
-            return self.getToken(ASLParser.INPUTPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_input_path_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterInput_path_decl"):
@@ -12015,10 +11964,7 @@ class ASLParser(Parser):
                 listener.exitInput_path_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitInput_path_decl"):
-                return visitor.visitInput_path_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def input_path_decl(self):
         localctx = ASLParser.Input_path_declContext(self, self._ctx, self.state)
@@ -12061,16 +12007,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RESULT(self):
-            return self.getToken(ASLParser.RESULT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def json_value_decl(self):
             return self.getTypedRuleContext(ASLParser.Json_value_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_result_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResult_decl"):
@@ -12081,10 +12027,7 @@ class ASLParser(Parser):
                 listener.exitResult_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResult_decl"):
-                return visitor.visitResult_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def result_decl(self):
         localctx = ASLParser.Result_declContext(self, self._ctx, self.state)
@@ -12115,19 +12058,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RESULTPATH(self):
-            return self.getToken(ASLParser.RESULTPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def string_jsonpath(self):
             return self.getTypedRuleContext(ASLParser.String_jsonpathContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_result_path_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResult_path_decl"):
@@ -12138,10 +12081,7 @@ class ASLParser(Parser):
                 listener.exitResult_path_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResult_path_decl"):
-                return visitor.visitResult_path_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def result_path_decl(self):
         localctx = ASLParser.Result_path_declContext(self, self._ctx, self.state)
@@ -12184,19 +12124,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def OUTPUTPATH(self):
-            return self.getToken(ASLParser.OUTPUTPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_output_path_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterOutput_path_decl"):
@@ -12207,10 +12147,7 @@ class ASLParser(Parser):
                 listener.exitOutput_path_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitOutput_path_decl"):
-                return visitor.visitOutput_path_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def output_path_decl(self):
         localctx = ASLParser.Output_path_declContext(self, self._ctx, self.state)
@@ -12253,19 +12190,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def END(self):
-            return self.getToken(ASLParser.END, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_end_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterEnd_decl"):
@@ -12276,10 +12213,7 @@ class ASLParser(Parser):
                 listener.exitEnd_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitEnd_decl"):
-                return visitor.visitEnd_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def end_decl(self):
         localctx = ASLParser.End_declContext(self, self._ctx, self.state)
@@ -12316,16 +12250,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def DEFAULT(self):
-            return self.getToken(ASLParser.DEFAULT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_default_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterDefault_decl"):
@@ -12336,10 +12270,7 @@ class ASLParser(Parser):
                 listener.exitDefault_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitDefault_decl"):
-                return visitor.visitDefault_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def default_decl(self):
         localctx = ASLParser.Default_declContext(self, self._ctx, self.state)
@@ -12370,7 +12301,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_error_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -12383,10 +12314,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ERRORPATH(self):
-            return self.getToken(ASLParser.ERRORPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_expression_simple(self):
             return self.getTypedRuleContext(
@@ -12402,10 +12333,7 @@ class ASLParser(Parser):
                 listener.exitError_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitError_path"):
-                return visitor.visitError_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class ErrorContext(Error_declContext):
         def __init__(
@@ -12415,10 +12343,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ERROR(self):
-            return self.getToken(ASLParser.ERROR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -12435,10 +12363,7 @@ class ASLParser(Parser):
                 listener.exitError(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitError"):
-                return visitor.visitError(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def error_decl(self):
         localctx = ASLParser.Error_declContext(self, self._ctx, self.state)
@@ -12499,7 +12424,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_cause_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -12512,10 +12437,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def CAUSEPATH(self):
-            return self.getToken(ASLParser.CAUSEPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_expression_simple(self):
             return self.getTypedRuleContext(
@@ -12531,10 +12456,7 @@ class ASLParser(Parser):
                 listener.exitCause_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCause_path"):
-                return visitor.visitCause_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class CauseContext(Cause_declContext):
         def __init__(
@@ -12544,10 +12466,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def CAUSE(self):
-            return self.getToken(ASLParser.CAUSE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -12564,10 +12486,7 @@ class ASLParser(Parser):
                 listener.exitCause(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCause"):
-                return visitor.visitCause(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def cause_decl(self):
         localctx = ASLParser.Cause_declContext(self, self._ctx, self.state)
@@ -12628,7 +12547,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_seconds_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -12641,10 +12560,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def SECONDS(self):
-            return self.getToken(ASLParser.SECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -12658,10 +12577,7 @@ class ASLParser(Parser):
                 listener.exitSeconds_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitSeconds_jsonata"):
-                return visitor.visitSeconds_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Seconds_pathContext(Seconds_declContext):
         def __init__(
@@ -12671,10 +12587,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def SECONDSPATH(self):
-            return self.getToken(ASLParser.SECONDSPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -12688,10 +12604,7 @@ class ASLParser(Parser):
                 listener.exitSeconds_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitSeconds_path"):
-                return visitor.visitSeconds_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Seconds_intContext(Seconds_declContext):
         def __init__(
@@ -12701,13 +12614,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def SECONDS(self):
-            return self.getToken(ASLParser.SECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterSeconds_int"):
@@ -12718,10 +12631,7 @@ class ASLParser(Parser):
                 listener.exitSeconds_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitSeconds_int"):
-                return visitor.visitSeconds_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def seconds_decl(self):
         localctx = ASLParser.Seconds_declContext(self, self._ctx, self.state)
@@ -12781,7 +12691,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_timestamp_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -12794,10 +12704,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TIMESTAMPPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -12811,10 +12721,7 @@ class ASLParser(Parser):
                 listener.exitTimestamp_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTimestamp_path"):
-                return visitor.visitTimestamp_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class TimestampContext(Timestamp_declContext):
         def __init__(
@@ -12824,10 +12731,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TIMESTAMP(self):
-            return self.getToken(ASLParser.TIMESTAMP, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -12844,10 +12751,7 @@ class ASLParser(Parser):
                 listener.exitTimestamp(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTimestamp"):
-                return visitor.visitTimestamp(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def timestamp_decl(self):
         localctx = ASLParser.Timestamp_declContext(self, self._ctx, self.state)
@@ -12908,7 +12812,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_items_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -12921,10 +12825,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ITEMS(self):
-            return self.getToken(ASLParser.ITEMS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def jsonata_template_value_array(self):
             return self.getTypedRuleContext(
@@ -12940,10 +12844,7 @@ class ASLParser(Parser):
                 listener.exitItems_array(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItems_array"):
-                return visitor.visitItems_array(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Items_jsonataContext(Items_declContext):
         def __init__(
@@ -12953,10 +12854,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ITEMS(self):
-            return self.getToken(ASLParser.ITEMS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -12970,10 +12871,7 @@ class ASLParser(Parser):
                 listener.exitItems_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItems_jsonata"):
-                return visitor.visitItems_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def items_decl(self):
         localctx = ASLParser.Items_declContext(self, self._ctx, self.state)
@@ -13022,16 +12920,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ITEMSPATH(self):
-            return self.getToken(ASLParser.ITEMSPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_items_path_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItems_path_decl"):
@@ -13042,10 +12940,7 @@ class ASLParser(Parser):
                 listener.exitItems_path_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItems_path_decl"):
-                return visitor.visitItems_path_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def items_path_decl(self):
         localctx = ASLParser.Items_path_declContext(self, self._ctx, self.state)
@@ -13076,7 +12971,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_max_concurrency_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -13089,10 +12984,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXCONCURRENCY(self):
-            return self.getToken(ASLParser.MAXCONCURRENCY, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -13106,10 +13001,7 @@ class ASLParser(Parser):
                 listener.exitMax_concurrency_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_concurrency_jsonata"):
-                return visitor.visitMax_concurrency_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Max_concurrency_pathContext(Max_concurrency_declContext):
         def __init__(
@@ -13119,10 +13011,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXCONCURRENCYPATH(self):
-            return self.getToken(ASLParser.MAXCONCURRENCYPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -13136,10 +13028,7 @@ class ASLParser(Parser):
                 listener.exitMax_concurrency_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_concurrency_path"):
-                return visitor.visitMax_concurrency_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Max_concurrency_intContext(Max_concurrency_declContext):
         def __init__(
@@ -13149,13 +13038,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXCONCURRENCY(self):
-            return self.getToken(ASLParser.MAXCONCURRENCY, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMax_concurrency_int"):
@@ -13166,10 +13055,7 @@ class ASLParser(Parser):
                 listener.exitMax_concurrency_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_concurrency_int"):
-                return visitor.visitMax_concurrency_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def max_concurrency_decl(self):
         localctx = ASLParser.Max_concurrency_declContext(self, self._ctx, self.state)
@@ -13229,16 +13115,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def PARAMETERS(self):
-            return self.getToken(ASLParser.PARAMETERS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def payload_tmpl_decl(self):
             return self.getTypedRuleContext(ASLParser.Payload_tmpl_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_parameters_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterParameters_decl"):
@@ -13249,10 +13135,7 @@ class ASLParser(Parser):
                 listener.exitParameters_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitParameters_decl"):
-                return visitor.visitParameters_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def parameters_decl(self):
         localctx = ASLParser.Parameters_declContext(self, self._ctx, self.state)
@@ -13283,22 +13166,22 @@ class ASLParser(Parser):
             self.parser = parser
 
         def CREDENTIALS(self):
-            return self.getToken(ASLParser.CREDENTIALS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def role_arn_decl(self):
             return self.getTypedRuleContext(ASLParser.Role_arn_declContext, 0)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_credentials_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCredentials_decl"):
@@ -13309,10 +13192,7 @@ class ASLParser(Parser):
                 listener.exitCredentials_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCredentials_decl"):
-                return visitor.visitCredentials_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def credentials_decl(self):
         localctx = ASLParser.Credentials_declContext(self, self._ctx, self.state)
@@ -13347,7 +13227,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_role_arn_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -13360,10 +13240,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ROLEARN(self):
-            return self.getToken(ASLParser.ROLEARN, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -13380,10 +13260,7 @@ class ASLParser(Parser):
                 listener.exitRole_arn(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitRole_arn"):
-                return visitor.visitRole_arn(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Role_pathContext(Role_arn_declContext):
         def __init__(
@@ -13393,10 +13270,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ROLEARNPATH(self):
-            return self.getToken(ASLParser.ROLEARNPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_expression_simple(self):
             return self.getTypedRuleContext(
@@ -13412,10 +13289,7 @@ class ASLParser(Parser):
                 listener.exitRole_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitRole_path"):
-                return visitor.visitRole_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def role_arn_decl(self):
         localctx = ASLParser.Role_arn_declContext(self, self._ctx, self.state)
@@ -13476,7 +13350,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_timeout_seconds_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -13489,10 +13363,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TIMEOUTSECONDS(self):
-            return self.getToken(ASLParser.TIMEOUTSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -13506,10 +13380,7 @@ class ASLParser(Parser):
                 listener.exitTimeout_seconds_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTimeout_seconds_jsonata"):
-                return visitor.visitTimeout_seconds_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Timeout_seconds_pathContext(Timeout_seconds_declContext):
         def __init__(
@@ -13519,10 +13390,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TIMEOUTSECONDSPATH(self):
-            return self.getToken(ASLParser.TIMEOUTSECONDSPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -13536,10 +13407,7 @@ class ASLParser(Parser):
                 listener.exitTimeout_seconds_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTimeout_seconds_path"):
-                return visitor.visitTimeout_seconds_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Timeout_seconds_intContext(Timeout_seconds_declContext):
         def __init__(
@@ -13549,13 +13417,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TIMEOUTSECONDS(self):
-            return self.getToken(ASLParser.TIMEOUTSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterTimeout_seconds_int"):
@@ -13566,10 +13434,7 @@ class ASLParser(Parser):
                 listener.exitTimeout_seconds_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTimeout_seconds_int"):
-                return visitor.visitTimeout_seconds_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def timeout_seconds_decl(self):
         localctx = ASLParser.Timeout_seconds_declContext(self, self._ctx, self.state)
@@ -13629,7 +13494,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_heartbeat_seconds_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -13642,13 +13507,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def HEARTBEATSECONDS(self):
-            return self.getToken(ASLParser.HEARTBEATSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterHeartbeat_seconds_int"):
@@ -13659,10 +13524,7 @@ class ASLParser(Parser):
                 listener.exitHeartbeat_seconds_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitHeartbeat_seconds_int"):
-                return visitor.visitHeartbeat_seconds_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Heartbeat_seconds_jsonataContext(Heartbeat_seconds_declContext):
         def __init__(
@@ -13672,10 +13534,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def HEARTBEATSECONDS(self):
-            return self.getToken(ASLParser.HEARTBEATSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -13689,10 +13551,7 @@ class ASLParser(Parser):
                 listener.exitHeartbeat_seconds_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitHeartbeat_seconds_jsonata"):
-                return visitor.visitHeartbeat_seconds_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Heartbeat_seconds_pathContext(Heartbeat_seconds_declContext):
         def __init__(
@@ -13702,10 +13561,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def HEARTBEATSECONDSPATH(self):
-            return self.getToken(ASLParser.HEARTBEATSECONDSPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -13719,10 +13578,7 @@ class ASLParser(Parser):
                 listener.exitHeartbeat_seconds_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitHeartbeat_seconds_path"):
-                return visitor.visitHeartbeat_seconds_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def heartbeat_seconds_decl(self):
         localctx = ASLParser.Heartbeat_seconds_declContext(self, self._ctx, self.state)
@@ -13782,7 +13638,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def payload_binding(self, i: int = None):
             if i is None:
@@ -13791,16 +13647,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Payload_bindingContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_payload_tmpl_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_tmpl_decl"):
@@ -13811,10 +13664,7 @@ class ASLParser(Parser):
                 listener.exitPayload_tmpl_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_tmpl_decl"):
-                return visitor.visitPayload_tmpl_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def payload_tmpl_decl(self):
         localctx = ASLParser.Payload_tmpl_declContext(self, self._ctx, self.state)
@@ -13872,7 +13722,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_payload_binding
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -13885,10 +13735,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def STRINGDOLLAR(self):
-            return self.getToken(ASLParser.STRINGDOLLAR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_expression_simple(self):
             return self.getTypedRuleContext(
@@ -13904,10 +13754,7 @@ class ASLParser(Parser):
                 listener.exitPayload_binding_sample(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_binding_sample"):
-                return visitor.visitPayload_binding_sample(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Payload_binding_valueContext(Payload_bindingContext):
         def __init__(
@@ -13920,7 +13767,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def payload_value_decl(self):
             return self.getTypedRuleContext(ASLParser.Payload_value_declContext, 0)
@@ -13934,10 +13781,7 @@ class ASLParser(Parser):
                 listener.exitPayload_binding_value(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_binding_value"):
-                return visitor.visitPayload_binding_value(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def payload_binding(self):
         localctx = ASLParser.Payload_bindingContext(self, self._ctx, self.state)
@@ -13986,7 +13830,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def payload_value_decl(self, i: int = None):
             if i is None:
@@ -13995,16 +13839,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Payload_value_declContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_payload_arr_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_arr_decl"):
@@ -14015,10 +13856,7 @@ class ASLParser(Parser):
                 listener.exitPayload_arr_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_arr_decl"):
-                return visitor.visitPayload_arr_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def payload_arr_decl(self):
         localctx = ASLParser.Payload_arr_declContext(self, self._ctx, self.state)
@@ -14085,7 +13923,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Payload_value_litContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_payload_value_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_value_decl"):
@@ -14096,10 +13934,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_decl"):
-                return visitor.visitPayload_value_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def payload_value_decl(self):
         localctx = ASLParser.Payload_value_declContext(self, self._ctx, self.state)
@@ -14296,7 +14131,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_payload_value_lit
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -14309,10 +14144,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_value_bool"):
@@ -14323,10 +14158,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_bool(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_bool"):
-                return visitor.visitPayload_value_bool(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Payload_value_intContext(Payload_value_litContext):
         def __init__(
@@ -14336,7 +14168,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_value_int"):
@@ -14347,10 +14179,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_int"):
-                return visitor.visitPayload_value_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Payload_value_strContext(Payload_value_litContext):
         def __init__(
@@ -14371,10 +14200,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_str(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_str"):
-                return visitor.visitPayload_value_str(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Payload_value_floatContext(Payload_value_litContext):
         def __init__(
@@ -14384,7 +14210,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_value_float"):
@@ -14395,10 +14221,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_float(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_float"):
-                return visitor.visitPayload_value_float(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Payload_value_nullContext(Payload_value_litContext):
         def __init__(
@@ -14408,7 +14231,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterPayload_value_null"):
@@ -14419,10 +14242,7 @@ class ASLParser(Parser):
                 listener.exitPayload_value_null(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitPayload_value_null"):
-                return visitor.visitPayload_value_null(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def payload_value_lit(self):
         localctx = ASLParser.Payload_value_litContext(self, self._ctx, self.state)
@@ -14635,16 +14455,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ASSIGN(self):
-            return self.getToken(ASLParser.ASSIGN, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def assign_decl_body(self):
             return self.getTypedRuleContext(ASLParser.Assign_decl_bodyContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_decl"):
@@ -14655,10 +14475,7 @@ class ASLParser(Parser):
                 listener.exitAssign_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_decl"):
-                return visitor.visitAssign_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_decl(self):
         localctx = ASLParser.Assign_declContext(self, self._ctx, self.state)
@@ -14689,10 +14506,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def assign_decl_binding(self, i: int = None):
             if i is None:
@@ -14701,13 +14518,10 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Assign_decl_bindingContext, i)
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_decl_body
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_decl_body"):
@@ -14718,10 +14532,7 @@ class ASLParser(Parser):
                 listener.exitAssign_decl_body(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_decl_body"):
-                return visitor.visitAssign_decl_body(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_decl_body(self):
         localctx = ASLParser.Assign_decl_bodyContext(self, self._ctx, self.state)
@@ -14782,7 +14593,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Assign_template_bindingContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_decl_binding
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_decl_binding"):
@@ -14793,10 +14604,7 @@ class ASLParser(Parser):
                 listener.exitAssign_decl_binding(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_decl_binding"):
-                return visitor.visitAssign_decl_binding(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_decl_binding(self):
         localctx = ASLParser.Assign_decl_bindingContext(self, self._ctx, self.state)
@@ -14823,10 +14631,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def assign_template_binding(self, i: int = None):
             if i is None:
@@ -14839,13 +14647,10 @@ class ASLParser(Parser):
                 )
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_template_value_object
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_object"):
@@ -14856,10 +14661,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_object(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_object"):
-                return visitor.visitAssign_template_value_object(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_template_value_object(self):
         localctx = ASLParser.Assign_template_value_objectContext(
@@ -14919,7 +14721,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_template_binding
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -14935,7 +14737,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def assign_template_value(self):
             return self.getTypedRuleContext(ASLParser.Assign_template_valueContext, 0)
@@ -14949,10 +14751,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_binding_value(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_binding_value"):
-                return visitor.visitAssign_template_binding_value(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_binding_string_expression_simpleContext(
         Assign_template_bindingContext
@@ -14964,10 +14763,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def STRINGDOLLAR(self):
-            return self.getToken(ASLParser.STRINGDOLLAR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_expression_simple(self):
             return self.getTypedRuleContext(
@@ -14987,14 +14786,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_binding_string_expression_simple(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(
-                visitor, "visitAssign_template_binding_string_expression_simple"
-            ):
-                return visitor.visitAssign_template_binding_string_expression_simple(
-                    self
-                )
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_template_binding(self):
         localctx = ASLParser.Assign_template_bindingContext(self, self._ctx, self.state)
@@ -15064,7 +14856,7 @@ class ASLParser(Parser):
             )
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_template_value
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value"):
@@ -15075,10 +14867,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value"):
-                return visitor.visitAssign_template_value(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_template_value(self):
         localctx = ASLParser.Assign_template_valueContext(self, self._ctx, self.state)
@@ -15275,10 +15064,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def assign_template_value(self, i: int = None):
             if i is None:
@@ -15289,13 +15078,10 @@ class ASLParser(Parser):
                 )
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_template_value_array
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_array"):
@@ -15306,10 +15092,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_array(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_array"):
-                return visitor.visitAssign_template_value_array(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_template_value_array(self):
         localctx = ASLParser.Assign_template_value_arrayContext(
@@ -15369,7 +15152,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_assign_template_value_terminal
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -15384,7 +15167,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_terminal_null"):
@@ -15395,10 +15178,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_null(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_null"):
-                return visitor.visitAssign_template_value_terminal_null(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_value_terminal_string_literalContext(
         Assign_template_value_terminalContext
@@ -15421,10 +15201,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_string_literal(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_string_literal"):
-                return visitor.visitAssign_template_value_terminal_string_literal(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_value_terminal_intContext(
         Assign_template_value_terminalContext
@@ -15436,7 +15213,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_terminal_int"):
@@ -15447,10 +15224,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_int"):
-                return visitor.visitAssign_template_value_terminal_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_value_terminal_boolContext(
         Assign_template_value_terminalContext
@@ -15462,10 +15236,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_terminal_bool"):
@@ -15476,10 +15250,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_bool(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_bool"):
-                return visitor.visitAssign_template_value_terminal_bool(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_value_terminal_floatContext(
         Assign_template_value_terminalContext
@@ -15491,7 +15262,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterAssign_template_value_terminal_float"):
@@ -15502,10 +15273,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_float(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_float"):
-                return visitor.visitAssign_template_value_terminal_float(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Assign_template_value_terminal_string_jsonataContext(
         Assign_template_value_terminalContext
@@ -15528,10 +15296,7 @@ class ASLParser(Parser):
                 listener.exitAssign_template_value_terminal_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitAssign_template_value_terminal_string_jsonata"):
-                return visitor.visitAssign_template_value_terminal_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def assign_template_value_terminal(self):
         localctx = ASLParser.Assign_template_value_terminalContext(
@@ -15624,7 +15389,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_arguments_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -15637,10 +15402,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ARGUMENTS(self):
-            return self.getToken(ASLParser.ARGUMENTS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -15654,10 +15419,7 @@ class ASLParser(Parser):
                 listener.exitArguments_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitArguments_string_jsonata"):
-                return visitor.visitArguments_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Arguments_jsonata_template_value_objectContext(Arguments_declContext):
         def __init__(
@@ -15667,10 +15429,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def ARGUMENTS(self):
-            return self.getToken(ASLParser.ARGUMENTS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def jsonata_template_value_object(self):
             return self.getTypedRuleContext(
@@ -15686,10 +15448,7 @@ class ASLParser(Parser):
                 listener.exitArguments_jsonata_template_value_object(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitArguments_jsonata_template_value_object"):
-                return visitor.visitArguments_jsonata_template_value_object(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def arguments_decl(self):
         localctx = ASLParser.Arguments_declContext(self, self._ctx, self.state)
@@ -15740,16 +15499,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def OUTPUT(self):
-            return self.getToken(ASLParser.OUTPUT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def jsonata_template_value(self):
             return self.getTypedRuleContext(ASLParser.Jsonata_template_valueContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_output_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterOutput_decl"):
@@ -15760,10 +15519,7 @@ class ASLParser(Parser):
                 listener.exitOutput_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitOutput_decl"):
-                return visitor.visitOutput_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def output_decl(self):
         localctx = ASLParser.Output_declContext(self, self._ctx, self.state)
@@ -15794,10 +15550,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def jsonata_template_binding(self, i: int = None):
             if i is None:
@@ -15810,13 +15566,10 @@ class ASLParser(Parser):
                 )
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jsonata_template_value_object
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_object"):
@@ -15827,10 +15580,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_object(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_object"):
-                return visitor.visitJsonata_template_value_object(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jsonata_template_value_object(self):
         localctx = ASLParser.Jsonata_template_value_objectContext(
@@ -15893,13 +15643,13 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def jsonata_template_value(self):
             return self.getTypedRuleContext(ASLParser.Jsonata_template_valueContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jsonata_template_binding
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_binding"):
@@ -15910,10 +15660,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_binding(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_binding"):
-                return visitor.visitJsonata_template_binding(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jsonata_template_binding(self):
         localctx = ASLParser.Jsonata_template_bindingContext(
@@ -15961,7 +15708,7 @@ class ASLParser(Parser):
             )
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jsonata_template_value
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value"):
@@ -15972,10 +15719,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value"):
-                return visitor.visitJsonata_template_value(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jsonata_template_value(self):
         localctx = ASLParser.Jsonata_template_valueContext(self, self._ctx, self.state)
@@ -16172,10 +15916,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def jsonata_template_value(self, i: int = None):
             if i is None:
@@ -16188,13 +15932,10 @@ class ASLParser(Parser):
                 )
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jsonata_template_value_array
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_array"):
@@ -16205,10 +15946,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_array(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_array"):
-                return visitor.visitJsonata_template_value_array(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jsonata_template_value_array(self):
         localctx = ASLParser.Jsonata_template_value_arrayContext(
@@ -16268,7 +16006,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jsonata_template_value_terminal
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -16283,10 +16021,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_terminal_bool"):
@@ -16297,10 +16035,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_bool(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_bool"):
-                return visitor.visitJsonata_template_value_terminal_bool(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Jsonata_template_value_terminal_string_jsonataContext(
         Jsonata_template_value_terminalContext
@@ -16323,10 +16058,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_string_jsonata"):
-                return visitor.visitJsonata_template_value_terminal_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Jsonata_template_value_terminal_intContext(
         Jsonata_template_value_terminalContext
@@ -16338,7 +16070,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_terminal_int"):
@@ -16349,10 +16081,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_int"):
-                return visitor.visitJsonata_template_value_terminal_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Jsonata_template_value_terminal_string_literalContext(
         Jsonata_template_value_terminalContext
@@ -16375,10 +16104,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_string_literal(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_string_literal"):
-                return visitor.visitJsonata_template_value_terminal_string_literal(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Jsonata_template_value_terminal_floatContext(
         Jsonata_template_value_terminalContext
@@ -16390,7 +16116,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_terminal_float"):
@@ -16401,10 +16127,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_float(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_float"):
-                return visitor.visitJsonata_template_value_terminal_float(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Jsonata_template_value_terminal_nullContext(
         Jsonata_template_value_terminalContext
@@ -16416,7 +16139,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJsonata_template_value_terminal_null"):
@@ -16427,10 +16150,7 @@ class ASLParser(Parser):
                 listener.exitJsonata_template_value_terminal_null(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJsonata_template_value_terminal_null"):
-                return visitor.visitJsonata_template_value_terminal_null(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jsonata_template_value_terminal(self):
         localctx = ASLParser.Jsonata_template_value_terminalContext(
@@ -16523,16 +16243,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RESULTSELECTOR(self):
-            return self.getToken(ASLParser.RESULTSELECTOR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def payload_tmpl_decl(self):
             return self.getTypedRuleContext(ASLParser.Payload_tmpl_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_result_selector_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResult_selector_decl"):
@@ -16543,10 +16263,7 @@ class ASLParser(Parser):
                 listener.exitResult_selector_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResult_selector_decl"):
-                return visitor.visitResult_selector_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def result_selector_decl(self):
         localctx = ASLParser.Result_selector_declContext(self, self._ctx, self.state)
@@ -16577,31 +16294,31 @@ class ASLParser(Parser):
             self.parser = parser
 
         def TASK(self):
-            return self.getToken(ASLParser.TASK, 0)
+            pass
 
         def PASS(self):
-            return self.getToken(ASLParser.PASS, 0)
+            pass
 
         def CHOICE(self):
-            return self.getToken(ASLParser.CHOICE, 0)
+            pass
 
         def FAIL(self):
-            return self.getToken(ASLParser.FAIL, 0)
+            pass
 
         def SUCCEED(self):
-            return self.getToken(ASLParser.SUCCEED, 0)
+            pass
 
         def WAIT(self):
-            return self.getToken(ASLParser.WAIT, 0)
+            pass
 
         def MAP(self):
-            return self.getToken(ASLParser.MAP, 0)
+            pass
 
         def PARALLEL(self):
-            return self.getToken(ASLParser.PARALLEL, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_state_type
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_type"):
@@ -16612,10 +16329,7 @@ class ASLParser(Parser):
                 listener.exitState_type(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_type"):
-                return visitor.visitState_type(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_type(self):
         localctx = ASLParser.State_typeContext(self, self._ctx, self.state)
@@ -16648,13 +16362,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def CHOICES(self):
-            return self.getToken(ASLParser.CHOICES, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def choice_rule(self, i: int = None):
             if i is None:
@@ -16663,16 +16377,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Choice_ruleContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_choices_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterChoices_decl"):
@@ -16683,10 +16394,7 @@ class ASLParser(Parser):
                 listener.exitChoices_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitChoices_decl"):
-                return visitor.visitChoices_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def choices_decl(self):
         localctx = ASLParser.Choices_declContext(self, self._ctx, self.state)
@@ -16734,7 +16442,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_choice_rule
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -16747,7 +16455,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def comparison_variable_stmt(self, i: int = None):
             if i is None:
@@ -16760,13 +16468,10 @@ class ASLParser(Parser):
                 )
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterChoice_rule_comparison_variable"):
@@ -16777,10 +16482,7 @@ class ASLParser(Parser):
                 listener.exitChoice_rule_comparison_variable(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitChoice_rule_comparison_variable"):
-                return visitor.visitChoice_rule_comparison_variable(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Choice_rule_comparison_compositeContext(Choice_ruleContext):
         def __init__(
@@ -16790,7 +16492,7 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def comparison_composite_stmt(self, i: int = None):
             if i is None:
@@ -16803,13 +16505,10 @@ class ASLParser(Parser):
                 )
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterChoice_rule_comparison_composite"):
@@ -16820,10 +16519,7 @@ class ASLParser(Parser):
                 listener.exitChoice_rule_comparison_composite(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitChoice_rule_comparison_composite"):
-                return visitor.visitChoice_rule_comparison_composite(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def choice_rule(self):
         localctx = ASLParser.Choice_ruleContext(self, self._ctx, self.state)
@@ -16921,7 +16617,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comment_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comparison_variable_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterComparison_variable_stmt"):
@@ -16932,10 +16628,7 @@ class ASLParser(Parser):
                 listener.exitComparison_variable_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_variable_stmt"):
-                return visitor.visitComparison_variable_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comparison_variable_stmt(self):
         localctx = ASLParser.Comparison_variable_stmtContext(
@@ -17050,7 +16743,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comment_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comparison_composite_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterComparison_composite_stmt"):
@@ -17061,10 +16754,7 @@ class ASLParser(Parser):
                 listener.exitComparison_composite_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_composite_stmt"):
-                return visitor.visitComparison_composite_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comparison_composite_stmt(self):
         localctx = ASLParser.Comparison_composite_stmtContext(
@@ -17119,7 +16809,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Choice_operatorContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def choice_rule(self, i: int = None):
             if i is None:
@@ -17128,19 +16818,16 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Choice_ruleContext, i)
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comparison_composite
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterComparison_composite"):
@@ -17151,10 +16838,7 @@ class ASLParser(Parser):
                 listener.exitComparison_composite(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_composite"):
-                return visitor.visitComparison_composite(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comparison_composite(self):
         localctx = ASLParser.Comparison_compositeContext(self, self._ctx, self.state)
@@ -17214,16 +16898,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def VARIABLE(self):
-            return self.getToken(ASLParser.VARIABLE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_variable_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterVariable_decl"):
@@ -17234,10 +16918,7 @@ class ASLParser(Parser):
                 listener.exitVariable_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitVariable_decl"):
-                return visitor.visitVariable_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def variable_decl(self):
         localctx = ASLParser.Variable_declContext(self, self._ctx, self.state)
@@ -17268,7 +16949,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comparison_func
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -17281,10 +16962,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def CONDITION(self):
-            return self.getToken(ASLParser.CONDITION, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -17298,10 +16979,7 @@ class ASLParser(Parser):
                 listener.exitCondition_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCondition_string_jsonata"):
-                return visitor.visitCondition_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Comparison_func_string_variable_sampleContext(Comparison_funcContext):
         def __init__(
@@ -17314,7 +16992,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comparison_opContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_variable_sample(self):
             return self.getTypedRuleContext(ASLParser.String_variable_sampleContext, 0)
@@ -17328,10 +17006,7 @@ class ASLParser(Parser):
                 listener.exitComparison_func_string_variable_sample(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_func_string_variable_sample"):
-                return visitor.visitComparison_func_string_variable_sample(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Condition_litContext(Comparison_funcContext):
         def __init__(
@@ -17341,16 +17016,16 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def CONDITION(self):
-            return self.getToken(ASLParser.CONDITION, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCondition_lit"):
@@ -17361,10 +17036,7 @@ class ASLParser(Parser):
                 listener.exitCondition_lit(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCondition_lit"):
-                return visitor.visitCondition_lit(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Comparison_func_valueContext(Comparison_funcContext):
         def __init__(
@@ -17377,7 +17049,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comparison_opContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def json_value_decl(self):
             return self.getTypedRuleContext(ASLParser.Json_value_declContext, 0)
@@ -17391,10 +17063,7 @@ class ASLParser(Parser):
                 listener.exitComparison_func_value(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_func_value"):
-                return visitor.visitComparison_func_value(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comparison_func(self):
         localctx = ASLParser.Comparison_funcContext(self, self._ctx, self.state)
@@ -17473,13 +17142,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def BRANCHES(self):
-            return self.getToken(ASLParser.BRANCHES, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def program_decl(self, i: int = None):
             if i is None:
@@ -17488,16 +17157,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Program_declContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_branches_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterBranches_decl"):
@@ -17508,10 +17174,7 @@ class ASLParser(Parser):
                 listener.exitBranches_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitBranches_decl"):
-                return visitor.visitBranches_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def branches_decl(self):
         localctx = ASLParser.Branches_declContext(self, self._ctx, self.state)
@@ -17559,13 +17222,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ITEMPROCESSOR(self):
-            return self.getToken(ASLParser.ITEMPROCESSOR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def item_processor_item(self, i: int = None):
             if i is None:
@@ -17574,16 +17237,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Item_processor_itemContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_item_processor_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItem_processor_decl"):
@@ -17594,10 +17254,7 @@ class ASLParser(Parser):
                 listener.exitItem_processor_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItem_processor_decl"):
-                return visitor.visitItem_processor_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def item_processor_decl(self):
         localctx = ASLParser.Item_processor_declContext(self, self._ctx, self.state)
@@ -17657,7 +17314,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comment_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_item_processor_item
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItem_processor_item"):
@@ -17668,10 +17325,7 @@ class ASLParser(Parser):
                 listener.exitItem_processor_item(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItem_processor_item"):
-                return visitor.visitItem_processor_item(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def item_processor_item(self):
         localctx = ASLParser.Item_processor_itemContext(self, self._ctx, self.state)
@@ -17721,13 +17375,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def PROCESSORCONFIG(self):
-            return self.getToken(ASLParser.PROCESSORCONFIG, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def processor_config_field(self, i: int = None):
             if i is None:
@@ -17740,16 +17394,13 @@ class ASLParser(Parser):
                 )
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_processor_config_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterProcessor_config_decl"):
@@ -17760,10 +17411,7 @@ class ASLParser(Parser):
                 listener.exitProcessor_config_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitProcessor_config_decl"):
-                return visitor.visitProcessor_config_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def processor_config_decl(self):
         localctx = ASLParser.Processor_config_declContext(self, self._ctx, self.state)
@@ -17817,7 +17465,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Execution_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_processor_config_field
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterProcessor_config_field"):
@@ -17828,10 +17476,7 @@ class ASLParser(Parser):
                 listener.exitProcessor_config_field(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitProcessor_config_field"):
-                return visitor.visitProcessor_config_field(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def processor_config_field(self):
         localctx = ASLParser.Processor_config_fieldContext(self, self._ctx, self.state)
@@ -17871,16 +17516,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def MODE(self):
-            return self.getToken(ASLParser.MODE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def mode_type(self):
             return self.getTypedRuleContext(ASLParser.Mode_typeContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_mode_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMode_decl"):
@@ -17891,10 +17536,7 @@ class ASLParser(Parser):
                 listener.exitMode_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMode_decl"):
-                return visitor.visitMode_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def mode_decl(self):
         localctx = ASLParser.Mode_declContext(self, self._ctx, self.state)
@@ -17925,13 +17567,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def INLINE(self):
-            return self.getToken(ASLParser.INLINE, 0)
+            pass
 
         def DISTRIBUTED(self):
-            return self.getToken(ASLParser.DISTRIBUTED, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_mode_type
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMode_type"):
@@ -17942,10 +17584,7 @@ class ASLParser(Parser):
                 listener.exitMode_type(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMode_type"):
-                return visitor.visitMode_type(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def mode_type(self):
         localctx = ASLParser.Mode_typeContext(self, self._ctx, self.state)
@@ -17978,16 +17617,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def EXECUTIONTYPE(self):
-            return self.getToken(ASLParser.EXECUTIONTYPE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def execution_type(self):
             return self.getTypedRuleContext(ASLParser.Execution_typeContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_execution_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterExecution_decl"):
@@ -17998,10 +17637,7 @@ class ASLParser(Parser):
                 listener.exitExecution_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitExecution_decl"):
-                return visitor.visitExecution_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def execution_decl(self):
         localctx = ASLParser.Execution_declContext(self, self._ctx, self.state)
@@ -18032,10 +17668,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STANDARD(self):
-            return self.getToken(ASLParser.STANDARD, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_execution_type
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterExecution_type"):
@@ -18046,10 +17682,7 @@ class ASLParser(Parser):
                 listener.exitExecution_type(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitExecution_type"):
-                return visitor.visitExecution_type(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def execution_type(self):
         localctx = ASLParser.Execution_typeContext(self, self._ctx, self.state)
@@ -18076,13 +17709,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ITERATOR(self):
-            return self.getToken(ASLParser.ITERATOR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def iterator_decl_item(self, i: int = None):
             if i is None:
@@ -18091,16 +17724,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Iterator_decl_itemContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_iterator_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterIterator_decl"):
@@ -18111,10 +17741,7 @@ class ASLParser(Parser):
                 listener.exitIterator_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitIterator_decl"):
-                return visitor.visitIterator_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def iterator_decl(self):
         localctx = ASLParser.Iterator_declContext(self, self._ctx, self.state)
@@ -18174,7 +17801,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Processor_config_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_iterator_decl_item
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterIterator_decl_item"):
@@ -18185,10 +17812,7 @@ class ASLParser(Parser):
                 listener.exitIterator_decl_item(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitIterator_decl_item"):
-                return visitor.visitIterator_decl_item(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def iterator_decl_item(self):
         localctx = ASLParser.Iterator_decl_itemContext(self, self._ctx, self.state)
@@ -18238,10 +17862,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ITEMSELECTOR(self):
-            return self.getToken(ASLParser.ITEMSELECTOR, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def assign_template_value_object(self):
             return self.getTypedRuleContext(
@@ -18249,7 +17873,7 @@ class ASLParser(Parser):
             )
 
         def getRuleIndex(self):
-            return ASLParser.RULE_item_selector_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItem_selector_decl"):
@@ -18260,10 +17884,7 @@ class ASLParser(Parser):
                 listener.exitItem_selector_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItem_selector_decl"):
-                return visitor.visitItem_selector_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def item_selector_decl(self):
         localctx = ASLParser.Item_selector_declContext(self, self._ctx, self.state)
@@ -18294,13 +17915,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ITEMREADER(self):
-            return self.getToken(ASLParser.ITEMREADER, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def items_reader_field(self, i: int = None):
             if i is None:
@@ -18309,16 +17930,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Items_reader_fieldContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_item_reader_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItem_reader_decl"):
@@ -18329,10 +17947,7 @@ class ASLParser(Parser):
                 listener.exitItem_reader_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItem_reader_decl"):
-                return visitor.visitItem_reader_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def item_reader_decl(self):
         localctx = ASLParser.Item_reader_declContext(self, self._ctx, self.state)
@@ -18392,7 +18007,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Arguments_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_items_reader_field
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterItems_reader_field"):
@@ -18403,10 +18018,7 @@ class ASLParser(Parser):
                 listener.exitItems_reader_field(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitItems_reader_field"):
-                return visitor.visitItems_reader_field(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def items_reader_field(self):
         localctx = ASLParser.Items_reader_fieldContext(self, self._ctx, self.state)
@@ -18456,13 +18068,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def READERCONFIG(self):
-            return self.getToken(ASLParser.READERCONFIG, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def reader_config_field(self, i: int = None):
             if i is None:
@@ -18471,16 +18083,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Reader_config_fieldContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_reader_config_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterReader_config_decl"):
@@ -18491,10 +18100,7 @@ class ASLParser(Parser):
                 listener.exitReader_config_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitReader_config_decl"):
-                return visitor.visitReader_config_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def reader_config_decl(self):
         localctx = ASLParser.Reader_config_declContext(self, self._ctx, self.state)
@@ -18556,7 +18162,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Max_items_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_reader_config_field
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterReader_config_field"):
@@ -18567,10 +18173,7 @@ class ASLParser(Parser):
                 listener.exitReader_config_field(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitReader_config_field"):
-                return visitor.visitReader_config_field(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def reader_config_field(self):
         localctx = ASLParser.Reader_config_fieldContext(self, self._ctx, self.state)
@@ -18620,16 +18223,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def INPUTTYPE(self):
-            return self.getToken(ASLParser.INPUTTYPE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_input_type_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterInput_type_decl"):
@@ -18640,10 +18243,7 @@ class ASLParser(Parser):
                 listener.exitInput_type_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitInput_type_decl"):
-                return visitor.visitInput_type_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def input_type_decl(self):
         localctx = ASLParser.Input_type_declContext(self, self._ctx, self.state)
@@ -18674,16 +18274,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def CSVHEADERLOCATION(self):
-            return self.getToken(ASLParser.CSVHEADERLOCATION, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_csv_header_location_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCsv_header_location_decl"):
@@ -18694,10 +18294,7 @@ class ASLParser(Parser):
                 listener.exitCsv_header_location_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCsv_header_location_decl"):
-                return visitor.visitCsv_header_location_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def csv_header_location_decl(self):
         localctx = ASLParser.Csv_header_location_declContext(
@@ -18730,13 +18327,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def CSVHEADERS(self):
-            return self.getToken(ASLParser.CSVHEADERS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def string_literal(self, i: int = None):
             if i is None:
@@ -18745,16 +18342,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.String_literalContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_csv_headers_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCsv_headers_decl"):
@@ -18765,10 +18359,7 @@ class ASLParser(Parser):
                 listener.exitCsv_headers_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCsv_headers_decl"):
-                return visitor.visitCsv_headers_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def csv_headers_decl(self):
         localctx = ASLParser.Csv_headers_declContext(self, self._ctx, self.state)
@@ -18816,7 +18407,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_max_items_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -18829,10 +18420,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXITEMS(self):
-            return self.getToken(ASLParser.MAXITEMS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -18846,10 +18437,7 @@ class ASLParser(Parser):
                 listener.exitMax_items_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_items_string_jsonata"):
-                return visitor.visitMax_items_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Max_items_intContext(Max_items_declContext):
         def __init__(
@@ -18859,13 +18447,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXITEMS(self):
-            return self.getToken(ASLParser.MAXITEMS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMax_items_int"):
@@ -18876,10 +18464,7 @@ class ASLParser(Parser):
                 listener.exitMax_items_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_items_int"):
-                return visitor.visitMax_items_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Max_items_pathContext(Max_items_declContext):
         def __init__(
@@ -18889,10 +18474,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def MAXITEMSPATH(self):
-            return self.getToken(ASLParser.MAXITEMSPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -18906,10 +18491,7 @@ class ASLParser(Parser):
                 listener.exitMax_items_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_items_path"):
-                return visitor.visitMax_items_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def max_items_decl(self):
         localctx = ASLParser.Max_items_declContext(self, self._ctx, self.state)
@@ -18969,7 +18551,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_tolerated_failure_count_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -18982,13 +18564,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILURECOUNT(self):
-            return self.getToken(ASLParser.TOLERATEDFAILURECOUNT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterTolerated_failure_count_int"):
@@ -18999,10 +18581,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_count_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_count_int"):
-                return visitor.visitTolerated_failure_count_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Tolerated_failure_count_pathContext(Tolerated_failure_count_declContext):
         def __init__(
@@ -19012,10 +18591,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILURECOUNTPATH(self):
-            return self.getToken(ASLParser.TOLERATEDFAILURECOUNTPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -19029,10 +18608,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_count_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_count_path"):
-                return visitor.visitTolerated_failure_count_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Tolerated_failure_count_string_jsonataContext(
         Tolerated_failure_count_declContext
@@ -19044,10 +18620,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILURECOUNT(self):
-            return self.getToken(ASLParser.TOLERATEDFAILURECOUNT, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -19061,10 +18637,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_count_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_count_string_jsonata"):
-                return visitor.visitTolerated_failure_count_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def tolerated_failure_count_decl(self):
         localctx = ASLParser.Tolerated_failure_count_declContext(
@@ -19128,7 +18701,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLParser.RULE_tolerated_failure_percentage_decl
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -19143,10 +18716,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILUREPERCENTAGEPATH(self):
-            return self.getToken(ASLParser.TOLERATEDFAILUREPERCENTAGEPATH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_sampler(self):
             return self.getTypedRuleContext(ASLParser.String_samplerContext, 0)
@@ -19160,10 +18733,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_percentage_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_percentage_path"):
-                return visitor.visitTolerated_failure_percentage_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Tolerated_failure_percentage_string_jsonataContext(
         Tolerated_failure_percentage_declContext
@@ -19175,10 +18745,10 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILUREPERCENTAGE(self):
-            return self.getToken(ASLParser.TOLERATEDFAILUREPERCENTAGE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_jsonata(self):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
@@ -19192,10 +18762,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_percentage_string_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_percentage_string_jsonata"):
-                return visitor.visitTolerated_failure_percentage_string_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Tolerated_failure_percentage_numberContext(
         Tolerated_failure_percentage_declContext
@@ -19207,13 +18774,13 @@ class ASLParser(Parser):
             self.copyFrom(ctx)
 
         def TOLERATEDFAILUREPERCENTAGE(self):
-            return self.getToken(ASLParser.TOLERATEDFAILUREPERCENTAGE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterTolerated_failure_percentage_number"):
@@ -19224,10 +18791,7 @@ class ASLParser(Parser):
                 listener.exitTolerated_failure_percentage_number(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitTolerated_failure_percentage_number"):
-                return visitor.visitTolerated_failure_percentage_number(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def tolerated_failure_percentage_decl(self):
         localctx = ASLParser.Tolerated_failure_percentage_declContext(
@@ -19295,16 +18859,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LABEL(self):
-            return self.getToken(ASLParser.LABEL, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def string_literal(self):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_label_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterLabel_decl"):
@@ -19315,10 +18879,7 @@ class ASLParser(Parser):
                 listener.exitLabel_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitLabel_decl"):
-                return visitor.visitLabel_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def label_decl(self):
         localctx = ASLParser.Label_declContext(self, self._ctx, self.state)
@@ -19349,13 +18910,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RESULTWRITER(self):
-            return self.getToken(ASLParser.RESULTWRITER, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def result_writer_field(self, i: int = None):
             if i is None:
@@ -19364,16 +18925,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Result_writer_fieldContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_result_writer_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResult_writer_decl"):
@@ -19384,10 +18942,7 @@ class ASLParser(Parser):
                 listener.exitResult_writer_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResult_writer_decl"):
-                return visitor.visitResult_writer_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def result_writer_decl(self):
         localctx = ASLParser.Result_writer_declContext(self, self._ctx, self.state)
@@ -19441,7 +18996,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Parameters_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_result_writer_field
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterResult_writer_field"):
@@ -19452,10 +19007,7 @@ class ASLParser(Parser):
                 listener.exitResult_writer_field(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitResult_writer_field"):
-                return visitor.visitResult_writer_field(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def result_writer_field(self):
         localctx = ASLParser.Result_writer_fieldContext(self, self._ctx, self.state)
@@ -19495,16 +19047,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def RETRY(self):
-            return self.getToken(ASLParser.RETRY, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def retrier_decl(self, i: int = None):
             if i is None:
@@ -19513,13 +19065,10 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Retrier_declContext, i)
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_retry_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterRetry_decl"):
@@ -19530,10 +19079,7 @@ class ASLParser(Parser):
                 listener.exitRetry_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitRetry_decl"):
-                return visitor.visitRetry_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def retry_decl(self):
         localctx = ASLParser.Retry_declContext(self, self._ctx, self.state)
@@ -19585,7 +19131,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def retrier_stmt(self, i: int = None):
             if i is None:
@@ -19594,16 +19140,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Retrier_stmtContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_retrier_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterRetrier_decl"):
@@ -19614,10 +19157,7 @@ class ASLParser(Parser):
                 listener.exitRetrier_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitRetrier_decl"):
-                return visitor.visitRetrier_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def retrier_decl(self):
         localctx = ASLParser.Retrier_declContext(self, self._ctx, self.state)
@@ -19682,7 +19222,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comment_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_retrier_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterRetrier_stmt"):
@@ -19693,10 +19233,7 @@ class ASLParser(Parser):
                 listener.exitRetrier_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitRetrier_stmt"):
-                return visitor.visitRetrier_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def retrier_stmt(self):
         localctx = ASLParser.Retrier_stmtContext(self, self._ctx, self.state)
@@ -19761,13 +19298,13 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ERROREQUALS(self):
-            return self.getToken(ASLParser.ERROREQUALS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def error_name(self, i: int = None):
             if i is None:
@@ -19776,16 +19313,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Error_nameContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_error_equals_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterError_equals_decl"):
@@ -19796,10 +19330,7 @@ class ASLParser(Parser):
                 listener.exitError_equals_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitError_equals_decl"):
-                return visitor.visitError_equals_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def error_equals_decl(self):
         localctx = ASLParser.Error_equals_declContext(self, self._ctx, self.state)
@@ -19847,16 +19378,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def INTERVALSECONDS(self):
-            return self.getToken(ASLParser.INTERVALSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_interval_seconds_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterInterval_seconds_decl"):
@@ -19867,10 +19398,7 @@ class ASLParser(Parser):
                 listener.exitInterval_seconds_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitInterval_seconds_decl"):
-                return visitor.visitInterval_seconds_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def interval_seconds_decl(self):
         localctx = ASLParser.Interval_seconds_declContext(self, self._ctx, self.state)
@@ -19901,16 +19429,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def MAXATTEMPTS(self):
-            return self.getToken(ASLParser.MAXATTEMPTS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_max_attempts_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMax_attempts_decl"):
@@ -19921,10 +19449,7 @@ class ASLParser(Parser):
                 listener.exitMax_attempts_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_attempts_decl"):
-                return visitor.visitMax_attempts_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def max_attempts_decl(self):
         localctx = ASLParser.Max_attempts_declContext(self, self._ctx, self.state)
@@ -19955,19 +19480,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def BACKOFFRATE(self):
-            return self.getToken(ASLParser.BACKOFFRATE, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_backoff_rate_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterBackoff_rate_decl"):
@@ -19978,10 +19503,7 @@ class ASLParser(Parser):
                 listener.exitBackoff_rate_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitBackoff_rate_decl"):
-                return visitor.visitBackoff_rate_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def backoff_rate_decl(self):
         localctx = ASLParser.Backoff_rate_declContext(self, self._ctx, self.state)
@@ -20018,16 +19540,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def MAXDELAYSECONDS(self):
-            return self.getToken(ASLParser.MAXDELAYSECONDS, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_max_delay_seconds_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterMax_delay_seconds_decl"):
@@ -20038,10 +19560,7 @@ class ASLParser(Parser):
                 listener.exitMax_delay_seconds_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitMax_delay_seconds_decl"):
-                return visitor.visitMax_delay_seconds_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def max_delay_seconds_decl(self):
         localctx = ASLParser.Max_delay_seconds_declContext(self, self._ctx, self.state)
@@ -20072,19 +19591,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def JITTERSTRATEGY(self):
-            return self.getToken(ASLParser.JITTERSTRATEGY, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def FULL(self):
-            return self.getToken(ASLParser.FULL, 0)
+            pass
 
         def NONE(self):
-            return self.getToken(ASLParser.NONE, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_jitter_strategy_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJitter_strategy_decl"):
@@ -20095,10 +19614,7 @@ class ASLParser(Parser):
                 listener.exitJitter_strategy_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJitter_strategy_decl"):
-                return visitor.visitJitter_strategy_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def jitter_strategy_decl(self):
         localctx = ASLParser.Jitter_strategy_declContext(self, self._ctx, self.state)
@@ -20135,16 +19651,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def CATCH(self):
-            return self.getToken(ASLParser.CATCH, 0)
+            pass
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def catcher_decl(self, i: int = None):
             if i is None:
@@ -20153,13 +19669,10 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Catcher_declContext, i)
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_catch_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCatch_decl"):
@@ -20170,10 +19683,7 @@ class ASLParser(Parser):
                 listener.exitCatch_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCatch_decl"):
-                return visitor.visitCatch_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def catch_decl(self):
         localctx = ASLParser.Catch_declContext(self, self._ctx, self.state)
@@ -20225,7 +19735,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def catcher_stmt(self, i: int = None):
             if i is None:
@@ -20234,16 +19744,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Catcher_stmtContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_catcher_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCatcher_decl"):
@@ -20254,10 +19761,7 @@ class ASLParser(Parser):
                 listener.exitCatcher_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCatcher_decl"):
-                return visitor.visitCatcher_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def catcher_decl(self):
         localctx = ASLParser.Catcher_declContext(self, self._ctx, self.state)
@@ -20319,7 +19823,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.Comment_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_catcher_stmt
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterCatcher_stmt"):
@@ -20330,10 +19834,7 @@ class ASLParser(Parser):
                 listener.exitCatcher_stmt(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitCatcher_stmt"):
-                return visitor.visitCatcher_stmt(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def catcher_stmt(self):
         localctx = ASLParser.Catcher_stmtContext(self, self._ctx, self.state)
@@ -20393,124 +19894,124 @@ class ASLParser(Parser):
             self.parser = parser
 
         def BOOLEANEQUALS(self):
-            return self.getToken(ASLParser.BOOLEANEQUALS, 0)
+            pass
 
         def BOOLEANQUALSPATH(self):
-            return self.getToken(ASLParser.BOOLEANQUALSPATH, 0)
+            pass
 
         def ISBOOLEAN(self):
-            return self.getToken(ASLParser.ISBOOLEAN, 0)
+            pass
 
         def ISNULL(self):
-            return self.getToken(ASLParser.ISNULL, 0)
+            pass
 
         def ISNUMERIC(self):
-            return self.getToken(ASLParser.ISNUMERIC, 0)
+            pass
 
         def ISPRESENT(self):
-            return self.getToken(ASLParser.ISPRESENT, 0)
+            pass
 
         def ISSTRING(self):
-            return self.getToken(ASLParser.ISSTRING, 0)
+            pass
 
         def ISTIMESTAMP(self):
-            return self.getToken(ASLParser.ISTIMESTAMP, 0)
+            pass
 
         def NUMERICEQUALS(self):
-            return self.getToken(ASLParser.NUMERICEQUALS, 0)
+            pass
 
         def NUMERICEQUALSPATH(self):
-            return self.getToken(ASLParser.NUMERICEQUALSPATH, 0)
+            pass
 
         def NUMERICGREATERTHAN(self):
-            return self.getToken(ASLParser.NUMERICGREATERTHAN, 0)
+            pass
 
         def NUMERICGREATERTHANPATH(self):
-            return self.getToken(ASLParser.NUMERICGREATERTHANPATH, 0)
+            pass
 
         def NUMERICGREATERTHANEQUALS(self):
-            return self.getToken(ASLParser.NUMERICGREATERTHANEQUALS, 0)
+            pass
 
         def NUMERICGREATERTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.NUMERICGREATERTHANEQUALSPATH, 0)
+            pass
 
         def NUMERICLESSTHAN(self):
-            return self.getToken(ASLParser.NUMERICLESSTHAN, 0)
+            pass
 
         def NUMERICLESSTHANPATH(self):
-            return self.getToken(ASLParser.NUMERICLESSTHANPATH, 0)
+            pass
 
         def NUMERICLESSTHANEQUALS(self):
-            return self.getToken(ASLParser.NUMERICLESSTHANEQUALS, 0)
+            pass
 
         def NUMERICLESSTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.NUMERICLESSTHANEQUALSPATH, 0)
+            pass
 
         def STRINGEQUALS(self):
-            return self.getToken(ASLParser.STRINGEQUALS, 0)
+            pass
 
         def STRINGEQUALSPATH(self):
-            return self.getToken(ASLParser.STRINGEQUALSPATH, 0)
+            pass
 
         def STRINGGREATERTHAN(self):
-            return self.getToken(ASLParser.STRINGGREATERTHAN, 0)
+            pass
 
         def STRINGGREATERTHANPATH(self):
-            return self.getToken(ASLParser.STRINGGREATERTHANPATH, 0)
+            pass
 
         def STRINGGREATERTHANEQUALS(self):
-            return self.getToken(ASLParser.STRINGGREATERTHANEQUALS, 0)
+            pass
 
         def STRINGGREATERTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.STRINGGREATERTHANEQUALSPATH, 0)
+            pass
 
         def STRINGLESSTHAN(self):
-            return self.getToken(ASLParser.STRINGLESSTHAN, 0)
+            pass
 
         def STRINGLESSTHANPATH(self):
-            return self.getToken(ASLParser.STRINGLESSTHANPATH, 0)
+            pass
 
         def STRINGLESSTHANEQUALS(self):
-            return self.getToken(ASLParser.STRINGLESSTHANEQUALS, 0)
+            pass
 
         def STRINGLESSTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.STRINGLESSTHANEQUALSPATH, 0)
+            pass
 
         def STRINGMATCHES(self):
-            return self.getToken(ASLParser.STRINGMATCHES, 0)
+            pass
 
         def TIMESTAMPEQUALS(self):
-            return self.getToken(ASLParser.TIMESTAMPEQUALS, 0)
+            pass
 
         def TIMESTAMPEQUALSPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPEQUALSPATH, 0)
+            pass
 
         def TIMESTAMPGREATERTHAN(self):
-            return self.getToken(ASLParser.TIMESTAMPGREATERTHAN, 0)
+            pass
 
         def TIMESTAMPGREATERTHANPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPGREATERTHANPATH, 0)
+            pass
 
         def TIMESTAMPGREATERTHANEQUALS(self):
-            return self.getToken(ASLParser.TIMESTAMPGREATERTHANEQUALS, 0)
+            pass
 
         def TIMESTAMPGREATERTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPGREATERTHANEQUALSPATH, 0)
+            pass
 
         def TIMESTAMPLESSTHAN(self):
-            return self.getToken(ASLParser.TIMESTAMPLESSTHAN, 0)
+            pass
 
         def TIMESTAMPLESSTHANPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPLESSTHANPATH, 0)
+            pass
 
         def TIMESTAMPLESSTHANEQUALS(self):
-            return self.getToken(ASLParser.TIMESTAMPLESSTHANEQUALS, 0)
+            pass
 
         def TIMESTAMPLESSTHANEQUALSPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPLESSTHANEQUALSPATH, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_comparison_op
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterComparison_op"):
@@ -20521,10 +20022,7 @@ class ASLParser(Parser):
                 listener.exitComparison_op(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitComparison_op"):
-                return visitor.visitComparison_op(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def comparison_op(self):
         localctx = ASLParser.Comparison_opContext(self, self._ctx, self.state)
@@ -20559,16 +20057,16 @@ class ASLParser(Parser):
             self.parser = parser
 
         def NOT(self):
-            return self.getToken(ASLParser.NOT, 0)
+            pass
 
         def AND(self):
-            return self.getToken(ASLParser.AND, 0)
+            pass
 
         def OR(self):
-            return self.getToken(ASLParser.OR, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_choice_operator
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterChoice_operator"):
@@ -20579,10 +20077,7 @@ class ASLParser(Parser):
                 listener.exitChoice_operator(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitChoice_operator"):
-                return visitor.visitChoice_operator(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def choice_operator(self):
         localctx = ASLParser.Choice_operatorContext(self, self._ctx, self.state)
@@ -20615,57 +20110,55 @@ class ASLParser(Parser):
             self.parser = parser
 
         def ERRORNAMEStatesALL(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesALL, 0)
+            pass
 
         def ERRORNAMEStatesDataLimitExceeded(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesDataLimitExceeded, 0)
+            pass
 
         def ERRORNAMEStatesHeartbeatTimeout(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesHeartbeatTimeout, 0)
+            pass
 
         def ERRORNAMEStatesTimeout(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesTimeout, 0)
+            pass
 
         def ERRORNAMEStatesTaskFailed(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesTaskFailed, 0)
+            pass
 
         def ERRORNAMEStatesPermissions(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesPermissions, 0)
+            pass
 
         def ERRORNAMEStatesResultPathMatchFailure(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesResultPathMatchFailure, 0)
+            pass
 
         def ERRORNAMEStatesParameterPathFailure(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesParameterPathFailure, 0)
+            pass
 
         def ERRORNAMEStatesBranchFailed(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesBranchFailed, 0)
+            pass
 
         def ERRORNAMEStatesNoChoiceMatched(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesNoChoiceMatched, 0)
+            pass
 
         def ERRORNAMEStatesIntrinsicFailure(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesIntrinsicFailure, 0)
+            pass
 
         def ERRORNAMEStatesExceedToleratedFailureThreshold(self):
-            return self.getToken(
-                ASLParser.ERRORNAMEStatesExceedToleratedFailureThreshold, 0
-            )
+            pass
 
         def ERRORNAMEStatesItemReaderFailed(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesItemReaderFailed, 0)
+            pass
 
         def ERRORNAMEStatesResultWriterFailed(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesResultWriterFailed, 0)
+            pass
 
         def ERRORNAMEStatesRuntime(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesRuntime, 0)
+            pass
 
         def ERRORNAMEStatesQueryEvaluationError(self):
-            return self.getToken(ASLParser.ERRORNAMEStatesQueryEvaluationError, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_states_error_name
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterStates_error_name"):
@@ -20676,10 +20169,7 @@ class ASLParser(Parser):
                 listener.exitStates_error_name(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitStates_error_name"):
-                return visitor.visitStates_error_name(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def states_error_name(self):
         localctx = ASLParser.States_error_nameContext(self, self._ctx, self.state)
@@ -20718,7 +20208,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_error_name
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterError_name"):
@@ -20729,10 +20219,7 @@ class ASLParser(Parser):
                 listener.exitError_name(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitError_name"):
-                return visitor.visitError_name(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def error_name(self):
         localctx = ASLParser.Error_nameContext(self, self._ctx, self.state)
@@ -20771,7 +20258,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACE(self):
-            return self.getToken(ASLParser.LBRACE, 0)
+            pass
 
         def json_binding(self, i: int = None):
             if i is None:
@@ -20780,16 +20267,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Json_bindingContext, i)
 
         def RBRACE(self):
-            return self.getToken(ASLParser.RBRACE, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_json_obj_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJson_obj_decl"):
@@ -20800,10 +20284,7 @@ class ASLParser(Parser):
                 listener.exitJson_obj_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJson_obj_decl"):
-                return visitor.visitJson_obj_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def json_obj_decl(self):
         localctx = ASLParser.Json_obj_declContext(self, self._ctx, self.state)
@@ -20864,13 +20345,13 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def COLON(self):
-            return self.getToken(ASLParser.COLON, 0)
+            pass
 
         def json_value_decl(self):
             return self.getTypedRuleContext(ASLParser.Json_value_declContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_json_binding
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJson_binding"):
@@ -20881,10 +20362,7 @@ class ASLParser(Parser):
                 listener.exitJson_binding(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJson_binding"):
-                return visitor.visitJson_binding(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def json_binding(self):
         localctx = ASLParser.Json_bindingContext(self, self._ctx, self.state)
@@ -20915,7 +20393,7 @@ class ASLParser(Parser):
             self.parser = parser
 
         def LBRACK(self):
-            return self.getToken(ASLParser.LBRACK, 0)
+            pass
 
         def json_value_decl(self, i: int = None):
             if i is None:
@@ -20924,16 +20402,13 @@ class ASLParser(Parser):
                 return self.getTypedRuleContext(ASLParser.Json_value_declContext, i)
 
         def RBRACK(self):
-            return self.getToken(ASLParser.RBRACK, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLParser.COMMA)
-            else:
-                return self.getToken(ASLParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_json_arr_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJson_arr_decl"):
@@ -20944,10 +20419,7 @@ class ASLParser(Parser):
                 listener.exitJson_arr_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJson_arr_decl"):
-                return visitor.visitJson_arr_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def json_arr_decl(self):
         localctx = ASLParser.Json_arr_declContext(self, self._ctx, self.state)
@@ -21005,19 +20477,19 @@ class ASLParser(Parser):
             self.parser = parser
 
         def NUMBER(self):
-            return self.getToken(ASLParser.NUMBER, 0)
+            pass
 
         def INT(self):
-            return self.getToken(ASLParser.INT, 0)
+            pass
 
         def TRUE(self):
-            return self.getToken(ASLParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLParser.FALSE, 0)
+            pass
 
         def NULL(self):
-            return self.getToken(ASLParser.NULL, 0)
+            pass
 
         def json_binding(self):
             return self.getTypedRuleContext(ASLParser.Json_bindingContext, 0)
@@ -21032,7 +20504,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_literalContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_json_value_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterJson_value_decl"):
@@ -21043,10 +20515,7 @@ class ASLParser(Parser):
                 listener.exitJson_value_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitJson_value_decl"):
-                return visitor.visitJson_value_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def json_value_decl(self):
         localctx = ASLParser.Json_value_declContext(self, self._ctx, self.state)
@@ -21136,7 +20605,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_variable_sampleContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_sampler
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_sampler"):
@@ -21147,10 +20616,7 @@ class ASLParser(Parser):
                 listener.exitString_sampler(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_sampler"):
-                return visitor.visitString_sampler(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_sampler(self):
         localctx = ASLParser.String_samplerContext(self, self._ctx, self.state)
@@ -21203,7 +20669,7 @@ class ASLParser(Parser):
             )
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_expression_simple
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_expression_simple"):
@@ -21214,10 +20680,7 @@ class ASLParser(Parser):
                 listener.exitString_expression_simple(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_expression_simple"):
-                return visitor.visitString_expression_simple(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_expression_simple(self):
         localctx = ASLParser.String_expression_simpleContext(
@@ -21267,7 +20730,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_jsonataContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_expression
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_expression"):
@@ -21278,10 +20741,7 @@ class ASLParser(Parser):
                 listener.exitString_expression(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_expression"):
-                return visitor.visitString_expression(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_expression(self):
         localctx = ASLParser.String_expressionContext(self, self._ctx, self.state)
@@ -21321,10 +20781,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRINGPATH(self):
-            return self.getToken(ASLParser.STRINGPATH, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_jsonpath
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_jsonpath"):
@@ -21335,10 +20795,7 @@ class ASLParser(Parser):
                 listener.exitString_jsonpath(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_jsonpath"):
-                return visitor.visitString_jsonpath(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_jsonpath(self):
         localctx = ASLParser.String_jsonpathContext(self, self._ctx, self.state)
@@ -21365,10 +20822,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRINGPATHCONTEXTOBJ(self):
-            return self.getToken(ASLParser.STRINGPATHCONTEXTOBJ, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_context_path
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_context_path"):
@@ -21379,10 +20836,7 @@ class ASLParser(Parser):
                 listener.exitString_context_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_context_path"):
-                return visitor.visitString_context_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_context_path(self):
         localctx = ASLParser.String_context_pathContext(self, self._ctx, self.state)
@@ -21409,10 +20863,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRINGVAR(self):
-            return self.getToken(ASLParser.STRINGVAR, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_variable_sample
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_variable_sample"):
@@ -21423,10 +20877,7 @@ class ASLParser(Parser):
                 listener.exitString_variable_sample(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_variable_sample"):
-                return visitor.visitString_variable_sample(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_variable_sample(self):
         localctx = ASLParser.String_variable_sampleContext(self, self._ctx, self.state)
@@ -21453,10 +20904,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRINGINTRINSICFUNC(self):
-            return self.getToken(ASLParser.STRINGINTRINSICFUNC, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_intrinsic_function
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_intrinsic_function"):
@@ -21467,10 +20918,7 @@ class ASLParser(Parser):
                 listener.exitString_intrinsic_function(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_intrinsic_function"):
-                return visitor.visitString_intrinsic_function(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_intrinsic_function(self):
         localctx = ASLParser.String_intrinsic_functionContext(
@@ -21499,10 +20947,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRINGJSONATA(self):
-            return self.getToken(ASLParser.STRINGJSONATA, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_jsonata
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_jsonata"):
@@ -21513,10 +20961,7 @@ class ASLParser(Parser):
                 listener.exitString_jsonata(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_jsonata"):
-                return visitor.visitString_jsonata(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_jsonata(self):
         localctx = ASLParser.String_jsonataContext(self, self._ctx, self.state)
@@ -21543,10 +20988,10 @@ class ASLParser(Parser):
             self.parser = parser
 
         def STRING(self):
-            return self.getToken(ASLParser.STRING, 0)
+            pass
 
         def STRINGDOLLAR(self):
-            return self.getToken(ASLParser.STRINGDOLLAR, 0)
+            pass
 
         def soft_string_keyword(self):
             return self.getTypedRuleContext(ASLParser.Soft_string_keywordContext, 0)
@@ -21564,7 +21009,7 @@ class ASLParser(Parser):
             return self.getTypedRuleContext(ASLParser.String_expressionContext, 0)
 
         def getRuleIndex(self):
-            return ASLParser.RULE_string_literal
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterString_literal"):
@@ -21575,10 +21020,7 @@ class ASLParser(Parser):
                 listener.exitString_literal(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitString_literal"):
-                return visitor.visitString_literal(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def string_literal(self):
         localctx = ASLParser.String_literalContext(self, self._ctx, self.state)
@@ -21782,250 +21224,250 @@ class ASLParser(Parser):
             self.parser = parser
 
         def QUERYLANGUAGE(self):
-            return self.getToken(ASLParser.QUERYLANGUAGE, 0)
+            pass
 
         def ASSIGN(self):
-            return self.getToken(ASLParser.ASSIGN, 0)
+            pass
 
         def ARGUMENTS(self):
-            return self.getToken(ASLParser.ARGUMENTS, 0)
+            pass
 
         def OUTPUT(self):
-            return self.getToken(ASLParser.OUTPUT, 0)
+            pass
 
         def COMMENT(self):
-            return self.getToken(ASLParser.COMMENT, 0)
+            pass
 
         def STATES(self):
-            return self.getToken(ASLParser.STATES, 0)
+            pass
 
         def STARTAT(self):
-            return self.getToken(ASLParser.STARTAT, 0)
+            pass
 
         def NEXTSTATE(self):
-            return self.getToken(ASLParser.NEXTSTATE, 0)
+            pass
 
         def TYPE(self):
-            return self.getToken(ASLParser.TYPE, 0)
+            pass
 
         def TASK(self):
-            return self.getToken(ASLParser.TASK, 0)
+            pass
 
         def CHOICE(self):
-            return self.getToken(ASLParser.CHOICE, 0)
+            pass
 
         def FAIL(self):
-            return self.getToken(ASLParser.FAIL, 0)
+            pass
 
         def SUCCEED(self):
-            return self.getToken(ASLParser.SUCCEED, 0)
+            pass
 
         def PASS(self):
-            return self.getToken(ASLParser.PASS, 0)
+            pass
 
         def WAIT(self):
-            return self.getToken(ASLParser.WAIT, 0)
+            pass
 
         def PARALLEL(self):
-            return self.getToken(ASLParser.PARALLEL, 0)
+            pass
 
         def MAP(self):
-            return self.getToken(ASLParser.MAP, 0)
+            pass
 
         def CHOICES(self):
-            return self.getToken(ASLParser.CHOICES, 0)
+            pass
 
         def CONDITION(self):
-            return self.getToken(ASLParser.CONDITION, 0)
+            pass
 
         def VARIABLE(self):
-            return self.getToken(ASLParser.VARIABLE, 0)
+            pass
 
         def DEFAULT(self):
-            return self.getToken(ASLParser.DEFAULT, 0)
+            pass
 
         def BRANCHES(self):
-            return self.getToken(ASLParser.BRANCHES, 0)
+            pass
 
         def SECONDSPATH(self):
-            return self.getToken(ASLParser.SECONDSPATH, 0)
+            pass
 
         def SECONDS(self):
-            return self.getToken(ASLParser.SECONDS, 0)
+            pass
 
         def TIMESTAMPPATH(self):
-            return self.getToken(ASLParser.TIMESTAMPPATH, 0)
+            pass
 
         def TIMESTAMP(self):
-            return self.getToken(ASLParser.TIMESTAMP, 0)
+            pass
 
         def TIMEOUTSECONDS(self):
-            return self.getToken(ASLParser.TIMEOUTSECONDS, 0)
+            pass
 
         def TIMEOUTSECONDSPATH(self):
-            return self.getToken(ASLParser.TIMEOUTSECONDSPATH, 0)
+            pass
 
         def HEARTBEATSECONDS(self):
-            return self.getToken(ASLParser.HEARTBEATSECONDS, 0)
+            pass
 
         def HEARTBEATSECONDSPATH(self):
-            return self.getToken(ASLParser.HEARTBEATSECONDSPATH, 0)
+            pass
 
         def PROCESSORCONFIG(self):
-            return self.getToken(ASLParser.PROCESSORCONFIG, 0)
+            pass
 
         def MODE(self):
-            return self.getToken(ASLParser.MODE, 0)
+            pass
 
         def INLINE(self):
-            return self.getToken(ASLParser.INLINE, 0)
+            pass
 
         def DISTRIBUTED(self):
-            return self.getToken(ASLParser.DISTRIBUTED, 0)
+            pass
 
         def EXECUTIONTYPE(self):
-            return self.getToken(ASLParser.EXECUTIONTYPE, 0)
+            pass
 
         def STANDARD(self):
-            return self.getToken(ASLParser.STANDARD, 0)
+            pass
 
         def ITEMS(self):
-            return self.getToken(ASLParser.ITEMS, 0)
+            pass
 
         def ITEMPROCESSOR(self):
-            return self.getToken(ASLParser.ITEMPROCESSOR, 0)
+            pass
 
         def ITERATOR(self):
-            return self.getToken(ASLParser.ITERATOR, 0)
+            pass
 
         def ITEMSELECTOR(self):
-            return self.getToken(ASLParser.ITEMSELECTOR, 0)
+            pass
 
         def MAXCONCURRENCY(self):
-            return self.getToken(ASLParser.MAXCONCURRENCY, 0)
+            pass
 
         def MAXCONCURRENCYPATH(self):
-            return self.getToken(ASLParser.MAXCONCURRENCYPATH, 0)
+            pass
 
         def RESOURCE(self):
-            return self.getToken(ASLParser.RESOURCE, 0)
+            pass
 
         def INPUTPATH(self):
-            return self.getToken(ASLParser.INPUTPATH, 0)
+            pass
 
         def OUTPUTPATH(self):
-            return self.getToken(ASLParser.OUTPUTPATH, 0)
+            pass
 
         def ITEMSPATH(self):
-            return self.getToken(ASLParser.ITEMSPATH, 0)
+            pass
 
         def RESULTPATH(self):
-            return self.getToken(ASLParser.RESULTPATH, 0)
+            pass
 
         def RESULT(self):
-            return self.getToken(ASLParser.RESULT, 0)
+            pass
 
         def PARAMETERS(self):
-            return self.getToken(ASLParser.PARAMETERS, 0)
+            pass
 
         def CREDENTIALS(self):
-            return self.getToken(ASLParser.CREDENTIALS, 0)
+            pass
 
         def ROLEARN(self):
-            return self.getToken(ASLParser.ROLEARN, 0)
+            pass
 
         def ROLEARNPATH(self):
-            return self.getToken(ASLParser.ROLEARNPATH, 0)
+            pass
 
         def RESULTSELECTOR(self):
-            return self.getToken(ASLParser.RESULTSELECTOR, 0)
+            pass
 
         def ITEMREADER(self):
-            return self.getToken(ASLParser.ITEMREADER, 0)
+            pass
 
         def READERCONFIG(self):
-            return self.getToken(ASLParser.READERCONFIG, 0)
+            pass
 
         def INPUTTYPE(self):
-            return self.getToken(ASLParser.INPUTTYPE, 0)
+            pass
 
         def CSVHEADERLOCATION(self):
-            return self.getToken(ASLParser.CSVHEADERLOCATION, 0)
+            pass
 
         def CSVHEADERS(self):
-            return self.getToken(ASLParser.CSVHEADERS, 0)
+            pass
 
         def MAXITEMS(self):
-            return self.getToken(ASLParser.MAXITEMS, 0)
+            pass
 
         def MAXITEMSPATH(self):
-            return self.getToken(ASLParser.MAXITEMSPATH, 0)
+            pass
 
         def TOLERATEDFAILURECOUNT(self):
-            return self.getToken(ASLParser.TOLERATEDFAILURECOUNT, 0)
+            pass
 
         def TOLERATEDFAILURECOUNTPATH(self):
-            return self.getToken(ASLParser.TOLERATEDFAILURECOUNTPATH, 0)
+            pass
 
         def TOLERATEDFAILUREPERCENTAGE(self):
-            return self.getToken(ASLParser.TOLERATEDFAILUREPERCENTAGE, 0)
+            pass
 
         def TOLERATEDFAILUREPERCENTAGEPATH(self):
-            return self.getToken(ASLParser.TOLERATEDFAILUREPERCENTAGEPATH, 0)
+            pass
 
         def LABEL(self):
-            return self.getToken(ASLParser.LABEL, 0)
+            pass
 
         def RESULTWRITER(self):
-            return self.getToken(ASLParser.RESULTWRITER, 0)
+            pass
 
         def NEXT(self):
-            return self.getToken(ASLParser.NEXT, 0)
+            pass
 
         def END(self):
-            return self.getToken(ASLParser.END, 0)
+            pass
 
         def CAUSE(self):
-            return self.getToken(ASLParser.CAUSE, 0)
+            pass
 
         def ERROR(self):
-            return self.getToken(ASLParser.ERROR, 0)
+            pass
 
         def RETRY(self):
-            return self.getToken(ASLParser.RETRY, 0)
+            pass
 
         def ERROREQUALS(self):
-            return self.getToken(ASLParser.ERROREQUALS, 0)
+            pass
 
         def INTERVALSECONDS(self):
-            return self.getToken(ASLParser.INTERVALSECONDS, 0)
+            pass
 
         def MAXATTEMPTS(self):
-            return self.getToken(ASLParser.MAXATTEMPTS, 0)
+            pass
 
         def BACKOFFRATE(self):
-            return self.getToken(ASLParser.BACKOFFRATE, 0)
+            pass
 
         def MAXDELAYSECONDS(self):
-            return self.getToken(ASLParser.MAXDELAYSECONDS, 0)
+            pass
 
         def JITTERSTRATEGY(self):
-            return self.getToken(ASLParser.JITTERSTRATEGY, 0)
+            pass
 
         def FULL(self):
-            return self.getToken(ASLParser.FULL, 0)
+            pass
 
         def NONE(self):
-            return self.getToken(ASLParser.NONE, 0)
+            pass
 
         def CATCH(self):
-            return self.getToken(ASLParser.CATCH, 0)
+            pass
 
         def VERSION(self):
-            return self.getToken(ASLParser.VERSION, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLParser.RULE_soft_string_keyword
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterSoft_string_keyword"):
@@ -22036,10 +21478,7 @@ class ASLParser(Parser):
                 listener.exitSoft_string_keyword(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitSoft_string_keyword"):
-                return visitor.visitSoft_string_keyword(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def soft_string_keyword(self):
         localctx = ASLParser.Soft_string_keywordContext(self, self._ctx, self.state)

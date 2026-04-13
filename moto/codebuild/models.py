@@ -175,47 +175,13 @@ class CodeBuildBackend(BaseBackend):
         logs_config: Optional[dict[str, Any]],
         vpc_config: Optional[dict[str, Any]],
     ) -> dict[str, Any]:
-        self.codebuild_projects[project_name] = CodeBuild(
-            self.account_id,
-            self.region_name,
-            project_name=project_name,
-            description=description,
-            project_source=project_source,
-            artifacts=artifacts,
-            environment=environment,
-            serviceRole=service_role,
-            tags=tags,
-            cache=cache,
-            timeout=timeout,
-            queued_timeout=queued_timeout,
-            source_version=source_version,
-            logs_config=logs_config,
-            vpc_config=vpc_config,
-        )
-
-        # empty build history
-        self.build_history[project_name] = []
-
-        return self.codebuild_projects[project_name].project_metadata
+        pass
 
     def list_projects(self) -> list[str]:
-        projects = []
-
-        for project in self.codebuild_projects.keys():
-            projects.append(project)
-
-        return projects
+        pass
 
     def batch_get_projects(self, names: list[str]) -> list[dict[str, Any]]:
-        result = []
-        for name in names:
-            if name in self.codebuild_projects:
-                result.append(self.codebuild_projects[name].project_metadata)
-            elif name.startswith("arn:"):
-                for project in self.codebuild_projects.values():
-                    if name == project.arn:
-                        result.append(project.project_metadata)
-        return result
+        pass
 
     def start_build(
         self,
@@ -223,108 +189,25 @@ class CodeBuildBackend(BaseBackend):
         source_version: Optional[str] = None,
         artifact_override: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
-        project = self.codebuild_projects[project_name]
-        build_id = f"{project_name}:{mock_random.uuid4()}"
-
-        # construct a new build
-        self.build_metadata[project_name] = CodeBuildProjectMetadata(
-            self.account_id,
-            self.region_name,
-            project_name,
-            source_version,
-            artifact_override,
-            build_id,
-            project.service_role,
-        )
-
-        self.build_history[project_name].append(build_id)
-
-        # update build histroy with metadata for build id
-        self.build_metadata_history[project_name].append(
-            self.build_metadata[project_name].build_metadata
-        )
-
-        return self.build_metadata[project_name].build_metadata
+        pass
 
     def _set_phases(self, phases: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        current_date = iso_8601_datetime_with_milliseconds()
-        # No phaseStatus for QUEUED on first start
-        for existing_phase in phases:
-            if existing_phase["phaseType"] == "QUEUED":
-                existing_phase["phaseStatus"] = "SUCCEEDED"
-
-        statuses = [
-            "PROVISIONING",
-            "DOWNLOAD_SOURCE",
-            "INSTALL",
-            "PRE_BUILD",
-            "BUILD",
-            "POST_BUILD",
-            "UPLOAD_ARTIFACTS",
-            "FINALIZING",
-            "COMPLETED",
-        ]
-
-        for status in statuses:
-            phase: dict[str, Any] = {}
-            phase["phaseType"] = status
-            phase["phaseStatus"] = "SUCCEEDED"
-            phase["startTime"] = current_date
-            phase["endTime"] = current_date
-            phase["durationInSeconds"] = mock_random.randint(10, 100)
-            phases.append(phase)
-
-        return phases
+        pass
 
     def batch_get_builds(self, ids: list[str]) -> list[dict[str, Any]]:
-        batch_build_metadata: list[dict[str, Any]] = []
-
-        for metadata in self.build_metadata_history.values():
-            for build in metadata:
-                if build["id"] in ids:
-                    build["phases"] = self._set_phases(build["phases"])
-                    build["endTime"] = iso_8601_datetime_with_milliseconds(
-                        parser.parse(build["startTime"])
-                        + datetime.timedelta(minutes=mock_random.randint(1, 5))
-                    )
-                    build["currentPhase"] = "COMPLETED"
-                    build["buildStatus"] = "SUCCEEDED"
-
-                    batch_build_metadata.append(build)
-
-        return batch_build_metadata
+        pass
 
     def list_builds_for_project(self, project_name: str) -> list[str]:
-        try:
-            return self.build_history[project_name]
-        except KeyError:
-            return []
+        pass
 
     def list_builds(self) -> list[str]:
-        ids = []
-
-        for build_ids in self.build_history.values():
-            ids += build_ids
-        return ids
+        pass
 
     def delete_project(self, project_name: str) -> None:
-        self.build_metadata.pop(project_name, None)
-        self.codebuild_projects.pop(project_name, None)
+        pass
 
     def stop_build(self, build_id: str) -> Optional[dict[str, Any]]:  # type: ignore[return]
-        for metadata in self.build_metadata_history.values():
-            for build in metadata:
-                if build["id"] == build_id:
-                    # set completion properties with variable completion time
-                    build["phases"] = self._set_phases(build["phases"])
-                    build["endTime"] = iso_8601_datetime_with_milliseconds(
-                        parser.parse(build["startTime"])
-                        + datetime.timedelta(minutes=mock_random.randint(1, 5))
-                    )
-                    build["currentPhase"] = "COMPLETED"
-                    build["buildStatus"] = "STOPPED"
-
-                    return build
+        pass
 
 
 codebuild_backends = BackendDict(CodeBuildBackend, "codebuild")

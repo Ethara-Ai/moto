@@ -67,7 +67,7 @@ class Cluster(CloudFormationModel, BaseModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -217,7 +217,7 @@ class TaskDefinition(CloudFormationModel, BaseModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -388,17 +388,15 @@ class Task(ManagedState, BaseModel):
 
     @property
     def last_status(self) -> str:
-        return self.status  # type: ignore[return-value]  # managed state
+        pass
 
     @last_status.setter
     def last_status(self, value: str) -> None:
-        self.status = value
+        pass
 
     @property
     def task_arn(self) -> str:
-        if self._backend.enable_long_arn_for_name(name="taskLongArnFormat"):
-            return f"arn:{get_partition(self.region_name)}:ecs:{self.region_name}:{self._account_id}:task/{self.cluster_name}/{self.id}"
-        return f"arn:{get_partition(self.region_name)}:ecs:{self.region_name}:{self._account_id}:task/{self.id}"
+        pass
 
 
 class CapacityProvider(BaseModel):
@@ -596,7 +594,7 @@ class Service(CloudFormationModel, BaseModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -818,11 +816,7 @@ class ContainerInstance(BaseModel):
 
     @property
     def container_instance_arn(self) -> str:
-        if self._backend.enable_long_arn_for_name(
-            name="containerInstanceLongArnFormat"
-        ):
-            return f"arn:{get_partition(self.region_name)}:ecs:{self.region_name}:{self._account_id}:container-instance/{self.cluster_name}/{self.id}"
-        return f"arn:{get_partition(self.region_name)}:ecs:{self.region_name}:{self._account_id}:container-instance/{self.id}"
+        pass
 
 
 class ClusterFailure(BaseModel):
@@ -932,11 +926,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         asg_details: dict[str, Any],
         tags: Optional[list[dict[str, str]]],
     ) -> CapacityProvider:
-        capacity_provider = CapacityProvider(
-            self.account_id, self.region_name, name, asg_details, tags
-        )
-        self.capacity_providers[name] = capacity_provider
-        return capacity_provider
+        pass
 
     def describe_task_definition(self, task_definition_str: str) -> TaskDefinition:
         task_definition_name = task_definition_str.split("/")[-1]
@@ -989,14 +979,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         """
         The serviceConnectDefaults-parameter is not yet implemented
         """
-        cluster = self._get_cluster(cluster_name)
-        if cluster_settings is not None:
-            cluster.settings = cluster_settings
-        if configuration is not None:
-            cluster.configuration = configuration
-        if service_connect_defaults is not None:
-            cluster.service_connect_defaults = service_connect_defaults
-        return cluster
+        pass
 
     def update_cluster_resources(
         self,
@@ -1018,14 +1001,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         capacity_providers: Optional[list[str]],
         default_capacity_provider_strategy: Optional[list[dict[str, Any]]],
     ) -> Cluster:
-        cluster = self._get_cluster(cluster_name)
-        if capacity_providers is not None:
-            cluster.capacity_providers = capacity_providers
-        if default_capacity_provider_strategy is not None:
-            cluster.default_capacity_provider_strategy = (
-                default_capacity_provider_strategy
-            )
-        return cluster
+        pass
 
     def _get_provider(self, name_or_arn: str) -> Optional[CapacityProvider]:
         for provider in self.capacity_providers.values():
@@ -1039,37 +1015,21 @@ class EC2ContainerServiceBackend(BaseBackend):
     def describe_capacity_providers(
         self, names: list[str]
     ) -> tuple[list[CapacityProvider], list[CapacityProviderFailure]]:
-        providers = []
-        failures = []
-        for name in names:
-            provider = self._get_provider(name)
-            if provider:
-                providers.append(provider)
-            else:
-                failures.append(
-                    CapacityProviderFailure(
-                        "MISSING", name, self.account_id, self.region_name
-                    )
-                )
-        return providers, failures
+        pass
 
     def delete_capacity_provider(self, name_or_arn: str) -> CapacityProvider:
-        provider: CapacityProvider = self._get_provider(name_or_arn)  # type: ignore[assignment]
-        self.capacity_providers.pop(provider.name)
-        return provider
+        pass
 
     def update_capacity_provider(
         self, name_or_arn: str, asg_provider: dict[str, Any]
     ) -> CapacityProvider:
-        provider: CapacityProvider = self._get_provider(name_or_arn)  # type: ignore[assignment]
-        provider.update(asg_provider)
-        return provider
+        pass
 
     def list_clusters(self) -> list[str]:
         """
         maxSize and pagination not implemented
         """
-        return [cluster.arn for cluster in self.clusters.values()]
+        pass
 
     def describe_clusters(
         self,
@@ -1245,134 +1205,13 @@ class EC2ContainerServiceBackend(BaseBackend):
         group: Optional[str] = None,
         platform_version: Optional[str] = None,
     ) -> list[Task]:
-        if launch_type and launch_type not in ["EC2", "FARGATE", "EXTERNAL"]:
-            raise InvalidParameterException(
-                "launch type should be one of [EC2,FARGATE,EXTERNAL]"
-            )
-
-        cluster = self._get_cluster(cluster_str)
-
-        task_definition = self.describe_task_definition(task_definition_str)
-        # The "group" associated with this task is either the one passed explicitly or derived from "family" of the task definition
-        if group is None:
-            group = f"family:{task_definition.family}"
-
-        resource_requirements = self._calculate_task_resource_requirements(
-            task_definition
-        )
-        if cluster.name not in self.tasks:
-            self.tasks[cluster.name] = {}
-        tasks = []
-        if launch_type == "FARGATE":
-            for _ in range(count):
-                task = Task(
-                    cluster=cluster,
-                    task_definition=task_definition,
-                    container_instance_arn=None,
-                    resource_requirements=resource_requirements,
-                    backend=self,
-                    group=group,
-                    overrides=overrides or {},
-                    started_by=started_by or "",
-                    tags=tags or [],
-                    launch_type=launch_type or "",
-                    networking_configuration=networking_configuration,
-                    platform_version=platform_version,
-                )
-                tasks.append(task)
-                self.tasks[cluster.name][task.task_arn] = task
-            return tasks
-
-        container_instances = list(
-            self.container_instances.get(cluster.name, {}).keys()
-        )
-        if not container_instances:
-            raise Exception(f"No instances found in cluster {cluster.name}")
-        active_container_instances = [
-            x
-            for x in container_instances
-            if self.container_instances[cluster.name][x].status == "ACTIVE"
-        ]
-        # TODO: return event about unable to place task if not able to place enough tasks to meet count
-        placed_count = 0
-        for name in active_container_instances:
-            container_instance = self.container_instances[cluster.name][name]
-            container_instance_arn = container_instance.container_instance_arn
-            try_to_place = True
-            while try_to_place:
-                can_be_placed = self._can_be_placed(
-                    container_instance, resource_requirements
-                )
-                if can_be_placed:
-                    task = Task(
-                        cluster,
-                        task_definition,
-                        container_instance_arn,
-                        resource_requirements,
-                        backend=self,
-                        group=group,
-                        overrides=overrides or {},
-                        started_by=started_by or "",
-                        tags=tags or [],
-                        launch_type=launch_type or "",
-                        networking_configuration=networking_configuration,
-                    )
-                    self.update_container_instance_resources(
-                        container_instance, resource_requirements
-                    )
-                    self.update_cluster_resources(cluster, 1)
-                    tasks.append(task)
-                    self.tasks[cluster.name][task.task_arn] = task
-                    placed_count += 1
-                    if placed_count == count:
-                        return tasks
-                else:
-                    try_to_place = False
-        return tasks
+        pass
 
     @staticmethod
     def _calculate_task_resource_requirements(  # type: ignore[misc]
         task_definition: TaskDefinition,
     ) -> dict[str, Any]:
-        resource_requirements: dict[str, Any] = {
-            "CPU": 0,
-            "MEMORY": 0,
-            "PORTS": [],
-            "PORTS_UDP": [],
-        }
-        for container_definition in task_definition.container_definitions:
-            # cloudformation uses capitalized properties, while boto uses all lower case
-
-            # CPU is optional
-            resource_requirements["CPU"] += container_definition.get(
-                "cpu", container_definition.get("Cpu", 0)
-            )
-
-            # either memory or memory reservation must be provided
-            if (
-                "Memory" in container_definition
-                or "MemoryReservation" in container_definition
-            ):
-                resource_requirements["MEMORY"] += container_definition.get(
-                    "Memory", container_definition.get("MemoryReservation")
-                )
-            else:
-                resource_requirements["MEMORY"] += container_definition.get(
-                    "memory", container_definition.get("memoryReservation")
-                )
-
-            port_mapping_key = (
-                "PortMappings"
-                if "PortMappings" in container_definition
-                else "portMappings"
-            )
-            for port_mapping in container_definition.get(port_mapping_key, []):  # type: ignore[attr-defined]
-                if "hostPort" in port_mapping:
-                    resource_requirements["PORTS"].append(port_mapping.get("hostPort"))
-                elif "HostPort" in port_mapping:
-                    resource_requirements["PORTS"].append(port_mapping.get("HostPort"))
-
-        return resource_requirements
+        pass
 
     @staticmethod
     def _can_be_placed(  # type: ignore[misc]
@@ -1386,27 +1225,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         :return: A boolean stating whether the given container instance has enough resources to have the task placed on
         it as well as a description, if it cannot be placed this will describe why.
         """
-        # TODO: Implement default and other placement strategies as well as constraints:
-        # docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement.html
-        remaining_cpu = 0
-        remaining_memory = 0
-        reserved_ports: list[str] = []
-        for resource in container_instance.remaining_resources:
-            if resource.get("name") == "CPU":
-                remaining_cpu = resource.get("integerValue")  # type: ignore[assignment]
-            elif resource.get("name") == "MEMORY":
-                remaining_memory = resource.get("integerValue")  # type: ignore[assignment]
-            elif resource.get("name") == "PORTS":
-                reserved_ports = resource.get("stringSetValue")  # type: ignore[assignment]
-        if task_resource_requirements.get("CPU") > remaining_cpu:  # type: ignore[operator]
-            return False
-        if task_resource_requirements.get("MEMORY") > remaining_memory:  # type: ignore[operator]
-            return False
-        ports_needed = task_resource_requirements.get("PORTS")
-        for port in ports_needed:  # type: ignore[union-attr]
-            if str(port) in reserved_ports:
-                return False
-        return True
+        pass
 
     def start_task(
         self,
@@ -1418,43 +1237,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]] = None,
         group: Optional[str] = None,
     ) -> list[Task]:
-        cluster = self._get_cluster(cluster_str)
-
-        task_definition = self.describe_task_definition(task_definition_str)
-        if group is None:
-            group = f"family:{task_definition.family}"
-
-        if cluster.name not in self.tasks:
-            self.tasks[cluster.name] = {}
-        tasks = []
-        if not container_instances:
-            raise EcsClientException("Container Instances cannot be empty.")
-
-        container_instance_ids = [x.split("/")[-1] for x in container_instances]
-        resource_requirements = self._calculate_task_resource_requirements(
-            task_definition
-        )
-        for container_instance_id in container_instance_ids:
-            container_instance = self.container_instances[cluster.name][
-                container_instance_id
-            ]
-            task = Task(
-                cluster,
-                task_definition,
-                container_instance.container_instance_arn,
-                resource_requirements,
-                backend=self,
-                group=group,
-                overrides=overrides or {},
-                started_by=started_by or "",
-                tags=tags,
-            )
-            tasks.append(task)
-            self.update_container_instance_resources(
-                container_instance, resource_requirements
-            )
-            self.tasks[cluster.name][task.task_arn] = task
-        return tasks
+        pass
 
     def describe_tasks(self, cluster_str: str, tasks: list[str]) -> list[Task]:
         """
@@ -1533,30 +1316,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         return filtered_tasks
 
     def stop_task(self, cluster_str: str, task_str: str, reason: str) -> Task:
-        cluster = self._get_cluster(cluster_str)
-
-        task_id = task_str.split("/")[-1]
-        tasks = self.tasks.get(cluster.name, None)
-        if not tasks:
-            raise Exception(f"Cluster {cluster.name} has no registered tasks")
-        for task in tasks.keys():
-            if task.endswith(task_id):
-                container_instance_arn = tasks[task].container_instance_arn
-                if container_instance_arn:
-                    container_instance = self.container_instances[cluster.name][
-                        container_instance_arn.split("/")[-1]
-                    ]
-                    self.update_container_instance_resources(
-                        container_instance,
-                        tasks[task].resource_requirements,  # type: ignore[arg-type]
-                        removing=True,
-                    )
-                    self.update_cluster_resources(cluster, -1, task_state="RUNNING")
-                tasks[task].last_status = "STOPPED"
-                tasks[task].desired_status = "STOPPED"
-                tasks[task].stopped_reason = reason
-                return tasks[task]
-        raise Exception(f"Could not find task {task_str} on cluster {cluster.name}")
+        pass
 
     def _get_service(self, cluster_str: str, service_str: str) -> Service:
         cluster = self._get_cluster(cluster_str)
@@ -1631,24 +1391,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         scheduling_strategy: Optional[str] = None,
         launch_type: Optional[str] = None,
     ) -> list[str]:
-        cluster = self._get_cluster(cluster_str)
-        service_arns = []
-        for key, service in self.services.items():
-            if cluster.name + ":" not in key:
-                continue
-
-            if (
-                scheduling_strategy is not None
-                and service.scheduling_strategy != scheduling_strategy
-            ):
-                continue
-
-            if launch_type is not None and service.launch_type != launch_type:
-                continue
-
-            service_arns.append(service.arn)
-
-        return sorted(service_arns)
+        pass
 
     def describe_services(
         self, cluster_str: str, service_names_or_arns: list[str]
@@ -1742,96 +1485,20 @@ class EC2ContainerServiceBackend(BaseBackend):
     def register_container_instance(
         self, cluster_str: str, ec2_instance_id: str
     ) -> ContainerInstance:
-        cluster_name = cluster_str.split("/")[-1]
-        if cluster_name not in self.clusters:
-            raise Exception(f"{cluster_name} is not a cluster")
-        container_instance = ContainerInstance(
-            ec2_instance_id,
-            self.account_id,
-            self.region_name,
-            cluster_name,
-            backend=self,
-        )
-        if not self.container_instances.get(cluster_name):
-            self.container_instances[cluster_name] = {}
-        container_instance_id = container_instance.container_instance_arn.split("/")[-1]
-        self.container_instances[cluster_name][container_instance_id] = (
-            container_instance
-        )
-        self.clusters[cluster_name].registered_container_instances_count += 1
-        return container_instance
+        pass
 
     def list_container_instances(self, cluster_str: str) -> list[str]:
-        cluster_name = cluster_str.split("/")[-1]
-        container_instances_values = self.container_instances.get(
-            cluster_name, {}
-        ).values()
-        container_instances = [
-            ci.container_instance_arn for ci in container_instances_values
-        ]
-        return sorted(container_instances)
+        pass
 
     def describe_container_instances(
         self, cluster_str: str, list_container_instance_ids: list[str]
     ) -> tuple[list[ContainerInstance], list[ContainerInstanceFailure]]:
-        cluster = self._get_cluster(cluster_str)
-
-        if not list_container_instance_ids:
-            raise EcsClientException("Container Instances cannot be empty.")
-        failures = []
-        container_instance_objects = []
-        for container_instance_id in list_container_instance_ids:
-            container_instance_id = container_instance_id.split("/")[-1]
-            container_instance = self.container_instances[cluster.name].get(
-                container_instance_id, None
-            )
-            if container_instance is not None:
-                container_instance_objects.append(container_instance)
-            else:
-                failures.append(
-                    ContainerInstanceFailure(
-                        "MISSING",
-                        container_instance_id,
-                        self.account_id,
-                        self.region_name,
-                    )
-                )
-
-        return container_instance_objects, failures
+        pass
 
     def update_container_instances_state(
         self, cluster_str: str, list_container_instance_ids: list[str], status: str
     ) -> tuple[list[ContainerInstance], list[ContainerInstanceFailure]]:
-        cluster = self._get_cluster(cluster_str)
-
-        status = status.upper()
-        if status not in ["ACTIVE", "DRAINING"]:
-            raise InvalidParameterException(
-                "Container instance status should be one of [ACTIVE, DRAINING]"
-            )
-        failures = []
-        container_instance_objects = []
-        list_container_instance_ids = [
-            x.split("/")[-1] for x in list_container_instance_ids
-        ]
-        for container_instance_id in list_container_instance_ids:
-            container_instance = self.container_instances[cluster.name].get(
-                container_instance_id, None
-            )
-            if container_instance is not None:
-                container_instance.status = status
-                container_instance_objects.append(container_instance)
-            else:
-                failures.append(
-                    ContainerInstanceFailure(
-                        "MISSING",
-                        container_instance_id,
-                        self.account_id,
-                        self.region_name,
-                    )
-                )
-
-        return container_instance_objects, failures
+        pass
 
     def update_container_instance_resources(
         self,
@@ -1839,74 +1506,20 @@ class EC2ContainerServiceBackend(BaseBackend):
         task_resources: dict[str, Any],
         removing: bool = False,
     ) -> None:
-        resource_multiplier = 1
-        if removing:
-            resource_multiplier = -1
-        for resource in container_instance.remaining_resources:
-            if resource.get("name") == "CPU":
-                resource["integerValue"] -= (
-                    task_resources.get("CPU") * resource_multiplier  # type: ignore[operator]
-                )
-            elif resource.get("name") == "MEMORY":
-                resource["integerValue"] -= (
-                    task_resources.get("MEMORY") * resource_multiplier  # type: ignore[operator]
-                )
-            elif resource.get("name") == "PORTS":
-                for port in task_resources.get("PORTS"):  # type: ignore[union-attr]
-                    if removing:
-                        resource["stringSetValue"].remove(str(port))
-                    else:
-                        resource["stringSetValue"].append(str(port))
-        container_instance.running_tasks_count += resource_multiplier * 1
+        pass
 
     def deregister_container_instance(
         self, cluster_str: str, container_instance_str: str, force: bool
     ) -> ContainerInstance:
-        cluster = self._get_cluster(cluster_str)
-
-        container_instance_id = container_instance_str.split("/")[-1]
-        container_instance = self.container_instances[cluster.name].get(
-            container_instance_id
-        )
-        if container_instance is None:
-            raise Exception("{0} is not a container id in the cluster")
-        if not force and container_instance.running_tasks_count > 0:
-            raise InvalidParameterException(
-                "Found running tasks on the instance.",
-            )
-        # Currently assume that people might want to do something based around deregistered instances
-        # with tasks left running on them - but nothing if no tasks were running already
-        elif force and container_instance.running_tasks_count > 0:
-            if not self.container_instances.get("orphaned"):
-                self.container_instances["orphaned"] = {}
-            self.container_instances["orphaned"][container_instance_id] = (
-                container_instance
-            )
-        del self.container_instances[cluster.name][container_instance_id]
-        self._respond_to_cluster_state_update(cluster_str)
-        return container_instance
+        pass
 
     def _respond_to_cluster_state_update(self, cluster_str: str) -> None:
-        self._get_cluster(cluster_str)
-
         pass
 
     def put_attributes(
         self, cluster_name: str, attributes: Optional[list[dict[str, Any]]] = None
     ) -> None:
-        cluster = self._get_cluster(cluster_name)
-
-        if attributes is None:
-            raise InvalidParameterException("attributes can not be empty")
-
-        for attr in attributes:
-            self._put_attribute(
-                cluster.name,
-                attr["name"],
-                attr.get("value"),
-                attr.get("targetId"),
-                attr.get("targetType"),
-            )
+        pass
 
     def _put_attribute(
         self,
@@ -1916,33 +1529,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         target_id: Optional[str] = None,
         target_type: Optional[str] = None,
     ) -> None:
-        if target_id is None and target_type is None:
-            for instance in self.container_instances[cluster_name].values():
-                instance.attributes[name] = value
-        elif target_type is None:
-            # targetId is full container instance arn
-            try:
-                arn = target_id.rsplit("/", 1)[-1]  # type: ignore[union-attr]
-                self.container_instances[cluster_name][arn].attributes[name] = value
-            except KeyError:
-                raise ECSException(
-                    "TargetNotFoundException", f"Could not find {target_id}"
-                )
-        else:
-            # targetId is container uuid, targetType must be container-instance
-            try:
-                if target_type != "container-instance":
-                    raise ECSException(
-                        "TargetNotFoundException", f"Could not find {target_id}"
-                    )
-
-                self.container_instances[cluster_name][target_id].attributes[  # type: ignore[index]
-                    name
-                ] = value
-            except KeyError:
-                raise ECSException(
-                    "TargetNotFoundException", f"Could not find {target_id}"
-                )
+        pass
 
     def list_attributes(
         self,
@@ -1954,50 +1541,12 @@ class EC2ContainerServiceBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        if target_type != "container-instance":
-            raise InvalidParameterException("targetType must be container-instance")
-
-        filters = [lambda x: True]
-
-        # item will be {0 cluster_name, 1 arn, 2 name, 3 value}
-        if cluster_name is not None:
-            filters.append(lambda item: item[0] == cluster_name)
-        if attr_name:
-            filters.append(lambda item: item[2] == attr_name)
-        if attr_name:
-            filters.append(lambda item: item[3] == attr_value)
-
-        all_attrs = []
-        for cluster_name, cobj in self.container_instances.items():
-            for container_instance in cobj.values():
-                for key, value in container_instance.attributes.items():
-                    all_attrs.append(
-                        (
-                            cluster_name,
-                            container_instance.container_instance_arn,
-                            key,
-                            value,
-                        )
-                    )
-
-        return filter(lambda x: all(f(x) for f in filters), all_attrs)  # type: ignore
+        pass
 
     def delete_attributes(
         self, cluster_name: str, attributes: Optional[list[dict[str, Any]]] = None
     ) -> None:
-        cluster = self._get_cluster(cluster_name)
-
-        if attributes is None:
-            raise InvalidParameterException("attributes value is required")
-
-        for attr in attributes:
-            self._delete_attribute(
-                cluster.name,
-                attr["name"],
-                attr.get("value"),
-                attr.get("targetId"),
-                attr.get("targetType"),
-            )
+        pass
 
     def _delete_attribute(
         self,
@@ -2007,36 +1556,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         target_id: Optional[str] = None,
         target_type: Optional[str] = None,
     ) -> None:
-        if target_id is None and target_type is None:
-            for instance in self.container_instances[cluster_name].values():
-                if name in instance.attributes and instance.attributes[name] == value:
-                    del instance.attributes[name]
-        elif target_type is None:
-            # targetId is full container instance arn
-            try:
-                arn = target_id.rsplit("/", 1)[-1]  # type: ignore[union-attr]
-                instance = self.container_instances[cluster_name][arn]
-                if name in instance.attributes and instance.attributes[name] == value:
-                    del instance.attributes[name]
-            except KeyError:
-                raise ECSException(
-                    "TargetNotFoundException", f"Could not find {target_id}"
-                )
-        else:
-            # targetId is container uuid, targetType must be container-instance
-            try:
-                if target_type != "container-instance":
-                    raise ECSException(
-                        "TargetNotFoundException", f"Could not find {target_id}"
-                    )
-
-                instance = self.container_instances[cluster_name][target_id]  # type: ignore[index]
-                if name in instance.attributes and instance.attributes[name] == value:
-                    del instance.attributes[name]
-            except KeyError:
-                raise ECSException(
-                    "TargetNotFoundException", f"Could not find {target_id}"
-                )
+        pass
 
     def list_task_definition_families(
         self, family_prefix: Optional[str] = None
@@ -2044,11 +1564,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         """
         The Status and pagination parameters are not yet implemented
         """
-        for task_fam in self.task_definitions:
-            if family_prefix is not None and not task_fam.startswith(family_prefix):
-                continue
-
-            yield task_fam
+        pass
 
     @staticmethod
     def _parse_resource_arn(resource_arn: str) -> dict[str, str]:
@@ -2129,9 +1645,7 @@ class EC2ContainerServiceBackend(BaseBackend):
         return [tag["key"] for tag in tags]
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        parsed_arn = self._parse_resource_arn(resource_arn)
-        resource = self._get_resource(resource_arn, parsed_arn)
-        resource.tags = [tag for tag in resource.tags if tag["key"] not in tag_keys]
+        pass
 
     def create_task_set(
         self,
@@ -2149,179 +1663,40 @@ class EC2ContainerServiceBackend(BaseBackend):
         client_token: Optional[str] = None,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> TaskSet:
-        launch_type = launch_type if launch_type is not None else "EC2"
-        if launch_type not in ["EC2", "FARGATE"]:
-            raise EcsClientException("launch type should be one of [EC2,FARGATE]")
-
-        task_set = TaskSet(
-            service,
-            cluster_str,
-            task_definition,
-            self.account_id,
-            self.region_name,
-            external_id=external_id,
-            network_configuration=network_configuration,
-            load_balancers=load_balancers,
-            service_registries=service_registries,
-            launch_type=launch_type,
-            capacity_provider_strategy=capacity_provider_strategy,
-            platform_version=platform_version,
-            scale=scale,
-            client_token=client_token,
-            tags=tags,
-        )
-
-        service_name = service.split("/")[-1]
-
-        cluster_obj = self._get_cluster(cluster_str)
-        service_obj = self.services.get(f"{cluster_obj.name}:{service_name}")
-        if not service_obj:
-            raise ServiceNotFoundException
-
-        task_def_obj = self.describe_task_definition(task_definition)
-        task_set.task_definition = task_def_obj.arn
-        task_set.service_arn = service_obj.arn
-        task_set.cluster_arn = cluster_obj.arn
-
-        service_obj.task_sets.append(task_set)
-        # TODO: validate load balancers
-
-        if scale:
-            if scale.get("unit") == "PERCENT":
-                desired_count = service_obj.desired_count
-                nr_of_tasks = int(desired_count * (scale["value"] / 100))
-                all_tags = {}
-                if service_obj.propagate_tags == "TASK_DEFINITION":
-                    all_tags.update({t["key"]: t["value"] for t in task_def_obj.tags})
-                if service_obj.propagate_tags == "SERVICE":
-                    all_tags.update({t["key"]: t["value"] for t in service_obj.tags})
-                all_tags.update({t["key"]: t["value"] for t in (tags or [])})
-                self.run_task(
-                    cluster_str=cluster_str,
-                    task_definition_str=task_definition,
-                    count=nr_of_tasks,
-                    overrides=None,
-                    started_by=self.account_id,
-                    tags=[{"key": k, "value": v} for k, v in all_tags.items()],
-                    launch_type=launch_type,
-                    networking_configuration=network_configuration,
-                )
-
-        return task_set
+        pass
 
     def describe_task_sets(
         self, cluster_str: str, service: str, task_sets: list[str]
     ) -> list[TaskSet]:
-        cluster_obj = self._get_cluster(cluster_str)
-
-        service_name = service.split("/")[-1]
-        service_key = f"{cluster_obj.name}:{service_name}"
-
-        service_obj = self.services.get(service_key)
-        if not service_obj:
-            raise ServiceNotFoundException
-
-        task_set_results = []
-        if task_sets:
-            for task_set in service_obj.task_sets:
-                # Match full ARN
-                if task_set.task_set_arn in task_sets:
-                    task_set_results.append(task_set)
-                # Match partial ARN if only the taskset ID is provided
-                elif "/".join(task_set.task_set_arn.split("/")[-2:]) in task_sets:
-                    task_set_results.append(task_set)
-        else:
-            task_set_results = service_obj.task_sets
-
-        return task_set_results
+        pass
 
     def delete_task_set(self, cluster: str, service: str, task_set: str) -> TaskSet:
         """
         The Force-parameter is not yet implemented
         """
-        cluster_name = cluster.split("/")[-1]
-        service_name = service.split("/")[-1]
-
-        service_key = f"{cluster_name}:{service_name}"
-        task_set_element = None
-        for i, ts in enumerate(self.services[service_key].task_sets):
-            if task_set == ts.task_set_arn or task_set == "/".join(
-                ts.task_set_arn.split("/")[-2:]
-            ):
-                task_set_element = i
-
-        if task_set_element is not None:
-            deleted_task_set = self.services[service_key].task_sets.pop(
-                task_set_element
-            )
-        else:
-            raise TaskSetNotFoundException
-
-        # TODO: add logic for `force` to raise an exception if `PRIMARY` task has not been scaled to 0.
-
-        return deleted_task_set
+        pass
 
     def update_task_set(
         self, cluster: str, service: str, task_set: str, scale: dict[str, Any]
     ) -> TaskSet:
-        cluster_name = cluster.split("/")[-1]
-        service_name = service.split("/")[-1]
-        task_set_obj = self.describe_task_sets(
-            cluster_name, service_name, task_sets=[task_set]
-        )[0]
-        task_set_obj.scale = scale
-        return task_set_obj
+        pass
 
     def update_service_primary_task_set(
         self, cluster: str, service: str, primary_task_set: str
     ) -> TaskSet:
         """Updates task sets be PRIMARY or ACTIVE for given cluster:service task sets"""
-        cluster_name = cluster.split("/")[-1]
-        service_name = service.split("/")[-1]
-        task_set_obj = self.describe_task_sets(
-            cluster_name, service_name, task_sets=[primary_task_set]
-        )[0]
-
-        services, _ = self.describe_services(cluster, [service])
-        service_obj = services[0]
-        service_obj.load_balancers = task_set_obj.load_balancers
-        service_obj.task_definition = task_set_obj.task_definition
-
-        for task_set in service_obj.task_sets:
-            if task_set.task_set_arn == primary_task_set:
-                task_set.status = "PRIMARY"
-            else:
-                task_set.status = "ACTIVE"
-        return task_set_obj
+        pass
 
     def list_account_settings(
         self, name: Optional[str] = None, value: Optional[str] = None
     ) -> list[AccountSetting]:
-        expected_names = [
-            "serviceLongArnFormat",
-            "taskLongArnFormat",
-            "containerInstanceLongArnFormat",
-            "containerLongArnFormat",
-            "awsvpcTrunking",
-            "containerInsights",
-            "dualStackIPv6",
-        ]
-        if name and name not in expected_names:
-            raise UnknownAccountSettingException()
-        all_settings = self.account_settings.values()
-        return [
-            s
-            for s in all_settings
-            if (not name or s.name == name) and (not value or s.value == value)
-        ]
+        pass
 
     def put_account_setting(self, name: str, value: str) -> AccountSetting:
-        account_setting = AccountSetting(name, value)
-        self.account_settings[name] = account_setting
-        return account_setting
+        pass
 
     def delete_account_setting(self, name: str) -> None:
-        self.account_settings.pop(name, None)
+        pass
 
     def enable_long_arn_for_name(self, name: str) -> bool:
         account = self.account_settings.get(name, None)
@@ -2332,63 +1707,7 @@ class EC2ContainerServiceBackend(BaseBackend):
     def delete_task_definitions(
         self, task_definitions: list[str]
     ) -> tuple[list[TaskDefinition], list[DeleteTaskDefinitionFailure]]:
-        if not task_definitions:
-            raise InvalidParameterException(
-                "size of TaskDefinition references list must be greater than 0"
-            )
-
-        if len(task_definitions) > 10:
-            raise InvalidParameterException(
-                "Size of TaskDefinition references list cannot exceed 10"
-            )
-
-        deleted_task_definitions = []
-        failures = []
-        for task_def in task_definitions:
-            task_definition_name = task_def.split("/")[-1]
-            if ":" in task_definition_name:
-                family, rev = task_definition_name.split(":")
-                revision = int(rev)
-            else:
-                failures.append(
-                    DeleteTaskDefinitionFailure(
-                        "The specified task definition identifier is invalid. Specify a valid name or ARN and try again.",
-                        task_def,
-                        self.account_id,
-                        self.region_name,
-                    )
-                )
-                continue
-
-            try:
-                resolved_task_def = self.task_definitions[family][revision]
-            except KeyError:
-                failures.append(
-                    DeleteTaskDefinitionFailure(
-                        "The specified task definition does not exist. Specify a valid account, family, revision and try again.",
-                        task_def,
-                        self.account_id,
-                        self.region_name,
-                    )
-                )
-                continue
-
-            if resolved_task_def.status == "ACTIVE":
-                failures.append(
-                    DeleteTaskDefinitionFailure(
-                        "The specified task definition is still in ACTIVE status. Please deregister the target and try again.",
-                        task_def,
-                        self.account_id,
-                        self.region_name,
-                    )
-                )
-                continue
-
-            del self.task_definitions[family][revision]
-            resolved_task_def.status = "DELETE_IN_PROGRESS"
-            deleted_task_definitions.append(resolved_task_def)
-
-        return deleted_task_definitions, failures
+        pass
 
 
 ecs_backends = BackendDict(EC2ContainerServiceBackend, "ecs")

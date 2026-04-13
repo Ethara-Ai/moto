@@ -44,17 +44,15 @@ class LaunchSpecification(BaseModel):
 
     @property
     def placement(self) -> Optional[dict[str, Optional[str]]]:
-        if self.availability_zone:
-            return {"AvailabilityZone": self.availability_zone}
-        return None
+        pass
 
     @property
     def security_groups(self) -> list["SecurityGroup"]:
-        return self.groups
+        pass
 
     @property
     def monitoring(self) -> dict[str, bool]:
-        return {"Enabled": self.monitored}
+        pass
 
 
 class SpotInstanceRequest(TaggedEC2Resource):
@@ -134,49 +132,39 @@ class SpotInstanceRequest(TaggedEC2Resource):
 
     @property
     def spot_instance_request_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def spot_price(self) -> str:
-        return self.price
+        pass
 
     @property
     def instance_id(self) -> str:
-        return self.instance.id
+        pass
 
     @property
     def status(self) -> dict[str, Any]:
-        return {
-            "Code": self._status_code,
-            "Message": self.status_message,
-            "UpdateTime": "2015-01-01T00:00:00.000Z",
-        }
+        pass
 
     @property
     def product_description(self) -> str:
-        return "Linux/UNIX"
+        pass
 
     @property
     def create_time(self) -> str:
-        return "2015-01-01T00:00:00.000Z"
+        pass
 
     @property
     def instance_interruption_behavior(self) -> str:
-        return self.instance_interruption_behaviour
+        pass
 
     @property
     def valid_from_as_string(self) -> Optional[str]:
-        if self.valid_from is None:
-            return self.valid_from
-        x = self.valid_from
-        return f"{x.year}-{x.month:02d}-{x.day:02d}T{x.hour:02d}:{x.minute:02d}:{x.second:02d}.000Z"
+        pass
 
     @property
     def valid_until_as_string(self) -> Optional[str]:
-        if self.valid_until is None:
-            return self.valid_until
-        x = self.valid_until
-        return f"{x.year}-{x.month:02d}-{x.day:02d}T{x.hour:02d}:{x.minute:02d}:{x.second:02d}.000Z"
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -242,23 +230,15 @@ class SpotFleetLaunchSpec:
 
     @property
     def iam_instance_profile(self) -> Optional[dict[str, Any]]:
-        if self._iam_instance_profile_arn:
-            return {"Arn": self._iam_instance_profile_arn}
-        return None
+        pass
 
     @property
     def monitoring(self) -> dict[str, Any]:
-        return {"Enabled": self.monitoring_enabled}
+        pass
 
     @property
     def spot_fleet_tag_specification_list(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "ResourceType": resource_type,
-                "Tags": [{"Key": k, "Value": v} for k, v in tags.items()],
-            }
-            for resource_type, tags in self.tag_specifications.items()
-        ]
+        pass
 
 
 class SpotFleetRequest(TaggedEC2Resource, CloudFormationModel):
@@ -344,35 +324,23 @@ class SpotFleetRequest(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def tag_set(self) -> list[dict[str, str]]:
-        return [
-            {"Key": k, "Value": v}
-            for k, v in self.tags.get("spot-fleet-request", {}).items()
-        ]
+        pass
 
     @property
     def spot_fleet_request_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def spot_fleet_request_state(self) -> str:
-        return self.state
+        pass
 
     @property
     def spot_fleet_request_config(self) -> dict[str, Any]:
-        config: dict[str, Any] = {
-            "TargetCapacity": self.target_capacity,
-            "IamFleetRole": self.iam_fleet_role,
-            "AllocationStrategy": self.allocation_strategy,
-            "FulfilledCapacity": self.fulfilled_capacity,
-            "LaunchSpecifications": self.launch_specs,
-        }
-        if self.spot_price:
-            config["SpotPrice"] = self.spot_price
-        return config
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -569,10 +537,7 @@ class SpotRequestBackend:
     def cancel_spot_instance_requests(
         self, request_ids: list[str]
     ) -> list[SpotInstanceRequest]:
-        requests = []
-        for request_id in request_ids:
-            requests.append(self.spot_instance_requests.pop(request_id))
-        return requests
+        pass
 
     def request_spot_fleet(
         self,
@@ -610,71 +575,24 @@ class SpotRequestBackend:
     def describe_spot_fleet_instances(
         self, spot_fleet_request_id: str
     ) -> list[SpotInstanceRequest]:
-        spot_fleet = self.get_spot_fleet_request(spot_fleet_request_id)
-        if not spot_fleet:
-            return []
-        return spot_fleet.spot_requests
+        pass
 
     def describe_spot_fleet_requests(
         self, spot_fleet_request_ids: list[str]
     ) -> list[SpotFleetRequest]:
-        requests = list(self.spot_fleet_requests.values())
-
-        if spot_fleet_request_ids:
-            requests = [
-                request for request in requests if request.id in spot_fleet_request_ids
-            ]
-
-        return requests
+        pass
 
     def cancel_spot_fleet_requests(
         self, spot_fleet_request_ids: list[str], terminate_instances: bool
     ) -> list[SpotFleetRequest]:
-        spot_requests = []
-        for spot_fleet_request_id in spot_fleet_request_ids:
-            spot_fleet = self.spot_fleet_requests[spot_fleet_request_id]
-            if terminate_instances:
-                spot_fleet.target_capacity = 0
-                spot_fleet.terminate_instances()
-                del self.spot_fleet_requests[spot_fleet_request_id]
-            else:
-                spot_fleet.state = "cancelled_running"
-            spot_requests.append(spot_fleet)
-        return spot_requests
+        pass
 
     def modify_spot_fleet_request(
         self, spot_fleet_request_id: str, target_capacity: int, terminate_instances: str
     ) -> None:
-        if target_capacity < 0:
-            raise ValueError("Cannot reduce spot fleet capacity below 0")
-        spot_fleet_request = self.spot_fleet_requests[spot_fleet_request_id]
-        delta = target_capacity - spot_fleet_request.fulfilled_capacity
-        spot_fleet_request.target_capacity = target_capacity
-        if delta > 0:
-            spot_fleet_request.create_spot_requests(delta)
-        elif delta < 0 and terminate_instances == "Default":
-            spot_fleet_request.terminate_instances()
+        pass
 
     def describe_spot_price_history(
         self, instance_types: Optional[list[str]] = None, filters: Any = None
     ) -> list[dict[str, str]]:
-        matches = INSTANCE_TYPE_OFFERINGS["availability-zone"]
-        matches = matches.get(self.region_name, [])  # type: ignore[attr-defined]
-
-        def matches_filters(offering: dict[str, Any], filters: Any) -> bool:
-            def matches_filter(key: str, values: list[str]) -> bool:
-                if key == "availability-zone":
-                    return offering.get("Location") in values
-                elif key == "instance-type":
-                    return offering.get("InstanceType") in values
-                else:
-                    return False
-
-            return all(matches_filter(key, values) for key, values in filters.items())
-
-        matches = [o for o in matches if matches_filters(o, filters)]
-
-        if instance_types:
-            matches = [t for t in matches if t.get("InstanceType") in instance_types]
-
-        return matches
+        pass

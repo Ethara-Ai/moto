@@ -123,37 +123,13 @@ class RedshiftDataAPIServiceBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint service."""
-        return BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "redshift-data", policy_supported=False
-        )
+        pass
 
     def cancel_statement(self, statement_id: str) -> None:
-        _validate_uuid(statement_id)
-
-        try:
-            # Statement exists
-            statement = self.statements[statement_id]
-
-            if statement.status != "STARTED":
-                raise ValidationException(
-                    f"Could not cancel a query that is already in {statement.status} state with ID: {statement_id}"
-                )
-
-            statement.status = "ABORTED"
-            self.statements[statement_id] = statement
-        except KeyError:
-            # Statement does not exist.
-            raise ResourceNotFoundException()
+        pass
 
     def describe_statement(self, statement_id: str) -> Statement:
-        _validate_uuid(statement_id)
-
-        try:
-            # Statement exists
-            return self.statements[statement_id]
-        except KeyError:
-            # Statement does not exist.
-            raise ResourceNotFoundException()
+        pass
 
     def execute_statement(
         self,
@@ -168,16 +144,7 @@ class RedshiftDataAPIServiceBackend(BaseBackend):
         Runs an SQL statement
         Validation of parameters is very limited because there is no redshift integration
         """
-        statement = Statement(
-            cluster_identifier=cluster_identifier,
-            database=database,
-            db_user=db_user,
-            query_parameters=parameters,
-            query_string=sql,
-            secret_arn=secret_arn,
-        )
-        self.statements[statement.id] = statement
-        return statement
+        pass
 
     def get_statement_result(self, statement_id: str) -> StatementResult:
         """
@@ -185,44 +152,11 @@ class RedshiftDataAPIServiceBackend(BaseBackend):
         StatementResult is the result of the SQL query "sql" passed as parameter when calling "execute_statement"
         As such, it cannot be mocked
         """
-        _validate_uuid(statement_id)
-
-        if statement_id not in self.statements:
-            raise ResourceNotFoundException()
-
-        return StatementResult(
-            [
-                dict(ColumnMetadata(None, False, True, "Number", False)),
-                dict(ColumnMetadata(None, True, False, "Street", False)),
-                dict(ColumnMetadata(None, True, False, "City", False)),
-            ],
-            [
-                [
-                    dict(Record(long_value=10)),
-                    dict(Record(string_value="Alpha st")),
-                    dict(Record(string_value="Vancouver")),
-                ],
-                [
-                    dict(Record(long_value=50)),
-                    dict(Record(string_value="Beta st")),
-                    dict(Record(string_value="Toronto")),
-                ],
-                [
-                    dict(Record(long_value=100)),
-                    dict(Record(string_value="Gamma av")),
-                    dict(Record(string_value="Seattle")),
-                ],
-            ],
-            3,
-        )
+        pass
 
 
 def _validate_uuid(uuid: str) -> None:
-    match = re.search(r"^[a-z0-9]{8}(-[a-z0-9]{4}){3}-[a-z0-9]{12}(:\d+)?$", uuid)
-    if not match:
-        raise ValidationException(
-            "id must satisfy regex pattern: ^[a-z0-9]{8}(-[a-z0-9]{4}){3}-[a-z0-9]{12}(:\\d+)?$"
-        )
+    pass
 
 
 # For unknown reasons I cannot use the service name "redshift-data" as I should

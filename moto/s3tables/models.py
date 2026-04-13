@@ -34,14 +34,7 @@ TABLE_NAME_PATTERN = re.compile(r"[0-9a-z_]*")
 
 
 def _validate_table_bucket_name(name: str) -> None:
-    if (
-        not TABLE_BUCKET_NAME_PATTERN.match(name)
-        or any(
-            name.startswith(prefix) for prefix in TABLE_BUCKET_NAME_RESERVED_PREFIXES
-        )
-        or any(name.endswith(suffix) for suffix in TABLE_BUCKET_NAME_RESERVED_SUFFIXES)
-    ):
-        raise InvalidTableBucketName()
+    pass
 
 
 def _validate_namespace_name(name: str) -> None:
@@ -116,8 +109,7 @@ class Table:
         return f"{self.table_bucket_arn}/table/{self.name}"
 
     def was_modified(self, by: str) -> None:
-        self.last_modified = datetime.datetime.now(tz=datetime.timezone.utc)
-        self.modified_by = by
+        pass
 
     def _generate_version_token(self) -> str:
         return md5(random.uuid4().bytes).hexdigest()[:20]
@@ -133,18 +125,10 @@ class Table:
     def update_metadata_location(
         self, metadata_location: str, version_token: str
     ) -> None:
-        if not metadata_location.startswith(self.warehouse_location):
-            raise InvalidMetadataLocation()
-        if not self.version_token == version_token:
-            raise VersionTokenMismatch()
-
-        self.metadata_location = metadata_location
-        self.version_token = self._generate_version_token()
+        pass
 
     def rename(self, new_name: str, by: str) -> None:
-        _validate_table_name(new_name)
-        self.name = new_name
-        self.was_modified(by)
+        pass
 
 
 class Namespace:
@@ -179,60 +163,24 @@ class S3TablesBackend(BaseBackend):
         self.table_buckets: dict[str, FakeTableBucket] = {}
 
     def create_table_bucket(self, name: str) -> FakeTableBucket:
-        _validate_table_bucket_name(name)
-        new_table_bucket = FakeTableBucket(
-            name=name, account_id=self.account_id, region_name=self.region_name
-        )
-        if new_table_bucket.arn in self.table_buckets:
-            raise ConflictException(
-                "The bucket that you tried to create already exists, and you own it."
-            )
-        self.table_buckets[new_table_bucket.arn] = new_table_bucket
-
-        return new_table_bucket
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_table_buckets(
         self,
         prefix: Optional[str] = None,
     ) -> list[FakeTableBucket]:
-        all_buckets = [
-            bucket
-            for bucket in self.table_buckets.values()
-            if (prefix is None or bucket.name.startswith(prefix))
-        ]
-
-        return all_buckets
+        pass
 
     def get_table_bucket(self, table_bucket_arn: str) -> FakeTableBucket:
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if not bucket:
-            raise NotFoundException("The specified bucket does not exist.")
-        return bucket
+        pass
 
     def delete_table_bucket(self, table_bucket_arn: str) -> None:
         # make sure table exists first
-        self.get_table_bucket(table_bucket_arn)
-        self.table_buckets.pop(table_bucket_arn)
+        pass
 
     def create_namespace(self, table_bucket_arn: str, namespace: str) -> Namespace:
-        bucket = self.table_buckets.get(table_bucket_arn)
-
-        if not bucket:
-            raise NotFoundException(
-                "The request was rejected because the specified resource could not be found."
-            )
-
-        if namespace in bucket.namespaces:
-            raise ConflictException(
-                "A namespace with an identical name already exists in the bucket."
-            )
-
-        ns = Namespace(
-            namespace, account_id=self.account_id, created_by=self.account_id
-        )
-        bucket.namespaces[ns.name] = ns
-        return ns
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_namespaces(
@@ -240,34 +188,13 @@ class S3TablesBackend(BaseBackend):
         table_bucket_arn: str,
         prefix: Optional[str] = None,
     ) -> list[Namespace]:
-        bucket = self.get_table_bucket(table_bucket_arn)
-
-        all_namespaces = [
-            ns
-            for ns in bucket.namespaces.values()
-            if (prefix is None or ns.name.startswith(prefix))
-        ]
-
-        return all_namespaces
+        pass
 
     def get_namespace(self, table_bucket_arn: str, namespace: str) -> Namespace:
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if bucket and namespace in bucket.namespaces:
-            return bucket.namespaces[namespace]
-
-        raise NotFoundException(
-            "The request was rejected because the specified resource could not be found."
-        )
+        pass
 
     def delete_namespace(self, table_bucket_arn: str, namespace: str) -> None:
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if bucket and namespace in bucket.namespaces:
-            bucket.namespaces.pop(namespace)
-            return
-
-        raise NotFoundException(
-            "The request was rejected because the specified resource could not be found."
-        )
+        pass
 
     def create_table(
         self,
@@ -314,27 +241,7 @@ class S3TablesBackend(BaseBackend):
         namespace: Optional[str] = None,
         prefix: Optional[str] = None,
     ) -> list[Table]:
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if not bucket or (namespace and namespace not in bucket.namespaces):
-            raise NotFoundException(
-                "The request was rejected because the specified resource could not be found."
-            )
-
-        if namespace:
-            all_tables = [
-                table
-                for table in bucket.namespaces[namespace].tables.values()
-                if (prefix is None or table.name.startswith(prefix))
-            ]
-        else:
-            all_tables = [
-                table
-                for ns in bucket.namespaces.values()
-                for table in ns.tables.values()
-                if (prefix is None or table.name.startswith(prefix))
-            ]
-
-        return all_tables
+        pass
 
     def delete_table(
         self,
@@ -371,16 +278,7 @@ class S3TablesBackend(BaseBackend):
         version_token: str,
         metadata_location: str,
     ) -> Table:
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if bucket and namespace in bucket.namespaces:
-            if name in bucket.namespaces[namespace].tables:
-                table = bucket.namespaces[namespace].tables[name]
-                table.update_metadata_location(
-                    metadata_location=metadata_location, version_token=version_token
-                )
-                return table
-
-        raise TableDoesNotExist()
+        pass
 
     def rename_table(
         self,
@@ -391,29 +289,7 @@ class S3TablesBackend(BaseBackend):
         new_name: Optional[str] = None,
         version_token: Optional[str] = None,
     ) -> None:
-        if not new_namespace_name and not new_name:
-            raise NothingToRename()
-        destination_namespace = new_namespace_name if new_namespace_name else namespace
-        destination_name = new_name if new_name else name
-        _validate_table_name(destination_name)
-
-        bucket = self.table_buckets.get(table_bucket_arn)
-        if not bucket or destination_namespace not in bucket.namespaces:
-            raise DestinationNamespaceDoesNotExist()
-        if namespace not in bucket.namespaces or (
-            name not in bucket.namespaces[namespace].tables
-        ):
-            raise TableDoesNotExist()
-        table = bucket.namespaces[namespace].tables[name]
-        if version_token and not version_token == table.version_token:
-            raise VersionTokenMismatch()
-
-        if destination_name in bucket.namespaces[destination_namespace].tables:
-            raise TableAlreadyExists()
-
-        table = bucket.namespaces[namespace].tables.pop(name)
-        table.rename(new_name=destination_name, by=self.account_id)
-        bucket.namespaces[destination_namespace].tables[destination_name] = table
+        pass
 
 
 s3tables_backends = BackendDict(

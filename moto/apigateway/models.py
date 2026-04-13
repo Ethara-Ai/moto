@@ -241,13 +241,10 @@ class Integration(BaseModel):
         return integration_response
 
     def get_integration_response(self, status_code: str) -> IntegrationResponse:
-        result = (self.integration_responses or {}).get(status_code)
-        if not result:
-            raise NoIntegrationResponseDefined()
-        return result
+        pass
 
     def delete_integration_response(self, status_code: str) -> IntegrationResponse:
-        return (self.integration_responses or {}).pop(status_code, None)  # type: ignore[arg-type]
+        pass
 
 
 class MethodResponse(BaseModel):
@@ -361,10 +358,10 @@ class Method(CloudFormationModel):
         return method_response
 
     def get_response(self, response_code: str) -> Optional[MethodResponse]:
-        return self.method_responses.get(response_code)
+        pass
 
     def delete_response(self, response_code: str) -> Optional[MethodResponse]:
-        return self.method_responses.pop(response_code, None)
+        pass
 
 
 class Resource(CloudFormationModel):
@@ -411,7 +408,7 @@ class Resource(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -464,15 +461,7 @@ class Resource(CloudFormationModel):
     def get_response(
         self, request: requests.PreparedRequest
     ) -> tuple[int, Union[str, bytes]]:
-        integration = self.get_integration(str(request.method))
-        integration_type = integration.integration_type  # type: ignore[union-attr]
-
-        status, result = self.integration_parsers[integration_type].invoke(
-            request,
-            integration,  # type: ignore[arg-type]
-        )
-
-        return status, result
+        pass
 
     def add_method(
         self,
@@ -509,7 +498,7 @@ class Resource(CloudFormationModel):
         return method
 
     def delete_method(self, method_type: str) -> None:
-        self.resource_methods.pop(method_type, None)
+        pass
 
     def add_integration(
         self,
@@ -550,9 +539,7 @@ class Resource(CloudFormationModel):
         return method.method_integration if method else None
 
     def delete_integration(self, method_type: str) -> Integration:
-        integration = self.resource_methods[method_type].method_integration
-        self.resource_methods[method_type].method_integration = None
-        return integration  # type: ignore[return-value]
+        pass
 
 
 class Authorizer(BaseModel):
@@ -598,31 +585,7 @@ class Authorizer(BaseModel):
         return dct
 
     def apply_operations(self, patch_operations: list[dict[str, Any]]) -> "Authorizer":
-        for op in patch_operations:
-            if "/authorizerUri" in op["path"]:
-                self.authorizer_uri = op["value"]
-            elif "/authorizerCredentials" in op["path"]:
-                self.authorizer_credentials = op["value"]
-            elif "/authorizerResultTtlInSeconds" in op["path"]:
-                self.authorizer_result_ttl = int(op["value"])
-            elif "/authType" in op["path"]:
-                self.auth_type = op["value"]
-            elif "/identitySource" in op["path"]:
-                self.identity_source = op["value"]
-            elif "/identityValidationExpression" in op["path"]:
-                self.identity_validation_expression = op["value"]
-            elif "/name" in op["path"]:
-                self.name = op["value"]
-            elif "/providerARNs" in op["path"]:
-                # TODO: add and remove
-                raise Exception(f'Patch operation for "{op["path"]}" not implemented')
-            elif "/type" in op["path"]:
-                self.type = op["value"]
-            else:
-                raise BadRequestException(
-                    f'Patch operation "{op["op"]}" not implemented'
-                )
-        return self
+        pass
 
 
 class Stage(BaseModel):
@@ -678,125 +641,27 @@ class Stage(BaseModel):
         return dct
 
     def apply_operations(self, patch_operations: list[dict[str, Any]]) -> "Stage":
-        for op in patch_operations:
-            if "variables/" in op["path"]:
-                self._apply_operation_to_variables(op)
-            elif "/cacheClusterEnabled" in op["path"]:
-                self.cache_cluster_enabled = self._str2bool(op["value"])
-                if self.cache_cluster_enabled:
-                    self.cache_cluster_status = "AVAILABLE"
-                else:
-                    self.cache_cluster_status = "NOT_AVAILABLE"
-            elif "/cacheClusterSize" in op["path"]:
-                self.cache_cluster_size = str(op["value"])
-            elif "/description" in op["path"]:
-                self.description = op["value"]
-            elif "/deploymentId" in op["path"]:
-                self.deployment_id = op["value"]
-            elif op["op"] == "replace":
-                if op["path"] == "/tracingEnabled":
-                    self.tracing_enabled = self._str2bool(op["value"])
-                elif op["path"].startswith("/accessLogSettings/"):
-                    self.access_log_settings = self.access_log_settings or {}
-                    self.access_log_settings[op["path"].split("/")[-1]] = op["value"]
-                else:
-                    # (e.g., path could be '/*/*/logging/loglevel')
-                    split_path = op["path"].split("/", 3)
-                    if len(split_path) != 4:
-                        continue
-                    self._patch_method_setting(
-                        "/".join(split_path[1:3]), split_path[3], op["value"]
-                    )
-            elif op["op"] == "remove":
-                if op["path"] == "/accessLogSettings":
-                    self.access_log_settings = None
-            else:
-                raise ValidationException(
-                    "Member must satisfy enum value set: [add, remove, move, test, replace, copy]"
-                )
-        return self
+        pass
 
     def _patch_method_setting(
         self, resource_path_and_method: str, key: str, value: str
     ) -> None:
-        updated_key = self._method_settings_translations(key)
-        if updated_key is not None:
-            if resource_path_and_method not in self.method_settings:
-                self.method_settings[resource_path_and_method] = (
-                    self._get_default_method_settings()
-                )
-            self.method_settings[resource_path_and_method][updated_key] = (
-                self._convert_to_type(updated_key, value)
-            )
+        pass
 
     def _get_default_method_settings(self) -> dict[str, Any]:
-        return {
-            "throttlingRateLimit": 1000.0,
-            "dataTraceEnabled": False,
-            "metricsEnabled": False,
-            "unauthorizedCacheControlHeaderStrategy": "SUCCEED_WITH_RESPONSE_HEADER",
-            "cacheTtlInSeconds": 300,
-            "cacheDataEncrypted": True,
-            "cachingEnabled": False,
-            "throttlingBurstLimit": 2000,
-            "requireAuthorizationForCacheControl": True,
-        }
+        pass
 
     def _method_settings_translations(self, key: str) -> Optional[str]:
-        mappings = {
-            "metrics/enabled": "metricsEnabled",
-            "logging/loglevel": "loggingLevel",
-            "logging/dataTrace": "dataTraceEnabled",
-            "throttling/burstLimit": "throttlingBurstLimit",
-            "throttling/rateLimit": "throttlingRateLimit",
-            "caching/enabled": "cachingEnabled",
-            "caching/ttlInSeconds": "cacheTtlInSeconds",
-            "caching/dataEncrypted": "cacheDataEncrypted",
-            "caching/requireAuthorizationForCacheControl": "requireAuthorizationForCacheControl",
-            "caching/unauthorizedCacheControlHeaderStrategy": "unauthorizedCacheControlHeaderStrategy",
-        }
-
-        return mappings.get(key)
+        pass
 
     def _str2bool(self, v: str) -> bool:
-        return v.lower() == "true"
+        pass
 
     def _convert_to_type(self, key: str, val: str) -> Union[str, int, float]:
-        type_mappings = {
-            "metricsEnabled": "bool",
-            "loggingLevel": "str",
-            "dataTraceEnabled": "bool",
-            "throttlingBurstLimit": "int",
-            "throttlingRateLimit": "float",
-            "cachingEnabled": "bool",
-            "cacheTtlInSeconds": "int",
-            "cacheDataEncrypted": "bool",
-            "requireAuthorizationForCacheControl": "bool",
-            "unauthorizedCacheControlHeaderStrategy": "str",
-        }
-
-        if key in type_mappings:
-            type_value = type_mappings[key]
-
-            if type_value == "bool":
-                return self._str2bool(val)
-            elif type_value == "int":
-                return int(val)
-            elif type_value == "float":
-                return float(val)
-            else:
-                return str(val)
-        else:
-            return str(val)
+        pass
 
     def _apply_operation_to_variables(self, op: dict[str, Any]) -> None:
-        key = op["path"][op["path"].rindex("variables/") + 10 :]
-        if op["op"] == "remove":
-            self.variables.pop(key, None)
-        elif op["op"] == "replace":
-            self.variables[key] = op["value"]
-        else:
-            raise Exception(f'Patch operation "{op["op"]}" not implemented')
+        pass
 
 
 class ApiKey(BaseModel):
@@ -839,22 +704,10 @@ class ApiKey(BaseModel):
         }
 
     def update_operations(self, patch_operations: list[dict[str, Any]]) -> "ApiKey":
-        for op in patch_operations:
-            if op["op"] == "replace":
-                if "/name" in op["path"]:
-                    self.name = op["value"]
-                elif "/customerId" in op["path"]:
-                    self.customer_id = op["value"]
-                elif "/description" in op["path"]:
-                    self.description = op["value"]
-                elif "/enabled" in op["path"]:
-                    self.enabled = self._str2bool(op["value"])
-            else:
-                raise Exception(f'Patch operation "{op["op"]}" not implemented')
-        return self
+        pass
 
     def _str2bool(self, v: str) -> bool:
-        return v.lower() == "true"
+        pass
 
 
 class UsagePlan(BaseModel):
@@ -894,46 +747,7 @@ class UsagePlan(BaseModel):
         return resp
 
     def apply_patch_operations(self, patch_operations: list[dict[str, Any]]) -> None:
-        for op in patch_operations:
-            path = op["path"]
-            if op["op"] == "add":
-                value = op["value"]
-                if path == "/apiStages":
-                    self.api_stages.append(
-                        {"apiId": value.split(":")[0], "stage": value.split(":")[1]}
-                    )
-            if op["op"] == "replace":
-                value = op["value"]
-                if "/name" in path:
-                    self.name = value
-                if "/description" in path:
-                    self.description = value
-            if op["op"] in ["add", "replace"]:
-                value = op["value"]
-                if "/productCode" in path:
-                    self.product_code = value
-                if "/quota/limit" in path:
-                    self.quota["limit"] = value
-                if "/quota/period" in path:
-                    self.quota["period"] = value
-                if path == "/quota/offset":
-                    self.quota["offset"] = value
-                if "/throttle/rateLimit" in path:
-                    self.throttle["rateLimit"] = int(value)
-                if "/throttle/burstLimit" in path:
-                    self.throttle["burstLimit"] = int(value)
-            if op["op"] == "remove":
-                if path == "/apiStages":
-                    value = op["value"]
-                    self.api_stages.remove(
-                        {"apiId": value.split(":")[0], "stage": value.split(":")[1]}
-                    )
-                if path == "/productCode":
-                    self.product_code = None
-                if path == "/quota":
-                    self.quota.clear()
-                if path == "/throttle":
-                    self.throttle.clear()
+        pass
 
 
 class RequestValidator(BaseModel):
@@ -961,16 +775,7 @@ class RequestValidator(BaseModel):
         self.validate_request_parameters = validateRequestParameters
 
     def apply_patch_operations(self, operations: list[dict[str, Any]]) -> None:
-        for operation in operations:
-            path = operation[RequestValidator.OP_PATH]
-            value = operation[RequestValidator.OP_VALUE]
-            if operation[RequestValidator.OP_OP] == RequestValidator.OP_REPLACE:
-                if to_path(RequestValidator.PROP_NAME) in path:
-                    self.name = value
-                if to_path(RequestValidator.PROP_VALIDATE_REQUEST_BODY) in path:
-                    self.validate_request_body = value.lower() in ("true")
-                if to_path(RequestValidator.PROP_VALIDATE_REQUEST_PARAMETERS) in path:
-                    self.validate_request_parameters = value.lower() in ("true")
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1105,37 +910,7 @@ class RestAPI(CloudFormationModel):
         }
 
     def apply_patch_operations(self, patch_operations: list[dict[str, Any]]) -> None:
-        for op in patch_operations:
-            path = op[self.OPERATION_PATH]
-            value = ""
-            if self.OPERATION_VALUE in op:
-                value = op[self.OPERATION_VALUE]
-            operaton = op[self.OPERATION_OP]
-
-            if operaton == self.OPERATION_REPLACE:
-                if to_path(self.PROP_NAME) in path:
-                    self.name = value
-                if to_path(self.PROP_DESCRIPTION) in path:
-                    self.description = value
-                if to_path(self.PROP_API_KEY_SOURCE) in path:
-                    self.api_key_source = value
-                if to_path(self.PROP_BINARY_MEDIA_TYPES) in path:
-                    self.binaryMediaTypes = [value]
-                if to_path(self.PROP_DISABLE_EXECUTE_API_ENDPOINT) in path:
-                    self.disableExecuteApiEndpoint = bool(value)
-                if to_path(self.PROP_POLICY) in path:
-                    self.policy = value
-                if to_path(self.PROP_ENDPOINT_CONFIGURATION) in path:
-                    self.endpoint_configuration["types"] = [value]
-
-            elif operaton == self.OPERATION_ADD:
-                if to_path(self.PROP_BINARY_MEDIA_TYPES) in path:
-                    self.binaryMediaTypes.append(value)
-            elif operaton == self.OPERATION_REMOVE:
-                if to_path(self.PROP_BINARY_MEDIA_TYPES) in path:
-                    self.binaryMediaTypes.remove(value)
-                if to_path(self.PROP_DESCRIPTION) in path:
-                    self.description = ""
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1153,7 +928,7 @@ class RestAPI(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -1226,12 +1001,7 @@ class RestAPI(CloudFormationModel):
     def resource_callback(
         self, request: Any
     ) -> tuple[int, dict[str, str], Union[str, bytes]]:
-        path = path_url(request.url)
-        path_after_stage_name = "/" + "/".join(path.split("/")[2:])
-
-        resource = self.get_resource_for_path(path_after_stage_name)
-        status_code, response = resource.get_response(request)
-        return status_code, {}, response
+        pass
 
     def update_integration_mocks(self, stage_name: str) -> None:
         stage_url_lower = STAGE_URL.format(
@@ -1268,20 +1038,7 @@ class RestAPI(CloudFormationModel):
         identiy_validation_expression: Optional[str],
         authorizer_result_ttl: Optional[int],
     ) -> Authorizer:
-        authorizer = Authorizer(
-            authorizer_id=authorizer_id,
-            name=name,
-            authorizer_type=authorizer_type,
-            provider_arns=provider_arns,
-            auth_type=auth_type,
-            authorizer_uri=authorizer_uri,
-            authorizer_credentials=authorizer_credentials,
-            identity_source=identity_source,
-            identiy_validation_expression=identiy_validation_expression,
-            authorizer_result_ttl=authorizer_result_ttl,
-        )
-        self.authorizers[authorizer_id] = authorizer
-        return authorizer
+        pass
 
     def create_stage(
         self,
@@ -1294,23 +1051,7 @@ class RestAPI(CloudFormationModel):
         tags: Optional[dict[str, str]],
         tracing_enabled: Optional[bool],
     ) -> Stage:
-        if name in self.stages:
-            raise ConflictException("Stage already exists")
-        if variables is None:
-            variables = {}
-        stage = Stage(
-            name=name,
-            deployment_id=deployment_id,
-            variables=variables,
-            description=description,
-            cacheClusterSize=cacheClusterSize,
-            cacheClusterEnabled=cacheClusterEnabled,
-            tags=tags,
-            tracing_enabled=tracing_enabled,
-        )
-        self.stages[name] = stage
-        self.update_integration_mocks(name)
-        return stage
+        pass
 
     def create_deployment(
         self, name: str, description: str, stage_variables: Any = None
@@ -1333,26 +1074,19 @@ class RestAPI(CloudFormationModel):
         return deployment
 
     def get_deployment(self, deployment_id: str) -> Deployment:
-        return self.deployments[deployment_id]
+        pass
 
     def get_authorizers(self) -> list[Authorizer]:
-        return list(self.authorizers.values())
+        pass
 
     def get_stages(self) -> list[Stage]:
-        return list(self.stages.values())
+        pass
 
     def get_deployments(self) -> list[Deployment]:
-        return list(self.deployments.values())
+        pass
 
     def delete_deployment(self, deployment_id: str) -> Deployment:
-        if deployment_id not in self.deployments:
-            raise DeploymentNotFoundException()
-        deployment = self.deployments[deployment_id]
-        if deployment.stage_name and deployment.stage_name in self.stages:
-            # Stage is still active
-            raise StageStillActive()
-
-        return self.deployments.pop(deployment_id)
+        pass
 
     def create_request_validator(
         self,
@@ -1360,35 +1094,21 @@ class RestAPI(CloudFormationModel):
         validateRequestBody: Optional[bool],
         validateRequestParameters: Any,
     ) -> RequestValidator:
-        validator_id = ApigwRequestValidatorIdentifier(
-            self.account_id, self.region_name, name
-        ).generate()
-        request_validator = RequestValidator(
-            _id=validator_id,
-            name=name,
-            validateRequestBody=validateRequestBody,
-            validateRequestParameters=validateRequestParameters,
-        )
-        self.request_validators[validator_id] = request_validator
-        return request_validator
+        pass
 
     def get_request_validators(self) -> list[RequestValidator]:
-        return list(self.request_validators.values())
+        pass
 
     def get_request_validator(self, validator_id: str) -> RequestValidator:
-        reqeust_validator = self.request_validators.get(validator_id)
-        if reqeust_validator is None:
-            raise RequestValidatorNotFound()
-        return reqeust_validator
+        pass
 
     def delete_request_validator(self, validator_id: str) -> RequestValidator:
-        return self.request_validators.pop(validator_id)
+        pass
 
     def update_request_validator(
         self, validator_id: str, patch_operations: list[dict[str, Any]]
     ) -> RequestValidator:
-        self.request_validators[validator_id].apply_patch_operations(patch_operations)
-        return self.request_validators[validator_id]
+        pass
 
     def put_gateway_response(
         self,
@@ -1397,25 +1117,16 @@ class RestAPI(CloudFormationModel):
         response_parameters: dict[str, Any],
         response_templates: dict[str, str],
     ) -> "GatewayResponse":
-        response = GatewayResponse(
-            response_type=response_type,
-            status_code=status_code,
-            response_parameters=response_parameters,
-            response_templates=response_templates,
-        )
-        self.gateway_responses[response_type] = response
-        return response
+        pass
 
     def get_gateway_response(self, response_type: str) -> "GatewayResponse":
-        if response_type not in self.gateway_responses:
-            raise GatewayResponseNotFound()
-        return self.gateway_responses[response_type]
+        pass
 
     def get_gateway_responses(self) -> list["GatewayResponse"]:
-        return list(self.gateway_responses.values())
+        pass
 
     def delete_gateway_response(self, response_type: str) -> None:
-        self.gateway_responses.pop(response_type, None)
+        pass
 
 
 class DomainName(BaseModel):
@@ -1522,17 +1233,7 @@ class BasePathMapping(BaseModel):
         return dct
 
     def apply_patch_operations(self, patch_operations: list[dict[str, Any]]) -> None:
-        for op in patch_operations:
-            path = op["path"]
-            value = op["value"]
-            operation = op["op"]
-            if operation == self.OPERATION_REPLACE:
-                if "/basePath" in path:
-                    self.base_path = value
-                if "/restapiId" in path:
-                    self.rest_api_id = value
-                if "/stage" in path:
-                    self.stage = value
+        pass
 
 
 class GatewayResponse(BaseModel):
@@ -1576,31 +1277,7 @@ class Account(BaseModel):
     def apply_patch_operations(
         self, patch_operations: list[dict[str, Any]]
     ) -> "Account":
-        for op in patch_operations:
-            if "/cloudwatchRoleArn" in op["path"]:
-                self.cloudwatch_role_arn = op["value"]
-            elif "/features" in op["path"]:
-                if op["op"] == "add":
-                    if self.features is None:
-                        self.features = [op["value"]]
-                    else:
-                        self.features.append(op["value"])
-                elif op["op"] == "remove":
-                    if op["value"] == "UsagePlans":
-                        raise BadRequestException(
-                            "Usage Plans cannot be disabled once enabled"
-                        )
-                    if self.features is not None:
-                        self.features.remove(op["value"])
-                else:
-                    raise NotImplementedError(
-                        f'Patch operation "{op["op"]}" for "/features" not implemented'
-                    )
-            else:
-                raise NotImplementedError(
-                    f'Patch operation "{op["op"]}" for "{op["path"]}" not implemented'
-                )
-        return self
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -1702,36 +1379,7 @@ class APIGatewayBackend(BaseBackend):
         Not all fields are implemented yet.
         The export-type is currently ignored - we will only return the 'swagger'-format
         """
-        try:
-            api = self.get_rest_api(rest_api_id)
-        except RestAPINotFound:
-            raise StageNotFoundException
-        if export_type not in ["swagger", "oas30"]:
-            raise BadRequestException(f"No API exporter for type '{export_type}'")
-        now = datetime.now().strftime("%Y-%m-%dT%H:%m:%S")
-        resp: dict[str, Any] = {
-            "swagger": "2.0",
-            "info": {"version": now, "title": api.name},
-            "host": f"{api.id}.execute-api.{self.region_name}.amazonaws.com",
-            "basePath": "/",
-            "schemes": ["https"],
-            "paths": {},
-            "definitions": {"Empty": {"type": "object", "title": "Empty Schema"}},
-        }
-        for res in api.resources.values():
-            path = res.get_path()
-            resp["paths"][path] = {}
-            for method_type, method in res.resource_methods.items():
-                resp["paths"][path][method_type] = {
-                    "produces": ["application/json"],
-                    "responses": {},
-                }
-                for code, _ in method.method_responses.items():
-                    resp["paths"][path][method_type]["responses"][code] = {
-                        "description": f"{code} response",
-                        "schema": {"$ref": "#/definitions/Empty"},
-                    }
-        return resp
+        pass
 
     def get_rest_api(self, function_id: str) -> RestAPI:
         rest_api = self.apis.get(function_id)
@@ -1843,18 +1491,13 @@ class APIGatewayBackend(BaseBackend):
     def update_rest_api(
         self, function_id: str, patch_operations: list[dict[str, Any]]
     ) -> RestAPI:
-        rest_api = self.apis.get(function_id)
-        if rest_api is None:
-            raise RestAPINotFound()
-        self.apis[function_id].apply_patch_operations(patch_operations)
-        return self.apis[function_id]
+        pass
 
     def list_apis(self) -> list[RestAPI]:
-        return list(self.apis.values())
+        pass
 
     def delete_rest_api(self, function_id: str) -> RestAPI:
-        rest_api = self.apis.pop(function_id)
-        return rest_api
+        pass
 
     def get_resources(self, function_id: str) -> list[Resource]:
         api = self.get_rest_api(function_id)
@@ -1878,8 +1521,7 @@ class APIGatewayBackend(BaseBackend):
         return api.add_child(path=path_part, parent_id=parent_resource_id)
 
     def delete_resource(self, function_id: str, resource_id: str) -> Resource:
-        api = self.get_rest_api(function_id)
-        return api.resources.pop(resource_id)
+        pass
 
     def get_method(
         self, function_id: str, resource_id: str, method_type: str
@@ -1918,50 +1560,26 @@ class APIGatewayBackend(BaseBackend):
     def delete_method(
         self, function_id: str, resource_id: str, method_type: str
     ) -> None:
-        resource = self.get_resource(function_id, resource_id)
-        resource.delete_method(method_type)
+        pass
 
     def get_authorizer(self, restapi_id: str, authorizer_id: str) -> Authorizer:
-        api = self.get_rest_api(restapi_id)
-        authorizer = api.authorizers.get(authorizer_id)
-        if authorizer is None:
-            raise AuthorizerNotFoundException()
-        else:
-            return authorizer
+        pass
 
     def get_authorizers(self, restapi_id: str) -> list[Authorizer]:
-        api = self.get_rest_api(restapi_id)
-        return api.get_authorizers()
+        pass
 
     def create_authorizer(
         self, restapi_id: str, name: str, authorizer_type: str, **kwargs: Any
     ) -> Authorizer:
-        api = self.get_rest_api(restapi_id)
-        authorizer_id = ApigwAuthorizerIdentifier(
-            self.account_id, self.region_name, name
-        ).generate()
-        return api.create_authorizer(
-            authorizer_id,
-            name,
-            authorizer_type,
-            provider_arns=kwargs.get("provider_arns"),
-            auth_type=kwargs.get("auth_type"),
-            authorizer_uri=kwargs.get("authorizer_uri"),
-            authorizer_credentials=kwargs.get("authorizer_credentials"),
-            identity_source=kwargs.get("identity_source"),
-            identiy_validation_expression=kwargs.get("identiy_validation_expression"),
-            authorizer_result_ttl=kwargs.get("authorizer_result_ttl"),
-        )
+        pass
 
     def update_authorizer(
         self, restapi_id: str, authorizer_id: str, patch_operations: Any
     ) -> Authorizer:
-        authorizer = self.get_authorizer(restapi_id, authorizer_id)
-        return authorizer.apply_operations(patch_operations)
+        pass
 
     def delete_authorizer(self, restapi_id: str, authorizer_id: str) -> None:
-        api = self.get_rest_api(restapi_id)
-        del api.authorizers[authorizer_id]
+        pass
 
     def get_stage(self, function_id: str, stage_name: str) -> Stage:
         api = self.get_rest_api(function_id)
@@ -1971,8 +1589,7 @@ class APIGatewayBackend(BaseBackend):
         return stage
 
     def get_stages(self, function_id: str) -> list[Stage]:
-        api = self.get_rest_api(function_id)
-        return api.get_stages()
+        pass
 
     def create_stage(
         self,
@@ -1986,40 +1603,20 @@ class APIGatewayBackend(BaseBackend):
         tags: Optional[dict[str, str]] = None,
         tracing_enabled: Optional[bool] = None,
     ) -> Stage:
-        if variables is None:
-            variables = {}
-        api = self.get_rest_api(function_id)
-        return api.create_stage(
-            stage_name,
-            deploymentId,
-            variables=variables,
-            description=description,
-            cacheClusterEnabled=cacheClusterEnabled,
-            cacheClusterSize=cacheClusterSize,
-            tags=tags,
-            tracing_enabled=tracing_enabled,
-        )
+        pass
 
     def update_stage(
         self, function_id: str, stage_name: str, patch_operations: Any
     ) -> Stage:
-        stage = self.get_stage(function_id, stage_name)
-        if not stage:
-            api = self.get_rest_api(function_id)
-            stage = api.stages[stage_name] = Stage()
-        return stage.apply_operations(patch_operations)
+        pass
 
     def delete_stage(self, function_id: str, stage_name: str) -> None:
-        api = self.get_rest_api(function_id)
-        deleted = api.stages.pop(stage_name, None)
-        if not deleted:
-            raise StageNotFoundException()
+        pass
 
     def get_method_response(
         self, function_id: str, resource_id: str, method_type: str, response_code: str
     ) -> Optional[MethodResponse]:
-        method = self.get_method(function_id, resource_id, method_type)
-        return method.get_response(response_code)
+        pass
 
     def put_method_response(
         self,
@@ -2038,8 +1635,7 @@ class APIGatewayBackend(BaseBackend):
     def delete_method_response(
         self, function_id: str, resource_id: str, method_type: str, response_code: str
     ) -> Optional[MethodResponse]:
-        method = self.get_method(function_id, resource_id, method_type)
-        return method.delete_response(response_code)
+        pass
 
     def put_integration(
         self,
@@ -2120,8 +1716,7 @@ class APIGatewayBackend(BaseBackend):
     def delete_integration(
         self, function_id: str, resource_id: str, method_type: str
     ) -> Integration:
-        resource = self.get_resource(function_id, resource_id)
-        return resource.delete_integration(method_type)
+        pass
 
     def put_integration_response(
         self,
@@ -2148,16 +1743,12 @@ class APIGatewayBackend(BaseBackend):
     def get_integration_response(
         self, function_id: str, resource_id: str, method_type: str, status_code: str
     ) -> IntegrationResponse:
-        integration = self.get_integration(function_id, resource_id, method_type)
-        integration_response = integration.get_integration_response(status_code)
-        return integration_response
+        pass
 
     def delete_integration_response(
         self, function_id: str, resource_id: str, method_type: str, status_code: str
     ) -> IntegrationResponse:
-        integration = self.get_integration(function_id, resource_id, method_type)
-        integration_response = integration.delete_integration_response(status_code)
-        return integration_response
+        pass
 
     def create_deployment(
         self,
@@ -2185,79 +1776,37 @@ class APIGatewayBackend(BaseBackend):
         return deployment
 
     def get_deployment(self, function_id: str, deployment_id: str) -> Deployment:
-        api = self.get_rest_api(function_id)
-        return api.get_deployment(deployment_id)
+        pass
 
     def get_deployments(self, function_id: str) -> list[Deployment]:
-        api = self.get_rest_api(function_id)
-        return api.get_deployments()
+        pass
 
     def delete_deployment(self, function_id: str, deployment_id: str) -> Deployment:
-        api = self.get_rest_api(function_id)
-        return api.delete_deployment(deployment_id)
+        pass
 
     def create_api_key(self, payload: dict[str, Any]) -> ApiKey:
-        if payload.get("value"):
-            if len(payload.get("value", [])) < 20:
-                raise ApiKeyValueMinLength()
-            for api_key in self.get_api_keys():
-                if api_key.value == payload["value"]:
-                    raise ApiKeyAlreadyExists()
-        api_key_id = ApigwApiKeyIdentifier(
-            self.account_id,
-            self.region_name,
-            # The value of an api key must be unique on aws
-            payload.get("value", ""),
-        ).generate()
-        key = ApiKey(api_key_id=api_key_id, **payload)
-        self.keys[key.id] = key
-        return key
+        pass
 
     def get_api_keys(self, name: Optional[str] = None) -> list[ApiKey]:
-        return [
-            key
-            for key in self.keys.values()
-            if not name or (key.name and key.name.startswith(name))
-        ]
+        pass
 
     def get_api_key(self, api_key_id: str) -> ApiKey:
-        if api_key_id not in self.keys:
-            raise ApiKeyNotFoundException()
-        return self.keys[api_key_id]
+        pass
 
     def update_api_key(self, api_key_id: str, patch_operations: Any) -> ApiKey:
-        if api_key_id not in self.keys:
-            raise ApiKeyNotFoundException()
-        key = self.keys[api_key_id]
-        return key.update_operations(patch_operations)
+        pass
 
     def delete_api_key(self, api_key_id: str) -> None:
-        if api_key_id not in self.keys:
-            raise ApiKeyNotFoundException()
-        self.keys.pop(api_key_id)
+        pass
 
     def create_usage_plan(self, payload: Any) -> UsagePlan:
-        usage_plan_id = ApigwUsagePlanIdentifier(
-            self.account_id, self.region_name, payload["name"]
-        ).generate()
-        plan = UsagePlan(usage_plan_id=usage_plan_id, **payload)
-        self.usage_plans[plan.id] = plan
-        return plan
+        pass
 
     def get_usage_plans(self, api_key_id: Optional[str] = None) -> list[UsagePlan]:
-        plans = list(self.usage_plans.values())
-        if api_key_id is not None:
-            plans = [
-                plan
-                for plan in plans
-                if dict(self.usage_plan_keys.get(plan.id, {})).get(api_key_id)
-            ]
-        return plans
+        pass
 
     def get_usage_plan(self, usage_plan_id: str) -> UsagePlan:
-        if usage_plan_id not in self.usage_plans:
-            raise UsagePlanNotFoundException()
-        return self.usage_plans[usage_plan_id]
+        pass
 
     def update_usage_plan(self, usage_plan_id: str, patch_operations: Any) -> UsagePlan:
         """
@@ -2267,66 +1816,27 @@ class APIGatewayBackend(BaseBackend):
         remove : Everything except /apiStages/{apidId:stageName}/throttle/ and children
         copy   : Nothing yet
         """
-        if usage_plan_id not in self.usage_plans:
-            raise UsagePlanNotFoundException()
-        self.usage_plans[usage_plan_id].apply_patch_operations(patch_operations)
-        return self.usage_plans[usage_plan_id]
+        pass
 
     def delete_usage_plan(self, usage_plan_id: str) -> None:
-        self.usage_plans.pop(usage_plan_id)
+        pass
 
     def create_usage_plan_key(
         self, usage_plan_id: str, payload: dict[str, Any]
     ) -> UsagePlanKey:
-        if usage_plan_id not in self.usage_plan_keys:
-            self.usage_plan_keys[usage_plan_id] = {}
-
-        key_id = payload["keyId"]
-        if key_id not in self.keys:
-            raise ApiKeyNotFoundException()
-
-        api_key = self.keys[key_id]
-
-        usage_plan_key = UsagePlanKey(
-            plan_id=key_id,
-            plan_type=payload["keyType"],
-            name=api_key.name,
-            value=api_key.value,
-        )
-        self.usage_plan_keys[usage_plan_id][usage_plan_key.id] = usage_plan_key
-        return usage_plan_key
+        pass
 
     def get_usage_plan_keys(
         self, usage_plan_id: str, name: Optional[str] = None
     ) -> list[UsagePlanKey]:
-        if usage_plan_id not in self.usage_plan_keys:
-            return []
-
-        plan_keys = self.usage_plan_keys[usage_plan_id].values()
-        if name:
-            return [
-                key
-                for key in plan_keys
-                if not name or (key.name and key.name.startswith(name))
-            ]
-        return list(plan_keys)
+        pass
 
     def get_usage_plan_key(self, usage_plan_id: str, key_id: str) -> UsagePlanKey:
         # first check if is a valid api key
-        if key_id not in self.keys:
-            raise ApiKeyNotFoundException()
-
-        # then check if is a valid api key and that the key is in the plan
-        if (
-            usage_plan_id not in self.usage_plan_keys
-            or key_id not in self.usage_plan_keys[usage_plan_id]
-        ):
-            raise UsagePlanNotFoundException()
-
-        return self.usage_plan_keys[usage_plan_id][key_id]
+        pass
 
     def delete_usage_plan_key(self, usage_plan_id: str, key_id: str) -> None:
-        self.usage_plan_keys[usage_plan_id].pop(key_id)
+        pass
 
     def _uri_validator(self, uri: str) -> bool:
         try:
@@ -2349,41 +1859,16 @@ class APIGatewayBackend(BaseBackend):
         endpoint_configuration: Any,
         security_policy: str,
     ) -> DomainName:
-        if not domain_name:
-            raise InvalidDomainName()
-
-        new_domain_name = DomainName(
-            domain_name=domain_name,
-            certificate_name=certificate_name,
-            certificate_private_key=certificate_private_key,
-            certificate_arn=certificate_arn,
-            certificate_body=certificate_body,
-            certificate_chain=certificate_chain,
-            regional_certificate_name=regional_certificate_name,
-            regional_certificate_arn=regional_certificate_arn,
-            endpoint_configuration=endpoint_configuration,
-            tags=tags,
-            security_policy=security_policy,
-            region_name=self.region_name,
-        )
-
-        self.domain_names[domain_name] = new_domain_name
-        return new_domain_name
+        pass
 
     def get_domain_names(self) -> list[DomainName]:
-        return list(self.domain_names.values())
+        pass
 
     def get_domain_name(self, domain_name: str) -> DomainName:
-        domain_info = self.domain_names.get(domain_name)
-        if domain_info is None:
-            raise DomainNameNotFound()
-        else:
-            return domain_info
+        pass
 
     def delete_domain_name(self, domain_name: str) -> None:
-        domain_info = self.domain_names.pop(domain_name, None)
-        if domain_info is None:
-            raise DomainNameNotFound()
+        pass
 
     def create_model(
         self,
@@ -2409,21 +1894,10 @@ class APIGatewayBackend(BaseBackend):
         return new_model
 
     def get_models(self, rest_api_id: str) -> list[Model]:
-        if not rest_api_id:
-            raise InvalidRestApiId
-        api = self.get_rest_api(rest_api_id)
-        models = api.models.values()
-        return list(models)
+        pass
 
     def get_model(self, rest_api_id: str, model_name: str) -> Model:
-        if not rest_api_id:
-            raise InvalidRestApiId
-        api = self.get_rest_api(rest_api_id)
-        model = api.models.get(model_name)
-        if model is None:
-            raise ModelNotFound
-        else:
-            return model
+        pass
 
     def delete_model(self, rest_api_id: str, model_name: str) -> None:
         api = self.get_rest_api(rest_api_id)
@@ -2432,139 +1906,46 @@ class APIGatewayBackend(BaseBackend):
         del api.models[model_name]
 
     def get_request_validators(self, restapi_id: str) -> list[RequestValidator]:
-        restApi = self.get_rest_api(restapi_id)
-        return restApi.get_request_validators()
+        pass
 
     def create_request_validator(
         self, restapi_id: str, name: str, body: Optional[bool], params: Any
     ) -> RequestValidator:
-        restApi = self.get_rest_api(restapi_id)
-        return restApi.create_request_validator(
-            name=name, validateRequestBody=body, validateRequestParameters=params
-        )
+        pass
 
     def get_request_validator(
         self, restapi_id: str, validator_id: str
     ) -> RequestValidator:
-        restApi = self.get_rest_api(restapi_id)
-        return restApi.get_request_validator(validator_id)
+        pass
 
     def delete_request_validator(self, restapi_id: str, validator_id: str) -> None:
-        restApi = self.get_rest_api(restapi_id)
-        restApi.delete_request_validator(validator_id)
+        pass
 
     def update_request_validator(
         self, restapi_id: str, validator_id: str, patch_operations: Any
     ) -> RequestValidator:
-        restApi = self.get_rest_api(restapi_id)
-        return restApi.update_request_validator(validator_id, patch_operations)
+        pass
 
     def create_base_path_mapping(
         self, domain_name: str, rest_api_id: str, base_path: str, stage: str
     ) -> BasePathMapping:
-        if domain_name not in self.domain_names:
-            raise DomainNameNotFound()
-
-        if base_path and "/" in base_path:
-            raise InvalidBasePathException()
-
-        if rest_api_id not in self.apis:
-            raise InvalidRestApiIdForBasePathMappingException()
-
-        if stage and self.apis[rest_api_id].stages.get(stage) is None:
-            raise InvalidStageException()
-
-        new_base_path_mapping = BasePathMapping(
-            domain_name=domain_name,
-            rest_api_id=rest_api_id,
-            basePath=base_path,
-            stage=stage,
-        )
-
-        new_base_path = new_base_path_mapping.base_path
-        if self.base_path_mappings.get(domain_name) is None:
-            self.base_path_mappings[domain_name] = {}
-        else:
-            if (
-                self.base_path_mappings[domain_name].get(new_base_path)
-                and new_base_path != "(none)"
-            ):
-                raise BasePathConflictException()
-        self.base_path_mappings[domain_name][new_base_path] = new_base_path_mapping
-        return new_base_path_mapping
+        pass
 
     def get_base_path_mappings(self, domain_name: str) -> list[BasePathMapping]:
-        if domain_name not in self.domain_names:
-            raise DomainNameNotFound()
-
-        return list(self.base_path_mappings[domain_name].values())
+        pass
 
     def get_base_path_mapping(
         self, domain_name: str, base_path: str
     ) -> BasePathMapping:
-        if domain_name not in self.domain_names:
-            raise DomainNameNotFound()
-
-        if base_path not in self.base_path_mappings[domain_name]:
-            raise BasePathNotFoundException()
-
-        return self.base_path_mappings[domain_name][base_path]
+        pass
 
     def delete_base_path_mapping(self, domain_name: str, base_path: str) -> None:
-        if domain_name not in self.domain_names:
-            raise DomainNameNotFound()
-
-        if base_path not in self.base_path_mappings[domain_name]:
-            raise BasePathNotFoundException()
-
-        self.base_path_mappings[domain_name].pop(base_path)
+        pass
 
     def update_base_path_mapping(
         self, domain_name: str, base_path: str, patch_operations: Any
     ) -> BasePathMapping:
-        if domain_name not in self.domain_names:
-            raise DomainNameNotFound()
-
-        if base_path not in self.base_path_mappings[domain_name]:
-            raise BasePathNotFoundException()
-
-        base_path_mapping = self.get_base_path_mapping(domain_name, base_path)
-
-        rest_api_ids = [
-            op["value"] for op in patch_operations if op["path"] == "/restapiId"
-        ]
-        if len(rest_api_ids) == 0:
-            modified_rest_api_id = base_path_mapping.rest_api_id
-        else:
-            modified_rest_api_id = rest_api_ids[-1]
-
-        stages = [op["value"] for op in patch_operations if op["path"] == "/stage"]
-        if len(stages) == 0:
-            modified_stage = base_path_mapping.stage
-        else:
-            modified_stage = stages[-1]
-
-        base_paths = [
-            op["value"] for op in patch_operations if op["path"] == "/basePath"
-        ]
-        if len(base_paths) == 0:
-            modified_base_path = base_path_mapping.base_path
-        else:
-            modified_base_path = base_paths[-1]
-
-        rest_api = self.apis.get(modified_rest_api_id)
-        if rest_api is None:
-            raise InvalidRestApiIdForBasePathMappingException()
-        if modified_stage and rest_api.stages.get(modified_stage) is None:
-            raise InvalidStageException()
-
-        base_path_mapping.apply_patch_operations(patch_operations)
-
-        if base_path != modified_base_path:
-            self.base_path_mappings[domain_name].pop(base_path)
-            self.base_path_mappings[domain_name][modified_base_path] = base_path_mapping
-
-        return base_path_mapping
+        pass
 
     def create_vpc_link(
         self,
@@ -2573,32 +1954,19 @@ class APIGatewayBackend(BaseBackend):
         target_arns: list[str],
         tags: list[dict[str, str]],
     ) -> VpcLink:
-        vpc_link_id = ApigwVpcLinkIdentifier(
-            self.account_id, self.region_name, name
-        ).generate()
-        vpc_link = VpcLink(
-            vpc_link_id,
-            name,
-            description=description,
-            target_arns=target_arns,
-            tags=tags,
-        )
-        self.vpc_links[vpc_link.id] = vpc_link
-        return vpc_link
+        pass
 
     def delete_vpc_link(self, vpc_link_id: str) -> None:
-        self.vpc_links.pop(vpc_link_id, None)
+        pass
 
     def get_vpc_link(self, vpc_link_id: str) -> VpcLink:
-        if vpc_link_id not in self.vpc_links:
-            raise VpcLinkNotFound
-        return self.vpc_links[vpc_link_id]
+        pass
 
     def get_vpc_links(self) -> list[VpcLink]:
         """
         Pagination has not yet been implemented
         """
-        return list(self.vpc_links.values())
+        pass
 
     def put_gateway_response(
         self,
@@ -2608,38 +1976,27 @@ class APIGatewayBackend(BaseBackend):
         response_parameters: Any,
         response_templates: Any,
     ) -> GatewayResponse:
-        api = self.get_rest_api(rest_api_id)
-        response = api.put_gateway_response(
-            response_type,
-            status_code=status_code,
-            response_parameters=response_parameters,
-            response_templates=response_templates,
-        )
-        return response
+        pass
 
     def get_gateway_response(
         self, rest_api_id: str, response_type: str
     ) -> GatewayResponse:
-        api = self.get_rest_api(rest_api_id)
-        return api.get_gateway_response(response_type)
+        pass
 
     def get_gateway_responses(self, rest_api_id: str) -> list[GatewayResponse]:
         """
         Pagination is not yet implemented
         """
-        api = self.get_rest_api(rest_api_id)
-        return api.get_gateway_responses()
+        pass
 
     def delete_gateway_response(self, rest_api_id: str, response_type: str) -> None:
-        api = self.get_rest_api(rest_api_id)
-        api.delete_gateway_response(response_type)
+        pass
 
     def update_account(self, patch_operations: list[dict[str, Any]]) -> Account:
-        account = self.account.apply_patch_operations(patch_operations)
-        return account
+        pass
 
     def get_account(self) -> Account:
-        return self.account
+        pass
 
     def _build_integration_args(
         self, x_amaz_apigw_integ: dict[str, Any]

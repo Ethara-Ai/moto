@@ -50,104 +50,66 @@ from moto.stepfunctions.parser.asl.component.intrinsic.functionname.states_funct
 class Preprocessor(ASLIntrinsicParserVisitor):
     @staticmethod
     def _replace_escaped_characters(match):
-        escaped_char = match.group(1)
-        if escaped_char.isalpha():
-            replacements = {"n": "\n", "t": "\t", "r": "\r"}
-            return replacements.get(escaped_char, escaped_char)
-        elif escaped_char == '"':
-            return '"'
-        else:
-            return match.group(0)
+        pass
 
     @staticmethod
     def _text_of_str(parse_tree: ParseTree) -> str:
-        pt = is_production(parse_tree) or is_terminal(parse_tree)
-        inner_str = pt.getText()
-        inner_str = inner_str[1:-1]
-        inner_str = re.sub(
-            r"\\(.)", Preprocessor._replace_escaped_characters, inner_str
-        )
-        return inner_str
+        pass
 
     def visitFunc_arg_int(
         self, ctx: ASLIntrinsicParser.Func_arg_intContext
     ) -> ArgumentLiteral:
-        integer = int(ctx.INT().getText())
-        return ArgumentLiteral(definition_value=integer)
+        pass
 
     def visitFunc_arg_float(
         self, ctx: ASLIntrinsicParser.Func_arg_floatContext
     ) -> ArgumentLiteral:
-        number = float(ctx.INT().getText())
-        return ArgumentLiteral(definition_value=number)
+        pass
 
     def visitFunc_arg_string(
         self, ctx: ASLIntrinsicParser.Func_arg_stringContext
     ) -> ArgumentLiteral:
-        text: str = self._text_of_str(ctx.STRING())
-        return ArgumentLiteral(definition_value=text)
+        pass
 
     def visitFunc_arg_bool(
         self, ctx: ASLIntrinsicParser.Func_arg_boolContext
     ) -> ArgumentLiteral:
-        bool_term: TerminalNodeImpl = ctx.children[0]
-        bool_term_rule: int = bool_term.getSymbol().type
-        bool_val: bool = bool_term_rule == ASLIntrinsicLexer.TRUE
-        return ArgumentLiteral(definition_value=bool_val)
+        pass
 
     def visitFunc_arg_list(
         self, ctx: ASLIntrinsicParser.Func_arg_listContext
     ) -> ArgumentList:
-        arguments: list[Argument] = []
-        for child in ctx.children:
-            cmp: Optional[Component] = self.visit(child)
-            if isinstance(cmp, Argument):
-                arguments.append(cmp)
-        return ArgumentList(arguments=arguments)
+        pass
 
     def visitFunc_arg_context_path(
         self, ctx: ASLIntrinsicParser.Func_arg_context_pathContext
     ) -> ArgumentContextPath:
-        context_path: str = ctx.CONTEXT_PATH_STRING().getText()
-        return ArgumentContextPath(context_path=context_path)
+        pass
 
     def visitFunc_arg_json_path(
         self, ctx: ASLIntrinsicParser.Func_arg_json_pathContext
     ) -> ArgumentJsonPath:
-        json_path: str = ctx.JSON_PATH_STRING().getText()
-        return ArgumentJsonPath(json_path=json_path)
+        pass
 
     def visitFunc_arg_var(
         self, ctx: ASLIntrinsicParser.Func_arg_varContext
     ) -> ArgumentVar:
-        expression: str = ctx.STRING_VARIABLE().getText()
-        string_variable_sample = StringVariableSample(
-            query_language_mode=QueryLanguageMode.JSONPath, expression=expression
-        )
-        return ArgumentVar(string_variable_sample=string_variable_sample)
+        pass
 
     def visitFunc_arg_func_decl(
         self, ctx: ASLIntrinsicParser.Func_arg_func_declContext
     ) -> ArgumentFunction:
-        function: Function = self.visit(ctx.states_func_decl())
-        return ArgumentFunction(function=function)
+        pass
 
     def visitState_fun_name(
         self, ctx: ASLIntrinsicParser.State_fun_nameContext
     ) -> StatesFunctionName:
-        tok_typ: int = ctx.children[0].symbol.type
-        name_typ = StatesFunctionNameType(tok_typ)
-        return StatesFunctionName(function_type=name_typ)
+        pass
 
     def visitStates_func_decl(
         self, ctx: ASLIntrinsicParser.States_func_declContext
     ) -> StatesFunction:
-        func_name: StatesFunctionName = self.visit(ctx.state_fun_name())
-        argument_list: ArgumentList = self.visit(ctx.func_arg_list())
-        func: StatesFunction = StatesFunctionFactory.from_name(
-            func_name=func_name, argument_list=argument_list
-        )
-        return func
+        pass
 
     def visitFunc_decl(self, ctx: ASLIntrinsicParser.Func_declContext) -> Function:
-        return self.visit(ctx.children[0])
+        pass

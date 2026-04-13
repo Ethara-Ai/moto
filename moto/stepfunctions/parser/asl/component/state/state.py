@@ -99,30 +99,7 @@ class CommonStateField(EvalComponent, ABC):
         self.state_exited_event_type = state_exited_event_type
 
     def from_state_props(self, state_props: StateProps) -> None:
-        self.name = state_props.name
-        self.query_language = state_props.get(QueryLanguage) or QueryLanguage()
-        self.state_type = state_props.get(StateType)
-        self.continue_with = (
-            ContinueWithEnd()
-            if state_props.get(End)
-            else ContinueWithNext(state_props.get(Next))
-        )
-        self.comment = state_props.get(Comment)
-        self.assign_decl = state_props.get(AssignDecl)
-        # JSONPath sub-productions.
-        if self.query_language.query_language_mode == QueryLanguageMode.JSONPath:
-            self.input_path = state_props.get(InputPath) or InputPath(
-                StringJsonPath(JSONPATH_ROOT_PATH)
-            )
-            self.output_path = state_props.get(OutputPath) or OutputPath(
-                StringJsonPath(JSONPATH_ROOT_PATH)
-            )
-            self.output = None
-        # JSONata sub-productions.
-        else:
-            self.input_path = None
-            self.output_path = None
-            self.output = state_props.get(Output)
+        pass
 
     def _set_next(self, env: Environment) -> None:
         if env.next_state_name != self.name:

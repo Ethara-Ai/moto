@@ -81,33 +81,11 @@ class LayerDataType(TypedDict):
 
 
 def zip2tar(zip_bytes: bytes) -> io.BytesIO:
-    tarstream = io.BytesIO()
-    timeshift = int((datetime.now() - utcnow()).total_seconds())
-    tarf = tarfile.TarFile(fileobj=tarstream, mode="w")
-    with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zipf:
-        for zipinfo in zipf.infolist():
-            if zipinfo.is_dir():
-                continue
-
-            tarinfo = tarfile.TarInfo(name=zipinfo.filename)
-            tarinfo.size = zipinfo.file_size
-            tarinfo.mtime = calendar.timegm(zipinfo.date_time) - timeshift
-            infile = zipf.open(zipinfo.filename)
-            tarf.addfile(tarinfo, infile)
-
-    tarstream.seek(0)
-    return tarstream
+    pass
 
 
 def file2tar(file_content: bytes, file_name: str) -> io.BytesIO:
-    tarstream = io.BytesIO()
-    tarf = tarfile.TarFile(fileobj=tarstream, mode="w")
-    tarinfo = tarfile.TarInfo(name=file_name)
-    tarinfo.size = len(file_content)
-    tarf.addfile(tarinfo, io.BytesIO(file_content))
-
-    tarstream.seek(0)
-    return tarstream
+    pass
 
 
 class _VolumeRefCount:
@@ -201,12 +179,7 @@ class _DockerDataVolumeLayerContext:
 
     @property
     def hash(self) -> str:
-        return "-".join(
-            [
-                layer["Arn"].split("layer:")[-1].replace(":", "_")
-                for layer in self._layers
-            ]
-        )
+        pass
 
     def __enter__(self) -> _DockerDataVolumeLayerContext:
         # See if volume is already known
@@ -598,7 +571,7 @@ class Layer:
         self.layer_versions[str(self._latest_version)] = layer_version
 
     def delete_version(self, layer_version: str) -> None:
-        self.layer_versions.pop(str(layer_version), None)
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         if not self.layer_versions:
@@ -697,51 +670,27 @@ class LambdaFunction(CloudFormationModel, DockerModel):
 
     @property
     def architectures(self) -> list[str]:
-        return self._architectures
+        pass
 
     @architectures.setter
     def architectures(self, architectures: list[str]) -> None:
-        if (
-            len(architectures) > 1
-            or not architectures
-            or architectures[0] not in ("x86_64", "arm64")
-        ):
-            raise ValidationException(
-                str(architectures),
-                "architectures",
-                "Member must satisfy constraint: "
-                "[Member must satisfy enum value set: [x86_64, arm64], Member must not be null]",
-            )
-        self._architectures = architectures
+        pass
 
     @property
     def ephemeral_storage(self) -> int:
-        return self._ephemeral_storage
+        pass
 
     @ephemeral_storage.setter
     def ephemeral_storage(self, ephemeral_storage: int) -> None:
-        if ephemeral_storage > 10240:
-            raise ValidationException(
-                str(ephemeral_storage),
-                "ephemeralStorage.size",
-                "Member must have value less than or equal to 10240",
-            )
-
-        # ephemeral_storage < 512 is handled by botocore 1.30.0
-        self._ephemeral_storage = ephemeral_storage
+        pass
 
     @property
     def vpc_config(self) -> Optional[dict[str, Any]]:  # type: ignore[misc]
-        if not self._vpc_config:
-            return None
-        config = self._vpc_config.copy()
-        if config["SecurityGroupIds"]:
-            config.update({"VpcId": "vpc-123abc"})
-        return config
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.function_name
+        pass
 
     def __repr__(self) -> str:
         return json.dumps(self.get_configuration())
@@ -761,10 +710,7 @@ class LambdaFunction(CloudFormationModel, DockerModel):
         ]
 
     def get_function_code_signing_config(self) -> dict[str, Any]:
-        return {
-            "CodeSigningConfigArn": self.code_signing_config_arn,
-            "FunctionName": self.function_name,
-        }
+        pass
 
     def get_configuration(self, on_create: bool = False) -> dict[str, Any]:
         config = {
@@ -1236,20 +1182,16 @@ class LambdaFunction(CloudFormationModel, DockerModel):
         lambda_backends[account_id][region].delete_function(self.function_name)
 
     def create_url_config(self, config: dict[str, Any]) -> FunctionUrlConfig:
-        self.url_config = FunctionUrlConfig(function=self, config=config)
-        return self.url_config
+        pass
 
     def delete_url_config(self) -> None:
-        self.url_config = None
+        pass
 
     def get_url_config(self) -> FunctionUrlConfig:
-        if not self.url_config:
-            raise GenericResourcNotFound()
-        return self.url_config
+        pass
 
     def update_url_config(self, config: dict[str, Any]) -> FunctionUrlConfig:
-        self.url_config.update(config)  # type: ignore[union-attr]
-        return self.url_config  # type: ignore[return-value]
+        pass
 
 
 class FunctionUrlConfig:
@@ -1339,40 +1281,19 @@ class EventSourceMapping(CloudFormationModel):
 
     @property
     def event_source_arn(self) -> str:
-        return self._event_source_arn
+        pass
 
     @event_source_arn.setter
     def event_source_arn(self, event_source_arn: str) -> None:
-        service = self._get_service_source_from_arn(event_source_arn)
-        if service not in ("dynamodb", "kinesis", "sqs", "sqs-fifo"):
-            raise ValueError(
-                "InvalidParameterValueException", "Unsupported event source type"
-            )
-        self._event_source_arn = event_source_arn
+        pass
 
     @property
     def batch_size(self) -> int:
-        return self._batch_size
+        pass
 
     @batch_size.setter
     def batch_size(self, new_batch_size: Optional[int]) -> None:
-        batch_size_service_map = {
-            "kinesis": (100, 10000),
-            "dynamodb": (100, 10000),
-            "sqs": (10, 10000),
-            "sqs-fifo": (10, 10),
-        }
-
-        source_type = self._get_service_source_from_arn()
-        batch_size_for_source = batch_size_service_map[source_type]
-
-        if new_batch_size is None:
-            self._batch_size = batch_size_for_source[0]
-        elif new_batch_size > batch_size_for_source[1]:
-            error_message = f"BatchSize {new_batch_size} exceeds the max of {batch_size_for_source[1]}"
-            raise ValueError("InvalidParameterValueException", error_message)
-        else:
-            self._batch_size = int(new_batch_size)
+        pass
 
     def get_configuration(self) -> dict[str, Any]:
         response_dict = {
@@ -1468,7 +1389,7 @@ class EventSourceMapping(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.uuid
+        pass
 
 
 class LambdaVersion(CloudFormationModel):
@@ -1647,16 +1568,10 @@ class LambdaStorage:
         raise self.construct_unknown_function_exception(name, qualifier)
 
     def list_versions_by_function(self, name: str) -> Iterable[LambdaFunction]:
-        if name not in self._functions:
-            return []
-
-        latest = copy.copy(self._functions[name]["latest"])
-        latest.function_arn += ":$LATEST"
-        return [latest] + self._functions[name]["versions"]
+        pass
 
     def list_aliases(self, function_name: str) -> Iterable[LambdaAlias]:
-        aliases = self._get_function_aliases(function_name)
-        return sorted(aliases.values(), key=lambda alias: alias.name)
+        pass
 
     def get_arn(self, arn: str) -> Optional[LambdaFunction]:
         [arn_without_qualifier, _, _] = self.split_function_arn(arn)
@@ -1819,16 +1734,7 @@ class LambdaStorage:
         self._aliases[function.function_arn] = {}
 
     def all(self) -> Iterable[LambdaFunction]:
-        result = []
-
-        for function_group in list(self._functions.values()):
-            latest = copy.deepcopy(function_group["latest"])
-            latest.function_arn = f"{latest.function_arn}:$LATEST"
-            result.append(latest)
-
-            result.extend(function_group["versions"])
-
-        return result
+        pass
 
     def latest(self) -> Iterable[LambdaFunction]:
         """
@@ -1867,13 +1773,10 @@ class LayerStorage:
         self._layers[layer_version.name].attach_version(layer_version)
 
     def list_layers(self) -> Iterable[dict[str, Any]]:
-        return [
-            layer.to_dict() for layer in self._layers.values() if layer.layer_versions
-        ]
+        pass
 
     def delete_layer_version(self, layer_name: str, layer_version: str) -> None:
-        layer = self._find_layer_by_name_or_arn(layer_name)
-        layer.delete_version(layer_version)
+        pass
 
     def get_layer_version(self, layer_name: str, layer_version: str) -> LayerVersion:
         layer = self._find_layer_by_name_or_arn(layer_name)
@@ -1883,9 +1786,7 @@ class LayerStorage:
         raise UnknownLayerException()
 
     def get_layer_versions(self, layer_name: str) -> list[LayerVersion]:
-        if layer_name in self._layers:
-            return list(iter(self._layers[layer_name].layer_versions.values()))
-        return []
+        pass
 
     def get_layer_version_by_arn(
         self, layer_version_arn: str
@@ -2047,30 +1948,19 @@ class LambdaBackend(BaseBackend):
         The Qualifier-parameter is not yet implemented.
         Function URLs are not yet mocked, so invoking them will fail
         """
-        function = self._lambdas.get_function_by_name_or_arn_forbid_qualifier(
-            name_or_arn
-        )
-        return function.create_url_config(config)
+        pass
 
     def delete_function_url_config(self, name_or_arn: str) -> None:
         """
         The Qualifier-parameter is not yet implemented
         """
-        function = self._lambdas.get_function_by_name_or_arn_forbid_qualifier(
-            name_or_arn
-        )
-        function.delete_url_config()
+        pass
 
     def get_function_url_config(self, name_or_arn: str) -> FunctionUrlConfig:
         """
         The Qualifier-parameter is not yet implemented
         """
-        function = self._lambdas.get_function_by_name_or_arn_forbid_qualifier(
-            name_or_arn
-        )
-        if not function:
-            raise UnknownFunctionException(arn=name_or_arn)
-        return function.get_url_config()
+        pass
 
     def update_function_url_config(
         self, name_or_arn: str, config: dict[str, Any]
@@ -2078,10 +1968,7 @@ class LambdaBackend(BaseBackend):
         """
         The Qualifier-parameter is not yet implemented
         """
-        function = self._lambdas.get_function_by_name_or_arn_forbid_qualifier(
-            name_or_arn
-        )
-        return function.update_url_config(config)
+        pass
 
     def create_event_source_mapping(self, spec: dict[str, Any]) -> EventSourceMapping:
         required = ["EventSourceArn", "FunctionName"]
@@ -2151,16 +2038,16 @@ class LambdaBackend(BaseBackend):
         return layer_version
 
     def list_layers(self) -> Iterable[dict[str, Any]]:
-        return self._layers.list_layers()
+        pass
 
     def delete_layer_version(self, layer_name: str, layer_version: str) -> None:
-        return self._layers.delete_layer_version(layer_name, layer_version)
+        pass
 
     def get_layer_version(self, layer_name: str, layer_version: str) -> LayerVersion:
         return self._layers.get_layer_version(layer_name, layer_version)
 
     def list_layer_versions(self, layer_name: str) -> Iterable[LayerVersion]:
-        return self._layers.get_layer_versions(layer_name)
+        pass
 
     def layers_versions_by_arn(self, layer_version_arn: str) -> Optional[LayerVersion]:
         return self._layers.get_layer_version_by_arn(layer_version_arn)
@@ -2178,10 +2065,10 @@ class LambdaBackend(BaseBackend):
         )
 
     def list_versions_by_function(self, function_name: str) -> Iterable[LambdaFunction]:
-        return self._lambdas.list_versions_by_function(function_name)
+        pass
 
     def list_aliases(self, function_name: str) -> Iterable[LambdaAlias]:
-        return self._lambdas.list_aliases(function_name)
+        pass
 
     def get_event_source_mapping(self, uuid: str) -> Optional[EventSourceMapping]:
         return self._event_source_mappings.get(uuid)
@@ -2251,7 +2138,7 @@ class LambdaBackend(BaseBackend):
         return esms
 
     def get_function_by_arn(self, function_arn: str) -> Optional[LambdaFunction]:
-        return self._lambdas.get_arn(function_arn)
+        pass
 
     def delete_function(
         self, function_name: str, qualifier: Optional[str] = None
@@ -2467,26 +2354,20 @@ class LambdaBackend(BaseBackend):
         resource.tags.update(tags)
 
     def untag_resource(self, resource_arn: str, tagKeys: list[str]) -> None:
-        resource = self._get_resource_by_arn(resource_arn)
-        for key in tagKeys:
-            resource.tags.pop(key, None)
+        pass
 
     def add_permission(
         self, function_name: str, qualifier: str, raw: str
     ) -> dict[str, Any]:
-        fn = self.get_function(function_name, qualifier)
-        statement, revision = fn.policy.add_statement(raw, qualifier)
-        return statement
+        pass
 
     def remove_permission(
         self, function_name: str, sid: str, revision: str = ""
     ) -> None:
-        fn = self.get_function(function_name)
-        fn.policy.del_statement(sid, revision)
+        pass
 
     def get_function_code_signing_config(self, function_name: str) -> dict[str, Any]:
-        fn = self.get_function(function_name)
-        return fn.get_function_code_signing_config()
+        pass
 
     def get_policy(self, function_name: str, qualifier: Optional[str] = None) -> str:
         fn = self._lambdas.get_function_by_name_or_arn_with_qualifier(
@@ -2508,9 +2389,7 @@ class LambdaBackend(BaseBackend):
     def update_function_configuration(
         self, function_name: str, qualifier: str, body: dict[str, Any]
     ) -> Optional[dict[str, Any]]:
-        fn = self.get_function(function_name, qualifier)
-
-        return fn.update_configuration(body)
+        pass
 
     def invoke(
         self,
@@ -2563,85 +2442,47 @@ class LambdaBackend(BaseBackend):
         actual AWS behavior, define the MOTO_LAMBDA_CONCURRENCY_QUOTA environment
         variable prior to testing.
         """
-
-        quota: Optional[str] = os.environ.get("MOTO_LAMBDA_CONCURRENCY_QUOTA")
-        if quota is not None:
-            # Enforce concurrency limits as described above
-            available = int(quota) - int(reserved_concurrency)
-            for fnx in self.list_functions():
-                if fnx.reserved_concurrency and fnx.function_name != function_name:
-                    available -= int(fnx.reserved_concurrency)
-            if available < 100:
-                raise InvalidParameterValueException(
-                    "Specified ReservedConcurrentExecutions for function decreases account's UnreservedConcurrentExecution below its minimum value of [100]."
-                )
-
-        fn = self.get_function(function_name)
-        fn.reserved_concurrency = reserved_concurrency
-        return fn.reserved_concurrency
+        pass
 
     def delete_function_concurrency(self, function_name: str) -> Optional[str]:
-        fn = self.get_function(function_name)
-        fn.reserved_concurrency = None
-        return fn.reserved_concurrency
+        pass
 
     def get_function_concurrency(self, function_name: str) -> Optional[str]:
-        fn = self.get_function(function_name)
-        return fn.reserved_concurrency
+        pass
 
     def put_function_event_invoke_config(
         self, function_name: str, config: dict[str, Any]
     ) -> dict[str, Any]:
-        fn = self.get_function(function_name)
-        event_config = EventInvokeConfig(fn.function_arn, fn.last_modified, config)
-        fn.event_invoke_config.append(event_config)
-        return event_config.response()
+        pass
 
     def update_function_event_invoke_config(
         self, function_name: str, config: dict[str, Any]
     ) -> dict[str, Any]:
         # partial functionality, the update function just does a put
         # instead of partial update
-        return self.put_function_event_invoke_config(function_name, config)
+        pass
 
     def get_function_event_invoke_config(self, function_name: str) -> dict[str, Any]:
-        fn = self.get_function(function_name)
-        if fn.event_invoke_config:
-            response = fn.event_invoke_config[0]
-            return response.response()
-        else:
-            raise UnknownEventConfig(fn.function_arn)
+        pass
 
     def delete_function_event_invoke_config(self, function_name: str) -> None:
-        if self.get_function_event_invoke_config(function_name):
-            fn = self.get_function(function_name)
-            fn.event_invoke_config = []
+        pass
 
     def list_function_event_invoke_configs(self, function_name: str) -> dict[str, Any]:
-        response: dict[str, list[dict[str, Any]]] = {"FunctionEventInvokeConfigs": []}
-        try:
-            response["FunctionEventInvokeConfigs"] = [
-                self.get_function_event_invoke_config(function_name)
-            ]
-            return response
-        except UnknownEventConfig:
-            return response
+        pass
 
     def add_layer_version_permission(
         self, layer_name: str, version_number: int, statement: str
     ) -> tuple[str, str]:
-        layer_version = self.get_layer_version(layer_name, str(version_number))
-        return layer_version.policy.add_statement(statement)
+        pass
 
     def get_layer_version_policy(self, layer_name: str, version_number: int) -> str:
-        layer_version = self.get_layer_version(layer_name, str(version_number))
-        return layer_version.policy.wire_format()
+        pass
 
     def remove_layer_version_permission(
         self, layer_name: str, version_number: str, sid: str, revision: str = ""
     ) -> None:
-        layer_version = self.get_layer_version(layer_name, str(version_number))
-        layer_version.policy.del_statement(sid, revision)
+        pass
 
 
 def do_validate_s3() -> bool:

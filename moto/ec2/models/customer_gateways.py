@@ -52,38 +52,7 @@ class CustomerGatewayBackend:
     def describe_customer_gateways(
         self, filters: Any = None, customer_gateway_ids: Optional[list[str]] = None
     ) -> list[CustomerGateway]:
-        customer_gateways = list(self.customer_gateways.copy().values())
-        if customer_gateway_ids:
-            customer_gateways = [
-                cg for cg in customer_gateways if cg.id in customer_gateway_ids
-            ]
-
-        if filters is not None:
-            if filters.get("customer-gateway-id") is not None:
-                customer_gateways = [
-                    customer_gateway
-                    for customer_gateway in customer_gateways
-                    if customer_gateway.id in filters["customer-gateway-id"]
-                ]
-            if filters.get("type") is not None:
-                customer_gateways = [
-                    customer_gateway
-                    for customer_gateway in customer_gateways
-                    if customer_gateway.type in filters["type"]
-                ]
-            if filters.get("bgp-asn") is not None:
-                customer_gateways = [
-                    customer_gateway
-                    for customer_gateway in customer_gateways
-                    if customer_gateway.bgp_asn in filters["bgp-asn"]
-                ]
-            if filters.get("ip-address") is not None:
-                customer_gateways = [
-                    customer_gateway
-                    for customer_gateway in customer_gateways
-                    if customer_gateway.ip_address in filters["ip-address"]
-                ]
-        return customer_gateways
+        pass
 
     def get_customer_gateway(self, customer_gateway_id: str) -> CustomerGateway:
         customer_gateway = self.customer_gateways.get(customer_gateway_id)

@@ -18,51 +18,20 @@ class DynamoHandler(BaseResponse):
 
         ie: X-Amz-Target: DynamoDB_20111205.ListTables -> ListTables
         """
-        # Headers are case-insensitive. Probably a better way to do this.
-        match = headers.get("x-amz-target") or headers.get("X-Amz-Target")
-        if match:
-            return match.split(".")[1]
+        pass
 
     def error(self, type_: str, status: int = 400) -> TYPE_RESPONSE:
         return status, self.response_headers, dynamo_json_dump({"__type": type_})
 
     def call_action(self) -> TYPE_RESPONSE:
-        self.body = json.loads(self.body or "{}")
-        endpoint = self.get_endpoint_name(self.headers)
-        if endpoint:
-            endpoint = camelcase_to_underscores(endpoint)
-            response = getattr(self, endpoint)()
-            if isinstance(response, str):
-                return 200, self.response_headers, response
-
-            else:
-                status_code, new_headers, response_content = response
-                self.response_headers.update(new_headers)
-                return status_code, self.response_headers, response_content
-        else:
-            return 404, self.response_headers, ""
+        pass
 
     @property
     def backend(self) -> DynamoDBBackend:
         return dynamodb_backends[self.current_account][self.partition]
 
     def list_tables(self) -> str:
-        body = self.body
-        limit = body.get("Limit")
-        if body.get("ExclusiveStartTableName"):
-            last = body.get("ExclusiveStartTableName")
-            start = list(self.backend.tables.keys()).index(last) + 1
-        else:
-            start = 0
-        all_tables = list(self.backend.tables.keys())
-        if limit:
-            tables = all_tables[start : start + limit]
-        else:
-            tables = all_tables[start:]
-        response: dict[str, Any] = {"TableNames": tables}
-        if limit and len(all_tables) > start + limit:
-            response["LastEvaluatedTableName"] = tables[-1]
-        return dynamo_json_dump(response)
+        pass
 
     def create_table(self) -> str:
         body = self.body
@@ -102,23 +71,10 @@ class DynamoHandler(BaseResponse):
             return self.error(er)
 
     def update_table(self) -> str:
-        name = self.body["TableName"]
-        throughput = self.body["ProvisionedThroughput"]
-        new_read_units = throughput["ReadCapacityUnits"]
-        new_write_units = throughput["WriteCapacityUnits"]
-        table = self.backend.update_table_throughput(
-            name, new_read_units, new_write_units
-        )
-        return dynamo_json_dump(table.describe)
+        pass
 
     def describe_table(self) -> Union[TYPE_RESPONSE, str]:
-        name = self.body["TableName"]
-        try:
-            table = self.backend.tables[name]
-        except KeyError:
-            er = "com.amazonaws.dynamodb.v20111205#ResourceNotFoundException"
-            return self.error(er)
-        return dynamo_json_dump(table.describe)
+        pass
 
     def put_item(self) -> Union[TYPE_RESPONSE, str]:
         name = self.body["TableName"]
@@ -133,31 +89,7 @@ class DynamoHandler(BaseResponse):
             return self.error(er)
 
     def batch_write_item(self) -> str:
-        table_batches = self.body["RequestItems"]
-
-        for table_name, table_requests in table_batches.items():
-            for table_request in table_requests:
-                request_type = list(table_request)[0]
-                request = list(table_request.values())[0]
-
-                if request_type == "PutRequest":
-                    item = request["Item"]
-                    self.backend.put_item(table_name, item)
-                elif request_type == "DeleteRequest":
-                    key = request["Key"]
-                    hash_key = key["HashKeyElement"]
-                    range_key = key.get("RangeKeyElement")
-                    self.backend.delete_item(table_name, hash_key, range_key)
-
-        response = {
-            "Responses": {
-                "Thread": {"ConsumedCapacityUnits": 1.0},
-                "Reply": {"ConsumedCapacityUnits": 1.0},
-            },
-            "UnprocessedItems": {},
-        }
-
-        return dynamo_json_dump(response)
+        pass
 
     def get_item(self) -> Union[TYPE_RESPONSE, str]:
         name = self.body["TableName"]
@@ -180,108 +112,16 @@ class DynamoHandler(BaseResponse):
             return self.error(er, status=404)
 
     def batch_get_item(self) -> str:
-        table_batches = self.body["RequestItems"]
-
-        results: dict[str, Any] = {"Responses": {"UnprocessedKeys": {}}}
-
-        for table_name, table_request in table_batches.items():
-            items = []
-            keys = table_request["Keys"]
-            attributes_to_get = table_request.get("AttributesToGet")
-            for key in keys:
-                hash_key = key["HashKeyElement"]
-                range_key = key.get("RangeKeyElement")
-                item = self.backend.get_item(table_name, hash_key, range_key)
-                if item:
-                    item_describe = item.describe_attrs(attributes_to_get)
-                    items.append(item_describe)
-            results["Responses"][table_name] = {
-                "Items": items,
-                "ConsumedCapacityUnits": 1,
-            }
-        return dynamo_json_dump(results)
+        pass
 
     def query(self) -> Union[TYPE_RESPONSE, str]:
-        name = self.body["TableName"]
-        hash_key = self.body["HashKeyValue"]
-        range_condition = self.body.get("RangeKeyCondition")
-        if range_condition:
-            range_comparison = range_condition["ComparisonOperator"]
-            range_values = range_condition["AttributeValueList"]
-        else:
-            range_comparison = None
-            range_values = []
-
-        items, _ = self.backend.query(name, hash_key, range_comparison, range_values)
-
-        if items is None:
-            er = "com.amazonaws.dynamodb.v20111205#ResourceNotFoundException"
-            return self.error(er)
-
-        result = {
-            "Count": len(items),  # type: ignore[arg-type]
-            "Items": [item.attrs for item in items],
-            "ConsumedCapacityUnits": 1,
-        }
-
-        # Implement this when we do pagination
-        # if not last_page:
-        #     result["LastEvaluatedKey"] = {
-        #         "HashKeyElement": items[-1].hash_key,
-        #         "RangeKeyElement": items[-1].range_key,
-        #     }
-        return dynamo_json_dump(result)
+        pass
 
     def scan(self) -> Union[TYPE_RESPONSE, str]:
-        name = self.body["TableName"]
-
-        filters = {}
-        scan_filters = self.body.get("ScanFilter", {})
-        for attribute_name, scan_filter in scan_filters.items():
-            # Keys are attribute names. Values are tuples of (comparison,
-            # comparison_value)
-            comparison_operator = scan_filter["ComparisonOperator"]
-            comparison_values = scan_filter.get("AttributeValueList", [])
-            filters[attribute_name] = (comparison_operator, comparison_values)
-
-        items, scanned_count, _ = self.backend.scan(name, filters)
-
-        if items is None:
-            er = "com.amazonaws.dynamodb.v20111205#ResourceNotFoundException"
-            return self.error(er)
-
-        result = {
-            "Count": len(items),
-            "Items": [item.attrs for item in items if item],
-            "ConsumedCapacityUnits": 1,
-            "ScannedCount": scanned_count,
-        }
-
-        # Implement this when we do pagination
-        # if not last_page:
-        #     result["LastEvaluatedKey"] = {
-        #         "HashKeyElement": items[-1].hash_key,
-        #         "RangeKeyElement": items[-1].range_key,
-        #     }
-        return dynamo_json_dump(result)
+        pass
 
     def delete_item(self) -> Union[TYPE_RESPONSE, str]:
-        name = self.body["TableName"]
-        key = self.body["Key"]
-        hash_key = key["HashKeyElement"]
-        range_key = key.get("RangeKeyElement")
-        return_values = self.body.get("ReturnValues", "")
-        item = self.backend.delete_item(name, hash_key, range_key)
-        if item:
-            if return_values == "ALL_OLD":
-                item_dict = item.to_json()
-            else:
-                item_dict = {"Attributes": []}
-            item_dict["ConsumedCapacityUnits"] = 0.5
-            return dynamo_json_dump(item_dict)
-        else:
-            er = "com.amazonaws.dynamodb.v20111205#ResourceNotFoundException"
-            return self.error(er)
+        pass
 
     def update_item(self) -> Union[TYPE_RESPONSE, str]:
         name = self.body["TableName"]

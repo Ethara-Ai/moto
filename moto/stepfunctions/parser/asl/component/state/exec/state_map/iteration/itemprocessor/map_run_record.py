@@ -169,15 +169,7 @@ class MapRunRecord:
         return describe_output
 
     def list_item(self) -> MapRunListItem:
-        list_item = MapRunListItem(
-            executionArn=self.execution_arn,
-            mapRunArn=self.map_run_arn,
-            stateMachineArn=self.map_state_machine_arn,
-            startDate=iso_8601_datetime_with_milliseconds(self.start_date),
-        )
-        if self.stop_date:
-            list_item["stopDate"] = iso_8601_datetime_with_milliseconds(self.stop_date)
-        return list_item
+        pass
 
     def update(
         self,
@@ -207,4 +199,4 @@ class MapRunRecordPoolManager:
         return self._pool.get(map_run_arn)
 
     def get_all(self) -> list[MapRunRecord]:
-        return list(self._pool.values())
+        pass

@@ -16,24 +16,7 @@ if TYPE_CHECKING:
 
 
 def normalize_request(request: AWSPreparedRequest | Request) -> Request:
-    if isinstance(request, Request):
-        return request
-    body = request.body
-    # Request.from_values() does not automatically handle gzip-encoded bodies,
-    # like the full WSGI server would, so we need to do it manually.
-    if request.headers.get("Content-Encoding") == "gzip":
-        body = gzip_decompress(body)  # type: ignore[arg-type]
-    parsed_url = urlparse(request.url)
-    Request.max_form_memory_size = MAX_FORM_MEMORY_SIZE
-    normalized_request = Request.from_values(
-        method=request.method,
-        base_url=f"{parsed_url.scheme}://{parsed_url.netloc}",
-        path=parsed_url.path,
-        query_string=parsed_url.query,
-        data=body,
-        headers=[(k, v) for k, v in request.headers.items()],
-    )
-    return normalized_request
+    pass
 
 
 def determine_request_protocol(

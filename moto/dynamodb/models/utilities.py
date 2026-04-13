@@ -7,14 +7,7 @@ from typing import Any, Optional
 
 class DynamoJsonEncoder(json.JSONEncoder):
     def default(self, o: Any) -> Any:
-        if isinstance(o, datetime):
-            from moto.core.utils import unix_time
-
-            return unix_time(o)
-        elif hasattr(o, "to_json"):
-            return o.to_json()
-        elif isinstance(o, bytes):
-            return base64.b64encode(o).decode("utf-8")
+        pass
 
 
 def dynamo_json_dump(dynamo_object: Any) -> str:

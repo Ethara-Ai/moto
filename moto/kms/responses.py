@@ -33,7 +33,7 @@ class KmsResponse(BaseResponse):
 
     @property
     def kms_backend(self) -> KmsBackend:
-        return kms_backends[self.current_account][self.region]
+        pass
 
     def _display_arn(self, key_id: str) -> str:
         if key_id.startswith("arn:"):
@@ -131,26 +131,11 @@ class KmsResponse(BaseResponse):
         return json.dumps(key.to_dict())
 
     def replicate_key(self) -> str:
-        key_id = self._get_param("KeyId")
-        self._validate_key_id(key_id)
-        replica_region = self._get_param("ReplicaRegion")
-        replica_key = self.kms_backend.replicate_key(key_id, replica_region)
-        return json.dumps(
-            {
-                "ReplicaKeyMetadata": replica_key.to_dict()["KeyMetadata"],
-                "ReplicaPolicy": replica_key.generate_default_policy(),
-            }
-        )
+        pass
 
     def update_key_description(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_UpdateKeyDescription.html"""
-        key_id = self._get_param("KeyId")
-        description = self._get_param("Description")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.update_key_description(key_id, description)
-        return json.dumps(None)
+        pass
 
     def tag_resource(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_TagResource.html"""
@@ -164,13 +149,7 @@ class KmsResponse(BaseResponse):
 
     def untag_resource(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_UntagResource.html"""
-        key_id = self._get_param("KeyId")
-        tag_names = self._get_param("TagKeys")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.untag_resource(key_id, tag_names)
-        return "{}"
+        pass
 
     def list_resource_tags(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_ListResourceTags.html"""
@@ -265,161 +244,46 @@ class KmsResponse(BaseResponse):
 
     def list_aliases(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_ListAliases.html"""
-        region = self.region
-        key_id = self._get_param("KeyId")
-        if key_id is not None:
-            self._validate_key_id(key_id)
-            key_id = self.kms_backend.get_key_id(key_id)
-
-        response_aliases = []
-
-        aliases = self.kms_backend.list_aliases(key_id=key_id)
-        for alias in aliases:
-            # TODO: add creation date and last updated in response_aliases
-            response_aliases.append(
-                {
-                    "AliasArn": alias.alias_arn,
-                    "AliasName": alias.alias_name,
-                    "TargetKeyId": alias.target_key_id,
-                }
-            )
-        for reserved_alias, target_key_id in RESERVED_ALIASE_TARGET_KEY_IDS.items():
-            if key_id and target_key_id != key_id:
-                continue
-            existing = [a for a in response_aliases if a["AliasName"] == reserved_alias]
-            if not existing:
-                arn = f"arn:{get_partition(region)}:kms:{region}:{self.current_account}:{reserved_alias}"
-                response_aliases.append(
-                    {
-                        "TargetKeyId": target_key_id,
-                        "AliasArn": arn,
-                        "AliasName": reserved_alias,
-                    }
-                )
-
-        return json.dumps({"Truncated": False, "Aliases": response_aliases})
+        pass
 
     def create_grant(self) -> str:
-        key_id = self._get_param("KeyId")
-        grantee_principal = self._get_param("GranteePrincipal")
-        retiring_principal = self._get_param("RetiringPrincipal")
-        operations = self._get_param("Operations")
-        name = self._get_param("Name")
-        constraints = self._get_param("Constraints")
-
-        grant_id, grant_token = self.kms_backend.create_grant(
-            key_id,
-            grantee_principal,
-            operations,
-            name,
-            constraints=constraints,
-            retiring_principal=retiring_principal,
-        )
-        return json.dumps({"GrantId": grant_id, "GrantToken": grant_token})
+        pass
 
     def list_grants(self) -> str:
-        key_id = self._get_param("KeyId")
-        grant_id = self._get_param("GrantId")
-
-        grants = self.kms_backend.list_grants(key_id=key_id, grant_id=grant_id)
-        return json.dumps(
-            {
-                "Grants": [gr.to_json() for gr in grants],
-                "GrantCount": len(grants),
-                "Truncated": False,
-            }
-        )
+        pass
 
     def list_retirable_grants(self) -> str:
-        retiring_principal = self._get_param("RetiringPrincipal")
-
-        grants = self.kms_backend.list_retirable_grants(retiring_principal)
-        return json.dumps(
-            {
-                "Grants": [gr.to_json() for gr in grants],
-                "GrantCount": len(grants),
-                "Truncated": False,
-            }
-        )
+        pass
 
     def revoke_grant(self) -> str:
-        key_id = self._get_param("KeyId")
-        grant_id = self._get_param("GrantId")
-
-        self.kms_backend.revoke_grant(key_id, grant_id)
-        return "{}"
+        pass
 
     def retire_grant(self) -> str:
-        key_id = self._get_param("KeyId")
-        grant_id = self._get_param("GrantId")
-        grant_token = self._get_param("GrantToken")
-
-        self.kms_backend.retire_grant(key_id, grant_id, grant_token)
-        return "{}"
+        pass
 
     def enable_key_rotation(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.enable_key_rotation(key_id)
-
-        return json.dumps(None)
+        pass
 
     def disable_key_rotation(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.disable_key_rotation(key_id)
-
-        return json.dumps(None)
+        pass
 
     def get_key_rotation_status(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        rotation_enabled = self.kms_backend.get_key_rotation_status(key_id)
-
-        return json.dumps({"KeyRotationEnabled": rotation_enabled})
+        pass
 
     def put_key_policy(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_PutKeyPolicy.html"""
-        key_id = self._get_param("KeyId")
-        policy_name = self._get_param("PolicyName")
-        policy = self._get_param("Policy")
-        _assert_default_policy(policy_name)
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.put_key_policy(key_id, policy)
-
-        return json.dumps(None)
+        pass
 
     def get_key_policy(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyPolicy.html"""
-        key_id = self._get_param("KeyId")
-        policy_name = self._get_param("PolicyName")
-        _assert_default_policy(policy_name)
-
-        self._validate_cmk_id(key_id)
-
-        policy = self.kms_backend.get_key_policy(key_id) or "{}"
-        return json.dumps({"Policy": policy})
+        pass
 
     def list_key_policies(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_ListKeyPolicies.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.describe_key(key_id)
-
-        return json.dumps({"Truncated": False, "PolicyNames": ["default"]})
+        pass
 
     def encrypt(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html"""
@@ -454,84 +318,23 @@ class KmsResponse(BaseResponse):
 
     def re_encrypt(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html"""
-        ciphertext_blob = self._get_param("CiphertextBlob")
-        source_encryption_context = self._get_param("SourceEncryptionContext", {})
-        destination_key_id = self._get_param("DestinationKeyId")
-        destination_encryption_context = self._get_param(
-            "DestinationEncryptionContext", {}
-        )
-
-        self._validate_key_id(destination_key_id)
-
-        (
-            new_ciphertext_blob,
-            decrypting_arn,
-            encrypting_arn,
-        ) = self.kms_backend.re_encrypt(
-            ciphertext_blob=ciphertext_blob,
-            source_encryption_context=source_encryption_context,
-            destination_key_id=destination_key_id,
-            destination_encryption_context=destination_encryption_context,
-        )
-
-        response_ciphertext_blob = base64.b64encode(new_ciphertext_blob).decode("utf-8")
-
-        return json.dumps(
-            {
-                "CiphertextBlob": response_ciphertext_blob,
-                "KeyId": encrypting_arn,
-                "SourceKeyId": decrypting_arn,
-            }
-        )
+        pass
 
     def disable_key(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_DisableKey.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.disable_key(key_id)
-
-        return json.dumps(None)
+        pass
 
     def enable_key(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKey.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.enable_key(key_id)
-
-        return json.dumps(None)
+        pass
 
     def cancel_key_deletion(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html"""
-        key_id = self._get_param("KeyId")
-
-        self._validate_cmk_id(key_id)
-
-        self.kms_backend.cancel_key_deletion(key_id)
-
-        return json.dumps({"KeyId": key_id})
+        pass
 
     def schedule_key_deletion(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html"""
-        key_id = self._get_param("KeyId")
-        if self._get_param("PendingWindowInDays") is None:
-            pending_window_in_days = 30
-        else:
-            pending_window_in_days = self._get_param("PendingWindowInDays")
-
-        self._validate_cmk_id(key_id)
-
-        return json.dumps(
-            {
-                "KeyId": key_id,
-                "DeletionDate": self.kms_backend.schedule_key_deletion(
-                    key_id, pending_window_in_days
-                ),
-            }
-        )
+        pass
 
     def generate_data_key(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html"""
@@ -586,57 +389,14 @@ class KmsResponse(BaseResponse):
 
     def generate_data_key_without_plaintext(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKeyWithoutPlaintext.html"""
-        result = json.loads(self.generate_data_key())
-        del result["Plaintext"]
-
-        return json.dumps(result)
+        pass
 
     def generate_mac(self) -> str:
-        message = self._get_param("Message")
-        key_id = self._get_param("KeyId")
-        mac_algorithm = self._get_param("MacAlgorithm")
-        grant_tokens = self._get_param("GrantTokens")
-        dry_run = self._get_param("DryRun")
-
-        self._validate_key_id(key_id)
-
-        mac_algorithms = {
-            "HMAC_SHA_224",
-            "HMAC_SHA_256",
-            "HMAC_SHA_384",
-            "HMAC_SHA_512",
-        }
-        if mac_algorithm and mac_algorithm not in mac_algorithms:
-            raise ValidationException(
-                f"MacAlgorithm must be one of {', '.join(mac_algorithms)}"
-            )
-
-        mac, mac_algorithm, key_id = self.kms_backend.generate_mac(
-            message=message,
-            key_id=key_id,
-            mac_algorithm=mac_algorithm,
-            grant_tokens=grant_tokens,
-            dry_run=dry_run,
-        )
-
-        return json.dumps({"Mac": mac, "MacAlgorithm": mac_algorithm, "KeyId": key_id})
+        pass
 
     def generate_random(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateRandom.html"""
-        number_of_bytes = self._get_param("NumberOfBytes")
-
-        if number_of_bytes and (number_of_bytes > 1024 or number_of_bytes < 1):
-            raise ValidationException(
-                f"1 validation error detected: Value '{number_of_bytes:d}' at 'numberOfBytes' failed "
-                "to satisfy constraint: Member must have value less than or "
-                "equal to 1024"
-            )
-
-        entropy = os.urandom(number_of_bytes)
-
-        response_entropy = base64.b64encode(entropy).decode("utf-8")
-
-        return json.dumps({"Plaintext": response_entropy})
+        pass
 
     def sign(self) -> str:
         key_id = self._get_param("KeyId")
@@ -675,129 +435,20 @@ class KmsResponse(BaseResponse):
 
     def verify(self) -> str:
         """https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html"""
-        key_id = self._get_param("KeyId")
-        message = self._get_param("Message")
-        message_type = self._get_param("MessageType")
-        signature = self._get_param("Signature")
-        signing_algorithm = self._get_param("SigningAlgorithm")
-
-        self._validate_key_id(key_id)
-
-        if not message_type:
-            message_type = "RAW"
-
-        if isinstance(message, str):
-            message = message.encode("utf-8")
-
-        if message == b"":
-            raise ValidationException(
-                "1 validation error detected: Value at 'Message' failed to satisfy constraint: Member must have length greater than or equal to 1"
-            )
-
-        if isinstance(signature, str):
-            # we return base64 signatures, when signing
-            signature = base64.b64decode(signature.encode("utf-8"))
-
-        if signature == b"":
-            raise ValidationException(
-                "1 validation error detected: Value at 'Signature' failed to satisfy constraint: Member must have length greater than or equal to 1"
-            )
-
-        key_arn, signature_valid, signing_algorithm = self.kms_backend.verify(
-            key_id=key_id,
-            message=message,
-            signature=signature,
-            signing_algorithm=signing_algorithm,
-        )
-
-        return json.dumps(
-            {
-                "KeyId": key_arn,
-                "SignatureValid": signature_valid,
-                "SigningAlgorithm": signing_algorithm,
-            }
-        )
+        pass
 
     def verify_mac(self) -> str:
-        message = self._get_param("Message")
-        mac = self._get_param("Mac")
-        key_id = self._get_param("KeyId")
-        mac_algorithm = self._get_param("MacAlgorithm")
-        grant_tokens = self._get_param("GrantTokens")
-        dry_run = self._get_param("DryRun")
-
-        self._validate_key_id(key_id)
-
-        mac_algorithms = {
-            "HMAC_SHA_224",
-            "HMAC_SHA_256",
-            "HMAC_SHA_384",
-            "HMAC_SHA_512",
-        }
-        if mac_algorithm and mac_algorithm not in mac_algorithms:
-            raise ValidationException(
-                f"MacAlgorithm must be one of {', '.join(mac_algorithms)}"
-            )
-
-        self.kms_backend.verify_mac(
-            message=message,
-            key_id=key_id,
-            mac_algorithm=mac_algorithm,
-            mac=mac,
-            grant_tokens=grant_tokens,
-            dry_run=dry_run,
-        )
-
-        return json.dumps(
-            {"KeyId": key_id, "MacValid": True, "MacAlgorithm": mac_algorithm}
-        )
+        pass
 
     def get_public_key(self) -> str:
-        key_id = self._get_param("KeyId")
-
-        self._validate_key_id(key_id)
-        key, public_key = self.kms_backend.get_public_key(key_id)
-        return json.dumps(
-            {
-                "CustomerMasterKeySpec": key.key_spec,
-                "EncryptionAlgorithms": key.encryption_algorithms,
-                "KeyId": key.id,
-                "KeyUsage": key.key_usage,
-                "PublicKey": base64.b64encode(public_key).decode("UTF-8"),
-                "SigningAlgorithms": key.signing_algorithms,
-            }
-        )
+        pass
 
     def rotate_key_on_demand(self) -> str:
-        key_id = self._get_param("KeyId")
-
-        self._validate_key_id(key_id)
-
-        key_id = self.kms_backend.rotate_key_on_demand(
-            key_id=key_id,
-        )
-        return json.dumps({"KeyId": key_id})
+        pass
 
     def list_key_rotations(self) -> str:
-        key_id = self._get_param("KeyId")
-        limit = self._get_param("Limit", 1000)
-        marker = self._get_param("Marker")
-
-        self._validate_key_id(key_id)
-
-        rotations, next_marker = self.kms_backend.list_key_rotations(
-            key_id=key_id, limit=limit, next_marker=marker
-        )
-        is_truncated = next_marker is not None
-
-        response = {"Rotations": rotations, "Truncated": is_truncated}
-
-        if is_truncated:
-            response["NextMarker"] = next_marker
-
-        return json.dumps(response)
+        pass
 
 
 def _assert_default_policy(policy_name: str) -> None:
-    if policy_name != "default":
-        raise NotFoundException("No such policy exists")
+    pass

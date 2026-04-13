@@ -58,12 +58,7 @@ class CognitoIdentityBackend(BaseBackend):
         self.pools_identities: dict[str, dict[str, Any]] = {}
 
     def describe_identity_pool(self, identity_pool_id: str) -> str:
-        identity_pool = self.identity_pools.get(identity_pool_id, None)
-
-        if not identity_pool:
-            raise ResourceNotFoundError(identity_pool_id)
-
-        return identity_pool.to_json()
+        pass
 
     def create_identity_pool(
         self,
@@ -76,27 +71,7 @@ class CognitoIdentityBackend(BaseBackend):
         saml_provider_arns: list[str],
         tags: dict[str, str],
     ) -> str:
-        new_identity = CognitoIdentityPool(
-            self.region_name,
-            identity_pool_name,
-            allow_unauthenticated_identities=allow_unauthenticated_identities,
-            supported_login_providers=supported_login_providers,
-            developer_provider_name=developer_provider_name,
-            open_id_connect_provider_arns=open_id_connect_provider_arns,
-            cognito_identity_providers=cognito_identity_providers,
-            saml_provider_arns=saml_provider_arns,
-            tags=tags,
-        )
-        self.identity_pools[new_identity.identity_pool_id] = new_identity
-        self.pools_identities.update(
-            {
-                new_identity.identity_pool_id: {
-                    "IdentityPoolId": new_identity.identity_pool_id,
-                    "Identities": [],
-                }
-            }
-        )
-        return new_identity.to_json()
+        pass
 
     def update_identity_pool(
         self,
@@ -113,24 +88,7 @@ class CognitoIdentityBackend(BaseBackend):
         """
         The AllowClassic-parameter has not yet been implemented
         """
-        pool = self.identity_pools[identity_pool_id]
-        pool.identity_pool_name = pool.identity_pool_name or identity_pool_name
-        if allow_unauthenticated is not None:
-            pool.allow_unauthenticated_identities = allow_unauthenticated
-        if login_providers is not None:
-            pool.supported_login_providers = login_providers
-        if provider_name:
-            pool.developer_provider_name = provider_name
-        if provider_arns is not None:
-            pool.open_id_connect_provider_arns = provider_arns
-        if identity_providers is not None:
-            pool.cognito_identity_providers = identity_providers
-        if saml_providers is not None:
-            pool.saml_provider_arns = saml_providers
-        if tags:
-            pool.tags = tags
-
-        return pool.to_json()
+        pass
 
     def get_id(self, identity_pool_id: str) -> str:
         # This call does not have to be authenticated, which means we do not know to which region it was sent originally
@@ -140,69 +98,31 @@ class CognitoIdentityBackend(BaseBackend):
         # where the user requests an ID for identity pool `us-west-1:...` in us-west-2
         # But because we don't always know that the request was sent to us-west-2, there's nothing we can do
         #
-        region = identity_pool_id.split(":")[0]
-        backend: CognitoIdentityBackend = cognitoidentity_backends[self.account_id][
-            region
-        ]
-
-        identity_id = {"IdentityId": get_random_identity_id(self.region_name)}
-        backend.pools_identities[identity_pool_id]["Identities"].append(identity_id)
-        return json.dumps(identity_id)
+        pass
 
     def get_credentials_for_identity(self, identity_id: str) -> str:
-        duration = 90
-        now = utcnow()
-        expiration = now + datetime.timedelta(seconds=duration)
-        return json.dumps(
-            {
-                "Credentials": {
-                    "AccessKeyId": "TESTACCESSKEY12345",
-                    "Expiration": expiration.timestamp(),
-                    "SecretKey": "ABCSECRETKEY",
-                    "SessionToken": "ABC12345",
-                },
-                "IdentityId": identity_id,
-            }
-        )
+        pass
 
     def get_open_id_token_for_developer_identity(self, identity_id: str) -> str:
-        return json.dumps(
-            {
-                "IdentityId": identity_id,
-                "Token": get_random_identity_id(self.region_name),
-            }
-        )
+        pass
 
     def get_open_id_token(self, identity_id: str) -> str:
-        return json.dumps(
-            {
-                "IdentityId": identity_id,
-                "Token": get_random_identity_id(self.region_name),
-            }
-        )
+        pass
 
     def list_identities(self, identity_pool_id: str) -> str:
         """
         The MaxResults-parameter has not yet been implemented
         """
-        return json.dumps(self.pools_identities[identity_pool_id])
+        pass
 
     def list_identity_pools(self) -> str:
         """
         The MaxResults-parameter has not yet been implemented
         """
-        return json.dumps(
-            {
-                "IdentityPools": [
-                    json.loads(pool.to_json()) for pool in self.identity_pools.values()
-                ]
-            }
-        )
+        pass
 
     def delete_identity_pool(self, identity_pool_id: str) -> None:
-        self.describe_identity_pool(identity_pool_id)
-
-        del self.identity_pools[identity_pool_id]
+        pass
 
 
 cognitoidentity_backends = BackendDict(CognitoIdentityBackend, "cognito-identity")

@@ -11,7 +11,7 @@ class DataPipelineResponse(BaseResponse):
 
     @property
     def datapipeline_backend(self) -> DataPipelineBackend:
-        return datapipeline_backends[self.current_account][self.region]
+        pass
 
     def create_pipeline(self) -> str:
         name = self._get_param("name")
@@ -24,42 +24,13 @@ class DataPipelineResponse(BaseResponse):
         return json.dumps({"pipelineId": pipeline.pipeline_id})
 
     def list_pipelines(self) -> str:
-        pipelines = list(self.datapipeline_backend.list_pipelines())
-        pipeline_ids = [pipeline.pipeline_id for pipeline in pipelines]
-        max_pipelines = 50
-        marker = self._get_param("marker")
-        if marker:
-            start = pipeline_ids.index(marker) + 1
-        else:
-            start = 0
-        pipelines_resp = pipelines[start : start + max_pipelines]
-        has_more_results = False
-        marker = None
-        if start + max_pipelines < len(pipeline_ids) - 1:
-            has_more_results = True
-            marker = pipelines_resp[-1].pipeline_id
-        return json.dumps(
-            {
-                "hasMoreResults": has_more_results,
-                "marker": marker,
-                "pipelineIdList": [
-                    pipeline.to_meta_json() for pipeline in pipelines_resp
-                ],
-            }
-        )
+        pass
 
     def describe_pipelines(self) -> str:
-        pipeline_ids = self._get_param("pipelineIds")
-        pipelines = self.datapipeline_backend.describe_pipelines(pipeline_ids)
-
-        return json.dumps(
-            {"pipelineDescriptionList": [pipeline.to_json() for pipeline in pipelines]}
-        )
+        pass
 
     def delete_pipeline(self) -> str:
-        pipeline_id = self._get_param("pipelineId")
-        self.datapipeline_backend.delete_pipeline(pipeline_id)
-        return json.dumps({})
+        pass
 
     def put_pipeline_definition(self) -> str:
         pipeline_id = self._get_param("pipelineId")
@@ -69,36 +40,10 @@ class DataPipelineResponse(BaseResponse):
         return json.dumps({"errored": False})
 
     def get_pipeline_definition(self) -> str:
-        pipeline_id = self._get_param("pipelineId")
-        pipeline_definition = self.datapipeline_backend.get_pipeline_definition(
-            pipeline_id
-        )
-        return json.dumps(
-            {
-                "pipelineObjects": [
-                    pipeline_object.to_json() for pipeline_object in pipeline_definition
-                ]
-            }
-        )
+        pass
 
     def describe_objects(self) -> str:
-        pipeline_id = self._get_param("pipelineId")
-        object_ids = self._get_param("objectIds")
-
-        pipeline_objects = self.datapipeline_backend.describe_objects(
-            object_ids, pipeline_id
-        )
-        return json.dumps(
-            {
-                "hasMoreResults": False,
-                "marker": None,
-                "pipelineObjects": [
-                    pipeline_object.to_json() for pipeline_object in pipeline_objects
-                ],
-            }
-        )
+        pass
 
     def activate_pipeline(self) -> str:
-        pipeline_id = self._get_param("pipelineId")
-        self.datapipeline_backend.activate_pipeline(pipeline_id)
-        return json.dumps({})
+        pass

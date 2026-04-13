@@ -28,7 +28,7 @@ class CloudWatchResponse(BaseResponse):
 
     @property
     def cloudwatch_backend(self) -> CloudWatchBackend:
-        return cloudwatch_backends[self.current_account][self.region]
+        pass
 
     def put_metric_alarm(self) -> ActionResult:
         name = self._get_param("AlarmName")
@@ -150,15 +150,10 @@ class CloudWatchResponse(BaseResponse):
         return ActionResult(result)
 
     def delete_alarms(self) -> ActionResult:
-        alarm_names = self._get_param("AlarmNames", [])
-        self.cloudwatch_backend.delete_alarms(alarm_names)
-        return EmptyResult()
+        pass
 
     def put_metric_data(self) -> ActionResult:
-        namespace = self._get_param("Namespace")
-        metric_data = self._get_param("MetricData", [])
-        self.cloudwatch_backend.put_metric_data(namespace, metric_data)
-        return EmptyResult()
+        pass
 
     def get_metric_data(self) -> ActionResult:
         params = self._get_params()
@@ -181,46 +176,10 @@ class CloudWatchResponse(BaseResponse):
         return ActionResult(result)
 
     def get_metric_statistics(self) -> ActionResult:
-        namespace = self._get_param("Namespace")
-        metric_name = self._get_param("MetricName")
-        start_time = self._get_param("StartTime")
-        end_time = self._get_param("EndTime")
-        period = self._get_int_param("Period")
-        statistics = self._get_param("Statistics", [])
-        dimensions = self._get_param("Dimensions", [])
-
-        # Unsupported Parameters (To Be Implemented)
-        unit = self._get_param("Unit")
-        extended_statistics = self._get_param("ExtendedStatistics")
-
-        if not statistics and not extended_statistics:
-            raise InvalidParameterCombination(
-                "Must specify either Statistics or ExtendedStatistics"
-            )
-
-        datapoints = self.cloudwatch_backend.get_metric_statistics(
-            namespace,
-            metric_name,
-            start_time,
-            end_time,
-            period,
-            statistics,
-            unit=unit,
-            dimensions=dimensions,
-        )
-        result = {"Label": metric_name, "Datapoints": datapoints}
-        return ActionResult(result)
+        pass
 
     def list_metrics(self) -> ActionResult:
-        namespace = self._get_param("Namespace")
-        metric_name = self._get_param("MetricName")
-        dimensions = self._get_params().get("Dimensions", [])
-        next_token = self._get_param("NextToken")
-        next_token, metrics = self.cloudwatch_backend.list_metrics(
-            next_token, namespace, metric_name, dimensions
-        )
-        result = {"Metrics": metrics, "NextToken": next_token}
-        return ActionResult(result)
+        pass
 
     def delete_dashboards(self) -> ActionResult:
         dashboards = self._get_param("DashboardNames", [])
@@ -237,20 +196,10 @@ class CloudWatchResponse(BaseResponse):
     def filter_alarms(
         alarms: Iterable[Alarm], metric_name: str, namespace: str
     ) -> list[Alarm]:
-        metric_filtered_alarms = []
-
-        for alarm in alarms:
-            if alarm.metric_name == metric_name and alarm.namespace == namespace:
-                metric_filtered_alarms.append(alarm)
-        return metric_filtered_alarms
+        pass
 
     def describe_alarms_for_metric(self) -> ActionResult:
-        alarms = self.cloudwatch_backend.describe_alarms()
-        namespace = self._get_param("Namespace")
-        metric_name = self._get_param("MetricName")
-        filtered_alarms = self.filter_alarms(alarms, metric_name, namespace)
-        result = {"MetricAlarms": filtered_alarms}
-        return ActionResult(result)
+        pass
 
     def disable_alarm_actions(self) -> str:
         raise NotImplementedError()
@@ -259,17 +208,10 @@ class CloudWatchResponse(BaseResponse):
         raise NotImplementedError()
 
     def get_dashboard(self) -> ActionResult:
-        dashboard_name = self._get_param("DashboardName")
-        dashboard = self.cloudwatch_backend.get_dashboard(dashboard_name)
-        if dashboard is None:
-            raise ResourceNotFound("Dashboard does not exist")
-        return ActionResult(dashboard)
+        pass
 
     def list_dashboards(self) -> ActionResult:
-        prefix = self._get_param("DashboardNamePrefix", "")
-        dashboards = self.cloudwatch_backend.list_dashboards(prefix)
-        result = {"DashboardEntries": dashboards}
-        return ActionResult(result)
+        pass
 
     def put_dashboard(self) -> ActionResult:
         name = self._get_param("DashboardName")
@@ -283,14 +225,7 @@ class CloudWatchResponse(BaseResponse):
         return ActionResult(result)
 
     def set_alarm_state(self) -> ActionResult:
-        alarm_name = self._get_param("AlarmName")
-        reason = self._get_param("StateReason")
-        reason_data = self._get_param("StateReasonData")
-        state_value = self._get_param("StateValue")
-        self.cloudwatch_backend.set_alarm_state(
-            alarm_name, reason, reason_data, state_value
-        )
-        return EmptyResult()
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         resource_arn = self._get_param("ResourceARN")
@@ -305,43 +240,19 @@ class CloudWatchResponse(BaseResponse):
         return EmptyResult()
 
     def untag_resource(self) -> ActionResult:
-        resource_arn = self._get_param("ResourceARN")
-        tag_keys = self._get_param("TagKeys", [])
-        self.cloudwatch_backend.untag_resource(resource_arn, tag_keys)
-        return EmptyResult()
+        pass
 
     def put_insight_rule(self) -> ActionResult:
-        name = self._get_param("RuleName")
-        state = self._get_param("RuleState")
-        definition = self._get_param("RuleDefinition")
-        tags = self._get_param("Tags", [])
-        self.cloudwatch_backend.put_insight_rule(
-            name=name,
-            state=state,
-            definition=definition,
-            tags=tags,
-        )
-        return EmptyResult()
+        pass
 
     def describe_insight_rules(self) -> ActionResult:
-        rules = self.cloudwatch_backend.describe_insight_rules()
-        result = {"InsightRules": rules}
-        return ActionResult(result)
+        pass
 
     def delete_insight_rules(self) -> ActionResult:
-        names = self._get_param("RuleNames", [])
-        failures = self.cloudwatch_backend.delete_insight_rules(rule_names=names)
-        result = {"Failures": failures}
-        return ActionResult(result)
+        pass
 
     def disable_insight_rules(self) -> ActionResult:
-        names = self._get_param("RuleNames", [])
-        failures = self.cloudwatch_backend.disable_insight_rules(rule_names=names)
-        result = {"Failures": failures}
-        return ActionResult(result)
+        pass
 
     def enable_insight_rules(self) -> ActionResult:
-        names = self._get_param("RuleNames", [])
-        failures = self.cloudwatch_backend.enable_insight_rules(rule_names=names)
-        result = {"Failures": failures}
-        return ActionResult(result)
+        pass

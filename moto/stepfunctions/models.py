@@ -145,61 +145,18 @@ class StateMachine(StateMachineInstance, CloudFormationModel):
         execution_name: str,
         execution_input: str,
     ) -> "Execution":
-        self._validate_execution_input(execution_input)
-        existing_execution = self._handle_name_input_idempotency(
-            execution_name, execution_input
-        )
-        if existing_execution is not None:
-            # If we found a match for the name and input, return the existing execution.
-            return existing_execution
-
-        execution = Execution(
-            region_name=region_name,
-            account_id=account_id,
-            state_machine_name=self.name,
-            execution_name=execution_name,
-            state_machine_arn=self.arn,
-            execution_input=execution_input,
-        )
-        self.executions.append(execution)
-        return execution
+        pass
 
     def stop_execution(self, execution_arn: str) -> "Execution":
-        execution = next(
-            (x for x in self.executions if x.execution_arn == execution_arn), None
-        )
-        if not execution:
-            raise ExecutionDoesNotExist(
-                "Execution Does Not Exist: '" + execution_arn + "'"
-            )
-        execution.stop(stop_date=utcnow(), error="", cause="")
-        return execution
+        pass
 
     def _handle_name_input_idempotency(
         self, name: str, execution_input: str
     ) -> Optional["Execution"]:
-        for execution in self.executions:
-            if execution.name == name:
-                # Executions with the same name and input are considered idempotent
-                if (
-                    execution_input == execution.execution_input
-                    and execution.status == "RUNNING"
-                ):
-                    return execution
-
-                # If the inputs are different _or_ the execution already finished, raise
-                raise ExecutionAlreadyExists(
-                    "Execution Already Exists: '" + execution.execution_arn + "'"
-                )
-        return None
+        pass
 
     def _validate_execution_input(self, execution_input: str) -> None:
-        try:
-            json.loads(execution_input)
-        except Exception as ex:
-            raise InvalidExecutionInput(
-                "Invalid State Machine Execution Input: '" + str(ex) + "'"
-            )
+        pass
 
     def update(self, **kwargs: Any) -> None:
         for key, value in kwargs.items():
@@ -209,7 +166,7 @@ class StateMachine(StateMachineInstance, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     def get_cfn_properties(self, prop_overrides: dict[str, Any]) -> dict[str, Any]:
         property_names = [
@@ -368,90 +325,7 @@ class Execution:
         self.error: Optional[str] = None
 
     def get_execution_history(self, roleArn: str) -> list[dict[str, Any]]:
-        sf_execution_history_type = settings.get_sf_execution_history_type()
-        tz = timezone.utc
-        if sf_execution_history_type == "SUCCESS":
-            return [
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 0, tzinfo=tz),
-                    "type": "ExecutionStarted",
-                    "id": 1,
-                    "previousEventId": 0,
-                    "executionStartedEventDetails": {
-                        "input": "{}",
-                        "inputDetails": {"truncated": False},
-                        "roleArn": roleArn,
-                    },
-                },
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 10, tzinfo=tz),
-                    "type": "PassStateEntered",
-                    "id": 2,
-                    "previousEventId": 0,
-                    "stateEnteredEventDetails": {
-                        "name": "A State",
-                        "input": "{}",
-                        "inputDetails": {"truncated": False},
-                    },
-                },
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 10, tzinfo=tz),
-                    "type": "PassStateExited",
-                    "id": 3,
-                    "previousEventId": 2,
-                    "stateExitedEventDetails": {
-                        "name": "A State",
-                        "output": "An output",
-                        "outputDetails": {"truncated": False},
-                    },
-                },
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 20, tzinfo=tz),
-                    "type": "ExecutionSucceeded",
-                    "id": 4,
-                    "previousEventId": 3,
-                    "executionSucceededEventDetails": {
-                        "output": "An output",
-                        "outputDetails": {"truncated": False},
-                    },
-                },
-            ]
-        elif sf_execution_history_type == "FAILURE":
-            return [
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 0, tzinfo=tz),
-                    "type": "ExecutionStarted",
-                    "id": 1,
-                    "previousEventId": 0,
-                    "executionStartedEventDetails": {
-                        "input": "{}",
-                        "inputDetails": {"truncated": False},
-                        "roleArn": roleArn,
-                    },
-                },
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 10, tzinfo=tz),
-                    "type": "FailStateEntered",
-                    "id": 2,
-                    "previousEventId": 0,
-                    "stateEnteredEventDetails": {
-                        "name": "A State",
-                        "input": "{}",
-                        "inputDetails": {"truncated": False},
-                    },
-                },
-                {
-                    "timestamp": datetime(2020, 1, 1, 0, 0, 10, tzinfo=tz),
-                    "type": "ExecutionFailed",
-                    "id": 3,
-                    "previousEventId": 2,
-                    "executionFailedEventDetails": {
-                        "error": "AnError",
-                        "cause": "An error occurred!",
-                    },
-                },
-            ]
-        return []
+        pass
 
     def stop(self, *args: Any, **kwargs: Any) -> None:
         self.status = "ABORTED"
@@ -659,38 +533,15 @@ class StepFunctionBackend(BaseBackend):
         routing_configuration: list[dict[str, Any]],
         description: Optional[str],
     ) -> StateMachineAlias:
-        state_version_arn = routing_configuration[0]["stateMachineVersionArn"]
-        # Get the corresponding sm version
-        sm_version, sm = next(
-            (
-                (v, sm)
-                for sm in self.state_machines
-                for v in sm.versions.values()
-                if v.arn == state_version_arn
-            ),
-            (None, None),
-        )
-        if not sm_version:
-            raise StateMachineDoesNotExist(
-                f"State Machine Version Does Not Exist: '{state_version_arn}'"
-            )
-
-        # if sm_version exists then sm exists
-        sm = cast(StateMachine, sm)
-        alias = StateMachineAlias(name, sm.arn, routing_configuration, description)
-        sm.aliases[name] = alias
-        return alias
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_state_machines(self) -> list[StateMachine]:
-        return sorted(self.state_machines, key=lambda x: x.creation_date)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_state_machine_aliases(self, arn: str) -> list[StateMachineAlias]:
-        sm = next((x for x in self.state_machines if x.arn == arn), None)
-        if not sm:
-            raise StateMachineDoesNotExist(f"State Machine Does Not Exist: '{arn}'")
-        return sorted(sm.aliases.values(), key=lambda x: x.creation_date)
+        pass
 
     def describe_state_machine(self, arn: str) -> StateMachine:
         self._validate_machine_arn(arn)
@@ -713,24 +564,7 @@ class StepFunctionBackend(BaseBackend):
         return sm  # type: ignore[return-value]
 
     def describe_state_machine_alias(self, arn: str) -> StateMachineAlias:
-        arn_parts = arn.rsplit(":", 1)
-
-        state_machine_arn = arn_parts[0]
-        alias_name = arn_parts[1]
-
-        self._validate_machine_arn(state_machine_arn)
-
-        sm = next((x for x in self.state_machines if x.arn == state_machine_arn), None)
-        if not sm:
-            raise StateMachineDoesNotExist(
-                f"State Machine Does Not Exist: '{state_machine_arn}'"
-            )
-
-        alias = sm.aliases.get(alias_name)
-        if not alias:
-            raise ResourceNotFound(f"State Machine Alias Does Not Exist: '{arn}'")
-
-        return alias
+        pass
 
     def delete_state_machine(self, arn: str) -> None:
         self._validate_machine_arn(arn)
@@ -739,22 +573,7 @@ class StepFunctionBackend(BaseBackend):
             self.state_machines.remove(sm)
 
     def delete_state_machine_alias(self, arn: str) -> None:
-        arn_parts = arn.rsplit(":", 1)
-        state_machine_arn = arn_parts[0]
-        alias_name = arn_parts[1]
-
-        self._validate_machine_arn(state_machine_arn)
-
-        sm = next((x for x in self.state_machines if x.arn == state_machine_arn), None)
-        if not sm:
-            raise StateMachineDoesNotExist(
-                f"State Machine Does Not Exist: '{state_machine_arn}'"
-            )
-
-        if alias_name not in sm.aliases:
-            raise ResourceNotFound(f"State Machine Alias Does Not Exist: '{arn}'")
-
-        del sm.aliases[alias_name]
+        pass
 
     def update_state_machine(
         self,
@@ -789,44 +608,21 @@ class StepFunctionBackend(BaseBackend):
         description: Optional[str],
         routing_configuration: Optional[list[dict[str, Any]]],
     ) -> StateMachineAlias:
-        alias = self.describe_state_machine_alias(arn=arn)
-
-        if routing_configuration:
-            alias.update(routing_configuration=routing_configuration)
-
-        if description is not None:
-            alias.update(description=description)
-
-        return alias
+        pass
 
     def start_execution(
         self, state_machine_arn: str, name: str, execution_input: str
     ) -> Execution:
-        if name:
-            self._validate_name(name)
-        state_machine = self.describe_state_machine(state_machine_arn)
-        return state_machine.start_execution(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            execution_name=name or str(mock_random.uuid4()),
-            execution_input=execution_input,
-        )
+        pass
 
     def stop_execution(self, execution_arn: str) -> Execution:
-        self._validate_execution_arn(execution_arn)
-        state_machine = self._get_state_machine_for_execution(execution_arn)
-        return state_machine.stop_execution(execution_arn)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_executions(
         self, state_machine_arn: str, status_filter: Optional[str] = None
     ) -> list[Execution]:
-        executions = self.describe_state_machine(state_machine_arn).executions
-
-        if status_filter:
-            executions = list(filter(lambda e: e.status == status_filter, executions))
-
-        return sorted(executions, key=lambda x: x.start_date, reverse=True)
+        pass
 
     def describe_execution(self, execution_arn: str) -> Execution:
         self._validate_execution_arn(execution_arn)
@@ -842,24 +638,10 @@ class StepFunctionBackend(BaseBackend):
         return exctn
 
     def get_execution_history(self, execution_arn: str) -> dict[str, Any]:
-        self._validate_execution_arn(execution_arn)
-        state_machine = self._get_state_machine_for_execution(execution_arn)
-        execution = next(
-            (x for x in state_machine.executions if x.execution_arn == execution_arn),
-            None,
-        )
-        if not execution:
-            raise ExecutionDoesNotExist(
-                "Execution Does Not Exist: '" + execution_arn + "'"
-            )
-        return {"events": execution.get_execution_history(state_machine.roleArn)}
+        pass
 
     def describe_state_machine_for_execution(self, execution_arn: str) -> StateMachine:
-        for sm in self.state_machines:
-            for exc in sm.executions:
-                if exc.execution_arn == execution_arn:
-                    return sm
-        raise ResourceNotFound(execution_arn)
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, list[dict[str, str]]]:
         return self.tagger.list_tags_for_resource(arn)
@@ -868,7 +650,7 @@ class StepFunctionBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def get_tags_list_for_state_machine(self, arn: str) -> list[dict[str, str]]:
         return self.list_tags_for_resource(arn)[self.tagger.tag_name]
@@ -883,10 +665,10 @@ class StepFunctionBackend(BaseBackend):
         pass
 
     def describe_map_run(self, map_run_arn: str) -> dict[str, Any]:
-        return {}
+        pass
 
     def list_map_runs(self, execution_arn: str) -> Any:
-        return []
+        pass
 
     def update_map_run(
         self,
@@ -922,11 +704,7 @@ class StepFunctionBackend(BaseBackend):
         )
 
     def _validate_execution_arn(self, execution_arn: str) -> None:
-        self._validate_arn(
-            arn=execution_arn,
-            regex=self.accepted_exec_arn_format,
-            invalid_msg="Execution Does Not Exist: '" + execution_arn + "'",
-        )
+        pass
 
     def _validate_activity_arn(self, activity_arn: str) -> None:
         self._validate_arn(
@@ -958,17 +736,7 @@ class StepFunctionBackend(BaseBackend):
             )
 
     def _get_state_machine_for_execution(self, execution_arn: str) -> StateMachine:
-        state_machine_name = execution_arn.split(":")[6]
-        state_machine_arn = next(
-            (x.arn for x in self.state_machines if x.name == state_machine_name), None
-        )
-        if not state_machine_arn:
-            # Assume that if the state machine arn is not present, then neither will the
-            # execution
-            raise ExecutionDoesNotExist(
-                "Execution Does Not Exist: '" + execution_arn + "'"
-            )
-        return self.describe_state_machine(state_machine_arn)
+        pass
 
     def create_activity(
         self,
@@ -999,11 +767,7 @@ class StepFunctionBackend(BaseBackend):
         return activity
 
     def describe_activity(self, activity_arn: str) -> Activity:
-        self._validate_activity_arn(activity_arn)
-        if activity_arn in self.activities:
-            return self.activities[activity_arn]
-        else:
-            raise ActivityDoesNotExist(activity_arn)
+        pass
 
     def delete_activity(self, activity_arn: str) -> None:
         self._validate_activity_arn(activity_arn)
@@ -1012,7 +776,7 @@ class StepFunctionBackend(BaseBackend):
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_activities(self) -> list[Activity]:
-        return sorted(self.activities.values(), key=lambda x: x.creation_date)
+        pass
 
 
 stepfunctions_backends = BackendDict(StepFunctionBackend, "stepfunctions")

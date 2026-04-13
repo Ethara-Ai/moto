@@ -41,19 +41,19 @@ class ElasticAddress(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def instance_id(self) -> str:
-        return self.instance.id if self.instance else ""
+        pass
 
     @property
     def network_interface_id(self) -> str:
-        return self.eni.id if self.eni else ""
+        pass
 
     @property
     def network_interface_owner_id(self) -> Optional[str]:
-        return self.eni.owner_id if self.eni else None
+        pass
 
     @property
     def private_ip_address(self) -> Optional[str]:
-        return self.eni.private_ip_address if self.eni else None
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -95,7 +95,7 @@ class ElasticAddress(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.public_ip
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -186,17 +186,7 @@ class ElasticAddressBackend:
     def address_by_association(
         self, association_ids: list[str]
     ) -> list[ElasticAddress]:
-        eips = [
-            address
-            for address in self.addresses
-            if address.association_id in association_ids
-        ]
-
-        # TODO: Trim error message down to specific invalid id.
-        if not eips or len(association_ids) > len(eips):
-            raise InvalidAssociationIdError(association_ids)
-
-        return eips
+        pass
 
     def associate_address(
         self,
@@ -239,56 +229,19 @@ class ElasticAddressBackend:
         public_ips: Optional[list[str]] = None,
         filters: Any = None,
     ) -> list[ElasticAddress]:
-        matches = self.addresses.copy()
-        if allocation_ids:
-            matches = [addr for addr in matches if addr.allocation_id in allocation_ids]
-            if len(allocation_ids) > len(matches):
-                unknown_ids = set(allocation_ids) - set(matches)  # type: ignore[arg-type]
-                raise InvalidAllocationIdError(unknown_ids)
-        if public_ips:
-            matches = [addr for addr in matches if addr.public_ip in public_ips]
-            if len(public_ips) > len(matches):
-                unknown_ips = set(public_ips) - set(matches)  # type: ignore[arg-type]
-                raise InvalidAddressError(unknown_ips)
-        if filters:
-            matches = generic_filter(filters, matches)
-
-        return matches
+        pass
 
     def describe_addresses_attribute(
         self, allocation_ids: Optional[list[str]] = None
     ) -> list[ElasticAddress]:
-        return self.describe_addresses(allocation_ids)
+        pass
 
     def disassociate_address(
         self, address: Optional[str] = None, association_id: Optional[str] = None
     ) -> None:
-        eips = []
-        if address:
-            eips = self.address_by_ip([address])
-        elif association_id:
-            eips = self.address_by_association([association_id])
-        eip = eips[0]
-
-        if eip.eni:
-            eip.eni.public_ip = None
-            if eip.eni.instance and eip.eni.instance._state.name == "running":
-                eip.eni.check_auto_public_ip()
-            eip.eni = None
-
-        eip.instance = None
-        eip.association_id = None
+        pass
 
     def release_address(
         self, address: Optional[str] = None, allocation_id: Optional[str] = None
     ) -> None:
-        eips = []
-        if address:
-            eips = self.address_by_ip([address])
-        elif allocation_id:
-            eips = self.address_by_allocation([allocation_id])
-        eip = eips[0]
-
-        self.disassociate_address(address=eip.public_ip)
-        eip.allocation_id = None
-        self.addresses.remove(eip)
+        pass

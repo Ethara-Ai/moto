@@ -36,41 +36,13 @@ class ResourceGroupsTaggingAPIResponse(BaseResponse):
         return json.dumps(response)
 
     def get_tag_keys(self) -> str:
-        pagination_token = self._get_param("PaginationToken")
-        pagination_token, tag_keys = self.backend.get_tag_keys(
-            pagination_token=pagination_token
-        )
-
-        response = {"TagKeys": tag_keys, "PaginationToken": pagination_token}
-        return json.dumps(response)
+        pass
 
     def get_tag_values(self) -> str:
-        pagination_token = self._get_param("PaginationToken")
-        key = self._get_param("Key")
-
-        pagination_token, tag_values = self.backend.get_tag_values(
-            pagination_token=pagination_token, key=key
-        )
-
-        response = {"TagValues": tag_values, "PaginationToken": pagination_token}
-        return json.dumps(response)
+        pass
 
     def tag_resources(self) -> str:
-        resource_arns = self._get_param("ResourceARNList")
-        tags = self._get_param("Tags")
-        failed_resources = self.backend.tag_resources(
-            resource_arns=resource_arns, tags=tags
-        )
-
-        return json.dumps({"FailedResourcesMap": failed_resources})
+        pass
 
     def untag_resources(self) -> str:
-        resource_arn_list = self._get_param("ResourceARNList")
-        tag_keys = self._get_param("TagKeys")
-
-        failed_resources = self.backend.untag_resources(
-            resource_arn_list=resource_arn_list,
-            tag_keys=tag_keys,
-        )
-
-        return json.dumps({"FailedResourcesMap": failed_resources})
+        pass

@@ -22,25 +22,19 @@ class App(BaseModel):
         self.event_stream: Optional[EventStream] = None
 
     def get_settings(self) -> "AppSettings":
-        return self.settings
+        pass
 
     def update_settings(self, settings: dict[str, Any]) -> "AppSettings":
-        self.settings.update(settings)
-        return self.settings
+        pass
 
     def delete_event_stream(self) -> "EventStream":
-        stream = self.event_stream
-        self.event_stream = None
-        return stream  # type: ignore
+        pass
 
     def get_event_stream(self) -> "EventStream":
-        if self.event_stream is None:
-            raise EventStreamNotFound()
-        return self.event_stream
+        pass
 
     def put_event_stream(self, stream_arn: str, role_arn: str) -> "EventStream":
-        self.event_stream = EventStream(stream_arn, role_arn)
-        return self.event_stream
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -102,29 +96,24 @@ class PinpointBackend(BaseBackend):
         return app
 
     def delete_app(self, application_id: str) -> App:
-        self.get_app(application_id)
-        return self.apps.pop(application_id)
+        pass
 
     def get_app(self, application_id: str) -> App:
-        if application_id not in self.apps:
-            raise ApplicationNotFound()
-        return self.apps[application_id]
+        pass
 
     def get_apps(self) -> Iterable[App]:
         """
         Pagination is not yet implemented
         """
-        return self.apps.values()
+        pass
 
     def update_application_settings(
         self, application_id: str, settings: dict[str, Any]
     ) -> AppSettings:
-        app = self.get_app(application_id)
-        return app.update_settings(settings)
+        pass
 
     def get_application_settings(self, application_id: str) -> AppSettings:
-        app = self.get_app(application_id)
-        return app.get_settings()
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, dict[str, str]]:
         tags = self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -135,21 +124,18 @@ class PinpointBackend(BaseBackend):
         self.tagger.tag_resource(resource_arn, tag_list)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def put_event_stream(
         self, application_id: str, stream_arn: str, role_arn: str
     ) -> EventStream:
-        app = self.get_app(application_id)
-        return app.put_event_stream(stream_arn, role_arn)
+        pass
 
     def get_event_stream(self, application_id: str) -> EventStream:
-        app = self.get_app(application_id)
-        return app.get_event_stream()
+        pass
 
     def delete_event_stream(self, application_id: str) -> EventStream:
-        app = self.get_app(application_id)
-        return app.delete_event_stream()
+        pass
 
 
 pinpoint_backends = BackendDict(PinpointBackend, "pinpoint")

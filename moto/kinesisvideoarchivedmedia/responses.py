@@ -11,33 +11,13 @@ class KinesisVideoArchivedMediaResponse(BaseResponse):
 
     @property
     def kinesisvideoarchivedmedia_backend(self) -> KinesisVideoArchivedMediaBackend:
-        return kinesisvideoarchivedmedia_backends[self.current_account][self.region]
+        pass
 
     def get_hls_streaming_session_url(self) -> str:
-        stream_name = self._get_param("StreamName")
-        stream_arn = self._get_param("StreamARN")
-        hls_streaming_session_url = (
-            self.kinesisvideoarchivedmedia_backend.get_hls_streaming_session_url(
-                stream_name=stream_name, stream_arn=stream_arn
-            )
-        )
-        return json.dumps({"HLSStreamingSessionURL": hls_streaming_session_url})
+        pass
 
     def get_dash_streaming_session_url(self) -> str:
-        stream_name = self._get_param("StreamName")
-        stream_arn = self._get_param("StreamARN")
-        dash_streaming_session_url = (
-            self.kinesisvideoarchivedmedia_backend.get_dash_streaming_session_url(
-                stream_name=stream_name, stream_arn=stream_arn
-            )
-        )
-        return json.dumps({"DASHStreamingSessionURL": dash_streaming_session_url})
+        pass
 
     def get_clip(self) -> tuple[bytes, dict[str, str]]:
-        stream_name = self._get_param("StreamName")
-        stream_arn = self._get_param("StreamARN")
-        content_type, payload = self.kinesisvideoarchivedmedia_backend.get_clip(
-            stream_name=stream_name, stream_arn=stream_arn
-        )
-        new_headers = {"Content-Type": content_type}
-        return payload, new_headers
+        pass

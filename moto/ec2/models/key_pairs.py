@@ -44,7 +44,7 @@ class KeyPair(TaggedEC2Resource):
 
     @property
     def key_material(self) -> str:
-        return self.material.decode("utf-8")
+        pass
 
     @property
     def public_key(self) -> str:
@@ -70,18 +70,10 @@ class KeyPairBackend:
     def create_key_pair(
         self, name: str, key_type: str, tags: dict[str, str]
     ) -> KeyPair:
-        if name in self.key_pairs:
-            raise InvalidKeyPairDuplicateError(name)
-        if key_type == "ed25519":
-            key_details = random_ed25519_key_pair()
-        else:
-            key_details = random_rsa_key_pair()
-        keypair = KeyPair(name, key_type, **key_details, tags=tags, ec2_backend=self)
-        self.key_pairs[name] = keypair
-        return keypair
+        pass
 
     def delete_key_pair(self, name: str) -> Optional[KeyPair]:
-        return self.key_pairs.pop(name, None)
+        pass
 
     def describe_key_pairs(
         self, key_names: list[str], filters: Any = None
@@ -106,29 +98,4 @@ class KeyPairBackend:
     def import_key_pair(
         self, key_name: str, public_key_material: bytes, tags: dict[str, str]
     ) -> KeyPair:
-        if key_name in self.key_pairs:
-            raise InvalidKeyPairDuplicateError(key_name)
-
-        try:
-            public_key = public_key_parse(public_key_material)
-        except ValueError:
-            raise InvalidKeyPairFormatError()
-
-        if isinstance(public_key, Ed25519PublicKey):
-            key_type = "ed25519"
-        else:
-            key_type = "rsa"
-
-        hash_constructor = select_hash_algorithm(public_key)
-        fingerprint = public_key_fingerprint(public_key, hash_constructor)
-        keypair = KeyPair(
-            key_name,
-            key_type,
-            material_public=public_key_material,
-            material=b"",
-            fingerprint=fingerprint,
-            tags=tags,
-            ec2_backend=self,
-        )
-        self.key_pairs[key_name] = keypair
-        return keypair
+        pass

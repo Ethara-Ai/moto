@@ -106,11 +106,7 @@ class StateTaskServiceGlue(StateTaskServiceCallback):
     def _get_glue_client(
         resource_runtime_part: ResourceRuntimePart, state_credentials: StateCredentials
     ) -> boto3.client:
-        return boto_client_for(
-            service="glue",
-            region=resource_runtime_part.region,
-            state_credentials=state_credentials,
-        )
+        pass
 
     def _from_error(self, env: Environment, ex: Exception) -> FailureEvent:
         if isinstance(ex, ClientError):
@@ -148,17 +144,7 @@ class StateTaskServiceGlue(StateTaskServiceCallback):
         normalised_parameters: dict,
         computed_credentials: StateCredentials,
     ):
-        glue_client = self._get_glue_client(
-            resource_runtime_part=resource_runtime_part,
-            state_credentials=computed_credentials,
-        )
-        response = glue_client.start_job_run(**normalised_parameters)
-        response.pop("ResponseMetadata", None)
-        # AWS StepFunctions extracts the JobName from the request and inserts it into the response, which
-        # normally only contains JobRunID; as this is a required field for start_job_run, the access at
-        # this depth is safe.
-        response["JobName"] = normalised_parameters.get("JobName")
-        env.stack.append(response)
+        pass
 
     def _eval_service_task(
         self,
@@ -185,58 +171,7 @@ class StateTaskServiceGlue(StateTaskServiceCallback):
 
         # Access the JobName and the JobRunId from the StartJobRun output call that must
         # have occurred before this point.
-        start_job_run_output: dict = env.stack.pop()
-        job_name: str = start_job_run_output["JobName"]
-        job_run_id: str = start_job_run_output["JobRunId"]
-
-        glue_client = self._get_glue_client(
-            resource_runtime_part=resource_runtime_part,
-            state_credentials=state_credentials,
-        )
-
-        def _sync_resolver() -> Optional[Any]:
-            # Sample GetJobRun until completion.
-            get_job_run_response: dict = glue_client.get_job_run(
-                JobName=job_name, RunId=job_run_id
-            )
-            job_run: dict = get_job_run_response["JobRun"]
-            job_run_state: str = job_run["JobRunState"]
-
-            # If the job run has not terminated, continue and check later.
-            is_terminated: bool = job_run_state in _JOB_RUN_STATE_TERMINAL_VALUES
-            if not is_terminated:
-                return None
-
-            # AWS StepFunctions appears to append attach the JobName to the output both in case of error or success.
-            job_run["JobName"] = job_name
-
-            # If the job run terminated in a normal state, return the result.
-            is_abnormal_termination = (
-                job_run_state in _JOB_RUN_STATE_ABNORMAL_TERMINAL_VALUE
-            )
-            if not is_abnormal_termination:
-                return job_run
-
-            # If the job run has terminated with an abnormal state, raise the error in stepfunctions.
-            raise FailureEventException(
-                FailureEvent(
-                    env=env,
-                    error_name=StatesErrorName(
-                        typ=StatesErrorNameType.StatesTaskFailed
-                    ),
-                    event_type=HistoryEventType.TaskFailed,
-                    event_details=EventDetails(
-                        taskFailedEventDetails=TaskFailedEventDetails(
-                            resource=self._get_sfn_resource(),
-                            resourceType=self._get_sfn_resource_type(),
-                            error=StatesErrorNameType.StatesTaskFailed.to_name(),
-                            cause=to_json_str(job_run),
-                        )
-                    ),
-                )
-            )
-
-        return _sync_resolver
+        pass
 
     def _build_sync_resolver(
         self,

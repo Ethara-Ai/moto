@@ -300,7 +300,7 @@ class VPCLatticeBackend(BaseBackend):
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_services(self) -> list[VPCLatticeService]:
-        return list(self.services.values())
+        pass
 
     def create_service_network(
         self,
@@ -313,30 +313,16 @@ class VPCLatticeBackend(BaseBackend):
         """
         WARNING: This method currently does NOT fail if there is a disassociation in progress.
         """
-        sn = VPCLatticeServiceNetwork(
-            self.region_name,
-            self.account_id,
-            auth_type,
-            client_token,
-            name,
-            sharing_config,
-            tags,
-        )
-        self.service_networks[sn.id] = sn
-        self.tag_resource(sn.arn, tags or {})
-        return sn
+        pass
 
     def get_service_network(
         self, service_network_identifier: str
     ) -> VPCLatticeServiceNetwork:
-        service_network = self.service_networks.get(service_network_identifier)
-        if not service_network:
-            raise ResourceNotFoundException(service_network_identifier)
-        return service_network
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_service_networks(self) -> list[VPCLatticeServiceNetwork]:
-        return list(self.service_networks.values())
+        pass
 
     def create_service_network_vpc_association(
         self,
@@ -346,19 +332,7 @@ class VPCLatticeBackend(BaseBackend):
         tags: Optional[dict[str, str]],
         vpc_identifier: str,
     ) -> VPCLatticeServiceNetworkVpcAssociation:
-        sn = self.get_service_network(service_network_identifier)
-        assoc = VPCLatticeServiceNetworkVpcAssociation(
-            self.region_name,
-            self.account_id,
-            client_token,
-            security_group_ids,
-            sn,
-            tags,
-            vpc_identifier,
-        )
-        self.service_network_vpc_associations[assoc.id] = assoc
-        self.tag_resource(assoc.arn, tags or {})
-        return assoc
+        pass
 
     def create_rule(
         self,
@@ -395,9 +369,7 @@ class VPCLatticeBackend(BaseBackend):
         return self.tagger.get_tag_dict_for_resource(resource_arn)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def create_access_log_subscription(
         self,
@@ -407,42 +379,12 @@ class VPCLatticeBackend(BaseBackend):
         serviceNetworkLogType: Optional[str],
         tags: Optional[dict[str, str]],
     ) -> VPCLatticeAccessLogSubscription:
-        resource: Any = None
-        if resourceIdentifier.startswith("sn-"):
-            resource = self.service_networks.get(resourceIdentifier)
-        elif resourceIdentifier.startswith("svc-"):
-            resource = self.services.get(resourceIdentifier)
-        else:
-            raise ValidationException(
-                "Invalid parameter resourceIdentifier, must start with 'sn-' or 'svc-'"
-            )
-
-        if not resource:
-            raise ResourceNotFoundException(f"Resource {resourceIdentifier} not found")
-
-        sub = VPCLatticeAccessLogSubscription(
-            self.region_name,
-            self.account_id,
-            destinationArn,
-            resource.arn,
-            resource.id,
-            serviceNetworkLogType,
-            tags,
-        )
-
-        self.access_log_subscriptions[sub.id] = sub
-        self.tag_resource(sub.arn, tags or {})
-        return sub
+        pass
 
     def get_access_log_subscription(
         self, accessLogSubscriptionIdentifier: str
     ) -> VPCLatticeAccessLogSubscription:
-        sub = self.access_log_subscriptions.get(accessLogSubscriptionIdentifier)
-        if not sub:
-            raise ResourceNotFoundException(
-                f"Access Log Subscription {accessLogSubscriptionIdentifier} not found"
-            )
-        return sub
+        pass
 
     def list_access_log_subscriptions(
         self,
@@ -450,112 +392,29 @@ class VPCLatticeBackend(BaseBackend):
         maxResults: Optional[int] = None,
         nextToken: Optional[str] = None,
     ) -> list[VPCLatticeAccessLogSubscription]:
-        return [
-            sub
-            for sub in self.access_log_subscriptions.values()
-            if sub.resourceId == resourceIdentifier
-            or sub.resourceArn == resourceIdentifier
-        ][:maxResults]
+        pass
 
     def update_access_log_subscription(
         self,
         accessLogSubscriptionIdentifier: str,
         destinationArn: str,
     ) -> VPCLatticeAccessLogSubscription:
-        sub = self.access_log_subscriptions.get(accessLogSubscriptionIdentifier)
-        if not sub:
-            raise ResourceNotFoundException(
-                f"Access Log Subscription {accessLogSubscriptionIdentifier} not found"
-            )
-
-        sub.destinationArn = destinationArn
-        sub.last_updated_at = datetime.now(timezone.utc).isoformat()
-
-        return sub
+        pass
 
     def delete_access_log_subscription(
         self, accessLogSubscriptionIdentifier: str
     ) -> None:
-        sub = self.access_log_subscriptions.get(accessLogSubscriptionIdentifier)
-        if not sub:
-            raise ResourceNotFoundException(
-                f"Access Log Subscription {accessLogSubscriptionIdentifier} not found"
-            )
-        del self.access_log_subscriptions[accessLogSubscriptionIdentifier]
+        pass
 
     def put_auth_policy(self, resourceIdentifier: str, policy: str) -> AuthPolicy:
         # ResourceConfig not supported yet, only handle Service and Service Network
-        if resourceIdentifier.startswith("arn:"):
-            resourceIdentifier = resourceIdentifier.rsplit("/", 1)[-1]
-
-        resource: Any = None
-
-        if resourceIdentifier.startswith("sn-"):
-            resource = self.service_networks.get(resourceIdentifier)
-        elif resourceIdentifier.startswith("svc-"):
-            resource = self.services.get(resourceIdentifier)
-        else:
-            raise ValidationException(
-                "Invalid parameter resourceIdentifier, must start with 'sn-' or 'svc-'"
-            )
-
-        if not resource:
-            raise ResourceNotFoundException(f"Resource {resourceIdentifier} not found")
-
-        # Handle state management
-        state = "Inactive" if resource.auth_type == "NONE" else "Active"
-
-        now_iso = datetime.now(timezone.utc).isoformat()
-        if resourceIdentifier in self.auth_policies:
-            auth_policy = self.auth_policies[resourceIdentifier]
-            auth_policy.policy = policy
-            auth_policy.last_updated_at = now_iso
-            auth_policy.state = state
-
-        else:
-            auth_policy = AuthPolicy(
-                policy_name=resourceIdentifier,
-                policy=policy,
-                created_at=now_iso,
-                last_updated_at=now_iso,
-                state=state,
-            )
-
-            self.auth_policies[resourceIdentifier] = auth_policy
-
-        return auth_policy
+        pass
 
     def get_auth_policy(self, resourceIdentifier: str) -> AuthPolicy:
-        original_identifier = resourceIdentifier
-        if resourceIdentifier.startswith("arn:"):
-            resourceIdentifier = resourceIdentifier.rsplit("/", 1)[-1]
-
-        auth_policy = self.auth_policies.get(resourceIdentifier)
-        if not auth_policy:
-            raise ResourceNotFoundException(f"Resource {original_identifier} not found")
-
-        resource: Any
-        if resourceIdentifier.startswith("sn-"):
-            resource = self.service_networks.get(resourceIdentifier)
-        else:
-            resource = self.services.get(resourceIdentifier)
-
-        auth_policy.state = (
-            "Inactive" if not resource or resource.auth_type == "NONE" else "Active"
-        )
-
-        return auth_policy
+        pass
 
     def delete_auth_policy(self, resourceIdentifier: str) -> None:
-        original_identifier = resourceIdentifier
-
-        if resourceIdentifier.startswith("arn:"):
-            resourceIdentifier = resourceIdentifier.rsplit("/", 1)[-1]
-
-        if resourceIdentifier not in self.auth_policies:
-            raise ResourceNotFoundException(f"Resource {original_identifier} not found")
-
-        del self.auth_policies[resourceIdentifier]
+        pass
 
     def put_resource_policy(self, resourceArn: str, policy: str) -> None:
         self.resource_policies[resourceArn] = policy
@@ -578,19 +437,7 @@ class VPCLatticeBackend(BaseBackend):
         serviceNetworkIdentifier: Optional[str] = None,
         vpcIdentifier: Optional[str] = None,
     ) -> list[VPCLatticeServiceNetworkVpcAssociation]:
-        associations = list(self.service_network_vpc_associations.values())
-        if serviceNetworkIdentifier:
-            associations = [
-                assoc
-                for assoc in associations
-                if assoc.service_network_id == serviceNetworkIdentifier
-                or assoc.service_network_arn == serviceNetworkIdentifier
-            ]
-        if vpcIdentifier:
-            associations = [
-                assoc for assoc in associations if assoc.vpc_id == vpcIdentifier
-            ]
-        return associations
+        pass
 
 
 vpclattice_backends: BackendDict[VPCLatticeBackend] = BackendDict(

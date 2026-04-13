@@ -36,20 +36,7 @@ class BranchWorkerPool(BranchWorker.BranchWorkerComm):
         self._terminated_with_error = None
 
     def on_terminated(self, env: Environment):
-        if self._termination_event.is_set():
-            return
-        with self._mutex:
-            end_program_state: ProgramState = env.program_state()
-            if isinstance(end_program_state, ProgramError):
-                self._terminated_with_error = select_from_typed_dict(
-                    typed_dict=ExecutionFailedEventDetails,
-                    obj=end_program_state.error or {},
-                )
-                self._termination_event.set()
-            else:
-                self._active_workers_num -= 1
-                if self._active_workers_num == 0:
-                    self._termination_event.set()
+        pass
 
     def wait(self):
         self._termination_event.wait()

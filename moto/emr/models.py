@@ -43,11 +43,11 @@ class BootstrapAction(BaseModel):
 
     @property
     def script_path(self) -> Optional[str]:
-        return self.script_bootstrap_action.get("path")
+        pass
 
     @property
     def args(self) -> list[str]:
-        return self.script_bootstrap_action.get("args", [])
+        pass
 
 
 class Instance(BaseModel):
@@ -65,61 +65,43 @@ class Instance(BaseModel):
 
     @property
     def ec2_instance_id(self) -> str:
-        return self.ec2_instance.id
+        pass
 
     @property
     def public_dns_name(self) -> str | None:
-        return self.ec2_instance.public_dns_name
+        pass
 
     @property
     def public_ip_address(self) -> str | None:
-        return self.ec2_instance.public_ip
+        pass
 
     @property
     def private_ip_address(self) -> str | None:
-        return self.ec2_instance.private_ip
+        pass
 
     @property
     def private_dns_name(self) -> str:
-        return self.ec2_instance.private_dns_name
+        pass
 
     @property
     def instance_group_id(self) -> str:
-        return self.instance_group.id
+        pass
 
     @property
     def market(self) -> str:
-        return self.instance_group.market
+        pass
 
     @property
     def instance_type(self) -> str:
-        return self.ec2_instance.instance_type
+        pass
 
     @property
     def ebs_volumes(self) -> list[dict[str, str]]:
-        ebs_volumes = []
-        for volume in self.ec2_instance.block_device_mapping:
-            member = {
-                "Device": volume,
-                "VolumeId": self.ec2_instance.block_device_mapping[volume].volume_id,
-            }
-            ebs_volumes.append(member)
-        return ebs_volumes
+        pass
 
     @property
     def status(self) -> dict[str, Any]:
-        status_dict = {
-            "State": self.instance_group.state,
-            "StateChangeReason": {
-                "Message": getattr(self, "state_change_reason", None),
-            },
-            "Timeline": {
-                "CreationDateTime": self.instance_group.creation_date_time,
-                "EndDateTime": self.instance_group.end_date_time,
-                "ReadyDateTime": self.instance_group.ready_date_time,
-            },
-        }
-        return status_dict
+        pass
 
 
 class InstanceGroup(CloudFormationModel):
@@ -162,95 +144,47 @@ class InstanceGroup(CloudFormationModel):
         self.state: str = "RUNNING"
 
     def set_instance_count(self, instance_count: int) -> None:
-        self.num_instances = instance_count
+        pass
 
     @property
     def status(self) -> dict[str, Any]:
-        status_dict = {
-            "State": self.state,
-            "StateChangeReason": {
-                "Message": getattr(self, "state_change_reason", None),
-                "Code": "USER_REQUEST",
-            },
-            "Timeline": {
-                "CreationDateTime": self.creation_date_time,
-                "EndDateTime": self.end_date_time,
-                "ReadyDateTime": self.ready_date_time,
-            },
-        }
-        return status_dict
+        pass
 
     @property
     def ebs_block_devices(self) -> list[dict[str, Any]]:
-        ebs_block_devices = []
-        if self.ebs_configuration is not None:
-            for ebs_block_device in self.ebs_configuration.get(
-                "ebs_block_device_configs", []
-            ):
-                for i in range(ebs_block_device.get("volumes_per_instance", 0)):
-                    volume_spec = ebs_block_device["volume_specification"]
-                    member = {
-                        "VolumeSpecification": {
-                            "VolumeType": volume_spec.get("volume_type"),
-                            "Iops": volume_spec.get("iops"),
-                            "SizeInGB": volume_spec.get("size_in_gb"),
-                        },
-                        "Device": f"/dev/sd{i}",
-                    }
-                    ebs_block_devices.append(member)
-        return ebs_block_devices
+        pass
 
     @property
     def instance_request_count(self) -> int:
-        return self.num_instances
+        pass
 
     @property
     def instance_role(self) -> str:
-        return self.role
+        pass
 
     @property
     def instance_running_count(self) -> int:
-        return self.num_instances
+        pass
 
     @property
     def requested_instance_count(self) -> int:
-        return self.num_instances
+        pass
 
     @property
     def running_instance_count(self) -> int:
-        return self.num_instances
+        pass
 
     @property
     def auto_scaling_policy(self) -> Any:
-        return self._auto_scaling_policy
+        pass
 
     @auto_scaling_policy.setter
     def auto_scaling_policy(self, value: Any) -> None:
-        if value is None:
-            self._auto_scaling_policy = value
-            return
-        self._auto_scaling_policy = CamelToUnderscoresWalker.parse(value)
-        self._auto_scaling_policy["status"] = {"state": "ATTACHED"}
-        # Transform common ${emr.clusterId} placeholder in any dimensions it occurs in.
-        if "rules" in self._auto_scaling_policy:
-            for rule in self._auto_scaling_policy["rules"]:
-                if (
-                    "trigger" in rule
-                    and "cloud_watch_alarm_definition" in rule["trigger"]
-                    and "dimensions" in rule["trigger"]["cloud_watch_alarm_definition"]
-                ):
-                    for dimension in rule["trigger"]["cloud_watch_alarm_definition"][
-                        "dimensions"
-                    ]:
-                        if (
-                            "value" in dimension
-                            and dimension["value"] == "${emr.clusterId}"
-                        ):
-                            dimension["value"] = self.cluster_id
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:
@@ -310,42 +244,15 @@ class Step(BaseModel):
 
     @property
     def config(self) -> dict[str, Any]:
-        config = {
-            "ActionOnFailure": self.action_on_failure,
-            "HadoopJarStep": self.hadoop_jar_step,
-            "Name": self.name,
-            "Jar": self.jar,
-            "Args": self.args,
-            "Properties": {p["Key"]: p["Value"] for p in self.properties},
-        }
-        return config
+        pass
 
     @property
     def execution_status_detail(self) -> dict[str, Any]:
-        status_dict = {
-            "CreationDateTime": self.creation_date_time,
-            "StartDateTime": self.start_date_time,
-            "ReadyDateTime": self.ready_date_time,
-            "EndDateTime": self.end_date_time,
-            "LastStateChangeReason": getattr(self, "last_state_change_reason", None),
-            "State": self.state,
-        }
-        return status_dict
+        pass
 
     @property
     def status(self) -> dict[str, Any]:
-        status_dict = {
-            "State": self.state,
-            "StateChangeReason": {
-                "Message": getattr(self, "last_state_change_reason", None)
-            },
-            "Timeline": {
-                "CreationDateTime": self.creation_date_time,
-                "EndDateTime": self.end_date_time,
-                "StartDateTime": self.start_date_time,
-            },
-        }
-        return status_dict
+        pass
 
     def start(self) -> None:
         self.start_date_time = utcnow()
@@ -512,119 +419,63 @@ class Cluster(CloudFormationModel):
 
     @property
     def ami_version(self) -> str | None:
-        return self.running_ami_version
+        pass
 
     @property
     def auto_terminate(self) -> bool:
-        return not self.keep_job_flow_alive_when_no_steps
+        pass
 
     @property
     def bootstrap_action_detail_list(self) -> list[dict[str, Any]]:
-        details = []
-        for bootstrap_action in self.bootstrap_actions:
-            member = {"BootstrapActionConfig": bootstrap_action}
-            details.append(member)
-        return details
+        pass
 
     @property
     def ec2_instance_attributes(self) -> Ec2InstanceAttributes:
-        return Ec2InstanceAttributes(self)
+        pass
 
     @property
     def job_flow_instances_detail(self) -> dict[str, Any]:
-        instances_detail = {
-            "Ec2KeyName": self.ec2_key_name,
-            "Ec2SubnetId": self.ec2_subnet_id,
-            "HadoopVersion": self.hadoop_version,
-            "InstanceCount": self.instance_count,
-            "InstanceGroups": self.instance_groups,
-            "KeepJobFlowAliveWhenNoSteps": self.keep_job_flow_alive_when_no_steps,
-            "MasterInstanceId": getattr(self, "master_instance_id", None),
-            "MasterInstanceType": self.master_instance_type,
-            "MasterPublicDnsName": self.master_public_dns_name,
-            "NormalizedInstanceHours": self.normalized_instance_hours,
-            "Placement": {"AvailabilityZone": self.availability_zone},
-            "SlaveInstanceType": self.slave_instance_type,
-            "TerminationProtected": self.termination_protected,
-        }
-        return instances_detail
+        pass
 
     @property
     def execution_status_detail(self) -> dict[str, Any]:
-        status_dict = {
-            "State": self.state,
-            "CreationDateTime": self.creation_datetime,
-            "StartDateTime": self.start_datetime,
-            "ReadyDateTime": self.ready_datetime,
-            "EndDateTime": self.end_datetime,
-            "LastStateChangeReason": getattr(self, "last_state_change_reason", None),
-        }
-        return status_dict
+        pass
 
     @property
     def job_flow_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def job_flow_role(self) -> str:
-        return self.role
+        pass
 
     @property
     def master_public_dns_name(self) -> str:
-        if self.master_instance_group_id:
-            master_instance_group = self.emr_backend.instance_groups[
-                self.master_instance_group_id  # type: ignore
-            ]
-
-            for ec2_instance in self.ec2_instances:
-                if ec2_instance.instance_group.id == master_instance_group.id:
-                    dashed_ip, domain = ec2_instance.public_dns_name.split(".", 1)  # type: ignore
-                    return ".".join([dashed_ip, self.emr_backend.region_name, domain])
-
-        # TODO: Moto does not create instances when InstanceGroups is not provided to RunJobFlow operation.
-        #  In fact it should also do so when InstanceCount/InstanceType are provided.
-        #  For now, just return a hardcoded value for such cases.
-        return "ec2-184-0-0-1.us-west-1.compute.amazonaws.com"
+        pass
 
     @property
     def status(self) -> dict[str, Any]:
-        status_dict = {
-            "State": self.state,
-            "StateChangeReason": {
-                "Message": getattr(self, "last_state_change_reason", None)
-            },
-            "Timeline": {
-                "CreationDateTime": self.creation_datetime,
-                "EndDateTime": self.end_datetime,
-                "ReadyDateTime": self.ready_datetime,
-            },
-        }
-        return status_dict
+        pass
 
     @property
     def tags(self) -> list[dict[str, str]]:
-        tags = [{"Key": k, "Value": v} for k, v in self._tags.items()]
-        return tags
+        pass
 
     @property
     def instance_groups(self) -> list[InstanceGroup]:
-        return self.emr_backend.get_instance_groups(self.instance_group_ids)
+        pass
 
     @property
     def master_instance_type(self) -> str:
-        return self.emr_backend.instance_groups[
-            self.master_instance_group_id  # type: ignore
-        ].instance_type
+        pass
 
     @property
     def slave_instance_type(self) -> str:
-        return self.emr_backend.instance_groups[
-            self.core_instance_group_id  # type: ignore
-        ].instance_type
+        pass
 
     @property
     def instance_count(self) -> int:
-        return sum(group.num_instances for group in self.instance_groups)
+        pass
 
     def start_cluster(self) -> None:
         self.state = "STARTING"
@@ -699,18 +550,17 @@ class Cluster(CloudFormationModel):
         self._tags.update(tags)
 
     def remove_tags(self, tag_keys: list[str]) -> None:
-        for key in tag_keys:
-            self._tags.pop(key, None)
+        pass
 
     def set_termination_protection(self, value: bool) -> None:
-        self.termination_protected = value
+        pass
 
     def set_visibility(self, visibility: bool) -> None:
         self.visible_to_all_users = visibility
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:
@@ -793,7 +643,7 @@ class SecurityConfiguration(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:
@@ -842,19 +692,17 @@ class ElasticMapReduceBackend(BaseBackend):
     @cached_property
     def _release_labels(self) -> list[str]:
         """Returns all available release labels in this region"""
-        return load_resource(
-            __name__, f"resources/release-labels-{self.region_name}.json"
-        )
+        pass
 
     @cache
     def _get_instance_type_names(self, release_label: str) -> list[str]:
         """Returns all instance type names that can be used with this release label"""
-        return load_resource(__name__, f"resources/instance-types-{release_label}.json")
+        pass
 
     @cached_property
     def _instance_types(self) -> dict[str, Any]:
         """Returns a dictionary of {instance-type-name: instance-type-details}"""
-        return load_resource(__name__, "resources/instance_types.json")
+        pass
 
     @property
     def ec2_backend(self) -> Any:
@@ -862,9 +710,7 @@ class ElasticMapReduceBackend(BaseBackend):
         :return: EC2 Backend
         :rtype: moto.ec2.models.EC2Backend
         """
-        from moto.ec2 import ec2_backends
-
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     def add_applications(
         self, cluster_id: str, applications: list[dict[str, Any]]
@@ -902,8 +748,7 @@ class ElasticMapReduceBackend(BaseBackend):
     def add_job_flow_steps(
         self, job_flow_id: str, steps: list[dict[str, Any]]
     ) -> list[Step]:
-        cluster = self.clusters[job_flow_id]
-        return cluster.add_steps(steps)
+        pass
 
     def add_tags(self, cluster_id: str, tags: dict[str, str]) -> None:
         cluster = self.describe_cluster(cluster_id)
@@ -916,29 +761,10 @@ class ElasticMapReduceBackend(BaseBackend):
         created_after: Optional[datetime] = None,
         created_before: Optional[datetime] = None,
     ) -> list[Cluster]:
-        clusters = list(self.clusters.values())
-
-        within_two_month = utcnow() - timedelta(days=60)
-        clusters = [c for c in clusters if c.creation_datetime >= within_two_month]
-
-        if job_flow_ids:
-            clusters = [c for c in clusters if c.id in job_flow_ids]
-        if job_flow_states:
-            clusters = [c for c in clusters if c.state in job_flow_states]
-        if created_after:
-            clusters = [c for c in clusters if c.creation_datetime > created_after]
-        if created_before:
-            clusters = [c for c in clusters if c.creation_datetime < created_before]
-
-        # Amazon EMR can return a maximum of 512 job flow descriptions
-        return sorted(clusters, key=lambda x: x.id)[:512]
+        pass
 
     def describe_step(self, cluster_id: str, step_id: str) -> Optional[Step]:
-        cluster = self.clusters[cluster_id]
-        for step in cluster.steps:
-            if step.id == step_id:
-                return step
-        return None
+        pass
 
     def describe_cluster(self, cluster_id: str) -> Cluster:
         if cluster_id in self.clusters:
@@ -946,15 +772,10 @@ class ElasticMapReduceBackend(BaseBackend):
         raise InvalidCluster(cluster_id)
 
     def get_instance_groups(self, instance_group_ids: list[str]) -> list[InstanceGroup]:
-        return [
-            group
-            for group_id, group in self.instance_groups.items()
-            if group_id in instance_group_ids
-        ]
+        pass
 
     def list_bootstrap_actions(self, cluster_id: str) -> list[BootstrapAction]:
-        actions = self.clusters[cluster_id].bootstrap_actions
-        return actions
+        pass
 
     def list_clusters(
         self,
@@ -962,19 +783,10 @@ class ElasticMapReduceBackend(BaseBackend):
         created_after: Optional[datetime] = None,
         created_before: Optional[datetime] = None,
     ) -> list[Cluster]:
-        clusters = list(self.clusters.values())
-        if cluster_states:
-            clusters = [c for c in clusters if c.state in cluster_states]
-        if created_after:
-            clusters = [c for c in clusters if c.creation_datetime > created_after]
-        if created_before:
-            clusters = [c for c in clusters if c.creation_datetime < created_before]
-        clusters = sorted(clusters, key=lambda x: x.id)
-        return clusters
+        pass
 
     def list_instance_groups(self, cluster_id: str) -> list[InstanceGroup]:
-        groups = sorted(self.clusters[cluster_id].instance_groups, key=lambda x: x.id)
-        return groups
+        pass
 
     def list_instances(
         self,
@@ -997,30 +809,16 @@ class ElasticMapReduceBackend(BaseBackend):
         step_ids: Optional[list[str]] = None,
         step_states: Optional[list[str]] = None,
     ) -> list[Step]:
-        steps = sorted(
-            self.clusters[cluster_id].steps,
-            key=lambda o: o.creation_date_time,
-            reverse=True,
-        )
-        if step_ids:
-            steps = [s for s in steps if s.id in step_ids]
-        if step_states:
-            steps = [s for s in steps if s.state in step_states]
-        return steps
+        pass
 
     def modify_cluster(self, cluster_id: str, step_concurrency_level: int) -> Cluster:
-        cluster = self.clusters[cluster_id]
-        cluster.step_concurrency_level = step_concurrency_level
-        return cluster
+        pass
 
     def modify_instance_groups(self, instance_groups: list[dict[str, Any]]) -> None:
-        for instance_group in instance_groups:
-            group = self.instance_groups[instance_group["instance_group_id"]]
-            group.set_instance_count(int(instance_group["instance_count"]))
+        pass
 
     def remove_tags(self, cluster_id: str, tag_keys: list[str]) -> None:
-        cluster = self.describe_cluster(cluster_id)
-        cluster.remove_tags(tag_keys)
+        pass
 
     def _manage_security_groups(
         self,
@@ -1065,14 +863,10 @@ class ElasticMapReduceBackend(BaseBackend):
     def set_visible_to_all_users(
         self, job_flow_ids: list[str], visible_to_all_users: bool
     ) -> None:
-        for job_flow_id in job_flow_ids:
-            cluster = self.clusters[job_flow_id]
-            cluster.set_visibility(visible_to_all_users)
+        pass
 
     def set_termination_protection(self, job_flow_ids: list[str], value: bool) -> None:
-        for job_flow_id in job_flow_ids:
-            cluster = self.clusters[job_flow_id]
-            cluster.set_termination_protection(value)
+        pass
 
     def terminate_job_flows(self, job_flow_ids: list[str]) -> list[Cluster]:
         clusters_terminated = []
@@ -1093,17 +887,10 @@ class ElasticMapReduceBackend(BaseBackend):
     def put_auto_scaling_policy(
         self, instance_group_id: str, auto_scaling_policy: Optional[dict[str, Any]]
     ) -> Optional[InstanceGroup]:
-        instance_groups = self.get_instance_groups(
-            instance_group_ids=[instance_group_id]
-        )
-        if len(instance_groups) == 0:
-            return None
-        instance_group = instance_groups[0]
-        instance_group.auto_scaling_policy = auto_scaling_policy
-        return instance_group
+        pass
 
     def remove_auto_scaling_policy(self, instance_group_id: str) -> None:
-        self.put_auto_scaling_policy(instance_group_id, auto_scaling_policy=None)
+        pass
 
     def create_security_configuration(
         self, name: str, security_configuration: str
@@ -1119,11 +906,7 @@ class ElasticMapReduceBackend(BaseBackend):
         return config
 
     def get_security_configuration(self, name: str) -> SecurityConfiguration:
-        if name not in self.security_configurations:
-            raise ResourceNotFoundException(
-                f"Security configuration with name '{name}' does not exist."
-            )
-        return self.security_configurations[name]
+        pass
 
     def delete_security_configuration(self, name: str) -> None:
         if name not in self.security_configurations:
@@ -1135,53 +918,26 @@ class ElasticMapReduceBackend(BaseBackend):
     def get_block_public_access_configuration(
         self,
     ) -> dict[str, Any]:  # type ignore[misc]
-        return self.block_public_access_configuration
+        pass
 
     def put_block_public_access_configuration(
         self,
         block_public_security_group_rules: bool,
         rule_ranges: Optional[list[dict[str, int]]],
     ) -> None:
-        from moto.sts import sts_backends
-
-        sts_backend = sts_backends[self.account_id]["global"]
-        _, user_arn, _ = sts_backend.get_caller_identity(
-            self.account_id, region=self.region_name
-        )
-        self.block_public_access_configuration = {
-            "block_public_access_configuration": {
-                "block_public_security_group_rules": block_public_security_group_rules,
-                "permitted_public_security_group_rule_ranges": [
-                    {
-                        "min_range": rule_range.get("MinRange"),
-                        "max_range": rule_range.get("MaxRange"),
-                    }
-                    for rule_range in rule_ranges or []
-                ],
-            },
-            "block_public_access_configuration_metadata": {
-                "creation_date_time": utcnow(),
-                "created_by_arn": user_arn,
-            },
-        }
-        return
+        pass
 
     def list_release_labels(self) -> list[str]:
         """
         Pagination and Filtering is not yet implemented
         """
-        return self._release_labels
+        pass
 
     def list_supported_instance_types(self, release_label: str) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        instance_type_names = self._get_instance_type_names(release_label)
-        return [
-            details
-            for name, details in self._instance_types.items()
-            if name in instance_type_names
-        ]
+        pass
 
 
 emr_backends = BackendDict(ElasticMapReduceBackend, "emr")

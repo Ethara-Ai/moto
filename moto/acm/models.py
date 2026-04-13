@@ -117,8 +117,7 @@ class TagHolder(dict[str, Optional[str]]):
                 pass
 
     def equals(self, tags: list[dict[str, str]]) -> bool:
-        flat_tags = {t["Key"]: t.get("Value") for t in tags} if tags else {}
-        return self == flat_tags
+        pass
 
 
 class CertBundle(BaseModel):
@@ -178,75 +177,7 @@ class CertBundle(BaseModel):
         sans: Optional[list[str]] = None,
         cert_authority_arn: Optional[str] = None,
     ) -> "CertBundle":
-        unique_sans: set[str] = set(sans) if sans else set()
-
-        unique_sans.add(domain_name)
-        # SSL treats IP addresses differently from regular host names
-        # https://cabforum.org/working-groups/server/guidance-ip-addresses-certificates/
-        unique_dns_names = [
-            IPAddress(ipaddress.IPv4Address(name))
-            if IPV4_REGEX.match(name)
-            else DNSName(name)
-            for name in unique_sans
-        ]
-
-        key = cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key(
-            public_exponent=65537, key_size=2048, backend=default_backend()
-        )
-        subject = cryptography.x509.Name(
-            [
-                cryptography.x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
-                cryptography.x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "CA"),
-                cryptography.x509.NameAttribute(NameOID.LOCALITY_NAME, "San Francisco"),
-                cryptography.x509.NameAttribute(
-                    NameOID.ORGANIZATION_NAME, "My Company"
-                ),
-                cryptography.x509.NameAttribute(NameOID.COMMON_NAME, domain_name),
-            ]
-        )
-        issuer = cryptography.x509.Name(
-            [  # C = US, O = Amazon, OU = Server CA 1B, CN = Amazon
-                cryptography.x509.NameAttribute(NameOID.COUNTRY_NAME, "US"),
-                cryptography.x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Amazon"),
-                cryptography.x509.NameAttribute(
-                    NameOID.ORGANIZATIONAL_UNIT_NAME, "Server CA 1B"
-                ),
-                cryptography.x509.NameAttribute(NameOID.COMMON_NAME, "Amazon"),
-            ]
-        )
-        cert = (
-            cryptography.x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(issuer)
-            .public_key(key.public_key())
-            .serial_number(cryptography.x509.random_serial_number())
-            .not_valid_before(utcnow())
-            .not_valid_after(utcnow() + datetime.timedelta(days=365))
-            .add_extension(
-                cryptography.x509.SubjectAlternativeName(unique_dns_names),
-                critical=False,
-            )
-            .sign(key, hashes.SHA512(), default_backend())
-        )
-
-        cert_armored = cert.public_bytes(serialization.Encoding.PEM)
-        private_key = key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.TraditionalOpenSSL,
-            encryption_algorithm=serialization.NoEncryption(),
-        )
-
-        return cls(
-            certificate=cert_armored,
-            private_key=private_key,
-            cert_type="PRIVATE" if cert_authority_arn is not None else "AMAZON_ISSUED",
-            cert_status="ISSUED"
-            if cert_authority_arn is not None
-            else "PENDING_VALIDATION",
-            cert_authority_arn=cert_authority_arn,
-            account_id=account_id,
-            region=region,
-        )
+        pass
 
     def validate_pk(self) -> Any:
         try:
@@ -437,14 +368,7 @@ class CertBundle(BaseModel):
         return result
 
     def serialize_pk(self, passphrase_bytes: bytes) -> str:
-        pk_bytes = self._key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.BestAvailableEncryption(
-                passphrase_bytes
-            ),
-        )
-        return pk_bytes.decode("utf-8")
+        pass
 
     def __str__(self) -> str:
         return self.arn
@@ -489,22 +413,10 @@ class AWSCertificateManagerBackend(BaseBackend):
         :param token: String token
         :return: None or ARN
         """
-        now = utcnow()
-        if token in self._idempotency_tokens:
-            if self._idempotency_tokens[token]["expires"] < now:
-                # Token has expired, new request
-                del self._idempotency_tokens[token]
-                return None
-            else:
-                return self._idempotency_tokens[token]["arn"]
-
-        return None
+        pass
 
     def _set_idempotency_token_arn(self, token: str, arn: str) -> None:
-        self._idempotency_tokens[token] = {
-            "arn": arn,
-            "expires": utcnow() + datetime.timedelta(hours=1),
-        }
+        pass
 
     def import_certificate(
         self,
@@ -514,62 +426,12 @@ class AWSCertificateManagerBackend(BaseBackend):
         arn: Optional[str],
         tags: list[dict[str, str]],
     ) -> str:
-        if arn is not None:
-            if arn not in self._certificates:
-                raise CertificateNotFound(arn=arn, account_id=self.account_id)
-            else:
-                # Will reuse provided ARN
-                bundle = CertBundle(
-                    self.account_id,
-                    certificate,
-                    private_key,
-                    chain=chain,
-                    region=self.region_name,
-                    arn=arn,
-                )
-        else:
-            # Will generate a random ARN
-            bundle = CertBundle(
-                self.account_id,
-                certificate,
-                private_key,
-                chain=chain,
-                region=self.region_name,
-            )
-
-        self._certificates[bundle.arn] = bundle
-
-        if tags:
-            self.add_tags_to_certificate(bundle.arn, tags)
-
-        return bundle.arn
+        pass
 
     def list_certificates(
         self, statuses: list[str], includes: dict[str, Any]
     ) -> Iterable[CertBundle]:
-        for arn in self._certificates.keys():
-            cert = self.get_certificate(arn)
-            if not statuses or cert.status in statuses:
-                if not includes:
-                    yield cert
-                    continue
-
-                # Check exportOption filter if present
-                if "exportOption" in includes:
-                    export_option = includes["exportOption"]
-                    if export_option not in cert.cert_options.get("Export", ""):
-                        continue
-
-                # Check keyTypes filter if present
-                if "keyTypes" in includes:
-                    key_types = includes["keyTypes"]
-                    # Get the certificate's key algorithm from describe()
-                    cert_key_algo = cert.describe()["Certificate"]["KeyAlgorithm"]
-                    if cert_key_algo not in key_types:
-                        continue
-
-                # Certificate passed all filters
-                yield cert
+        pass
 
     def get_certificate(self, arn: str) -> CertBundle:
         if arn not in self._certificates:
@@ -580,13 +442,10 @@ class AWSCertificateManagerBackend(BaseBackend):
         return cert_bundle
 
     def describe_certificate(self, arn: str) -> CertBundle:
-        return self.get_certificate(arn)
+        pass
 
     def delete_certificate(self, arn: str) -> None:
-        if arn not in self._certificates:
-            raise CertificateNotFound(arn=arn, account_id=self.account_id)
-
-        del self._certificates[arn]
+        pass
 
     def request_certificate(
         self,
@@ -600,80 +459,30 @@ class AWSCertificateManagerBackend(BaseBackend):
         """
         The parameter DomainValidationOptions has not yet been implemented
         """
-        if idempotency_token is not None:
-            arn = self._get_arn_from_idempotency_token(idempotency_token)
-            if arn and self._certificates[arn].tags.equals(tags):
-                return arn
-
-        cert = CertBundle.generate_cert(
-            domain_name,
-            account_id=self.account_id,
-            region=self.region_name,
-            sans=subject_alt_names,
-            cert_authority_arn=cert_authority_arn,
-        )
-        if idempotency_token is not None:
-            self._set_idempotency_token_arn(idempotency_token, cert.arn)
-        self._certificates[cert.arn] = cert
-
-        if cert_options:
-            self._certificates[cert.arn].cert_options = cert_options
-
-        if tags:
-            cert.tags.add(tags)
-
-        return cert.arn
+        pass
 
     def add_tags_to_certificate(self, arn: str, tags: list[dict[str, str]]) -> None:
         # get_cert does arn check
-        cert_bundle = self.get_certificate(arn)
-        cert_bundle.tags.add(tags)
+        pass
 
     def remove_tags_from_certificate(
         self, arn: str, tags: list[dict[str, str]]
     ) -> None:
         # get_cert does arn check
-        cert_bundle = self.get_certificate(arn)
-        cert_bundle.tags.remove(tags)
+        pass
 
     def export_certificate(
         self, certificate_arn: str, passphrase: str
     ) -> tuple[str, str, str]:
-        if len(passphrase) < self.MIN_PASSPHRASE_LEN:
-            raise AWSValidationException(
-                f"Value at 'passphrase' failed to satisfy constraint: Member must have length greater than or equal to {self.MIN_PASSPHRASE_LEN}"
-            )
-        passphrase_bytes = base64.standard_b64decode(passphrase)
-        cert_bundle = self.get_certificate(certificate_arn)
-        if (cert_bundle.type != "PRIVATE") and (
-            cert_bundle.cert_options["Export"] != "ENABLED"
-        ):
-            raise AWSValidationException(
-                f"Certificate ARN: {certificate_arn} is not a private certificate"
-            )
-        certificate = cert_bundle.cert.decode()
-        certificate_chain = cert_bundle.chain.decode()
-        private_key = cert_bundle.serialize_pk(passphrase_bytes)
-
-        return certificate, certificate_chain, private_key
+        pass
 
     def get_account_configuration(self) -> dict[str, Any]:
-        return self._account_config.to_dict()  # type: ignore
+        pass
 
     def put_account_configuration(
         self, days_before_expiry: int, idempotency_token: str
     ) -> None:
-        if idempotency_token is not None:
-            arn = self._get_arn_from_idempotency_token(idempotency_token)
-            if arn:
-                return
-
-        if days_before_expiry < 1 or days_before_expiry > 90:
-            raise AWSValidationException("DaysBeforeExpiry must be between 1 and 90")
-
-        self._account_config = AccountConfiguration(days_before_expiry)
-        if idempotency_token is not None:
-            self._set_idempotency_token_arn(idempotency_token, "account_config")
+        pass
 
 
 acm_backends = BackendDict(AWSCertificateManagerBackend, "acm")

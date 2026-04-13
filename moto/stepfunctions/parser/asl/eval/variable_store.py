@@ -99,13 +99,7 @@ class VariableStore:
     def set(
         self, variable_identifier: VariableIdentifier, variable_value: VariableValue
     ) -> None:
-        if variable_identifier in self._outer_scope:
-            raise IllegalOuterScopeWrite(
-                variable_identifier=variable_identifier, variable_value=variable_value
-            )
-        self._declaration_tracing.add(variable_identifier)
-        self._inner_scope[variable_identifier] = variable_value
-        self._variable_declarations_cache = None
+        pass
 
     @staticmethod
     def _to_variable_declarations(bindings: dict[str, Any]) -> VariableDeclarations:

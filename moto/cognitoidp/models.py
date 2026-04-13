@@ -65,7 +65,7 @@ class AuthFlow(str, enum.Enum):
 
     @classmethod
     def list(cls) -> list[str]:
-        return [e.value for e in cls]
+        pass
 
 
 class CognitoIdpUserPoolAttribute(BaseModel):
@@ -453,14 +453,7 @@ class CognitoIdpUserPool(BaseModel):
 
     @property
     def domain(self) -> Optional["CognitoIdpUserPoolDomain"]:
-        return next(
-            (
-                upd
-                for upd in self.backend.user_pool_domains.values()
-                if upd.user_pool_id == self.id
-            ),
-            None,
-        )
+        pass
 
     def update_extended_config(self, extended_config: dict[str, Any]) -> None:
         self.extended_config = DEFAULT_USER_POOL_CONFIG.copy()
@@ -533,55 +526,10 @@ class CognitoIdpUserPool(BaseModel):
         expires_in: int = 60 * 60,
         extra_data: Optional[dict[str, Any]] = None,
     ) -> tuple[str, int]:
-        now = int(time.time())
-        payload = {
-            "iss": f"https://cognito-idp.{self.region}.amazonaws.com/{self.id}",
-            "sub": self._get_user(username).id,
-            "client_id" if token_use == "access" else "aud": client_id,
-            "token_use": token_use,
-            "iat": now,
-            "auth_time": now,
-            "exp": now + expires_in,
-            "jti": str(random.uuid4()),
-        }
-        username_is_email = "email" in self.extended_config.get(
-            "UsernameAttributes", []
-        )
-        if token_use == "access":
-            if username_is_email:
-                payload["username"] = payload["sub"]
-            else:
-                payload["username"] = username
-        if token_use == "id":
-            if username_is_email:
-                payload["cognito:username"] = payload["sub"]
-                payload["email"] = username
-            else:
-                payload["cognito:username"] = username
-
-        payload.update(extra_data or {})
-        headers = {"kid": "dummy", "alg": "RS256"}  # KID as present in jwks-public.json
-
-        return (
-            jwt.encode(headers, payload, self.json_web_key),
-            expires_in,
-        )
+        pass
 
     def add_custom_attributes(self, custom_attributes: list[dict[str, str]]) -> None:
-        attributes = []
-        for attribute_schema in custom_attributes:
-            base_name = attribute_schema["Name"]
-            target_name = "custom:" + base_name
-            if attribute_schema.get("DeveloperOnlyAttribute", False):
-                target_name = "dev:" + target_name
-            if target_name in self.schema_attributes:
-                raise InvalidParameterException(
-                    f"custom:{base_name}: Existing attribute already has name {target_name}."
-                )
-            attribute = CognitoIdpUserPoolAttribute(base_name, True, attribute_schema)
-            attributes.append(attribute)
-        for attribute in attributes:
-            self.schema_attributes[attribute.name] = attribute
+        pass
 
     def create_id_token(
         self, client_id: str, username: str, origin_jti: str
@@ -589,28 +537,13 @@ class CognitoIdpUserPool(BaseModel):
         """
         :returns: (id_token, expires_in)
         """
-        extra_data = self.get_user_extra_data_by_client_id(client_id, username)
-        extra_data["origin_jti"] = origin_jti
-        user = self._get_user(username)
-        for attr in user.attributes:
-            if attr["Name"].startswith("custom:"):
-                extra_data[attr["Name"]] = attr["Value"]
-        if len(user.groups) > 0:
-            extra_data["cognito:groups"] = [group.group_name for group in user.groups]
-        id_token, expires_in = self.create_jwt(
-            client_id, username, "id", extra_data=extra_data
-        )
-        self.id_tokens[id_token] = (client_id, username)
-        return id_token, expires_in
+        pass
 
     def create_refresh_token(self, client_id: str, username: str) -> tuple[str, str]:
         """
         :returns: (refresh_token, origin_jti)
         """
-        refresh_token = str(random.uuid4())
-        origin_jti = str(random.uuid4())
-        self.refresh_tokens[refresh_token] = (client_id, username, origin_jti)
-        return refresh_token, origin_jti
+        pass
 
     def create_access_token(
         self, client_id: str, username: str, origin_jti: str
@@ -618,63 +551,20 @@ class CognitoIdpUserPool(BaseModel):
         """
         :returns: (access_token, expires_in)
         """
-        extra_data: dict[str, Any] = {
-            "origin_jti": origin_jti,
-            "scope": "aws.cognito.signin.user.admin",
-        }
-        user = self._get_user(username)
-        if len(user.groups) > 0:
-            extra_data["cognito:groups"] = [group.group_name for group in user.groups]
-
-        access_token, expires_in = self.create_jwt(
-            client_id, username, "access", extra_data=extra_data
-        )
-        self.access_tokens[access_token] = (client_id, username)
-        return access_token, expires_in
+        pass
 
     def create_tokens_from_refresh_token(
         self, refresh_token: str
     ) -> tuple[str, str, int]:
-        res = self.refresh_tokens[refresh_token]
-        if res is None:
-            raise NotAuthorizedError(refresh_token)
-        client_id, username, origin_jti = res
-        if not username:
-            raise NotAuthorizedError(refresh_token)
-
-        access_token, expires_in = self.create_access_token(
-            client_id, username, origin_jti=origin_jti
-        )
-        id_token, _ = self.create_id_token(client_id, username, origin_jti=origin_jti)
-        return access_token, id_token, expires_in
+        pass
 
     def get_user_extra_data_by_client_id(
         self, client_id: str, username: str
     ) -> dict[str, Any]:
-        extra_data = {}
-        current_client = self.clients.get(client_id, None)
-        if current_client:
-            for readable_field in current_client.get_readable_fields():
-                attribute = list(
-                    filter(
-                        lambda f: f["Name"] == readable_field,
-                        self._get_user(username).attributes,
-                    )
-                )
-                if len(attribute) > 0:
-                    extra_data.update({attribute[0]["Name"]: attribute[0]["Value"]})
-        return extra_data
+        pass
 
     def sign_out(self, username: str) -> None:
-        for token, token_tuple in list(self.refresh_tokens.items()):
-            if token_tuple is None:
-                continue
-            _, logged_in_user, _ = token_tuple
-            if username == logged_in_user:
-                self.refresh_tokens[token] = None
-        for access_token, (_, logged_in_user) in list(self.access_tokens.items()):
-            if username == logged_in_user:
-                self.access_tokens.pop(access_token)
+        pass
 
 
 class CognitoIdpUserPoolDomain(BaseModel):
@@ -758,7 +648,7 @@ class CognitoIdpUserPoolClient(BaseModel):
         return user_pool_client_json
 
     def get_readable_fields(self) -> list[str]:
-        return self.extended_config.get("ReadAttributes", [])
+        pass
 
 
 class CognitoIdpIdentityProvider(BaseModel):
@@ -916,27 +806,7 @@ class CognitoIdpUser(BaseModel):
         self.last_modified_date = utcnow()
 
     def delete_attributes(self, attrs_to_delete: list[str]) -> None:
-        flat_attributes = flatten_attrs(self.attributes)
-        wrong_attrs = []
-        for attr in attrs_to_delete:
-            try:
-                flat_attributes.pop(attr)
-            except KeyError:
-                wrong_attrs.append(attr)
-        if wrong_attrs:
-            raise InvalidParameterException(
-                "Invalid user attributes: "
-                + "\n".join(
-                    [
-                        f"user.{w}: Attribute does not exist in the schema."
-                        for w in wrong_attrs
-                    ]
-                )
-                + "\n"
-            )
-        self.attribute_lookup = flat_attributes
-        self.attributes = expand_attrs(flat_attributes)
-        self.last_modified_date = utcnow()
+        pass
 
 
 class CognitoResourceServer(BaseModel):
@@ -1026,7 +896,7 @@ class CognitoIdpBackend(BaseBackend):
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_user_pools(self) -> list[CognitoIdpUserPool]:
-        return list(self.user_pools.values())
+        pass
 
     def describe_user_pool(self, user_pool_id: str) -> CognitoIdpUserPool:
         user_pool = self.user_pools.get(user_pool_id)
@@ -1038,8 +908,7 @@ class CognitoIdpBackend(BaseBackend):
     def update_user_pool(
         self, user_pool_id: str, extended_config: dict[str, Any]
     ) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-        user_pool.update_extended_config(extended_config)
+        pass
 
     def delete_user_pool(self, user_pool_id: str) -> None:
         self.describe_user_pool(user_pool_id)
@@ -1053,37 +922,20 @@ class CognitoIdpBackend(BaseBackend):
         domain: str,
         custom_domain_config: Optional[dict[str, str]] = None,
     ) -> CognitoIdpUserPoolDomain:
-        self.describe_user_pool(user_pool_id)
-
-        user_pool_domain = CognitoIdpUserPoolDomain(
-            user_pool_id, domain, custom_domain_config=custom_domain_config
-        )
-        self.user_pool_domains[domain] = user_pool_domain
-        return user_pool_domain
+        pass
 
     def describe_user_pool_domain(
         self, domain: str
     ) -> Optional[CognitoIdpUserPoolDomain]:
-        if domain not in self.user_pool_domains:
-            return None
-
-        return self.user_pool_domains[domain]
+        pass
 
     def delete_user_pool_domain(self, domain: str) -> None:
-        if domain not in self.user_pool_domains:
-            raise ResourceNotFoundError(domain)
-
-        del self.user_pool_domains[domain]
+        pass
 
     def update_user_pool_domain(
         self, domain: str, custom_domain_config: dict[str, str]
     ) -> CognitoIdpUserPoolDomain:
-        if domain not in self.user_pool_domains:
-            raise ResourceNotFoundError(domain)
-
-        user_pool_domain = self.user_pool_domains[domain]
-        user_pool_domain.custom_domain_config = custom_domain_config
-        return user_pool_domain
+        pass
 
     # User pool client
     def create_user_pool_client(
@@ -1101,90 +953,45 @@ class CognitoIdpBackend(BaseBackend):
     def list_user_pool_clients(
         self, user_pool_id: str
     ) -> list[CognitoIdpUserPoolClient]:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        return list(user_pool.clients.values())
+        pass
 
     def describe_user_pool_client(
         self, user_pool_id: str, client_id: str
     ) -> CognitoIdpUserPoolClient:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        client = user_pool.clients.get(client_id)
-        if not client:
-            raise ResourceNotFoundError(client_id)
-
-        return client
+        pass
 
     def update_user_pool_client(
         self, user_pool_id: str, client_id: str, extended_config: dict[str, str]
     ) -> CognitoIdpUserPoolClient:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        client = user_pool.clients.get(client_id)
-        if not client:
-            raise ResourceNotFoundError(client_id)
-
-        client.extended_config.update(extended_config)
-        return client
+        pass
 
     def delete_user_pool_client(self, user_pool_id: str, client_id: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        if client_id not in user_pool.clients:
-            raise ResourceNotFoundError(client_id)
-
-        del user_pool.clients[client_id]
+        pass
 
     # Identity provider
     def create_identity_provider(
         self, user_pool_id: str, name: str, extended_config: dict[str, str]
     ) -> CognitoIdpIdentityProvider:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        identity_provider = CognitoIdpIdentityProvider(name, extended_config)
-        user_pool.identity_providers[name] = identity_provider
-        return identity_provider
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_identity_providers(
         self, user_pool_id: str
     ) -> list[CognitoIdpIdentityProvider]:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        return list(user_pool.identity_providers.values())
+        pass
 
     def describe_identity_provider(
         self, user_pool_id: str, name: str
     ) -> CognitoIdpIdentityProvider:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        identity_provider = user_pool.identity_providers.get(name)
-        if not identity_provider:
-            raise ResourceNotFoundError(name)
-
-        return identity_provider
+        pass
 
     def update_identity_provider(
         self, user_pool_id: str, name: str, extended_config: dict[str, str]
     ) -> CognitoIdpIdentityProvider:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        identity_provider = user_pool.identity_providers.get(name)
-        if not identity_provider:
-            raise ResourceNotFoundError(name)
-
-        identity_provider.extended_config.update(extended_config)
-
-        return identity_provider
+        pass
 
     def delete_identity_provider(self, user_pool_id: str, name: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        if name not in user_pool.identity_providers:
-            raise ResourceNotFoundError(name)
-
-        del user_pool.identity_providers[name]
+        pass
 
     # Group
     def create_group(
@@ -1195,16 +1002,7 @@ class CognitoIdpBackend(BaseBackend):
         role_arn: str,
         precedence: int,
     ) -> CognitoIdpGroup:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        group = CognitoIdpGroup(
-            user_pool_id, group_name, description, role_arn, precedence
-        )
-        if group.group_name in user_pool.groups:
-            raise GroupExistsException("A group with the name already exists")
-        user_pool.groups[group.group_name] = group
-
-        return group
+        pass
 
     def get_group(self, user_pool_id: str, group_name: str) -> CognitoIdpGroup:
         user_pool = self.describe_user_pool(user_pool_id)
@@ -1216,21 +1014,10 @@ class CognitoIdpBackend(BaseBackend):
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_groups(self, user_pool_id: str) -> list[CognitoIdpGroup]:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        return list(user_pool.groups.values())
+        pass
 
     def delete_group(self, user_pool_id: str, group_name: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        if group_name not in user_pool.groups:
-            raise ResourceNotFoundError(group_name)
-
-        group = user_pool.groups[group_name]
-        for user in group.users:
-            user.groups.remove(group)
-
-        del user_pool.groups[group_name]
+        pass
 
     def update_group(
         self,
@@ -1240,63 +1027,32 @@ class CognitoIdpBackend(BaseBackend):
         role_arn: str,
         precedence: int,
     ) -> CognitoIdpGroup:
-        group = self.get_group(user_pool_id, group_name)
-
-        group.update(description, role_arn, precedence)
-
-        return group
+        pass
 
     def admin_add_user_to_group(
         self, user_pool_id: str, group_name: str, username: str
     ) -> None:
-        group = self.get_group(user_pool_id, group_name)
-        user = self.admin_get_user(user_pool_id, username)
-
-        group.users.add(user)
-        user.groups.add(group)
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_users_in_group(
         self, user_pool_id: str, group_name: str
     ) -> list[CognitoIdpUser]:
-        user_pool = self.describe_user_pool(user_pool_id)
-        group = self.get_group(user_pool_id, group_name)
-        return list(filter(lambda user: user in group.users, user_pool.users.values()))
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def admin_list_groups_for_user(
         self, user_pool_id: str, username: str
     ) -> list[CognitoIdpGroup]:
-        user = self.admin_get_user(user_pool_id, username)
-        return list(user.groups)
+        pass
 
     def admin_remove_user_from_group(
         self, user_pool_id: str, group_name: str, username: str
     ) -> None:
-        group = self.get_group(user_pool_id, group_name)
-        user = self.admin_get_user(user_pool_id, username)
-
-        group.users.discard(user)
-        user.groups.discard(group)
+        pass
 
     def admin_reset_user_password(self, user_pool_id: str, username: str) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-        if not user.enabled:
-            raise NotAuthorizedError("User is disabled")
-        if user.status is UserStatus.RESET_REQUIRED:
-            return
-        if user.status is not UserStatus.CONFIRMED:
-            raise NotAuthorizedError(
-                "User password cannot be reset in the current state."
-            )
-        if (
-            user.attribute_lookup.get("email_verified", "false") == "false"
-            and user.attribute_lookup.get("phone_number_verified", "false") == "false"
-        ):
-            raise InvalidParameterException(
-                "Cannot reset password for the user as there is no registered/verified email or phone_number"
-            )
-        user.status = UserStatus.RESET_REQUIRED
+        pass
 
     # User
     def admin_create_user(
@@ -1307,70 +1063,10 @@ class CognitoIdpBackend(BaseBackend):
         temporary_password: str,
         attributes: list[dict[str, str]],
     ) -> CognitoIdpUser:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        if message_action and message_action == "RESEND":
-            self.admin_get_user(user_pool_id, username)
-        elif user_pool._get_user(username):
-            raise UsernameExistsException(username)
-
-        # UsernameAttributes are attributes (either `email` or `phone_number`
-        # or both) than can be used in the place of a unique username. If the
-        # user provides an email or phone number when signing up, the user pool
-        # performs the following steps:
-        # 1. populates the correct field (email, phone_number) with the value
-        #    supplied for Username
-        # 2. generates a persistent GUID for the user that will be returned as
-        #    the value of `Username` in the `get-user` and `list-users`
-        #    operations, as well as the value of `sub` in `IdToken` and
-        #    `AccessToken`
-        #
-        # ref: https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-attributes.html#user-pool-settings-aliases-settings
-        has_username_attrs = user_pool.extended_config.get("UsernameAttributes")
-        if has_username_attrs:
-            username_attributes = user_pool.extended_config["UsernameAttributes"]
-            # attribute_type should be one of `email`, `phone_number` or both
-            for attribute_type in username_attributes:
-                # check if provided username matches one of the attribute types in
-                # `UsernameAttributes`
-                if attribute_type in username_attributes and validate_username_format(
-                    username, _format=attribute_type
-                ):
-                    # insert provided username into new user's attributes under the
-                    # correct key
-                    flattened_attrs = flatten_attrs(attributes or [])
-                    flattened_attrs.update({attribute_type: username})
-                    attributes = expand_attrs(flattened_attrs)
-
-                    # once the username has been validated against a username attribute
-                    # type, there is no need to attempt validation against the other
-                    # type(s)
-                    break
-
-            # The provided username has not matched the required format for any
-            # of the possible attributes
-            else:
-                raise InvalidParameterException(
-                    "Username should be either an email or a phone number."
-                )
-
-        user = CognitoIdpUser(
-            user_pool_id,
-            # set username to None so that it will be default to the internal GUID
-            # when them user gets created
-            None if has_username_attrs else username,
-            temporary_password,
-            UserStatus.FORCE_CHANGE_PASSWORD,
-            attributes,
-        )
-
-        user_pool.users[user.username] = user
-        return user
+        pass
 
     def admin_confirm_sign_up(self, user_pool_id: str, username: str) -> str:
-        user = self.admin_get_user(user_pool_id, username)
-        user.status = UserStatus["CONFIRMED"]
-        return ""
+        pass
 
     def admin_get_user(self, user_pool_id: str, username: str) -> CognitoIdpUser:
         user_pool = self.describe_user_pool(user_pool_id)
@@ -1445,22 +1141,13 @@ class CognitoIdpBackend(BaseBackend):
         return users
 
     def admin_disable_user(self, user_pool_id: str, username: str) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-        user.enabled = False
+        pass
 
     def admin_enable_user(self, user_pool_id: str, username: str) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-        user.enabled = True
+        pass
 
     def admin_delete_user(self, user_pool_id: str, username: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-        user = self.admin_get_user(user_pool_id, username)
-
-        for group in user.groups:
-            group.users.remove(user)
-
-        # use internal username
-        del user_pool.users[user.username]
+        pass
 
     def _log_user_in(
         self,
@@ -1468,40 +1155,13 @@ class CognitoIdpBackend(BaseBackend):
         client: CognitoIdpUserPoolClient,
         username: str,
     ) -> dict[str, dict[str, Any]]:
-        refresh_token, _ = user_pool.create_refresh_token(client.id, username)
-        access_token, id_token, expires_in = user_pool.create_tokens_from_refresh_token(
-            refresh_token
-        )
-
-        return {
-            "ChallengeParameters": {},
-            "AuthenticationResult": {
-                "IdToken": id_token,
-                "AccessToken": access_token,
-                "RefreshToken": refresh_token,
-                "ExpiresIn": expires_in,
-                "TokenType": "Bearer",
-            },
-        }
+        pass
 
     def _validate_auth_flow(
         self, auth_flow: str, valid_flows: list[AuthFlow]
     ) -> AuthFlow:
         """validate auth_flow value and convert auth_flow to enum"""
-
-        try:
-            auth_flow = AuthFlow[auth_flow]
-        except KeyError:
-            raise InvalidParameterException(
-                f"1 validation error detected: Value '{auth_flow}' at 'authFlow' failed to satisfy constraint: "
-                f"Member must satisfy enum value set: "
-                f"{AuthFlow.list()}"
-            )
-
-        if auth_flow not in valid_flows:
-            raise InvalidParameterException("Initiate Auth method not supported")
-
-        return auth_flow
+        pass
 
     def admin_initiate_auth(
         self,
@@ -1510,89 +1170,7 @@ class CognitoIdpBackend(BaseBackend):
         auth_flow: str,
         auth_parameters: dict[str, str],
     ) -> dict[str, Any]:
-        admin_auth_flows = [
-            AuthFlow.ADMIN_NO_SRP_AUTH,
-            AuthFlow.ADMIN_USER_PASSWORD_AUTH,
-            AuthFlow.REFRESH_TOKEN_AUTH,
-            AuthFlow.REFRESH_TOKEN,
-        ]
-        auth_flow = self._validate_auth_flow(
-            auth_flow=auth_flow, valid_flows=admin_auth_flows
-        )
-
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        client = user_pool.clients.get(client_id)
-        if not client:
-            raise ResourceNotFoundError(client_id)
-
-        if auth_flow in (AuthFlow.ADMIN_USER_PASSWORD_AUTH, AuthFlow.ADMIN_NO_SRP_AUTH):
-            username: str = auth_parameters.get("USERNAME")  # type: ignore[assignment]
-            password: str = auth_parameters.get("PASSWORD")  # type: ignore[assignment]
-            user = self.admin_get_user(user_pool_id, username)
-
-            if not user.enabled:
-                raise NotAuthorizedError("User is disabled.")
-
-            if user.password != password:
-                raise NotAuthorizedError(username)
-
-            if user.status in [
-                UserStatus.FORCE_CHANGE_PASSWORD,
-                UserStatus.RESET_REQUIRED,
-            ]:
-                session = str(random.uuid4())
-                self.sessions[session] = (username, user_pool)
-
-                return {
-                    "ChallengeName": "NEW_PASSWORD_REQUIRED",
-                    "ChallengeParameters": {},
-                    "Session": session,
-                }
-
-            if (
-                user.software_token_mfa_enabled
-                and user.preferred_mfa_setting == "SOFTWARE_TOKEN_MFA"
-            ):
-                session = str(random.uuid4())
-                self.sessions[session] = (username, user_pool)
-
-                return {
-                    "ChallengeName": "SOFTWARE_TOKEN_MFA",
-                    "ChallengeParameters": {},
-                    "Session": session,
-                }
-
-            if user.sms_mfa_enabled and user.preferred_mfa_setting == "SMS_MFA":
-                session = str(random.uuid4())
-                self.sessions[session] = (username, user_pool)
-
-                return {
-                    "ChallengeName": "SMS_MFA",
-                    "ChallengeParameters": {},
-                    "Session": session,
-                }
-
-            return self._log_user_in(user_pool, client, username)
-        elif auth_flow in (AuthFlow.REFRESH_TOKEN, AuthFlow.REFRESH_TOKEN_AUTH):
-            refresh_token: str = auth_parameters.get("REFRESH_TOKEN")  # type: ignore[assignment]
-            (
-                access_token,
-                id_token,
-                expires_in,
-            ) = user_pool.create_tokens_from_refresh_token(refresh_token)
-
-            return {
-                "AuthenticationResult": {
-                    "IdToken": id_token,
-                    "AccessToken": access_token,
-                    "ExpiresIn": expires_in,
-                    "TokenType": "Bearer",
-                }
-            }
-        else:
-            # We shouldn't get here due to enum validation of auth_flow
-            return None  # type: ignore[return-value]
+        pass
 
     def admin_respond_to_auth_challenge(
         self,
@@ -1607,9 +1185,7 @@ class CognitoIdpBackend(BaseBackend):
         #  - The admin endpoint requires a user pool id along with a session; the public endpoint searches across all pools
         #  - ContextData is passed in; we don't use it
 
-        return self.respond_to_auth_challenge(
-            session, client_id, challenge_name, challenge_responses
-        )
+        pass
 
     def respond_to_auth_challenge(
         self,
@@ -1618,157 +1194,12 @@ class CognitoIdpBackend(BaseBackend):
         challenge_name: str,
         challenge_responses: dict[str, str],
     ) -> dict[str, Any]:
-        if challenge_name == "PASSWORD_VERIFIER":
-            session = challenge_responses.get("PASSWORD_CLAIM_SECRET_BLOCK")  # type: ignore[assignment]
-
-        if session not in self.sessions:
-            raise ResourceNotFoundError(session)
-        _, user_pool = self.sessions[session]
-
-        client = user_pool.clients.get(client_id)
-        if not client:
-            raise ResourceNotFoundError(client_id)
-
-        if challenge_name == "NEW_PASSWORD_REQUIRED":
-            username: str = challenge_responses.get("USERNAME")  # type: ignore[assignment]
-            new_password = challenge_responses.get("NEW_PASSWORD")
-            if not new_password:
-                raise InvalidPasswordException()
-            self._validate_password(user_pool.id, new_password)
-            user = self.admin_get_user(user_pool.id, username)
-
-            user.password = new_password
-            user.status = UserStatus.CONFIRMED
-
-            if user_pool.mfa_config == "ON":
-                mfas_can_setup = []
-                if user_pool.token_mfa_config == {"Enabled": True}:
-                    mfas_can_setup.append("SOFTWARE_TOKEN_MFA")
-                if user_pool.sms_mfa_config:
-                    mfas_can_setup.append("SMS_MFA")
-
-                if (
-                    mfas_can_setup
-                    and not user.software_token_mfa_enabled
-                    and not user.sms_mfa_enabled
-                ):
-                    return {
-                        "ChallengeName": "MFA_SETUP",
-                        "ChallengeParameters": {"MFAS_CAN_SETUP": mfas_can_setup},
-                        "Session": session,
-                    }
-
-            del self.sessions[session]
-            return self._log_user_in(user_pool, client, username)
-        elif challenge_name == "PASSWORD_VERIFIER":
-            username: str = challenge_responses.get("USERNAME")  # type: ignore[no-redef]
-            user = self.admin_get_user(user_pool.id, username)
-
-            password_claim_signature = challenge_responses.get(
-                "PASSWORD_CLAIM_SIGNATURE"
-            )
-            if not password_claim_signature:
-                raise ResourceNotFoundError(password_claim_signature)
-            password_claim_secret_block = challenge_responses.get(
-                "PASSWORD_CLAIM_SECRET_BLOCK"
-            )
-            if not password_claim_secret_block:
-                raise ResourceNotFoundError(password_claim_secret_block)
-            timestamp = challenge_responses.get("TIMESTAMP")
-            if not timestamp:
-                raise ResourceNotFoundError(timestamp)
-
-            if user.status == UserStatus.FORCE_CHANGE_PASSWORD:
-                return {
-                    "ChallengeName": "NEW_PASSWORD_REQUIRED",
-                    "ChallengeParameters": {
-                        "USERNAME": username,
-                    },
-                    "Session": session,
-                }
-            if user_pool.mfa_config == "ON" and not user.token_verified:
-                mfas_can_setup = []
-                if user_pool.token_mfa_config == {"Enabled": True}:
-                    mfas_can_setup.append("SOFTWARE_TOKEN_MFA")
-                if user_pool.sms_mfa_config:
-                    mfas_can_setup.append("SMS_MFA")
-
-                return {
-                    "ChallengeName": "MFA_SETUP",
-                    "ChallengeParameters": {"MFAS_CAN_SETUP": mfas_can_setup},
-                    "Session": session,
-                }
-            if user.software_token_mfa_enabled or (
-                user_pool.token_mfa_config == {"Enabled": True} and user.token_verified
-            ):
-                return {
-                    "ChallengeName": "SOFTWARE_TOKEN_MFA",
-                    "Session": session,
-                    "ChallengeParameters": {},
-                }
-
-            if user.sms_mfa_enabled:
-                return {
-                    "ChallengeName": "SMS_MFA",
-                    "Session": session,
-                    "ChallengeParameters": {},
-                }
-
-            del self.sessions[session]
-            return self._log_user_in(user_pool, client, username)
-        elif challenge_name == "SOFTWARE_TOKEN_MFA" or challenge_name == "SMS_MFA":
-            username: str = challenge_responses.get("USERNAME")  # type: ignore[no-redef]
-            self.admin_get_user(user_pool.id, username)
-
-            mfa_code = challenge_responses.get(f"{challenge_name}_CODE")
-            if not mfa_code:
-                raise ResourceNotFoundError(mfa_code)
-
-            if client.generate_secret:
-                secret_hash = challenge_responses.get("SECRET_HASH")
-                if not check_secret_hash(
-                    client.secret, client.id, username, secret_hash
-                ):
-                    raise NotAuthorizedError(secret_hash)
-
-            if (
-                challenge_name == "SOFTWARE_TOKEN_MFA"
-                and get_cognito_idp_user_pool_enable_totp()
-            ):
-                totp = cognito_totp(COGNITO_TOTP_MFA_SECRET)
-                try:
-                    totp.verify(mfa_code.encode("utf-8"), int(time.time()))
-                except InvalidToken:
-                    raise CodeMismatchException("MFA Code Mismatch")
-
-            del self.sessions[session]
-            return self._log_user_in(user_pool, client, username)
-
-        elif challenge_name == "MFA_SETUP":
-            username, user_pool = self.sessions[session]
-            return self._log_user_in(user_pool, client, username)
-
-        else:
-            return {}
+        pass
 
     def confirm_forgot_password(
         self, client_id: str, username: str, password: str, confirmation_code: str
     ) -> None:
-        for user_pool in self.user_pools.values():
-            if client_id in user_pool.clients and user_pool._get_user(username):
-                user = user_pool._get_user(username)
-                if (
-                    confirmation_code.startswith("moto-confirmation-code:")
-                    and user.confirmation_code != confirmation_code
-                ):
-                    raise ExpiredCodeException(
-                        "Invalid code provided, please request a code again."
-                    )
-                user.password = password
-                user.confirmation_code = None
-                break
-        else:
-            raise ResourceNotFoundError(client_id)
+        pass
 
     def forgot_password(
         self, client_id: str, username: str
@@ -1782,114 +1213,33 @@ class CognitoIdpBackend(BaseBackend):
         - phone-based recovery for a user without phone_number / phone_number_verified attributes
         - same as above, but email / email_verified
         """
-        for user_pool in self.user_pools.values():
-            if client_id in user_pool.clients:
-                recovery_settings = user_pool.extended_config["AccountRecoverySetting"]
-                user = user_pool._get_user(username)
-                break
-        else:
-            raise ResourceNotFoundError("Username/client id combination not found.")
-
-        confirmation_code: Optional[str] = None
-        if user:
-            # An unfortunate bit of magic - confirmation_code is opt-in, as it's returned
-            # via a "x-moto-forgot-password-confirmation-code" http header, which is not the AWS way (should be SES, SNS, Cognito built-in email)
-            # Verification of user.confirmation_code vs received code will be performed only for codes
-            # beginning with 'moto-confirmation-code' prefix. All other codes are considered VALID.
-            confirmation_code = (
-                f"moto-confirmation-code:{random.randint(100_000, 999_999)}"
-            )
-            user.confirmation_code = confirmation_code
-
-        code_delivery_details = self._get_code_delivery_details(
-            recovery_settings, user, username
-        )
-        return confirmation_code, {"CodeDeliveryDetails": code_delivery_details}
+        pass
 
     def _get_code_delivery_details(
         self, recovery_settings: Any, user: Optional[CognitoIdpUser], username: str
     ) -> dict[str, str]:
-        selected_recovery = min(
-            recovery_settings["RecoveryMechanisms"],
-            key=lambda recovery_mechanism: recovery_mechanism["Priority"],
-        )
-        if selected_recovery["Name"] == "admin_only":
-            raise NotAuthorizedError("Contact administrator to reset password.")
-        if selected_recovery["Name"] == "verified_phone_number":
-            number = "+*******9934"
-            if user and "phone_number" in user.attribute_lookup:
-                number = user.attribute_lookup["phone_number"]
-            return {
-                "Destination": number,
-                "DeliveryMedium": "SMS",
-                "AttributeName": "phone_number",
-            }
-        else:
-            email = username + "@h***.com"
-            if user and "email" in user.attribute_lookup:
-                first, second = user.attribute_lookup["email"].split("@")
-                email = f"{first[0]}***@{second[0]}***"
-            return {
-                "Destination": email,
-                "DeliveryMedium": "EMAIL",
-                "AttributeName": "email",
-            }
+        pass
 
     def change_password(
         self, access_token: str, previous_password: str, proposed_password: str
     ) -> None:
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                self._validate_password(
-                    user_pool_id=user_pool.id, password=proposed_password
-                )
-
-                _, username = user_pool.access_tokens[access_token]
-                user = self.admin_get_user(user_pool.id, username)
-
-                if user.password != previous_password:
-                    raise NotAuthorizedError(username)
-
-                user.password = proposed_password
-                if user.status in [
-                    UserStatus.FORCE_CHANGE_PASSWORD,
-                    UserStatus.RESET_REQUIRED,
-                ]:
-                    user.status = UserStatus.CONFIRMED
-
-                break
-        else:
-            raise NotAuthorizedError(access_token)
+        pass
 
     def admin_update_user_attributes(
         self, user_pool_id: str, username: str, attributes: list[dict[str, str]]
     ) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-
-        email = self._find_attr("email", attributes)
-        self._verify_email_is_not_used(user_pool_id, email)
-
-        user.update_attributes(attributes)
+        pass
 
     def admin_delete_user_attributes(
         self, user_pool_id: str, username: str, attributes: list[str]
     ) -> None:
-        self.admin_get_user(user_pool_id, username).delete_attributes(attributes)
+        pass
 
     def admin_user_global_sign_out(self, user_pool_id: str, username: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-        self.admin_get_user(user_pool_id, username)
-
-        user_pool.sign_out(username)
+        pass
 
     def global_sign_out(self, access_token: str) -> None:
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                _, username = user_pool.access_tokens[access_token]
-                user_pool.sign_out(username)
-                return
-
-        raise NotAuthorizedError(access_token)
+        pass
 
     def create_resource_server(
         self,
@@ -1898,35 +1248,16 @@ class CognitoIdpBackend(BaseBackend):
         name: str,
         scopes: list[dict[str, str]],
     ) -> CognitoResourceServer:
-        user_pool = self.describe_user_pool(user_pool_id)
-
-        if identifier in user_pool.resource_servers:
-            raise InvalidParameterException(
-                f"{identifier} already exists in user pool {user_pool_id}."
-            )
-
-        resource_server = CognitoResourceServer(user_pool_id, identifier, name, scopes)
-        user_pool.resource_servers[identifier] = resource_server
-        return resource_server
+        pass
 
     def describe_resource_server(
         self, user_pool_id: str, identifier: str
     ) -> CognitoResourceServer:
-        user_pool = self.user_pools.get(user_pool_id)
-        if not user_pool:
-            raise ResourceNotFoundError(f"User pool {user_pool_id} does not exist.")
-
-        resource_server = user_pool.resource_servers.get(identifier)
-        if not resource_server:
-            raise ResourceNotFoundError(f"Resource server {identifier} does not exist.")
-
-        return resource_server
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_resource_servers(self, user_pool_id: str) -> list[CognitoResourceServer]:
-        user_pool = self.user_pools[user_pool_id]
-        resource_servers = list(user_pool.resource_servers.values())
-        return resource_servers
+        pass
 
     def sign_up(
         self,
@@ -1935,325 +1266,25 @@ class CognitoIdpBackend(BaseBackend):
         password: str,
         attributes: list[dict[str, str]],
     ) -> tuple[CognitoIdpUser, Any]:
-        user_pool = None
-        for p in self.user_pools.values():
-            if client_id in p.clients:
-                user_pool = p
-        if user_pool is None:
-            raise ResourceNotFoundError(client_id)
-        elif user_pool._get_user(username):
-            raise UsernameExistsException(username)
-
-        # UsernameAttributes are attributes (either `email` or `phone_number`
-        # or both) than can be used in the place of a unique username. If the
-        # user provides an email or phone number when signing up, the user pool
-        # performs the following steps:
-        # 1. populates the correct field (email, phone_number) with the value
-        #    supplied for Username
-        # 2. generates a persistent GUID for the user that will be returned as
-        #    the value of `Username` in the `get-user` and `list-users`
-        #    operations, as well as the value of `sub` in `IdToken` and
-        #    `AccessToken`
-        #
-        # ref: https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-attributes.html#user-pool-settings-aliases-settings
-        has_username_attrs = user_pool.extended_config.get("UsernameAttributes")
-        if has_username_attrs:
-            username_attributes = user_pool.extended_config["UsernameAttributes"]
-            # attribute_type should be one of `email`, `phone_number` or both
-            for attribute_type in username_attributes:
-                # check if provided username matches one of the attribute types in
-                # `UsernameAttributes`
-                if attribute_type in username_attributes and validate_username_format(
-                    username, _format=attribute_type
-                ):
-                    # insert provided username into new user's attributes under the
-                    # correct key
-                    flattened_attrs = flatten_attrs(attributes or [])
-                    flattened_attrs.update({attribute_type: username})
-                    attributes = expand_attrs(flattened_attrs)
-
-                    # once the username has been validated against a username attribute
-                    # type, there is no need to attempt validation against the other
-                    # type(s)
-                    break
-
-            else:
-                # The provided username has not matched the required format for any
-                # of the possible attributes
-                raise InvalidParameterException(
-                    "Username should be either an email or a phone number."
-                )
-
-        self._validate_password(user_pool.id, password)
-
-        user = CognitoIdpUser(
-            user_pool_id=user_pool.id,
-            # set username to None so that it will be default to the internal GUID
-            # when them user gets created
-            username=None if has_username_attrs else username,
-            password=password,
-            attributes=attributes,
-            status=UserStatus.UNCONFIRMED,
-        )
-        user_pool.users[user.username] = user
-
-        has_email = "email" in user.attribute_lookup
-        has_phone = "phone_number" in user.attribute_lookup
-        verified_attributes = user_pool.extended_config.get(
-            "AutoVerifiedAttributes", []
-        )
-        email_verified = (
-            "email_verified" in user.attribute_lookup or "email" in verified_attributes
-        )
-        phone_verified = (
-            "phone_number_verified" in user.attribute_lookup
-            or "phone_number" in verified_attributes
-        )
-        if (has_email and email_verified) or (has_phone and phone_verified):
-            recovery_settings = user_pool.extended_config["AccountRecoverySetting"]
-            details = self._get_code_delivery_details(
-                recovery_settings=recovery_settings, user=user, username=user.username
-            )
-            return user, details
-        else:
-            return user, None
+        pass
 
     def confirm_sign_up(self, client_id: str, username: str) -> str:
-        user_pool = None
-        for p in self.user_pools.values():
-            if client_id in p.clients:
-                user_pool = p
-        if user_pool is None:
-            raise ResourceNotFoundError(client_id)
-
-        user = self.admin_get_user(user_pool.id, username)
-
-        user.status = UserStatus.CONFIRMED
-        return ""
+        pass
 
     def initiate_auth(
         self, client_id: str, auth_flow: str, auth_parameters: dict[str, str]
     ) -> dict[str, Any]:
-        user_auth_flows = [
-            AuthFlow.USER_SRP_AUTH,
-            AuthFlow.REFRESH_TOKEN_AUTH,
-            AuthFlow.REFRESH_TOKEN,
-            AuthFlow.CUSTOM_AUTH,
-            AuthFlow.USER_PASSWORD_AUTH,
-        ]
-
-        auth_flow = self._validate_auth_flow(
-            auth_flow=auth_flow, valid_flows=user_auth_flows
-        )
-
-        user_pool: Optional[CognitoIdpUserPool] = None
-        client: CognitoIdpUserPoolClient = None  # type: ignore[assignment]
-        for p in self.user_pools.values():
-            if client_id in p.clients:
-                user_pool = p
-                client = p.clients[client_id]
-        if user_pool is None:
-            raise ResourceNotFoundError(client_id)
-
-        if auth_flow is AuthFlow.USER_SRP_AUTH:
-            username: str = auth_parameters.get("USERNAME")  # type: ignore[assignment]
-            srp_a = auth_parameters.get("SRP_A")
-            if not srp_a:
-                raise ResourceNotFoundError(srp_a)
-            if client.generate_secret:
-                secret_hash: str = auth_parameters.get("SECRET_HASH")  # type: ignore[assignment]
-                if not check_secret_hash(
-                    client.secret, client.id, username, secret_hash
-                ):
-                    raise NotAuthorizedError(secret_hash)
-
-            user = self.admin_get_user(user_pool.id, username)
-
-            if not user.enabled:
-                raise NotAuthorizedError("User is disabled.")
-
-            if user.status is UserStatus.UNCONFIRMED:
-                raise UserNotConfirmedException("User is not confirmed.")
-
-            session = str(random.uuid4())
-            self.sessions[session] = (username, user_pool)
-
-            return {
-                "ChallengeName": "PASSWORD_VERIFIER",
-                "Session": session,
-                "ChallengeParameters": {
-                    "SALT": random.uuid4().hex,
-                    "SRP_B": random.uuid4().hex,
-                    "USERNAME": user.username,
-                    "USER_ID_FOR_SRP": user.id,
-                    "SECRET_BLOCK": session,
-                },
-            }
-        elif auth_flow is AuthFlow.USER_PASSWORD_AUTH:
-            username: str = auth_parameters.get("USERNAME")  # type: ignore[no-redef]
-            password: str = auth_parameters.get("PASSWORD")  # type: ignore[assignment]
-
-            user = self.admin_get_user(user_pool.id, username)
-
-            if not user:
-                raise UserNotFoundError(username)
-
-            if not user.enabled:
-                raise NotAuthorizedError("User is disabled.")
-
-            if user.password != password:
-                raise NotAuthorizedError("Incorrect username or password.")
-
-            if user.status is UserStatus.UNCONFIRMED:
-                raise UserNotConfirmedException("User is not confirmed.")
-
-            session = str(random.uuid4())
-            self.sessions[session] = (username, user_pool)
-
-            if user.status is UserStatus.FORCE_CHANGE_PASSWORD:
-                return {
-                    "ChallengeName": "NEW_PASSWORD_REQUIRED",
-                    "ChallengeParameters": {"USERNAME": user.username},
-                    "Session": session,
-                }
-
-            if (
-                user.software_token_mfa_enabled
-                and user.preferred_mfa_setting == "SOFTWARE_TOKEN_MFA"
-            ) or (user_pool.mfa_config == "ON" and user.token_verified):
-                return {
-                    "ChallengeName": "SOFTWARE_TOKEN_MFA",
-                    "ChallengeParameters": {},
-                    "Session": session,
-                }
-
-            if user.sms_mfa_enabled and user.preferred_mfa_setting == "SMS_MFA":
-                return {
-                    "ChallengeName": "SMS_MFA",
-                    "ChallengeParameters": {},
-                    "Session": session,
-                }
-
-            new_refresh_token, origin_jti = user_pool.create_refresh_token(
-                client_id, username
-            )
-            access_token, expires_in = user_pool.create_access_token(
-                client_id, username, origin_jti=origin_jti
-            )
-            id_token, _ = user_pool.create_id_token(
-                client_id, username, origin_jti=origin_jti
-            )
-
-            return {
-                "AuthenticationResult": {
-                    "IdToken": id_token,
-                    "AccessToken": access_token,
-                    "ExpiresIn": expires_in,
-                    "RefreshToken": new_refresh_token,
-                    "TokenType": "Bearer",
-                }
-            }
-        elif auth_flow in (AuthFlow.REFRESH_TOKEN, AuthFlow.REFRESH_TOKEN_AUTH):
-            refresh_token = auth_parameters.get("REFRESH_TOKEN")
-            if not refresh_token:
-                raise ResourceNotFoundError(refresh_token)
-
-            res = user_pool.refresh_tokens.get(refresh_token)
-            if res is None:
-                raise NotAuthorizedError("Refresh Token has been revoked")
-
-            client_id, username, _ = res
-            if not username:
-                raise ResourceNotFoundError(username)
-
-            if client.generate_secret:
-                secret_hash: str = auth_parameters.get("SECRET_HASH")  # type: ignore[no-redef]
-                if not check_secret_hash(
-                    client.secret, client.id, username, secret_hash
-                ):
-                    raise NotAuthorizedError(secret_hash)
-
-            (
-                access_token,
-                id_token,
-                expires_in,
-            ) = user_pool.create_tokens_from_refresh_token(refresh_token)
-
-            return {
-                "AuthenticationResult": {
-                    "IdToken": id_token,
-                    "AccessToken": access_token,
-                    "ExpiresIn": expires_in,
-                    "TokenType": "Bearer",
-                }
-            }
-        else:
-            # We shouldn't get here due to enum validation of auth_flow
-            return None  # type: ignore[return-value]
+        pass
 
     def associate_software_token(
         self, access_token: str, session: str
     ) -> dict[str, str]:
-        secret_code = COGNITO_TOTP_MFA_SECRET
-        if session:
-            if session in self.sessions:
-                return {"SecretCode": secret_code, "Session": session}
-            raise NotAuthorizedError(session)
-
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                _, username = user_pool.access_tokens[access_token]
-                self.admin_get_user(user_pool.id, username)
-
-                return {"SecretCode": secret_code}
-
-        raise NotAuthorizedError(access_token)
+        pass
 
     def verify_software_token(
         self, access_token: str, session: str, user_code: str, friendly_device_name: str
     ) -> dict[str, str]:
-        totp = cognito_totp(COGNITO_TOTP_MFA_SECRET)
-        if session:
-            if session not in self.sessions:
-                raise ResourceNotFoundError(session)
-
-            username, user_pool = self.sessions[session]
-            user = self.admin_get_user(user_pool.id, username)
-
-            if get_cognito_idp_user_pool_enable_totp():
-                try:
-                    totp.verify(user_code.encode("utf-8"), int(time.time()))
-                except InvalidToken:
-                    raise CodeMismatchException(
-                        f"Code mismatch ({friendly_device_name})"
-                    )
-
-            user.token_verified = True
-
-            session = str(random.uuid4())
-            self.sessions[session] = (username, user_pool)
-            return {"Status": "SUCCESS", "Session": session}
-
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                _, username = user_pool.access_tokens[access_token]
-                user = self.admin_get_user(user_pool.id, username)
-
-                if get_cognito_idp_user_pool_enable_totp():
-                    try:
-                        totp.verify(user_code.encode("utf-8"), int(time.time()))
-                    except InvalidToken:
-                        raise CodeMismatchException(
-                            f"Code mismatch ({friendly_device_name})"
-                        )
-
-                user.token_verified = True
-
-                session = str(random.uuid4())
-                self.sessions[session] = (username, user_pool)
-                return {"Status": "SUCCESS", "Session": session}
-
-        raise NotAuthorizedError(access_token)
+        pass
 
     def set_user_mfa_preference(
         self,
@@ -2261,18 +1292,7 @@ class CognitoIdpBackend(BaseBackend):
         software_token_mfa_settings: dict[str, bool],
         sms_mfa_settings: dict[str, bool],
     ) -> None:
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                _, username = user_pool.access_tokens[access_token]
-
-                return self.admin_set_user_mfa_preference(
-                    user_pool.id,
-                    username,
-                    software_token_mfa_settings,
-                    sms_mfa_settings,
-                )
-
-        raise NotAuthorizedError(access_token)
+        pass
 
     def admin_set_user_mfa_preference(
         self,
@@ -2281,81 +1301,20 @@ class CognitoIdpBackend(BaseBackend):
         software_token_mfa_settings: dict[str, bool],
         sms_mfa_settings: dict[str, bool],
     ) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-
-        if software_token_mfa_settings:
-            if software_token_mfa_settings.get("Enabled"):
-                if user.token_verified:
-                    user.software_token_mfa_enabled = True
-                else:
-                    raise InvalidParameterException(
-                        "User has not verified software token mfa"
-                    )
-            else:
-                user.software_token_mfa_enabled = False
-
-            if software_token_mfa_settings.get("PreferredMfa"):
-                user.preferred_mfa_setting = "SOFTWARE_TOKEN_MFA"
-            elif user.preferred_mfa_setting != "SMS_MFA":
-                user.preferred_mfa_setting = ""
-
-        if sms_mfa_settings:
-            if sms_mfa_settings.get("Enabled"):
-                user.sms_mfa_enabled = True
-            else:
-                user.sms_mfa_enabled = False
-
-            if sms_mfa_settings.get("PreferredMfa"):
-                user.preferred_mfa_setting = "SMS_MFA"
-            elif user.preferred_mfa_setting != "SOFTWARE_TOKEN_MFA":
-                user.preferred_mfa_setting = ""
-
-        return None
+        pass
 
     def _validate_password(self, user_pool_id: str, password: str) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-        password_policy = user_pool.extended_config.get("Policies", {}).get(
-            "PasswordPolicy", {}
-        )
-        minimum = password_policy.get("MinimumLength", 5)
-        maximum = password_policy.get("MaximumLength", 99)
-        require_uppercase = password_policy.get("RequireUppercase", True)
-        require_lowercase = password_policy.get("RequireLowercase", True)
-        require_numbers = password_policy.get("RequireNumbers", True)
-        require_symbols = password_policy.get("RequireSymbols", True)
-
-        flagl = minimum <= len(password) < maximum
-        flagn = not require_numbers or bool(re.search(r"\d", password))
-        # If we require symbols, we assume False - and check a symbol is present
-        # If we don't require symbols, we assume True - and we could technically skip the for-loop
-        flag_sc = not require_symbols
-        sc = "^ $ * . [ ] { } ( ) ? \" ! @ # % & / \\ , > < ' : ; | _ ~ ` = + -"
-        for i in password:
-            if i in sc:
-                flag_sc = True
-
-        flag_u = not require_uppercase or bool(re.search(r"[A-Z]+", password))
-        flag_lo = not require_lowercase or bool(re.search(r"[a-z]+", password))
-        if not (flagl and flagn and flag_sc and flag_u and flag_lo):
-            raise InvalidPasswordException()
+        pass
 
     def admin_set_user_password(
         self, user_pool_id: str, username: str, password: str, permanent: bool
     ) -> None:
-        user = self.admin_get_user(user_pool_id, username)
-        # user.password = password
-        self._validate_password(user_pool_id, password)
-        user.password = password
-        if permanent:
-            user.status = UserStatus.CONFIRMED
-        else:
-            user.status = UserStatus.FORCE_CHANGE_PASSWORD
+        pass
 
     def add_custom_attributes(
         self, user_pool_id: str, custom_attributes: list[dict[str, Any]]
     ) -> None:
-        user_pool = self.describe_user_pool(user_pool_id)
-        user_pool.add_custom_attributes(custom_attributes)
+        pass
 
     def update_user_attributes(
         self, access_token: str, attributes: list[dict[str, str]]
@@ -2363,36 +1322,15 @@ class CognitoIdpBackend(BaseBackend):
         """
         The parameter ClientMetadata has not yet been implemented. No CodeDeliveryDetails are returned.
         """
-        for user_pool in self.user_pools.values():
-            if access_token in user_pool.access_tokens:
-                _, username = user_pool.access_tokens[access_token]
-                user = self.admin_get_user(user_pool.id, username)
-
-                email = self._find_attr("email", attributes)
-                self._verify_email_is_not_used(user_pool.id, email)
-
-                user.update_attributes(attributes)
-                return
-
-        raise NotAuthorizedError(access_token)
+        pass
 
     def _find_attr(self, name: str, attrs: list[dict[str, str]]) -> Optional[str]:
-        return next((a["Value"] for a in attrs if a["Name"] == name), None)
+        pass
 
     def _verify_email_is_not_used(
         self, user_pool_id: str, email: Optional[str]
     ) -> None:
-        if not email:
-            # We're not updating emails
-            return
-        user_pool = self.describe_user_pool(user_pool_id)
-        if "email" not in user_pool.extended_config.get("UsernameAttributes", []):
-            # email is not used as a username - duplicate emails are allowed
-            return
-
-        for user in user_pool.users.values():
-            if user.attribute_lookup.get("email", "") == email:
-                raise AliasExistsException
+        pass
 
 
 class RegionAgnosticBackend:
@@ -2417,26 +1355,10 @@ class RegionAgnosticBackend:
     def _find_backend_by_access_token_or_session(
         self, access_token: str, session: str
     ) -> CognitoIdpBackend:
-        for account_specific_backends in cognitoidp_backends.values():
-            for region, backend in account_specific_backends.items():
-                if region == "global":
-                    continue
-                if session and session in backend.sessions:
-                    return backend
-                for p in backend.user_pools.values():
-                    if access_token and access_token in p.access_tokens:
-                        return backend
-        return cognitoidp_backends[self.account_id][self.region_name]
+        pass
 
     def _find_backend_for_clientid(self, client_id: str) -> CognitoIdpBackend:
-        for account_specific_backends in cognitoidp_backends.values():
-            for region, backend in account_specific_backends.items():
-                if region == "global":
-                    continue
-                for p in backend.user_pools.values():
-                    if client_id in p.clients:
-                        return backend
-        return cognitoidp_backends[self.account_id][self.region_name]
+        pass
 
     def sign_up(
         self,
@@ -2445,18 +1367,15 @@ class RegionAgnosticBackend:
         password: str,
         attributes: list[dict[str, str]],
     ) -> tuple[CognitoIdpUser, Any]:
-        backend = self._find_backend_for_clientid(client_id)
-        return backend.sign_up(client_id, username, password, attributes)
+        pass
 
     def initiate_auth(
         self, client_id: str, auth_flow: str, auth_parameters: dict[str, str]
     ) -> dict[str, Any]:
-        backend = self._find_backend_for_clientid(client_id)
-        return backend.initiate_auth(client_id, auth_flow, auth_parameters)
+        pass
 
     def confirm_sign_up(self, client_id: str, username: str) -> str:
-        backend = self._find_backend_for_clientid(client_id)
-        return backend.confirm_sign_up(client_id, username)
+        pass
 
     def get_user(self, access_token: str) -> CognitoIdpUser:
         backend = self._find_backend_by_access_token(access_token)
@@ -2469,10 +1388,7 @@ class RegionAgnosticBackend:
         challenge_name: str,
         challenge_responses: dict[str, str],
     ) -> dict[str, Any]:
-        backend = self._find_backend_for_clientid(client_id)
-        return backend.admin_respond_to_auth_challenge(
-            session, client_id, challenge_name, challenge_responses
-        )
+        pass
 
     def respond_to_auth_challenge(
         self,
@@ -2481,16 +1397,12 @@ class RegionAgnosticBackend:
         challenge_name: str,
         challenge_responses: dict[str, str],
     ) -> dict[str, Any]:
-        backend = self._find_backend_for_clientid(client_id)
-        return backend.respond_to_auth_challenge(
-            session, client_id, challenge_name, challenge_responses
-        )
+        pass
 
     def associate_software_token(
         self, access_token: str, session: str
     ) -> dict[str, str]:
-        backend = self._find_backend_by_access_token_or_session(access_token, session)
-        return backend.associate_software_token(access_token, session)
+        pass
 
     def verify_software_token(
         self,
@@ -2499,10 +1411,7 @@ class RegionAgnosticBackend:
         user_code: str,
         friendly_device_name: str,
     ) -> dict[str, str]:
-        backend = self._find_backend_by_access_token_or_session(access_token, session)
-        return backend.verify_software_token(
-            access_token, session, user_code, friendly_device_name
-        )
+        pass
 
     def set_user_mfa_preference(
         self,
@@ -2510,16 +1419,12 @@ class RegionAgnosticBackend:
         software_token_mfa_settings: dict[str, bool],
         sms_mfa_settings: dict[str, bool],
     ) -> None:
-        backend = self._find_backend_by_access_token(access_token)
-        return backend.set_user_mfa_preference(
-            access_token, software_token_mfa_settings, sms_mfa_settings
-        )
+        pass
 
     def update_user_attributes(
         self, access_token: str, attributes: list[dict[str, str]]
     ) -> None:
-        backend = self._find_backend_by_access_token(access_token)
-        return backend.update_user_attributes(access_token, attributes)
+        pass
 
 
 cognitoidp_backends = BackendDict(CognitoIdpBackend, "cognito-idp")
@@ -2531,15 +1436,4 @@ cognitoidp_backends = BackendDict(CognitoIdpBackend, "cognito-idp")
 def find_account_region_by_value(
     key: str, value: str, fallback: tuple[str, str]
 ) -> tuple[str, str]:
-    for account_id, account_specific_backend in cognitoidp_backends.items():
-        for region, backend in account_specific_backend.items():
-            for user_pool in backend.user_pools.values():
-                if key == "client_id" and value in user_pool.clients:
-                    return account_id, region
-
-                if key == "access_token" and value in user_pool.access_tokens:
-                    return account_id, region
-    # If we can't find the `client_id` or `access_token`, we just pass
-    # back a default backend region, which will raise the appropriate
-    # error message (e.g. NotAuthorized or NotFound).
-    return fallback
+    pass

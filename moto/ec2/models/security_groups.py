@@ -97,19 +97,19 @@ class SecurityGroupRule(TaggedEC2Resource):
 
     @property
     def cidr_ipv4(self) -> Optional[str]:
-        return self.ip_range.get("CidrIp", None)
+        pass
 
     @property
     def cidr_ipv6(self) -> Optional[str]:
-        return self.ip_range.get("CidrIpv6", None)
+        pass
 
     @property
     def referenced_group_info(self) -> Optional[dict[str, str]]:
-        return self.source_group if self.source_group else None
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     def __eq__(self, other: "SecurityGroupRule") -> bool:  # type: ignore[override]
         if self.ip_protocol != other.ip_protocol:
@@ -147,16 +147,10 @@ class SecurityGroupRule(TaggedEC2Resource):
         return new
 
     def filter_id(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.id):
-                return True
-        return False
+        pass
 
     def filter_group_id(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.group_id):
-                return True
-        return False
+        pass
 
     def matches_filter(self, key: str, filter_value: Any) -> Any:
         if is_tag_filter(key):
@@ -187,15 +181,15 @@ class GroupedSecurityRuleView:
 
     @property
     def user_id_group_pairs(self) -> list[dict[str, str]]:
-        return self.source_groups
+        pass
 
     @property
     def ip_ranges(self) -> list[dict[str, str]]:
-        return [ip_range for ip_range in self.all_ip_ranges if ip_range.get("CidrIp")]
+        pass
 
     @property
     def ipv6_ranges(self) -> list[dict[str, str]]:
-        return [ip_range for ip_range in self.all_ip_ranges if ip_range.get("CidrIpv6")]
+        pass
 
 
 class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
@@ -386,43 +380,22 @@ class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def filter_description(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.description):
-                return True
-        return False
+        pass
 
     def filter_egress__ip_permission__cidr(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.ip_range.get("CidrIp", "NONE")):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__from_port(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if rule.ip_protocol != "-1" and aws_api_matches(
-                    value, str(rule.from_port)
-                ):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__group_id(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.source_group.get("GroupId", None)):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__group_name(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.source_group.get("GroupName", None)):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__ipv6_cidr(self, values: list[Any]) -> bool:
         raise MotoNotImplementedError("egress.ip-permission.ipv6-cidr filter")
@@ -431,65 +404,31 @@ class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
         raise MotoNotImplementedError("egress.ip-permission.prefix-list-id filter")
 
     def filter_egress__ip_permission__protocol(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.ip_protocol):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__to_port(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.to_port):
-                    return True
-        return False
+        pass
 
     def filter_egress__ip_permission__user_id(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.egress_rules:
-                if aws_api_matches(value, rule.owner_id):
-                    return True
-        return False
+        pass
 
     def filter_group_id(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.id):
-                return True
-        return False
+        pass
 
     def filter_group_name(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.group_name):
-                return True
-        return False
+        pass
 
     def filter_ip_permission__cidr(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.ip_range.get("CidrIp", "NONE")):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__from_port(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.from_port):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__group_id(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.source_group.get("GroupId", None)):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__group_name(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.source_group.get("GroupName", None)):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__ipv6_cidr(self, values: list[Any]) -> None:
         raise MotoNotImplementedError("ip-permission.ipv6 filter")
@@ -498,37 +437,19 @@ class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
         raise MotoNotImplementedError("ip-permission.prefix-list-id filter")
 
     def filter_ip_permission__protocol(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.ip_protocol):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__to_port(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.to_port):
-                    return True
-        return False
+        pass
 
     def filter_ip_permission__user_id(self, values: list[Any]) -> bool:
-        for value in values:
-            for rule in self.ingress_rules:
-                if aws_api_matches(value, rule.owner_id):
-                    return True
-        return False
+        pass
 
     def filter_owner_id(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.owner_id):
-                return True
-        return False
+        pass
 
     def filter_vpc_id(self, values: list[Any]) -> bool:
-        for value in values:
-            if aws_api_matches(value, self.vpc_id):
-                return True
-        return False
+        pass
 
     def matches_filter(self, key: str, filter_value: Any) -> Any:
         if is_tag_filter(key):
@@ -558,10 +479,7 @@ class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
 
     def get_rule(self, rule_id: str) -> Optional[SecurityGroupRule]:
         """Retrieve a security group rule by its ID."""
-        for rule in list(itertools.chain(self.egress_rules, self.ingress_rules)):
-            if rule.id == rule_id:
-                return rule
-        return None
+        pass
 
     def add_ingress_rule(self, rule: SecurityGroupRule) -> None:
         if rule in self.ingress_rules:
@@ -569,56 +487,26 @@ class SecurityGroup(TaggedEC2Resource, CloudFormationModel):
         self.ingress_rules.append(rule)
 
     def add_egress_rule(self, rule: SecurityGroupRule) -> None:
-        if rule in self.egress_rules:
-            raise InvalidPermissionDuplicateError()
-        self.egress_rules.append(rule)
+        pass
 
     def get_number_of_ingress_rules(self) -> int:
         return len(self.ingress_rules)
 
     def get_number_of_egress_rules(self) -> int:
-        return len(self.egress_rules)
+        pass
 
     @property
     def ip_permissions(self) -> list[GroupedSecurityRuleView]:
-        return self._flattened_rules(copy.copy(self.ingress_rules))
+        pass
 
     @property
     def ip_permissions_egress(self) -> list[GroupedSecurityRuleView]:
-        return self._flattened_rules(copy.copy(self.egress_rules))
+        pass
 
     def _flattened_rules(
         self, rules: list[SecurityGroupRule]
     ) -> list[GroupedSecurityRuleView]:
-        rules_to_return: list[GroupedSecurityRuleView] = []
-        for rule in rules:
-            for already_added in rules_to_return:
-                if (
-                    already_added.from_port == rule.from_port
-                    and already_added.to_port == rule.to_port
-                    and already_added.ip_protocol == rule.ip_protocol
-                ):
-                    if rule.ip_range:
-                        already_added.all_ip_ranges.append(rule.ip_range)
-                    if rule.source_group:
-                        already_added.source_groups.append(rule.source_group)
-                    if rule.prefix_list_id:
-                        already_added.prefix_list_ids.append(
-                            {"PrefixListId": rule.prefix_list_id}
-                        )
-                    break
-            else:
-                view = GroupedSecurityRuleView(
-                    rule.from_port, rule.to_port, rule.ip_protocol
-                )
-                if rule.ip_range:
-                    view.all_ip_ranges.append(rule.ip_range)
-                if rule.source_group:
-                    view.source_groups.append(rule.source_group)
-                if rule.prefix_list_id:
-                    view.prefix_list_ids.append({"PrefixListId": rule.prefix_list_id})
-                rules_to_return.append(view)
-        return rules_to_return
+        pass
 
 
 class SecurityGroupBackend:
@@ -687,35 +575,7 @@ class SecurityGroupBackend:
         sg_rule_ids: list[str],
         filters: dict[str, list[str]],
     ) -> list[SecurityGroupRule]:
-        if "group-id" in filters:
-            for group_id in filters["group-id"]:
-                if not is_valid_security_group_id(group_id):
-                    raise InvalidGroupIdMalformedError(group_id)
-        rules = [
-            copy.copy(rule)
-            for vpc_and_group in self.groups.values()
-            for group in vpc_and_group.values()
-            for rule in list(itertools.chain(group.egress_rules, group.ingress_rules))
-        ]
-        # Rules that have no from_port or to_port are set to -1 to match AWS behavior for this API call.
-        for rule in rules:
-            if rule.from_port is None:
-                rule.from_port = -1
-            if rule.to_port is None:
-                rule.to_port = -1
-
-        if sg_rule_ids:
-            # If sg_rule_ids is provided, we convert it into a filter.
-            if "security-group-rule-id" not in filters:
-                filters["security-group-rule-id"] = []
-            rule_ids = [rule.id for rule in rules]
-            for rule_id in sg_rule_ids:
-                if rule_id not in rule_ids:
-                    raise InvalidSecurityGroupRuleIdNotFoundError(rule_id)
-                filters["security-group-rule-id"].append(rule_id)
-        if filters:
-            rules = [rule for rule in rules if rule.matches_filters(filters)]
-        return rules
+        pass
 
     def _delete_security_group(self, vpc_id: Optional[str], group_id: str) -> None:
         vpc_id = vpc_id or self.default_vpc.id  # type: ignore[attr-defined]
@@ -838,63 +698,7 @@ class SecurityGroupBackend:
         group_id: str,
         rules: dict[str, dict[str, Any]],
     ) -> None:
-        group = self.get_security_group_by_name_or_id(group_id)
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_id)
-
-        for rule_id, new_rule in rules.items():
-            cidr_ipv4 = new_rule.get("CidrIpv4")
-            cidr_ipv6 = new_rule.get("CidrIpv6")
-            prefix_list_id = new_rule.get("PrefixListId")
-            reference_group_id = new_rule.get("ReferencedGroupId")
-
-            set_param_count = sum(
-                item is not None
-                for item in [cidr_ipv4, cidr_ipv6, prefix_list_id, reference_group_id]
-            )
-            if set_param_count > 1:
-                raise InvalidParameterCombination(
-                    "Only one of cidrIp, cidrIpv6, prefixListId, or referencedGroupId can be specified"
-                )
-            if set_param_count < 1:
-                raise MissingParameter(
-                    "The request must contain exactly one of: cidrIp, cidrIpv6, prefixListId, or referencedGroupId"
-                )
-
-            existing_rule = group.get_rule(rule_id)
-            if existing_rule is None:
-                raise InvalidSecurityGroupRuleIdNotFoundError(rule_id)
-
-            ip_protocol = new_rule.get("IpProtocol")
-            if ip_protocol is None:
-                raise InvalidParameterValue(
-                    "Invalid value 'null' for protocol. VPC security group rules must specify protocols explicitly."
-                )
-
-            from_port = new_rule.get("FromPort")
-            to_port = new_rule.get("ToPort")
-            if from_port is None or to_port is None:
-                raise InvalidParameterValue(
-                    "Invalid value for portRange. Must specify both from and to ports with TCP/UDP."
-                )
-
-            if cidr_ipv4 and "CidrIpv6" in existing_rule.ip_range:
-                raise InvalidParameterValue(
-                    f"Invalid rule type for security group rule '{rule_id}'. You may not specify CidrIpv6 for an existing IPv4 CIDR rule."
-                )
-
-            existing_rule.ip_protocol = ip_protocol
-            existing_rule.from_port = from_port
-            existing_rule.to_port = to_port
-
-            # TODO: Handle cidr_ipv6, prefix_list_id and reference_group_id
-
-            description = new_rule.get("Description")
-            if description is not None:
-                existing_rule.ip_range["Description"] = description
-
-            if cidr_ipv4 is not None:
-                existing_rule.ip_range["CidrIp"] = cidr_ipv4
+        pass
 
     def authorize_security_group_ingress(
         self,
@@ -971,50 +775,7 @@ class SecurityGroupBackend:
         security_rule_ids: Optional[list[str]] = None,
         vpc_id: Optional[str] = None,
     ) -> None:
-        group: SecurityGroup = self.get_security_group_by_name_or_id(
-            group_name_or_id, vpc_id
-        )  # type: ignore[assignment]
-
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_name_or_id)
-
-        rules_to_remove: list[str] = []
-        has_unknown_rules = False
-
-        if security_rule_ids:
-            ingress_rule_ids = [rule.id for rule in group.ingress_rules]
-            for rule_id in security_rule_ids:
-                if rule_id in ingress_rule_ids:
-                    rules_to_remove.append(rule_id)
-                else:
-                    has_unknown_rules = True
-                    break
-        else:
-            _source_groups = self._add_source_group(source_groups, vpc_id)
-
-            for security_rule in self._iterate_security_rules(
-                ip_protocol,
-                group.group_id,
-                from_port,
-                to_port,
-                ip_ranges,
-                _source_groups,
-                prefix_list_ids or [],
-                is_egress=False,
-            ):
-                try:
-                    idx = group.ingress_rules.index(security_rule)
-                    rules_to_remove.append(group.ingress_rules[idx].id)
-                except ValueError:
-                    has_unknown_rules = True
-                    break
-
-        if has_unknown_rules:
-            raise InvalidPermissionNotFoundError()
-
-        group.ingress_rules = [
-            rule for rule in group.ingress_rules if rule.id not in rules_to_remove
-        ]
+        pass
 
     def authorize_security_group_egress(
         self,
@@ -1029,58 +790,7 @@ class SecurityGroupBackend:
         security_rule_ids: Optional[list[str]] = None,
         vpc_id: Optional[str] = None,
     ) -> tuple[list[SecurityGroupRule], SecurityGroup]:
-        group = self.get_security_group_by_name_or_id(group_name_or_id, vpc_id)
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_name_or_id)
-        if ip_ranges and not isinstance(ip_ranges, list):
-            if isinstance(ip_ranges, str) and "CidrIp" not in ip_ranges:
-                ip_ranges = [{"CidrIp": ip_ranges}]
-            else:
-                ip_ranges = [json.loads(ip_ranges)]
-        if ip_ranges:
-            for cidr in ip_ranges:
-                if (
-                    isinstance(cidr, dict)
-                    and not any(
-                        [
-                            is_valid_cidr(cidr.get("CidrIp", "")),
-                            is_valid_ipv6_cidr(cidr.get("CidrIpv6", "")),
-                        ]
-                    )
-                ) or (
-                    isinstance(cidr, str)
-                    and not any([is_valid_cidr(cidr), is_valid_ipv6_cidr(cidr)])
-                ):
-                    raise InvalidCIDRSubnetError(cidr=cidr)
-        self._verify_group_will_respect_rule_count_limit(
-            group,
-            group.get_number_of_egress_rules(),
-            ip_ranges,
-            source_groups,
-            egress=True,
-        )
-
-        _source_groups = self._add_source_group(source_groups, vpc_id)
-
-        rules_added: list[SecurityGroupRule] = []
-
-        for security_rule in self._iterate_security_rules(
-            ip_protocol,
-            group.group_id,
-            from_port,
-            to_port,
-            ip_ranges,
-            _source_groups,
-            prefix_list_ids or [],
-            is_egress=True,
-            tags=sgrule_tags or {},
-        ):
-            if security_rule in group.egress_rules:
-                raise InvalidPermissionDuplicateError()
-            group.add_egress_rule(security_rule)
-            rules_added.append(security_rule)
-
-        return rules_added, group
+        pass
 
     def revoke_security_group_egress(
         self,
@@ -1094,64 +804,7 @@ class SecurityGroupBackend:
         security_rule_ids: Optional[list[str]] = None,
         vpc_id: Optional[str] = None,
     ) -> None:
-        group: SecurityGroup = self.get_security_group_by_name_or_id(
-            group_name_or_id, vpc_id
-        )  # type: ignore[assignment]
-
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_name_or_id)
-
-        rules_to_remove: list[str] = []
-        has_unknown_rules = False
-
-        if security_rule_ids:
-            egress_rule_ids = [rule.id for rule in group.egress_rules]
-            for rule_id in security_rule_ids:
-                if rule_id in egress_rule_ids:
-                    rules_to_remove.append(rule_id)
-                else:
-                    has_unknown_rules = True
-                    break
-        else:
-            _source_groups = self._add_source_group(source_groups, vpc_id)
-
-            # I don't believe this is required after changing the default egress rule
-            # to be {'CidrIp': '0.0.0.0/0'} instead of just '0.0.0.0/0'
-            # Not sure why this would return only the IP if it was 0.0.0.0/0 instead of
-            # the ip_range?
-            # for ip in ip_ranges:
-            #     ip_ranges = [ip.get("CidrIp") if ip.get("CidrIp") == "0.0.0.0/0" else ip]
-
-            if group.vpc_id:
-                vpc = self.vpcs.get(group.vpc_id)  # type: ignore[attr-defined]
-                if vpc and not len(vpc.get_cidr_block_association_set(ipv6=True)) > 0:
-                    for item in ip_ranges.copy():
-                        if "CidrIpv6" in item:
-                            ip_ranges.remove(item)
-
-            for security_rule in self._iterate_security_rules(
-                ip_protocol,
-                group.group_id,
-                from_port,
-                to_port,
-                ip_ranges,
-                _source_groups,
-                prefix_list_ids or [],
-                is_egress=True,
-            ):
-                try:
-                    idx = group.egress_rules.index(security_rule)
-                    rules_to_remove.append(group.egress_rules[idx].id)
-                except ValueError:
-                    has_unknown_rules = True
-                    break
-
-        if has_unknown_rules:
-            raise InvalidPermissionNotFoundError()
-
-        group.egress_rules = [
-            rule for rule in group.egress_rules if rule.id not in rules_to_remove
-        ]
+        pass
 
     def update_security_group_rule_descriptions_ingress(
         self,
@@ -1165,48 +818,7 @@ class SecurityGroupBackend:
         security_rule_ids: Optional[list[str]] = None,
         vpc_id: Optional[str] = None,
     ) -> SecurityGroup:
-        group = self.get_security_group_by_name_or_id(group_name_or_id, vpc_id)
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_name_or_id)
-        if ip_ranges and not isinstance(ip_ranges, list):
-            if isinstance(ip_ranges, str) and "CidrIp" not in ip_ranges:
-                ip_ranges = [{"CidrIp": ip_ranges}]
-            else:
-                ip_ranges = [json.loads(ip_ranges)]
-        if ip_ranges:
-            for cidr in ip_ranges:
-                if (
-                    isinstance(cidr, dict)
-                    and not any(
-                        [
-                            is_valid_cidr(cidr.get("CidrIp", "")),
-                            is_valid_ipv6_cidr(cidr.get("CidrIpv6", "")),
-                        ]
-                    )
-                ) or (
-                    isinstance(cidr, str)
-                    and not any([is_valid_cidr(cidr), is_valid_ipv6_cidr(cidr)])
-                ):
-                    raise InvalidCIDRSubnetError(cidr=cidr)
-        _source_groups = self._add_source_group(source_groups, vpc_id)
-
-        for security_rule in self._iterate_security_rules(
-            ip_protocol,
-            group.group_id,
-            from_port,
-            to_port,
-            ip_ranges,
-            _source_groups,
-            prefix_list_ids or [],
-            is_egress=False,
-        ):
-            try:
-                idx = group.ingress_rules.index(security_rule)
-                self._sg_update_description(security_rule, group.ingress_rules[idx])
-            except ValueError:
-                continue
-
-        return group
+        pass
 
     def update_security_group_rule_descriptions_egress(
         self,
@@ -1220,71 +832,12 @@ class SecurityGroupBackend:
         security_rule_ids: Optional[list[str]] = None,
         vpc_id: Optional[str] = None,
     ) -> SecurityGroup:
-        group = self.get_security_group_by_name_or_id(group_name_or_id, vpc_id)
-        if group is None:
-            raise InvalidSecurityGroupNotFoundError(group_name_or_id)
-        if ip_ranges and not isinstance(ip_ranges, list):
-            if isinstance(ip_ranges, str) and "CidrIp" not in ip_ranges:
-                ip_ranges = [{"CidrIp": ip_ranges}]
-            else:
-                ip_ranges = [json.loads(ip_ranges)]
-        if ip_ranges:
-            for cidr in ip_ranges:
-                if (
-                    isinstance(cidr, dict)
-                    and not any(
-                        [
-                            is_valid_cidr(cidr.get("CidrIp", "")),
-                            is_valid_ipv6_cidr(cidr.get("CidrIpv6", "")),
-                        ]
-                    )
-                ) or (
-                    isinstance(cidr, str)
-                    and not any([is_valid_cidr(cidr), is_valid_ipv6_cidr(cidr)])
-                ):
-                    raise InvalidCIDRSubnetError(cidr=cidr)
-        _source_groups = self._add_source_group(source_groups, vpc_id)
-
-        for security_rule in self._iterate_security_rules(
-            ip_protocol,
-            group.group_id,
-            from_port,
-            to_port,
-            ip_ranges,
-            _source_groups,
-            prefix_list_ids or [],
-            is_egress=True,
-        ):
-            try:
-                idx = group.egress_rules.index(security_rule)
-                self._sg_update_description(security_rule, group.egress_rules[idx])
-            except ValueError:
-                continue
-
-        return group
+        pass
 
     def _sg_update_description(
         self, security_rule: SecurityGroupRule, rule: SecurityGroupRule
     ) -> None:
-        if "Description" in security_rule.ip_range:
-            description = security_rule.ip_range["Description"]
-            if "CidrIp" in rule.ip_range and rule.ip_range.get(
-                "CidrIp"
-            ) == security_rule.ip_range.get("CidrIp"):
-                rule.ip_range["Description"] = description
-            elif "CidrIpv6" in rule.ip_range and rule.ip_range.get(
-                "CidrIpv6"
-            ) == security_rule.ip_range.get("CidrIpv6"):
-                rule.ip_range["Description"] = description
-
-        if "Description" in security_rule.source_group:
-            description = security_rule.source_group["Description"]
-            if security_rule.source_group.get("GroupId") == rule.source_group.get(
-                "GroupId"
-            ) or security_rule.source_group.get("GroupName") == rule.source_group.get(
-                "GroupName"
-            ):
-                rule.source_group["Description"] = description
+        pass
 
     def _add_source_group(
         self, source_groups: Optional[list[dict[str, Any]]], vpc_id: Optional[str]

@@ -65,7 +65,7 @@ def underscores_to_camelcase(argument: str) -> str:
 
 def pascal_to_camelcase(argument: str) -> str:
     """Converts a PascalCase param to the camelCase equivalent"""
-    return argument[0].lower() + argument[1:]
+    pass
 
 
 def camelcase_to_pascal(argument: str) -> str:
@@ -74,30 +74,14 @@ def camelcase_to_pascal(argument: str) -> str:
 
 
 def method_names_from_class(clazz: object) -> list[str]:
-    predicate = inspect.isfunction
-    return [x[0] for x in inspect.getmembers(clazz, predicate=predicate)]
+    pass
 
 
 def convert_regex_to_flask_path(url_path: str) -> str:
     """
     Converts a regex matching url to one that can be used with flask
     """
-    for token in ["$"]:
-        url_path = url_path.replace(token, "")
-
-    if url_path == "/.*":
-        url_path = "/<path:route>"
-
-    def caller(reg: Any) -> str:
-        match_name, match_pattern = reg.groups()
-        return f'<regex("{match_pattern}"):{match_name}>'
-
-    url_path = re.sub(r"\(\?P<(.*?)>(.*?)\)", caller, url_path)
-
-    if url_path.endswith("/?"):
-        # Flask does own handling of trailing slashes
-        url_path = url_path.rstrip("/?")
-    return url_path
+    pass
 
 
 class convert_to_flask_response:
@@ -179,7 +163,7 @@ def iso_8601_datetime_without_milliseconds(value: datetime.datetime) -> str:
 def iso_8601_datetime_without_milliseconds_s3(
     value: datetime.datetime,
 ) -> Optional[str]:
-    return value.strftime("%Y-%m-%dT%H:%M:%S.000Z") if value else None
+    pass
 
 
 RFC3339_DATETIME_PATTERN = re.compile(
@@ -213,14 +197,7 @@ def rfc_1123_datetime(src: datetime.datetime) -> str:
     Returns the datetime in the RFC-1123 format
     Names of weekdays/months are in English
     """
-    # strftime uses the current locale to translate values
-    # So weekday/month values may not be in English
-    # For our usecase, we need these values to always be in English, otherwise botocore is unable to parse it
-    # Having a hardcoded list ensures this always works, even if the user does not have an English locale installed
-    eng_weekday = EN_WEEKDAYS[src.isoweekday() - 1]
-    eng_month = EN_MONTHS[src.month - 1]
-    non_locallized_rfc1123 = RFC1123.replace("%a", "{}").replace("%b", "{}")
-    return src.strftime(non_locallized_rfc1123).format(eng_weekday, eng_month)
+    pass
 
 
 def str_to_rfc_1123_datetime(value: str) -> datetime.datetime:
@@ -272,13 +249,7 @@ def utcnow() -> datetime.datetime:
 
 
 def path_url(url: str) -> str:
-    parsed_url = urlparse(url)
-    path = parsed_url.path
-    if not path:
-        path = "/"
-    if parsed_url.query:
-        path = path + "?" + parsed_url.query
-    return path
+    pass
 
 
 def tags_from_cloudformation_tags_list(
@@ -371,29 +342,11 @@ def aws_api_matches(pattern: str, string: Any) -> bool:
     """
     AWS API can match a value based on a glob, or an exact match
     """
-    # use a negative lookback regex to match stars that are not prefixed with a backslash
-    # and replace all stars not prefixed w/ a backslash with '.*' to take this from "glob" to PCRE syntax
-    pattern, _ = re.subn(r"(?<!\\)\*", r".*", pattern)
-
-    # ? in the AWS glob form becomes .? in regex
-    # also, don't substitute it if it is prefixed w/ a backslash
-    pattern, _ = re.subn(r"(?<!\\)\?", r".?", pattern)
-
-    # aws api seems to anchor
-    anchored_pattern = f"^{pattern}$"
-
-    if re.match(anchored_pattern, str(string)):
-        return True
-    else:
-        return False
+    pass
 
 
 def extract_region_from_aws_authorization(string: str) -> Optional[str]:
-    auth = string or ""
-    region = re.sub(r".*Credential=[^/]+/[^/]+/([^/]+)/.*", r"\1", auth)
-    if region == auth:
-        return None
-    return region
+    pass
 
 
 def gzip_decompress(body: bytes) -> bytes:

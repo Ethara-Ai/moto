@@ -19,13 +19,7 @@ class StateWait(CommonStateField):
         )
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.wait_function = state_props.get(
-            typ=WaitFunction,
-            raise_on_missing=ValueError(
-                f"Undefined WaitFunction for StateWait: '{self}'."
-            ),
-        )
+        pass
 
     def _eval_state(self, env: Environment) -> None:
         self.wait_function.eval(env)

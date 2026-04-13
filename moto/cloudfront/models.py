@@ -258,7 +258,7 @@ class Distribution(BaseModel, ManagedState):
 
     @property
     def location(self) -> str:
-        return f"https://cloudfront.amazonaws.com/2020-05-31/distribution/{self.distribution_id}"
+        pass
 
 
 class OriginAccessControl(BaseModel):
@@ -295,14 +295,11 @@ class Invalidation(BaseModel):
 
     @property
     def location(self) -> str:
-        return self.distribution.location + f"/invalidation/{self.id}"
+        pass
 
     @property
     def invalidation_batch(self) -> dict[str, Any]:
-        return {
-            "Paths": {"Quantity": len(self.paths), "Items": self.paths},
-            "CallerReference": self.caller_ref,
-        }
+        pass
 
 
 class PublicKey(BaseModel):
@@ -324,12 +321,7 @@ class PublicKey(BaseModel):
 
     @property
     def public_key_config(self) -> dict[str, str]:
-        return {
-            "CallerReference": self.caller_ref,
-            "Name": self.name,
-            "EncodedKey": self.encoded_key,
-            "Comment": self.comment,
-        }
+        pass
 
 
 class KeyGroup(BaseModel):
@@ -344,10 +336,7 @@ class KeyGroup(BaseModel):
 
     @property
     def key_group_config(self) -> dict[str, Any]:
-        return {
-            "Items": self.items,
-            "Name": self.name,
-        }
+        pass
 
 
 class CloudFrontBackend(BaseBackend):
@@ -368,64 +357,38 @@ class CloudFrontBackend(BaseBackend):
         we're not persisting/returning the correct attributes for your
         use-case.
         """
-        # We'll always call dist_with_tags, as the incoming request is the same
-        return self.create_distribution_with_tags(distribution_config, tags)
+        pass
 
     def create_distribution_with_tags(
         self, distribution_config: dict[str, Any], tags: list[dict[str, str]]
     ) -> tuple[Distribution, str, str]:
-        dist = Distribution(self.account_id, self.region_name, distribution_config)
-        caller_reference = dist.distribution_config.caller_reference
-        existing_dist = self._distribution_with_caller_reference(caller_reference)
-        if existing_dist is not None:
-            raise DistributionAlreadyExists(existing_dist.distribution_id)
-        self.distributions[dist.distribution_id] = dist
-        self.tagger.tag_resource(dist.arn, tags)
-        return dist, dist.location, dist.etag
+        pass
 
     def get_distribution(self, distribution_id: str) -> tuple[Distribution, str]:
-        if distribution_id not in self.distributions:
-            raise NoSuchDistribution
-        dist = self.distributions[distribution_id]
-        dist.advance()
-        return dist, dist.etag
+        pass
 
     def get_distribution_config(
         self, distribution_id: str
     ) -> tuple[DistributionConfig, str]:
-        if distribution_id not in self.distributions:
-            raise NoSuchDistribution
-        dist = self.distributions[distribution_id]
-        dist.advance()
-        return dist.distribution_config, dist.etag
+        pass
 
     def delete_distribution(self, distribution_id: str, if_match: bool) -> None:
         """
         The IfMatch-value is ignored - any value is considered valid.
         Calling this function without a value is invalid, per AWS' behaviour
         """
-        if not if_match:
-            raise InvalidIfMatchVersion
-        if distribution_id not in self.distributions:
-            raise NoSuchDistribution
-        del self.distributions[distribution_id]
+        pass
 
     def list_distributions(self) -> list[Distribution]:
         """
         Pagination is not supported yet.
         """
-        for dist in self.distributions.values():
-            dist.advance()
-        return list(self.distributions.values())
+        pass
 
     def _distribution_with_caller_reference(
         self, reference: str
     ) -> Optional[Distribution]:
-        for dist in self.distributions.values():
-            config = dist.distribution_config
-            if config.caller_reference == reference:
-                return dist
-        return None
+        pass
 
     def update_distribution(
         self, dist_config: dict[str, Any], _id: str, if_match: bool
@@ -434,49 +397,21 @@ class CloudFrontBackend(BaseBackend):
         The IfMatch-value is ignored - any value is considered valid.
         Calling this function without a value is invalid, per AWS' behaviour
         """
-        if _id not in self.distributions or _id is None:
-            raise NoSuchDistribution
-        if not if_match:
-            raise InvalidIfMatchVersion
-        if not dist_config:
-            raise NoSuchDistribution
-        dist = self.distributions[_id]
-
-        dist.distribution_config = DistributionConfig(dist_config)
-        self.distributions[_id] = dist
-        dist.advance()
-        return dist, dist.location, dist.etag
+        pass
 
     def create_invalidation(
         self, dist_id: str, paths: list[str], caller_ref: str
     ) -> Invalidation:
-        dist, _ = self.get_distribution(dist_id)
-        invalidation = Invalidation(dist, paths, caller_ref)
-        try:
-            self.invalidations[dist_id].append(invalidation)
-        except KeyError:
-            self.invalidations[dist_id] = [invalidation]
-
-        return invalidation
+        pass
 
     def list_invalidations(self, dist_id: str) -> list[Invalidation]:
         """
         Pagination is not yet implemented
         """
-        return self.invalidations.get(dist_id) or []
+        pass
 
     def get_invalidation(self, dist_id: str, id: str) -> Invalidation:
-        if dist_id not in self.distributions:
-            raise NoSuchDistribution
-        try:
-            invalidations = self.invalidations[dist_id]
-            if invalidations:
-                for invalidation in invalidations:
-                    if invalidation.id == id:
-                        return invalidation
-        except KeyError:
-            pass
-        raise NoSuchInvalidation
+        pass
 
     def list_tags_for_resource(self, resource: str) -> dict[str, list[dict[str, str]]]:
         return self.tagger.list_tags_for_resource(resource)
@@ -485,19 +420,15 @@ class CloudFrontBackend(BaseBackend):
         self.tagger.tag_resource(resource, tags)
 
     def untag_resource(self, resource: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource, tag_keys)
+        pass
 
     def create_origin_access_control(
         self, config_dict: dict[str, str]
     ) -> OriginAccessControl:
-        control = OriginAccessControl(config_dict)
-        self.origin_access_controls[control.id] = control
-        return control
+        pass
 
     def get_origin_access_control(self, control_id: str) -> OriginAccessControl:
-        if control_id not in self.origin_access_controls:
-            raise NoSuchOriginAccessControl
-        return self.origin_access_controls[control_id]
+        pass
 
     def update_origin_access_control(
         self, control_id: str, config: dict[str, str]
@@ -505,57 +436,51 @@ class CloudFrontBackend(BaseBackend):
         """
         The IfMatch-parameter is not yet implemented
         """
-        control = self.get_origin_access_control(control_id)
-        control.update(config)
-        return control
+        pass
 
     def list_origin_access_controls(self) -> list[OriginAccessControl]:
         """
         Pagination is not yet implemented
         """
-        return list(self.origin_access_controls.values())
+        pass
 
     def delete_origin_access_control(self, control_id: str) -> None:
         """
         The IfMatch-parameter is not yet implemented
         """
-        self.origin_access_controls.pop(control_id)
+        pass
 
     def create_public_key(
         self, caller_ref: str, name: str, encoded_key: str
     ) -> PublicKey:
-        key = PublicKey(name=name, caller_ref=caller_ref, encoded_key=encoded_key)
-        self.public_keys[key.id] = key
-        return key
+        pass
 
     def get_public_key(self, key_id: str) -> PublicKey:
-        return self.public_keys[key_id]
+        pass
 
     def delete_public_key(self, key_id: str) -> None:
         """
         IfMatch is not yet implemented - deletion always succeeds
         """
-        self.public_keys.pop(key_id, None)
+        pass
 
     def list_public_keys(self) -> list[PublicKey]:
         """
         Pagination is not yet implemented
         """
-        return list(self.public_keys.values())
+        pass
 
     def create_key_group(self, name: str, items: list[str]) -> KeyGroup:
-        key_group = KeyGroup(name=name, items=items)
-        self.key_groups[key_group.id] = key_group
-        return key_group
+        pass
 
     def get_key_group(self, group_id: str) -> KeyGroup:
-        return self.key_groups[group_id]
+        pass
 
     def list_key_groups(self) -> list[KeyGroup]:
         """
         Pagination is not yet implemented
         """
-        return list(self.key_groups.values())
+        pass
 
 
 cloudfront_backends = BackendDict(

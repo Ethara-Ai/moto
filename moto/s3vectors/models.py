@@ -132,11 +132,7 @@ class S3VectorsBackend(BaseBackend):
             self.vector_buckets.pop(bucket.vector_bucket_arn, None)
 
     def list_vector_buckets(self, prefix: Optional[str]) -> list[VectorBucket]:
-        return [
-            bucket
-            for bucket in self.vector_buckets.values()
-            if not prefix or bucket.vector_bucket_name.startswith(prefix)
-        ]
+        pass
 
     def create_index(
         self,
@@ -147,17 +143,7 @@ class S3VectorsBackend(BaseBackend):
         dimension: int,
         distance_metric: str,
     ) -> None:
-        bucket = self.get_vector_bucket(
-            vector_bucket_name=vector_bucket_name, vector_bucket_arn=vector_bucket_arn
-        )
-        index = Index(
-            bucket=bucket,
-            name=index_name,
-            data_type=data_type,
-            dimension=dimension,
-            distance_metric=distance_metric,
-        )
-        bucket.indexes[index.index_arn] = index
+        pass
 
     def delete_index(
         self, vector_bucket_name: str, index_name: str, index_arn: str
@@ -195,28 +181,17 @@ class S3VectorsBackend(BaseBackend):
     def delete_vector_bucket_policy(
         self, vector_bucket_name: str, vector_bucket_arn: str
     ) -> None:
-        bucket = self.get_vector_bucket(
-            vector_bucket_name, vector_bucket_arn=vector_bucket_arn
-        )
-        bucket.policy = None
+        pass
 
     def get_vector_bucket_policy(
         self, vector_bucket_name: str, vector_bucket_arn: str
     ) -> str:
-        bucket = self.get_vector_bucket(
-            vector_bucket_name, vector_bucket_arn=vector_bucket_arn
-        )
-        if not bucket.policy:
-            raise VectorBucketPolicyNotFound
-        return bucket.policy
+        pass
 
     def put_vector_bucket_policy(
         self, vector_bucket_name: str, vector_bucket_arn: str, policy: str
     ) -> None:
-        bucket = self.get_vector_bucket(
-            vector_bucket_name, vector_bucket_arn=vector_bucket_arn
-        )
-        bucket.policy = policy
+        pass
 
     def put_vectors(
         self,
@@ -225,27 +200,12 @@ class S3VectorsBackend(BaseBackend):
         index_arn: str,
         vectors: list[VectorType],
     ) -> None:
-        index = self.get_index(
-            vector_bucket_name, index_name=index_name, index_arn=index_arn
-        )
-
-        for vector in vectors:
-            provided = len(vector["data"][index.data_type])  # type: ignore[literal-required]
-            if provided != index.dimension:
-                raise VectorWrongDimension(
-                    key=vector["key"], actual=index.dimension, provided=provided
-                )
-
-        for vector in vectors:
-            index.vectors[vector["key"]] = Vector.from_dict(vector)
+        pass
 
     def get_vectors(
         self, vector_bucket_name: str, index_name: str, index_arn: str, keys: list[str]
     ) -> list[Vector]:
-        index = self.get_index(
-            vector_bucket_name, index_name=index_name, index_arn=index_arn
-        )
-        return [index.vectors[name] for name in index.vectors if name in keys]
+        pass
 
     def list_vectors(
         self, vector_bucket_name: str, index_name: str, index_arn: str
@@ -254,19 +214,12 @@ class S3VectorsBackend(BaseBackend):
         Pagination is not yet implemented
         Segmentation is not yet implemented
         """
-        index = self.get_index(
-            vector_bucket_name, index_name=index_name, index_arn=index_arn
-        )
-        return index.vectors.values()
+        pass
 
     def delete_vectors(
         self, vector_bucket_name: str, index_name: str, index_arn: str, keys: list[str]
     ) -> None:
-        index = self.get_index(
-            vector_bucket_name, index_name=index_name, index_arn=index_arn
-        )
-        for key in keys:
-            index.vectors.pop(key, None)
+        pass
 
 
 s3vectors_backends = BackendDict(

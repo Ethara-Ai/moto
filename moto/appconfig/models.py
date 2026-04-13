@@ -98,7 +98,7 @@ class ConfigurationProfile(BaseModel):
         return self.config_versions[version]
 
     def delete_version(self, version: int) -> None:
-        self.config_versions.pop(version)
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -143,15 +143,10 @@ class AppConfigBackend(BaseBackend):
     def create_application(
         self, name: str, description: Optional[str], tags: dict[str, str]
     ) -> Application:
-        app = Application(
-            name, description, region=self.region_name, account_id=self.account_id
-        )
-        self.applications[app.id] = app
-        self.tag_resource(app.arn, tags)
-        return app
+        pass
 
     def delete_application(self, app_id: str) -> None:
-        self.applications.pop(app_id, None)
+        pass
 
     def get_application(self, app_id: str) -> Application:
         if app_id not in self.applications:
@@ -161,12 +156,7 @@ class AppConfigBackend(BaseBackend):
     def update_application(
         self, application_id: str, name: str, description: str
     ) -> Application:
-        app = self.get_application(application_id)
-        if name is not None:
-            app.name = name
-        if description is not None:
-            app.description = description
-        return app
+        pass
 
     def create_configuration_profile(
         self,
@@ -179,33 +169,15 @@ class AppConfigBackend(BaseBackend):
         _type: str,
         tags: dict[str, str],
     ) -> ConfigurationProfile:
-        config_profile = ConfigurationProfile(
-            application_id=application_id,
-            name=name,
-            region=self.region_name,
-            account_id=self.account_id,
-            description=description,
-            location_uri=location_uri,
-            retrieval_role_arn=retrieval_role_arn,
-            validators=validators,
-            _type=_type,
-        )
-        self.tag_resource(config_profile.arn, tags)
-        self.get_application(application_id).config_profiles[config_profile.id] = (
-            config_profile
-        )
-        return config_profile
+        pass
 
     def delete_configuration_profile(self, app_id: str, config_profile_id: str) -> None:
-        self.get_application(app_id).config_profiles.pop(config_profile_id)
+        pass
 
     def get_configuration_profile(
         self, app_id: str, config_profile_id: str
     ) -> ConfigurationProfile:
-        app = self.get_application(app_id)
-        if config_profile_id not in app.config_profiles:
-            raise ConfigurationProfileNotFound
-        return app.config_profiles[config_profile_id]
+        pass
 
     def update_configuration_profile(
         self,
@@ -216,24 +188,12 @@ class AppConfigBackend(BaseBackend):
         retrieval_role_arn: str,
         validators: list[dict[str, str]],
     ) -> ConfigurationProfile:
-        config_profile = self.get_configuration_profile(
-            application_id, config_profile_id
-        )
-        if name is not None:
-            config_profile.name = name
-        if description is not None:
-            config_profile.description = description
-        if retrieval_role_arn is not None:
-            config_profile.retrieval_role_arn = retrieval_role_arn
-        if validators is not None:
-            config_profile.validators = validators
-        return config_profile
+        pass
 
     def list_configuration_profiles(
         self, app_id: str
     ) -> Iterable[ConfigurationProfile]:
-        app = self.get_application(app_id)
-        return app.config_profiles.values()
+        pass
 
     def create_hosted_configuration_version(
         self,
@@ -247,31 +207,17 @@ class AppConfigBackend(BaseBackend):
         """
         The LatestVersionNumber-parameter is not yet implemented
         """
-        profile = self.get_configuration_profile(app_id, config_profile_id)
-        return profile.create_version(
-            app_id=app_id,
-            config_id=config_profile_id,
-            description=description,
-            content=content,
-            content_type=content_type,
-            version_label=version_label,
-        )
+        pass
 
     def get_hosted_configuration_version(
         self, app_id: str, config_profile_id: str, version: int
     ) -> HostedConfigurationVersion:
-        profile = self.get_configuration_profile(
-            app_id=app_id, config_profile_id=config_profile_id
-        )
-        return profile.get_version(version)
+        pass
 
     def delete_hosted_configuration_version(
         self, app_id: str, config_profile_id: str, version: int
     ) -> None:
-        profile = self.get_configuration_profile(
-            app_id=app_id, config_profile_id=config_profile_id
-        )
-        profile.delete_version(version=version)
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(arn)
@@ -280,7 +226,7 @@ class AppConfigBackend(BaseBackend):
         self.tagger.tag_resource(arn, TaggingService.convert_dict_to_tags_input(tags))
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
 
 appconfig_backends = BackendDict(AppConfigBackend, "appconfig")

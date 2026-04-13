@@ -36,31 +36,7 @@ class IVSBackend(BaseBackend):
         tags: dict[str, str],
         channel_type: str,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
-        channel_id = mock_random.get_random_string(12)
-        channel_arn = f"arn:{get_partition(self.region_name)}:ivs:{self.region_name}:{self.account_id}:channel/{channel_id}"
-        channel = {
-            "arn": channel_arn,
-            "authorized": authorized,
-            "ingestEndpoint": "ingest.example.com",
-            "insecureIngest": insecure_ingest,
-            "latencyMode": latency_mode,
-            "name": name,
-            "playbackUrl": f"https://playback.example.com/{self.region_name}.{self.account_id}.{channel_id}.m3u8",
-            "preset": preset,
-            "recordingConfigurationArn": recording_configuration_arn,
-            "tags": tags,
-            "type": channel_type,
-        }
-        self.channels.append(channel)
-        stream_key_id = mock_random.get_random_string(12)
-        stream_key_arn = f"arn:{get_partition(self.region_name)}:ivs:{self.region_name}:{self.account_id}:stream-key/{stream_key_id}"
-        stream_key = {
-            "arn": stream_key_arn,
-            "channelArn": channel_arn,
-            "tags": tags,
-            "value": f"sk_{self.region_name}_{mock_random.token_urlsafe(32)}",
-        }
-        return channel, stream_key
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)  # type: ignore[misc]
     def list_channels(  # type: ignore[misc]
@@ -68,36 +44,18 @@ class IVSBackend(BaseBackend):
         filter_by_name: Optional[str],
         filter_by_recording_configuration_arn: Optional[str],
     ) -> list[dict[str, Any]]:
-        if filter_by_name is not None:
-            channels = [
-                channel
-                for channel in self.channels
-                if channel["name"] == filter_by_name
-            ]
-        elif filter_by_recording_configuration_arn is not None:
-            channels = [
-                channel
-                for channel in self.channels
-                if channel["recordingConfigurationArn"]
-                == filter_by_recording_configuration_arn
-            ]
-        else:
-            channels = self.channels
-        return channels
+        pass
 
     def _find_channel(self, arn: str) -> dict[str, Any]:
-        try:
-            return next(channel for channel in self.channels if channel["arn"] == arn)
-        except StopIteration:
-            raise ResourceNotFoundException(f"Resource: {arn} not found")
+        pass
 
     def get_channel(self, arn: str) -> dict[str, Any]:
-        return self._find_channel(arn)
+        pass
 
     def batch_get_channel(
         self, arns: list[str]
     ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-        return [channel for channel in self.channels if channel["arn"] in arns], []
+        pass
 
     def update_channel(
         self,
@@ -110,26 +68,10 @@ class IVSBackend(BaseBackend):
         recording_configuration_arn: Optional[str],
         channel_type: Optional[str],
     ) -> dict[str, Any]:
-        channel = self._find_channel(arn)
-        if authorized is not None:
-            channel["authorized"] = authorized
-        if insecure_ingest is not None:
-            channel["insecureIngest"] = insecure_ingest
-        if latency_mode is not None:
-            channel["latencyMode"] = latency_mode
-        if name is not None:
-            channel["name"] = name
-        if preset is not None:
-            channel["preset"] = preset
-        if recording_configuration_arn is not None:
-            channel["recordingConfigurationArn"] = recording_configuration_arn
-        if channel_type is not None:
-            channel["type"] = channel_type
-        return channel
+        pass
 
     def delete_channel(self, arn: str) -> None:
-        self._find_channel(arn)
-        self.channels = [channel for channel in self.channels if channel["arn"] != arn]
+        pass
 
 
 ivs_backends = BackendDict(IVSBackend, "ivs")

@@ -13,7 +13,7 @@ class DAXResponse(BaseResponse):
 
     @property
     def dax_backend(self) -> DAXBackend:
-        return dax_backends[self.current_account][self.region]
+        pass
 
     def create_cluster(self) -> str:
         params = json.loads(self.body)
@@ -95,25 +95,10 @@ class DAXResponse(BaseResponse):
         return json.dumps(tags)
 
     def increase_replication_factor(self) -> str:
-        params = json.loads(self.body)
-        cluster_name = params.get("ClusterName")
-        new_replication_factor = params.get("NewReplicationFactor")
-        cluster = self.dax_backend.increase_replication_factor(
-            cluster_name=cluster_name, new_replication_factor=new_replication_factor
-        )
-        return json.dumps({"Cluster": cluster.to_json()})
+        pass
 
     def decrease_replication_factor(self) -> str:
-        params = json.loads(self.body)
-        cluster_name = params.get("ClusterName")
-        new_replication_factor = params.get("NewReplicationFactor")
-        node_ids_to_remove = params.get("NodeIdsToRemove")
-        cluster = self.dax_backend.decrease_replication_factor(
-            cluster_name=cluster_name,
-            new_replication_factor=new_replication_factor,
-            node_ids_to_remove=node_ids_to_remove,
-        )
-        return json.dumps({"Cluster": cluster.to_json()})
+        pass
 
     def tag_resource(self) -> str:
         params = json.loads(self.body)
@@ -126,11 +111,4 @@ class DAXResponse(BaseResponse):
         return "{}"
 
     def untag_resource(self) -> str:
-        params = json.loads(self.body)
-        resource_name = params.get("ResourceName")
-        tag_keys = params.get("TagKeys")
-        self.dax_backend.untag_resource(
-            resource_name=resource_name,
-            tag_keys=tag_keys,
-        )
-        return "{}"
+        pass

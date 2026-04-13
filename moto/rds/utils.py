@@ -374,25 +374,8 @@ ORDERABLE_DB_INSTANCE_DECODING = {
 
 
 def encode_orderable_db_instance(db: dict[str, Any]) -> dict[str, Any]:
-    encoded = copy.deepcopy(db)
-    if "AvailabilityZones" in encoded:
-        encoded["AvailabilityZones"] = [
-            az["Name"] for az in encoded["AvailabilityZones"]
-        ]
-    return {
-        ORDERABLE_DB_INSTANCE_ENCODING.get(key, key): value
-        for key, value in encoded.items()
-    }
+    pass
 
 
 def decode_orderable_db_instance(db: dict[str, Any]) -> dict[str, Any]:
-    decoded = copy.deepcopy(db)
-    decoded_az = ORDERABLE_DB_INSTANCE_ENCODING.get(
-        "AvailabilityZones", "AvailabilityZones"
-    )
-    if decoded_az in decoded:
-        decoded["AvailabilityZones"] = [{"Name": az} for az in decoded[decoded_az]]
-    return {
-        ORDERABLE_DB_INSTANCE_DECODING.get(key, key): value
-        for key, value in decoded.items()
-    }
+    pass

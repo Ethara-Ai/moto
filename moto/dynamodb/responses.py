@@ -49,38 +49,7 @@ def include_consumed_capacity(
         f: Callable[["DynamoHandler"], ActionResult],
     ) -> Callable[["DynamoHandler"], ActionResult]:
         @wraps(f)
-        def _wrapper(*args: "DynamoHandler", **kwargs: None) -> ActionResult:
-            (handler,) = args
-            expected_capacity = handler.body.get("ReturnConsumedCapacity", "NONE")
-            if expected_capacity not in ["NONE", "TOTAL", "INDEXES"]:
-                raise MockValidationException(
-                    f"1 validation error detected: Value '{expected_capacity}' at 'returnConsumedCapacity' failed to satisfy constraint: Member must satisfy enum value set: [INDEXES, TOTAL, NONE]"
-                )
-            table_name = handler.body.get("TableName", "")
-            index_name = handler.body.get("IndexName", None)
-
-            result = f(*args, **kwargs)
-            body: dict[str, Any] = result.result  # type: ignore[assignment]
-
-            if expected_capacity == "TOTAL":
-                body["ConsumedCapacity"] = {
-                    "TableName": table_name,
-                    "CapacityUnits": val,
-                }
-            elif expected_capacity == "INDEXES":
-                body["ConsumedCapacity"] = {
-                    "TableName": table_name,
-                    "CapacityUnits": val,
-                    "Table": {"CapacityUnits": val},
-                }
-                if index_name:
-                    body["ConsumedCapacity"]["LocalSecondaryIndexes"] = {
-                        index_name: {"CapacityUnits": val}
-                    }
-
-            return result
-
-        return _wrapper
+        pass
 
     return _inner
 
@@ -241,11 +210,7 @@ class DynamoHandler(BaseResponse):
 
         ie: X-Amz-Target: DynamoDB_20111205.ListTables -> ListTables
         """
-        # Headers are case-insensitive. Probably a better way to do this.
-        match = headers.get("x-amz-target") or headers.get("X-Amz-Target")
-        if match:
-            return match.split(".")[1]
-        return None
+        pass
 
     @property
     def dynamodb_backend(self) -> DynamoDBBackend:
@@ -253,7 +218,7 @@ class DynamoHandler(BaseResponse):
         :return: DynamoDB Backend
         :rtype: moto.dynamodb.models.DynamoDBBackend
         """
-        return dynamodb_backends[self.current_account][self.region]
+        pass
 
     @amz_crc32
     def call_action(self) -> TYPE_RESPONSE:
@@ -261,22 +226,10 @@ class DynamoHandler(BaseResponse):
         # this self.body override, but now set to the automatically parsed parameters
         # instead of the original json.loads().
         # TODO: remove this in favor of self._get_param() calls in the action methods.
-        self.body = getattr(self, "params", {})
-        return super().call_action()
+        pass
 
     def list_tables(self) -> ActionResult:
-        body = self.body
-        limit = body.get("Limit", 100)
-        exclusive_start_table_name = body.get("ExclusiveStartTableName")
-        tables, last_eval = self.dynamodb_backend.list_tables(
-            limit, exclusive_start_table_name
-        )
-
-        response: dict[str, Any] = {"TableNames": tables}
-        if last_eval:
-            response["LastEvaluatedTableName"] = last_eval
-
-        return ActionResult(response)
+        pass
 
     def create_table(self) -> ActionResult:
         body = self.body
@@ -523,12 +476,7 @@ class DynamoHandler(BaseResponse):
                 )
 
     def _get_filter_expression(self) -> Optional[str]:
-        filter_expression = self.body.get("FilterExpression")
-        if filter_expression == "":
-            raise MockValidationException(
-                "Invalid FilterExpression: The expression can not be empty;"
-            )
-        return filter_expression
+        pass
 
     def _get_projection_expression(self) -> Optional[str]:
         expression = self.body.get("ProjectionExpression")
@@ -544,8 +492,7 @@ class DynamoHandler(BaseResponse):
         return DynamoResult(table.describe())
 
     def describe_endpoints(self) -> ActionResult:
-        response = {"Endpoints": self.dynamodb_backend.describe_endpoints()}
-        return ActionResult(response)
+        pass
 
     def tag_resource(self) -> ActionResult:
         table_arn = self.body["ResourceArn"]
@@ -554,10 +501,7 @@ class DynamoHandler(BaseResponse):
         return EmptyResult()
 
     def untag_resource(self) -> ActionResult:
-        table_arn = self.body["ResourceArn"]
-        tags = self.body["TagKeys"]
-        self.dynamodb_backend.untag_resource(table_arn, tags)
-        return EmptyResult()
+        pass
 
     def list_tags_of_resource(self) -> ActionResult:
         table_arn = self.body["ResourceArn"]
@@ -579,30 +523,10 @@ class DynamoHandler(BaseResponse):
         return ActionResult(response)
 
     def update_table(self) -> ActionResult:
-        name = self.body["TableName"]
-        attr_definitions = self.body.get("AttributeDefinitions", None)
-        global_index = self.body.get("GlobalSecondaryIndexUpdates", None)
-        throughput = self.body.get("ProvisionedThroughput", None)
-        billing_mode = self.body.get("BillingMode", None)
-        stream_spec = self.body.get("StreamSpecification", None)
-        deletion_protection_enabled = self.body.get("DeletionProtectionEnabled")
-        warm_throughput = self.body.get("WarmThroughput")
-        table = self.dynamodb_backend.update_table(
-            name=name,
-            attr_definitions=attr_definitions,
-            global_index=global_index,
-            throughput=throughput,
-            billing_mode=billing_mode,
-            stream_spec=stream_spec,
-            deletion_protection_enabled=deletion_protection_enabled,
-            warm_throughput=warm_throughput,
-        )
-        return DynamoResult(table.describe())
+        pass
 
     def describe_table(self) -> ActionResult:
-        name = self.body["TableName"]
-        table = self.dynamodb_backend.describe_table(name)
-        return DynamoResult(table)
+        pass
 
     @include_consumed_capacity()
     def put_item(self) -> ActionResult:
@@ -672,50 +596,7 @@ class DynamoHandler(BaseResponse):
         return DynamoResult(item_dict)
 
     def batch_write_item(self) -> ActionResult:
-        table_batches = self.body["RequestItems"]
-        put_requests = []
-        delete_requests = []
-        for table_name, table_requests in table_batches.items():
-            table = self.dynamodb_backend.get_table(table_name)
-            for table_request in table_requests:
-                request_type = list(table_request.keys())[0]
-                request = list(table_request.values())[0]
-                if request_type == "PutRequest":
-                    item = request["Item"]
-                    validate_put_has_empty_keys(
-                        item,
-                        table,
-                        custom_error_msg="One or more parameter values are not valid. The AttributeValue for a key attribute cannot contain an empty string value. Key: {}",
-                    )
-                    put_requests.append((table_name, item))
-                elif request_type == "DeleteRequest":
-                    keys = request["Key"]
-                    delete_requests.append((table_name, keys))
-        if self._contains_duplicates(
-            [json.dumps(k[1]) for k in delete_requests]
-        ) or self._contains_duplicates([json.dumps(k[1]) for k in put_requests]):
-            raise MockValidationException(
-                "Provided list of item keys contains duplicates"
-            )
-        for table_name, item in put_requests:
-            self.dynamodb_backend.put_item(table_name, item)
-        for table_name, keys in delete_requests:
-            self.dynamodb_backend.delete_item(table_name, keys)
-
-        response = {
-            "ConsumedCapacity": [
-                {
-                    "TableName": table_name,
-                    "CapacityUnits": 1.0,
-                    "Table": {"CapacityUnits": 1.0},
-                }
-                for table_name, table_requests in table_batches.items()
-            ],
-            "ItemCollectionMetrics": {},
-            "UnprocessedItems": {},
-        }
-
-        return ActionResult(response)
+        pass
 
     @include_consumed_capacity(0.5)
     def get_item(self) -> ActionResult:
@@ -762,372 +643,22 @@ class DynamoHandler(BaseResponse):
         return DynamoResult(result)
 
     def batch_get_item(self) -> ActionResult:
-        table_batches = self.body["RequestItems"]
-
-        results: dict[str, Any] = {
-            "ConsumedCapacity": [],
-            "Responses": {},
-            "UnprocessedKeys": {},
-        }
-
-        # Validation: Can only request up to 100 items at the same time
-        # Scenario 1: We're requesting more than a 100 keys from a single table
-        for table_name, table_request in table_batches.items():
-            if len(table_request["Keys"]) > 100:
-                raise MockValidationException(
-                    "1 validation error detected: Value at 'requestItems."
-                    + table_name
-                    + ".member.keys' failed to satisfy constraint: Member must have length less than or equal to 100"
-                )
-        # Scenario 2: We're requesting more than a 100 keys across all tables
-        nr_of_keys_across_all_tables = sum(
-            [len(req["Keys"]) for _, req in table_batches.items()]
-        )
-        if nr_of_keys_across_all_tables > 100:
-            raise MockValidationException(
-                "Too many items requested for the BatchGetItem call"
-            )
-
-        result_size: int = 0
-        for table_name, table_request in table_batches.items():
-            keys = table_request["Keys"]
-            if self._contains_duplicates(keys):
-                raise MockValidationException(
-                    "Provided list of item keys contains duplicates"
-                )
-            attributes_to_get = table_request.get("AttributesToGet")
-            projection_expression = table_request.get("ProjectionExpression")
-            expression_attribute_names = table_request.get(
-                "ExpressionAttributeNames", {}
-            )
-
-            parser = ProjectionExpressionParser(
-                projection_expression, expression_attribute_names
-            )
-            projection_expressions = parser.parse()
-            validate_attributes_used(
-                expression_attribute_names, parser.expr_attr_names_found
-            )
-
-            results["Responses"][table_name] = []
-            for key in keys:
-                item = self.dynamodb_backend.get_item(
-                    table_name, key, projection_expressions
-                )
-                if item:
-                    # A single operation can retrieve up to 16 MB of data [and] returns a partial result if the response size limit is exceeded
-                    if result_size + item.size() > (16 * 1024 * 1024):
-                        # Result is already getting too big - next results should be part of UnprocessedKeys
-                        if table_name not in results["UnprocessedKeys"]:
-                            results["UnprocessedKeys"][table_name] = {"Keys": []}
-                        results["UnprocessedKeys"][table_name]["Keys"].append(key)
-                    else:
-                        item_describe = item.describe_attrs(attributes_to_get)
-                        results["Responses"][table_name].append(item_describe["Item"])
-                        result_size += item.size()
-
-            results["ConsumedCapacity"].append(
-                {"CapacityUnits": len(keys), "TableName": table_name}
-            )
-        return DynamoResult(results)
+        pass
 
     def _contains_duplicates(self, keys: list[str]) -> bool:
-        unique_keys = []
-        for k in keys:
-            if k in unique_keys:
-                return True
-            else:
-                unique_keys.append(k)
-        return False
+        pass
 
     @include_consumed_capacity()
     def query(self) -> ActionResult:
-        name = self.body["TableName"]
-        key_condition_expression = self.body.get("KeyConditionExpression")
-        projection_expression = self._get_projection_expression()
-        expression_attribute_names = self.body.get("ExpressionAttributeNames", {})
-        filter_expression = self._get_filter_expression()
-        expression_attribute_values = self._get_expr_attr_values()
-
-        condition_parser = create_condition_expression_parser(
-            filter_expression, expression_attribute_names, expression_attribute_values
-        )
-        condition_parser.parse()
-        expression_attribute_names_used = condition_parser.expr_attr_names_found
-
-        projection_parser = ProjectionExpressionParser(
-            projection_expression, expression_attribute_names
-        )
-        projection_expressions = projection_parser.parse()
-        expression_attribute_names_used += projection_parser.expr_attr_names_found
-
-        filter_kwargs = {}
-
-        # Initialize key condition variables
-        hash_key_conditions: list[tuple[str, dict[str, Any]]] = []
-        range_key_conditions: list[tuple[str, str, list[dict[str, Any]]]] = []
-
-        if key_condition_expression:
-            index_name = self.body.get("IndexName")
-            schema = self.dynamodb_backend.get_schema(
-                table_name=name, index_name=index_name
-            )
-            (
-                hash_key_conditions,
-                range_key_conditions,
-                expression_attribute_names_used_by_key_condition,
-            ) = parse_expression(
-                key_condition_expression=key_condition_expression,
-                expression_attribute_names=expression_attribute_names,
-                expression_attribute_values=expression_attribute_values,
-                schema=schema,
-            )
-            expression_attribute_names_used += (
-                expression_attribute_names_used_by_key_condition
-            )
-            # Extract primary hash key for backward-compatible interface
-            hash_key = hash_key_conditions[0][1] if hash_key_conditions else None
-            # Extract last range key condition for backward-compatible interface
-            if range_key_conditions:
-                last_range = range_key_conditions[-1]
-                range_comparison = last_range[1]
-                range_values = last_range[2]
-            else:
-                range_comparison = None
-                range_values = []
-        else:
-            # 'KeyConditions': {u'forum_name': {u'ComparisonOperator': u'EQ', u'AttributeValueList': [{u'S': u'the-key'}]}}
-            key_conditions = self.body.get("KeyConditions")
-            query_filters = self.body.get("QueryFilter")
-
-            if not (key_conditions or query_filters):
-                raise MockValidationException(
-                    "Either KeyConditions or QueryFilter should be present"
-                )
-
-            if key_conditions:
-                index_name = self.body.get("IndexName")
-                schema = self.dynamodb_backend.get_schema(
-                    table_name=name, index_name=index_name
-                )
-                schema_key_names = {k["AttributeName"] for k in schema}
-
-                # Convert KeyConditions to (key, comparison, values) tuples
-                # for validate_schema, separating non-key conditions into filters
-                results = []
-                for key, value in key_conditions.items():
-                    if key in schema_key_names:
-                        comparison = value["ComparisonOperator"]
-                        # Map KeyConditions operators to expression-style operators
-                        op_map = {
-                            "EQ": "=",
-                            "LE": "<=",
-                            "LT": "<",
-                            "GE": ">=",
-                            "GT": ">",
-                            "BEGINS_WITH": "BEGINS_WITH",
-                            "BETWEEN": "BETWEEN",
-                        }
-                        results.append(
-                            (
-                                key,
-                                op_map.get(comparison, comparison),
-                                value["AttributeValueList"],
-                            )
-                        )
-                    else:
-                        filter_kwargs[key] = value
-
-                hash_key_conditions, range_key_conditions = validate_schema(
-                    results, schema
-                )
-
-                hash_key = hash_key_conditions[0][1] if hash_key_conditions else None
-                if range_key_conditions:
-                    last_range = range_key_conditions[-1]
-                    range_comparison = last_range[1]
-                    range_values = last_range[2]
-                else:
-                    range_comparison = None
-                    range_values = []
-            if query_filters:
-                filter_kwargs.update(query_filters)
-
-        validate_attributes_used(
-            expression_attribute_names, expression_attribute_names_used
-        )
-        index_name = self.body.get("IndexName")
-        exclusive_start_key = self.body.get("ExclusiveStartKey")
-        limit = self.body.get("Limit")
-        scan_index_forward = self.body.get("ScanIndexForward", True)
-        consistent_read = self.body.get("ConsistentRead", False)
-
-        items, scanned_count, last_evaluated_key = self.dynamodb_backend.query(
-            name,
-            hash_key,
-            range_comparison,
-            range_values,
-            limit,
-            exclusive_start_key,
-            scan_index_forward,
-            projection_expressions,
-            index_name=index_name,
-            consistent_read=consistent_read,
-            expr_names=expression_attribute_names,
-            expr_values=expression_attribute_values,
-            filter_expression=filter_expression,
-            hash_key_conditions=hash_key_conditions,
-            range_key_conditions=range_key_conditions,
-            **filter_kwargs,
-        )
-
-        result: dict[str, Any] = {
-            "Count": len(items),
-            "ScannedCount": scanned_count,
-        }
-
-        if self.body.get("Select", "").upper() != "COUNT":
-            result["Items"] = [item.attrs for item in items]
-
-        if last_evaluated_key is not None:
-            result["LastEvaluatedKey"] = last_evaluated_key
-
-        return DynamoResult(result)
+        pass
 
     @include_consumed_capacity()
     def scan(self) -> ActionResult:
-        name = self.body["TableName"]
-
-        filters = {}
-        scan_filters = self.body.get("ScanFilter", {})
-        for attribute_name, scan_filter in scan_filters.items():
-            # Keys are attribute names. Values are tuples of (comparison,
-            # comparison_value)
-            comparison_operator = scan_filter["ComparisonOperator"]
-            comparison_values = scan_filter.get("AttributeValueList", [])
-            filters[attribute_name] = (comparison_operator, comparison_values)
-
-        filter_expression = self._get_filter_expression()
-        expression_attribute_values = self._get_expr_attr_values()
-        expression_attribute_names = self.body.get("ExpressionAttributeNames", {})
-
-        filter_parser = create_condition_expression_parser(
-            filter_expression,
-            expression_attribute_names,
-            expression_attribute_values,
-        )
-        try:
-            filter_parser.parse()
-        except ValueError as err:
-            raise MockValidationException(f"Bad Filter Expression: {err}")
-        expression_attribute_names_used = filter_parser.expr_attr_names_found
-
-        projection_expression = self._get_projection_expression()
-        projection_parser = ProjectionExpressionParser(
-            projection_expression, expression_attribute_names
-        )
-        projection_expressions = projection_parser.parse()
-        expression_attribute_names_used += projection_parser.expr_attr_names_found
-
-        exclusive_start_key = self.body.get("ExclusiveStartKey")
-        limit = self.body.get("Limit")
-        index_name = self.body.get("IndexName")
-        consistent_read = self.body.get("ConsistentRead", False)
-        segment = self.body.get("Segment")
-        total_segments = self.body.get("TotalSegments")
-        if segment is not None and total_segments is None:
-            raise MockValidationException(
-                "The TotalSegments parameter is required but was not present in the request when Segment parameter is present"
-            )
-        if total_segments is not None and segment is None:
-            raise MockValidationException(
-                "The Segment parameter is required but was not present in the request when parameter TotalSegments is present"
-            )
-        if (
-            segment is not None
-            and total_segments is not None
-            and segment >= total_segments
-        ):
-            raise MockValidationException(
-                f"The Segment parameter is zero-based and must be less than parameter TotalSegments: Segment: {segment} is not less than TotalSegments: {total_segments}"
-            )
-
-        validate_attributes_used(
-            expression_attribute_names, expression_attribute_names_used
-        )
-
-        try:
-            items, scanned_count, last_evaluated_key = self.dynamodb_backend.scan(
-                name,
-                filters,
-                limit,
-                exclusive_start_key,
-                filter_expression=filter_expression,
-                expr_names=expression_attribute_names,
-                expr_values=expression_attribute_values,
-                index_name=index_name,
-                consistent_read=consistent_read,
-                projection_expression=projection_expressions,
-                segments=(segment, total_segments),
-            )
-        except ValueError as err:
-            raise MockValidationException(f"Bad Filter Expression: {err}")
-
-        result = {
-            "Count": len(items),
-            "Items": [item.attrs for item in items],
-            "ScannedCount": scanned_count,
-        }
-        if last_evaluated_key is not None:
-            result["LastEvaluatedKey"] = last_evaluated_key
-        return DynamoResult(result)
+        pass
 
     @include_consumed_capacity()
     def delete_item(self) -> ActionResult:
-        name = self.body["TableName"]
-        key = self.body["Key"]
-        return_values = self.body.get("ReturnValues", "NONE")
-        if return_values not in ("ALL_OLD", "NONE"):
-            raise MockValidationException("Return values set to invalid value")
-
-        table = self.dynamodb_backend.get_table(name)
-        if not all(k in table.attribute_keys for k in key):
-            raise ProvidedKeyDoesNotExist
-
-        # Attempt to parse simple ConditionExpressions into an Expected
-        # expression
-        condition_expression = self.body.get("ConditionExpression")
-        expression_attribute_names = self.body.get("ExpressionAttributeNames", {})
-        expression_attribute_values = self._get_expr_attr_values()
-        return_values_on_condition_check_failure = self.body.get(
-            "ReturnValuesOnConditionCheckFailure"
-        )
-
-        parser = create_condition_expression_parser(
-            condition_expression,
-            expression_attribute_names,
-            expression_attribute_values,
-        )
-        parser.parse()
-        validate_attributes_used(
-            expression_attribute_names, parser.expr_attr_names_found
-        )
-
-        item = self.dynamodb_backend.delete_item(
-            name,
-            key,
-            expression_attribute_names,
-            expression_attribute_values,
-            condition_expression,
-            return_values_on_condition_check_failure,
-        )
-
-        if item and return_values == "ALL_OLD":
-            item_dict = item.to_json()
-        else:
-            item_dict = {}
-        item_dict["ConsumedCapacityUnits"] = 0.5
-        return DynamoResult(item_dict)
+        pass
 
     def update_item(self) -> ActionResult:
         name = self.body["TableName"]
@@ -1301,307 +832,67 @@ class DynamoHandler(BaseResponse):
                 return changed
 
     def describe_limits(self) -> ActionResult:
-        return ActionResult(
-            {
-                "AccountMaxReadCapacityUnits": 20000,
-                "TableMaxWriteCapacityUnits": 10000,
-                "AccountMaxWriteCapacityUnits": 20000,
-                "TableMaxReadCapacityUnits": 10000,
-            }
-        )
+        pass
 
     def update_time_to_live(self) -> ActionResult:
-        name = self.body["TableName"]
-        ttl_spec = self.body["TimeToLiveSpecification"]
-
-        self.dynamodb_backend.update_time_to_live(name, ttl_spec)
-
-        return ActionResult({"TimeToLiveSpecification": ttl_spec})
+        pass
 
     def describe_time_to_live(self) -> ActionResult:
-        name = self.body["TableName"]
-
-        ttl_spec = self.dynamodb_backend.describe_time_to_live(name)
-
-        return ActionResult({"TimeToLiveDescription": ttl_spec})
+        pass
 
     def transact_get_items(self) -> ActionResult:
-        transact_items = self.body["TransactItems"]
-        responses: list[dict[str, Any]] = []
-
-        if len(transact_items) > TRANSACTION_MAX_ITEMS:
-            msg = "1 validation error detected: Value '["
-            err_list = []
-            request_id = 268435456
-            for _ in transact_items:
-                request_id += 1
-                hex_request_id = format(request_id, "x")
-                err_list.append(
-                    f"com.amazonaws.dynamodb.v20120810.TransactGetItem@{hex_request_id}"
-                )
-            msg += ", ".join(err_list)
-            msg += (
-                "'] at 'transactItems' failed to satisfy constraint: "
-                f"Member must have length less than or equal to {TRANSACTION_MAX_ITEMS}"
-            )
-
-            raise MockValidationException(msg)
-
-        ret_consumed_capacity = self.body.get("ReturnConsumedCapacity", "NONE")
-        consumed_capacity: dict[str, Any] = {}
-
-        for transact_item in transact_items:
-            table_name = transact_item["Get"]["TableName"]
-            key = transact_item["Get"]["Key"]
-            item = self.dynamodb_backend.get_item(table_name, key)
-
-            if not item:
-                responses.append({})
-                continue
-
-            item_describe = item.describe_attrs(attributes=None)
-            responses.append(item_describe)
-
-            table_capacity = consumed_capacity.get(table_name, {})
-            table_capacity["TableName"] = table_name
-            capacity_units = table_capacity.get("CapacityUnits", 0) + 2.0
-            table_capacity["CapacityUnits"] = capacity_units
-            read_capacity_units = table_capacity.get("ReadCapacityUnits", 0) + 2.0
-            table_capacity["ReadCapacityUnits"] = read_capacity_units
-            consumed_capacity[table_name] = table_capacity
-
-            if ret_consumed_capacity == "INDEXES":
-                table_capacity["Table"] = {
-                    "CapacityUnits": capacity_units,
-                    "ReadCapacityUnits": read_capacity_units,
-                }
-
-        result = {}
-        result.update({"Responses": responses})
-        if ret_consumed_capacity != "NONE":
-            result.update({"ConsumedCapacity": list(consumed_capacity.values())})
-
-        return DynamoResult(result)
+        pass
 
     def transact_write_items(self) -> ActionResult:
-        transact_items = self.body["TransactItems"]
-        # Validate first - we should error before we start the transaction
-        for item in transact_items:
-            # This logic is common among all types of write items
-            item_values = list(item.values())[
-                0
-            ]  # Each item only has one of Put, Update, Delete, ConditionCheck
-            condition_expression = item_values.get("ConditionExpression")
-            expression_attribute_names = item_values.get("ExpressionAttributeNames", {})
-            expression_attribute_values = item_values.get(
-                "ExpressionAttributeValues", {}
-            )
-
-            parser = create_condition_expression_parser(
-                condition_expression,
-                expression_attribute_names,
-                expression_attribute_values,
-            )
-            parser.parse()
-            expression_attribute_names_used = parser.expr_attr_names_found
-
-            if "Put" in item:
-                if item["Put"].get("ExpressionAttributeValues") == {}:
-                    raise ExpressionAttributeValuesEmpty
-
-                item_attrs = item["Put"]["Item"]
-                table = self.dynamodb_backend.get_table(item["Put"]["TableName"])
-                validate_put_has_empty_keys(item_attrs, table)
-
-            if "Update" in item:
-                if item["Update"].get("ExpressionAttributeValues") == {}:
-                    raise ExpressionAttributeValuesEmpty
-
-                item_attrs = item["Update"]["Key"]
-                table = self.dynamodb_backend.get_table(item["Update"]["TableName"])
-                validate_put_has_empty_keys(
-                    item_attrs,
-                    table,
-                    custom_error_msg="One or more parameter values are not valid. The AttributeValue for a key attribute cannot contain an empty string value. Key: {}",
-                )
-
-                update_expression = item["Update"]["UpdateExpression"]
-                update_expression_ast = UpdateExpressionParser.make(update_expression)
-                attr_name_clauses = update_expression_ast.find_clauses(
-                    [ExpressionAttributeName]
-                )
-                expression_attribute_names_used += [
-                    attr.get_attribute_name_placeholder() for attr in attr_name_clauses
-                ]
-
-            validate_attributes_used(
-                expression_attribute_names, expression_attribute_names_used
-            )
-
-        self.dynamodb_backend.transact_write_items(transact_items)
-        response: dict[str, Any] = {"ConsumedCapacity": [], "ItemCollectionMetrics": {}}
-        return ActionResult(response)
+        pass
 
     def describe_continuous_backups(self) -> ActionResult:
-        name = self.body["TableName"]
-
-        response = self.dynamodb_backend.describe_continuous_backups(name)
-
-        return ActionResult({"ContinuousBackupsDescription": response})
+        pass
 
     def update_continuous_backups(self) -> ActionResult:
-        name = self.body["TableName"]
-        point_in_time_spec = self.body["PointInTimeRecoverySpecification"]
-
-        response = self.dynamodb_backend.update_continuous_backups(
-            name, point_in_time_spec
-        )
-
-        return ActionResult({"ContinuousBackupsDescription": response})
+        pass
 
     def list_backups(self) -> ActionResult:
-        body = self.body
-        table_name = body.get("TableName")
-        backups = self.dynamodb_backend.list_backups(table_name)
-        response = {"BackupSummaries": [backup.summary for backup in backups]}
-        return DynamoResult(response)
+        pass
 
     def create_backup(self) -> ActionResult:
-        body = self.body
-        table_name = body.get("TableName")
-        backup_name = body.get("BackupName")
-        backup = self.dynamodb_backend.create_backup(table_name, backup_name)
-        response = {"BackupDetails": backup.details}
-        return DynamoResult(response)
+        pass
 
     def delete_backup(self) -> ActionResult:
-        body = self.body
-        backup_arn = body.get("BackupArn")
-        backup = self.dynamodb_backend.delete_backup(backup_arn)
-        response = {"BackupDescription": backup.description}
-        return DynamoResult(response)
+        pass
 
     def describe_backup(self) -> ActionResult:
-        body = self.body
-        backup_arn = body.get("BackupArn")
-        backup = self.dynamodb_backend.describe_backup(backup_arn)
-        response = {"BackupDescription": backup.description}
-        return DynamoResult(response)
+        pass
 
     def restore_table_from_backup(self) -> ActionResult:
-        body = self.body
-        target_table_name = body.get("TargetTableName")
-        backup_arn = body.get("BackupArn")
-        restored_table = self.dynamodb_backend.restore_table_from_backup(
-            target_table_name, backup_arn
-        )
-        return DynamoResult(restored_table.describe())
+        pass
 
     def restore_table_to_point_in_time(self) -> ActionResult:
-        body = self.body
-        target_table_name = body.get("TargetTableName")
-        source_table_name = body.get("SourceTableName")
-        restored_table = self.dynamodb_backend.restore_table_to_point_in_time(
-            target_table_name, source_table_name
-        )
-        return DynamoResult(restored_table.describe())
+        pass
 
     def execute_statement(self) -> ActionResult:
-        stmt = self.body.get("Statement", "")
-        parameters = self.body.get("Parameters", [])
-        items = self.dynamodb_backend.execute_statement(
-            statement=stmt, parameters=parameters
-        )
-        return DynamoResult({"Items": items})
+        pass
 
     def execute_transaction(self) -> ActionResult:
-        stmts = self.body.get("TransactStatements", [])
-        items = self.dynamodb_backend.execute_transaction(stmts)
-        return DynamoResult({"Responses": items})
+        pass
 
     def batch_execute_statement(self) -> ActionResult:
-        stmts = self.body.get("Statements", [])
-        items = self.dynamodb_backend.batch_execute_statement(stmts)
-        return DynamoResult({"Responses": items})
+        pass
 
     def import_table(self) -> ActionResult:
-        params = self.body
-        s3_source = params.get("S3BucketSource")
-        input_format = params.get("InputFormat") or "DYNAMODB_JSON"
-        compression_type = params.get("InputCompressionType") or "NONE"
-        table_parameters = params.get("TableCreationParameters")
-        table_name = table_parameters["TableName"]
-        table_attrs = table_parameters["AttributeDefinitions"]
-        table_schema = table_parameters["KeySchema"]
-        table_billing = table_parameters.get("BillingMode")
-        table_throughput = table_parameters.get("ProvisionedThroughput")
-        global_indexes = table_parameters.get("GlobalSecondaryIndexes")
-
-        self._validate_table_creation(
-            billing_mode=table_billing,
-            throughput=table_throughput,
-            key_schema=table_schema,
-            global_indexes=global_indexes,
-            local_secondary_indexes=None,
-            attr=table_attrs,
-            warm_throughput=None,
-        )
-
-        import_table = self.dynamodb_backend.import_table(
-            s3_source=s3_source,
-            input_format=input_format,
-            compression_type=compression_type,
-            table_name=table_name,
-            billing_mode=table_billing or "PROVISIONED",
-            throughput=table_throughput,
-            key_schema=table_schema,
-            global_indexes=global_indexes,
-            attrs=table_attrs,
-        )
-        return ActionResult({"ImportTableDescription": import_table.response()})
+        pass
 
     def describe_import(self) -> ActionResult:
-        import_arn = self.body["ImportArn"]
-        import_table = self.dynamodb_backend.describe_import(import_arn)
-        return ActionResult({"ImportTableDescription": import_table.response()})
+        pass
 
     def export_table_to_point_in_time(self) -> ActionResult:
-        table_arn = self.body["TableArn"]
-        s3_bucket = self.body["S3Bucket"]
-        s3_prefix = self.body["S3Prefix"]
-        export_type = self.body.get("ExportType", "FULL_EXPORT")
-        export_format = self.body.get("ExportFormat", "DYNAMO_JSON")
-        s3_bucket_owner = self.body.get("S3BucketOwner")
-
-        export_table = self.dynamodb_backend.export_table(
-            s3_bucket=s3_bucket,
-            s3_prefix=s3_prefix,
-            table_arn=table_arn,
-            export_type=export_type,
-            export_format=export_format,
-            s3_bucket_owner=s3_bucket_owner,
-        )
-
-        return ActionResult({"ExportDescription": export_table.response()})
+        pass
 
     def describe_export(self) -> ActionResult:
-        export_arn = self.body["ExportArn"]
-        export_table = self.dynamodb_backend.describe_export(export_arn)
-        return ActionResult({"ExportDescription": export_table.response()})
+        pass
 
     def list_exports(self) -> ActionResult:
-        table_arn = self.body["TableArn"]
-        exports = self.dynamodb_backend.list_exports(table_arn)
-        response = []
-        for export_table in exports:
-            response.append(
-                {
-                    "ExportArn": export_table.arn,
-                    "ExportStatus": export_table.status,
-                    "ExportType": export_table.export_type,
-                }
-            )
-        return ActionResult({"ExportSummaries": response})
+        pass
 
     def put_resource_policy(self) -> ActionResult:
         policy = self.dynamodb_backend.put_resource_policy(

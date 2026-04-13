@@ -47,12 +47,7 @@ from moto.stepfunctions.parser.backend.execution import Execution
 
 class StepFunctionsParserBackend(StepFunctionBackend):
     def _get_executions(self, execution_status: Optional[ExecutionStatus] = None):
-        executions = []
-        for sm in self.state_machines:
-            for execution in sm.executions:
-                if execution_status is None or execution_status == execution.status:
-                    executions.append(execution)
-        return executions
+        pass
 
     def _revision_by_name(self, name: str) -> Optional[StateMachine]:
         for state_machine in self.state_machines:
@@ -102,37 +97,12 @@ class StepFunctionsParserBackend(StepFunctionBackend):
         )
 
     def send_task_heartbeat(self, task_token: TaskToken) -> SendTaskHeartbeatOutput:
-        running_executions = self._get_executions(ExecutionStatus.RUNNING)
-        for execution in running_executions:
-            try:
-                if execution.exec_worker.env.callback_pool_manager.heartbeat(
-                    callback_id=task_token
-                ):
-                    return
-            except CallbackNotifyConsumerError as consumer_error:
-                if isinstance(consumer_error, CallbackConsumerTimeout):
-                    raise TaskTimedOut()
-                else:
-                    raise TaskDoesNotExist()
-        raise InvalidToken()
+        pass
 
     def send_task_success(
         self, task_token: TaskToken, outcome: str
     ) -> SendTaskSuccessOutput:
-        outcome = CallbackOutcomeSuccess(callback_id=task_token, output=outcome)
-        running_executions = self._get_executions(ExecutionStatus.RUNNING)
-        for execution in running_executions:
-            try:
-                if execution.exec_worker.env.callback_pool_manager.notify(
-                    callback_id=task_token, outcome=outcome
-                ):
-                    return
-            except CallbackNotifyConsumerError as consumer_error:
-                if isinstance(consumer_error, CallbackConsumerTimeout):
-                    raise TaskTimedOut()
-                else:
-                    raise TaskDoesNotExist()
-        raise InvalidToken()
+        pass
 
     def send_task_failure(
         self,
@@ -140,21 +110,7 @@ class StepFunctionsParserBackend(StepFunctionBackend):
         error: SensitiveError = None,
         cause: SensitiveCause = None,
     ) -> SendTaskFailureOutput:
-        outcome = CallbackOutcomeFailure(
-            callback_id=task_token, error=error, cause=cause
-        )
-        for execution in self._get_executions():
-            try:
-                if execution.exec_worker.env.callback_pool_manager.notify(
-                    callback_id=task_token, outcome=outcome
-                ):
-                    return SendTaskFailureOutput()
-            except CallbackNotifyConsumerError as consumer_error:
-                if isinstance(consumer_error, CallbackConsumerTimeout):
-                    raise TaskTimedOut()
-                else:
-                    raise TaskDoesNotExist()
-        raise InvalidToken()
+        pass
 
     def start_execution(
         self,
@@ -163,59 +119,7 @@ class StepFunctionsParserBackend(StepFunctionBackend):
         execution_input: SensitiveData = None,
         trace_header: TraceHeader = None,
     ) -> Execution:
-        state_machine = self.describe_state_machine(state_machine_arn)
-        existing_execution = state_machine._handle_name_input_idempotency(
-            name, execution_input
-        )
-        if existing_execution is not None:
-            # If we found a match for the name and input, return the existing execution.
-            return existing_execution
-
-        # Update event change parameters about the state machine and should not affect those about this execution.
-        state_machine_clone = copy.deepcopy(state_machine)
-
-        if execution_input is None:
-            input_data = "{}"
-        else:
-            input_data = execution_input
-            try:
-                # Make sure input is valid json
-                json.loads(execution_input)
-
-            except Exception as ex:
-                raise InvalidExecutionInput(
-                    str(ex)
-                )  # TODO: report parsing error like AWS.
-
-        exec_name = name  # TODO: validate name format
-
-        execution_arn = "arn:{}:states:{}:{}:execution:{}:{}"
-        execution_arn = execution_arn.format(
-            self.partition,
-            self.region_name,
-            self.account_id,
-            state_machine.name,
-            name,
-        )
-
-        execution = Execution(
-            name=exec_name,
-            sm_type=state_machine_clone.sm_type,
-            role_arn=state_machine_clone.roleArn,
-            exec_arn=execution_arn,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            state_machine=state_machine_clone,
-            start_date=datetime.datetime.now(tz=datetime.timezone.utc),
-            cloud_watch_logging_session=None,
-            input_data=input_data,
-            trace_header=trace_header,
-            activity_store={},
-        )
-        state_machine.executions.append(execution)
-
-        execution.start()
-        return execution
+        pass
 
     def update_state_machine(
         self,
@@ -256,27 +160,13 @@ class StepFunctionsParserBackend(StepFunctionBackend):
         )
 
     def describe_map_run(self, map_run_arn: str) -> dict[str, Any]:
-        for execution in self._get_executions():
-            map_run_record: Optional[MapRunRecord] = (
-                execution.exec_worker.env.map_run_record_pool_manager.get(map_run_arn)
-            )
-            if map_run_record is not None:
-                return map_run_record.describe()
-        raise ResourceNotFound()
+        pass
 
     def list_map_runs(self, execution_arn: str) -> dict[str, Any]:
         """
         Pagination is not yet implemented
         """
-        execution = self.describe_execution(execution_arn=execution_arn)
-        map_run_records: list[MapRunRecord] = (
-            execution.exec_worker.env.map_run_record_pool_manager.get_all()
-        )
-        return {
-            "mapRuns": [
-                map_run_record.list_item() for map_run_record in map_run_records
-            ]
-        }
+        pass
 
     def update_map_run(
         self,
@@ -286,22 +176,10 @@ class StepFunctionsParserBackend(StepFunctionBackend):
         tolerated_failure_percentage: str,
     ) -> None:
         # TODO: investigate behaviour of empty requests.
-        for execution in self._get_executions():
-            map_run_record = execution.exec_worker.env.map_run_record_pool_manager.get(
-                map_run_arn
-            )
-            if map_run_record is not None:
-                map_run_record.update(
-                    max_concurrency=max_concurrency,
-                    tolerated_failure_count=tolerated_failure_count,
-                    tolerated_failure_percentage=tolerated_failure_percentage,
-                )
-                return
-        raise ResourceNotFound()
+        pass
 
     def get_execution_history(self, execution_arn: str) -> GetExecutionHistoryOutput:
-        execution = self.describe_execution(execution_arn=execution_arn)
-        return execution.to_history_output()
+        pass
 
 
 stepfunctions_parser_backends = BackendDict(StepFunctionsParserBackend, "stepfunctions")

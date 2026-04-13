@@ -254,63 +254,23 @@ class CodeDeployBackend(BaseBackend):
         return self.applications[application_name]
 
     def batch_get_applications(self, application_names: list[str]) -> list[Application]:
-        applications_info = []
-        for app_name in application_names:
-            app_info = self.get_application(app_name)
-            applications_info.append(app_info)
-
-        return applications_info
+        pass
 
     def get_deployment(self, deployment_id: str) -> DeploymentInfo:
-        if deployment_id not in self.deployments:
-            raise DeploymentDoesNotExistException(
-                f"The deployment {deployment_id} does not exist with the user or AWS account."
-            )
-        return self.deployments[deployment_id]
+        pass
 
     def get_deployment_group(
         self, application_name: str, deployment_group_name: str
     ) -> DeploymentGroup:
-        if application_name not in self.applications:
-            raise ApplicationDoesNotExistException(
-                f"The application {application_name} does not exist with the user or AWS account."
-            )
-
-        # application can also exist but just not associated with a deployment group
-        if (
-            application_name not in self.deployment_groups
-            or deployment_group_name not in self.deployment_groups[application_name]
-        ):
-            raise DeploymentGroupDoesNotExistException(
-                f"The deployment group {deployment_group_name} does not exist with the user or AWS account."
-            )
-        return self.deployment_groups[application_name][deployment_group_name]
+        pass
 
     def batch_get_deployments(self, deployment_ids: list[str]) -> list[DeploymentInfo]:
-        deployments = []
-        for id in deployment_ids:
-            if id in self.deployments:
-                deployment_info = self.deployments[id]
-                deployments.append(deployment_info)
-
-        return deployments
+        pass
 
     def create_application(
         self, application_name: str, compute_platform: str, tags: list[dict[str, str]]
     ) -> str:
-        if application_name in self.applications:
-            raise ApplicationAlreadyExistsException(
-                f"The application {application_name} already exists with the user or AWS account."
-            )
-
-        app = Application(application_name, compute_platform, tags)
-        self.applications[app.application_name] = app
-
-        if tags:
-            app_arn = f"arn:aws:codedeploy:{self.region_name}:{self.account_id}:application:{application_name}"
-            self.tagger.tag_resource(app_arn, tags)
-
-        return app.id
+        pass
 
     def create_deployment(
         self,
@@ -403,55 +363,11 @@ class CodeDeployBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]] = None,
         termination_hook_enabled: Optional[bool] = None,
     ) -> str:
-        if application_name not in self.applications:
-            raise ApplicationDoesNotExistException(
-                f"The application {application_name} does not exist with the user or AWS account."
-            )
-
-        if deployment_group_name in self.deployment_groups.get(application_name, {}):
-            raise DeploymentGroupAlreadyExistsException(
-                f"Deployment group {deployment_group_name} already exists."
-            )
-
-        # if deployment_config_name is not specified, use the default
-        if not deployment_config_name:
-            deployment_config_name = CodeDeployDefault.OneAtATime
-
-        dg = DeploymentGroup(
-            self.applications[application_name],
-            deployment_group_name,
-            deployment_config_name,
-            ec2_tag_filters,
-            on_premises_instance_tag_filters,
-            auto_scaling_groups,
-            service_role_arn,
-            trigger_configurations,
-            alarm_configuration,
-            auto_rollback_configuration,
-            outdated_instances_strategy,
-            deployment_style,
-            blue_green_deployment_configuration,
-            load_balancer_info,
-            ec2_tag_set,
-            ecs_services,
-            on_premises_tag_set,
-            tags,
-            termination_hook_enabled,
-        )
-
-        if application_name not in self.deployment_groups:
-            self.deployment_groups[application_name] = {}
-        self.deployment_groups[application_name][dg.deployment_group_name] = dg
-
-        if tags:
-            dg_arn = f"arn:aws:codedeploy:{self.region_name}:{self.account_id}:deploymentgroup:{application_name}/{deployment_group_name}"
-            self.tagger.tag_resource(dg_arn, tags)
-
-        return dg.deployment_group_id
+        pass
 
     # TODO: implement pagination
     def list_applications(self) -> list[str]:
-        return list(self.applications.keys())
+        pass
 
     # TODO: implement pagination and complete filtering
     def list_deployments(
@@ -464,53 +380,13 @@ class CodeDeployBackend(BaseBackend):
     ) -> list[str]:
         # Ensure if applicationName is specified, then deploymentGroupName must be specified.
         # If deploymentGroupName is specified, application must be specified else error.
-        if application_name and not deployment_group_name:
-            raise DeploymentGroupNameRequiredException(
-                "If applicationName is specified, then deploymentGroupName must be specified."
-            )
-
-        if deployment_group_name and not application_name:
-            raise ApplicationNameRequiredException(
-                "If deploymentGroupName is specified, applicationName must be specified."
-            )
-
-        def matches_filters(deployment: DeploymentInfo) -> bool:
-            if application_name and deployment.application_name != application_name:
-                return False
-            if deployment_group_name:
-                if application_name not in self.deployment_groups:
-                    return False
-                if (
-                    deployment_group_name
-                    not in self.deployment_groups[application_name]
-                ):
-                    return False
-                if deployment.deployment_group_name != deployment_group_name:
-                    return False
-                if (
-                    include_only_statuses
-                    and deployment.status not in include_only_statuses
-                ):
-                    return False
-            return True
-
-        return [
-            deployment.deployment_id
-            for deployment in self.deployments.values()
-            if matches_filters(deployment)
-        ]
+        pass
 
     # TODO: implement pagination
     def list_deployment_groups(
         self, application_name: str, next_token: str
     ) -> list[str]:
-        if application_name not in self.deployment_groups:
-            return []
-
-        return [
-            deployment_group.deployment_group_name
-            for deployment_group in self.deployment_groups[application_name].values()
-        ]
+        pass
 
     def list_tags_for_resource(
         self, resource_arn: str
@@ -524,8 +400,7 @@ class CodeDeployBackend(BaseBackend):
         return {}
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> dict[str, Any]:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
-        return {}
+        pass
 
 
 codedeploy_backends = BackendDict(CodeDeployBackend, "codedeploy")

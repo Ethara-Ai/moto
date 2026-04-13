@@ -68,18 +68,7 @@ class NetworkAclBackend:
             )
 
     def delete_network_acl(self, network_acl_id: str) -> "NetworkAcl":
-        if any(
-            network_acl.id == network_acl_id and len(network_acl._associations) > 0
-            for network_acl in self.network_acls.values()
-        ):
-            raise DependencyViolationError(
-                f"The network ACL '{network_acl_id}' has dependencies and cannot be deleted."
-            )
-
-        deleted = self.network_acls.pop(network_acl_id, None)
-        if not deleted:
-            raise InvalidNetworkAclIdError(network_acl_id)
-        return deleted
+        pass
 
     def create_network_acl_entry(
         self,
@@ -122,15 +111,7 @@ class NetworkAclBackend:
     def delete_network_acl_entry(
         self, network_acl_id: str, rule_number: int, egress: bool
     ) -> "NetworkAclEntry":
-        network_acl = self.get_network_acl(network_acl_id)
-        entry = next(
-            entry
-            for entry in network_acl.network_acl_entries
-            if entry.egress == egress and entry.rule_number == rule_number
-        )
-        if entry is not None:
-            network_acl.network_acl_entries.remove(entry)
-        return entry
+        pass
 
     def replace_network_acl_entry(
         self,
@@ -146,46 +127,13 @@ class NetworkAclBackend:
         port_range_to: int,
         ipv6_cidr_block: Optional[str],
     ) -> "NetworkAclEntry":
-        self.delete_network_acl_entry(network_acl_id, rule_number, egress)
-        network_acl_entry = self.create_network_acl_entry(
-            network_acl_id=network_acl_id,
-            rule_number=rule_number,
-            protocol=protocol,
-            rule_action=rule_action,
-            egress=egress,
-            cidr_block=cidr_block,
-            icmp_code=icmp_code,
-            icmp_type=icmp_type,
-            port_range_from=port_range_from,
-            port_range_to=port_range_to,
-            ipv6_cidr_block=ipv6_cidr_block,
-        )
-        return network_acl_entry
+        pass
 
     def replace_network_acl_association(
         self, association_id: str, network_acl_id: str
     ) -> "NetworkAclAssociation":
         # lookup existing association for subnet and delete it
-        default_acl = next(
-            value
-            for key, value in self.network_acls.items()
-            if association_id in value._associations.keys()
-        )
-
-        subnet_id = None
-        for key in default_acl._associations:
-            if key == association_id:
-                subnet_id = default_acl._associations[key].subnet_id
-                del default_acl._associations[key]
-                break
-
-        new_assoc_id = random_network_acl_subnet_association_id()
-        association = NetworkAclAssociation(
-            self, new_assoc_id, subnet_id, network_acl_id
-        )
-        new_acl = self.get_network_acl(network_acl_id)
-        new_acl._associations[new_assoc_id] = association
-        return association
+        pass
 
     def associate_default_network_acl_with_subnet(
         self, subnet_id: str, vpc_id: str
@@ -238,7 +186,7 @@ class NetworkAclAssociation:
 
     @property
     def network_acl_association_id(self) -> str:
-        return self.id
+        pass
 
 
 class NetworkAcl(TaggedEC2Resource):
@@ -260,11 +208,11 @@ class NetworkAcl(TaggedEC2Resource):
 
     @property
     def entries(self) -> list["NetworkAclEntry"]:
-        return self.network_acl_entries
+        pass
 
     @property
     def associations(self) -> list["NetworkAclAssociation"]:
-        return list(self._associations.values())
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -326,17 +274,8 @@ class NetworkAclEntry(TaggedEC2Resource):
 
     @property
     def icmp_type_code(self) -> Optional[dict[str, Any]]:
-        if self.icmp_code is not None or self.icmp_type is not None:
-            result: dict[str, Any] = {}
-            if self.icmp_code is not None:
-                result["Code"] = self.icmp_code
-            if self.icmp_type is not None:
-                result["Type"] = self.icmp_type
-            return result
-        return None
+        pass
 
     @property
     def port_range(self) -> Optional[dict[str, Any]]:
-        if self.port_range_from is not None or self.port_range_to is not None:
-            return {"From": self.port_range_from, "To": self.port_range_to}
-        return None
+        pass

@@ -23,26 +23,16 @@ class AWSTestHelper(FlaskClient):
         """
         Method calls resource with action_name and returns data of response.
         """
-        opts = {"Action": action_name}
-        opts.update(kwargs)
-        res = self.get(
-            f"/?{urlencode(opts)}",
-            headers={"Host": f"{self.application.service}.us-east-1.amazonaws.com"},  # type: ignore[attr-defined]
-        )
-        return res.data.decode("utf-8")
+        pass
 
     def action_json(self, action_name: str, **kwargs: Any) -> dict[str, Any]:
         """
         Method calls resource with action_name and returns object obtained via
         deserialization of output.
         """
-        return json.loads(self.action_data(action_name, **kwargs))
+        pass
 
 
 def decompress_request_body() -> None:
     """Intended to be used as a `before_request` handler in the Moto Server Flask app."""
-    if current_app.service == "s3":  # type: ignore[attr-defined]
-        return
-    if request.content_encoding == "gzip":
-        request.stream = gzip.GzipFile(fileobj=request.stream)  # type: ignore[assignment]
-        request.get_data(parse_form_data=True)
+    pass

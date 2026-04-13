@@ -17,62 +17,25 @@ class mediapackagev2Response(BaseResponse):
 
     @property
     def mediapackagev2_backend(self) -> MediaPackagev2Backend:
-        return mediapackagev2_backends[self.current_account][self.region]
+        pass
 
     def create_channel_group(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        group = self.mediapackagev2_backend.create_channel_group(
-            channel_group_name=channel_group_name,
-        )
-        return ActionResult(result=group)
+        pass
 
     def create_channel(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        channel_name = self._get_param("ChannelName")
-        channel = self.mediapackagev2_backend.create_channel(
-            channel_group_name=channel_group_name,
-            channel_name=channel_name,
-        )
-        return ActionResult(result=channel)
+        pass
 
     def get_channel_group(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        group = self.mediapackagev2_backend.get_channel_group(
-            channel_group_name=channel_group_name,
-        )
-        return ActionResult(result=group)
+        pass
 
     def list_channel_groups(self) -> ActionResult:
-        max_results = self._get_int_param("maxResults")
-        next_token = self._get_param("nextToken")
-
-        groups, next_token = self.mediapackagev2_backend.list_channel_groups(
-            max_results=max_results,
-            next_token=next_token,
-        )
-        return ActionResult(result={"Items": groups, "NextToken": next_token})
+        pass
 
     def get_channel(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        channel_name = self._get_param("ChannelName")
-        channel = self.mediapackagev2_backend.get_channel(
-            channel_group_name=channel_group_name,
-            channel_name=channel_name,
-        )
-        return ActionResult(result=channel)
+        pass
 
     def delete_channel_group(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        self.mediapackagev2_backend.delete_channel_group(
-            channel_group_name=channel_group_name
-        )
-        return EmptyResult()
+        pass
 
     def delete_channel(self) -> ActionResult:
-        channel_group_name = self._get_param("ChannelGroupName")
-        channel_name = self._get_param("ChannelName")
-        self.mediapackagev2_backend.delete_channel(
-            channel_group_name=channel_group_name,
-            channel_name=channel_name,
-        )
-        return EmptyResult()
+        pass

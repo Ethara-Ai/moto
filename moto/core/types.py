@@ -19,7 +19,7 @@ class Base64EncodedString:
         self._encoded_string = encoded_string
 
     def as_bytes(self, encoding: str = "utf-8") -> bytes:
-        return self._encoded_string.encode(encoding)
+        pass
 
     def decode(self, encoding: str = "utf-8") -> str:
         decoded_bytes = base64.b64decode(self._encoded_string)

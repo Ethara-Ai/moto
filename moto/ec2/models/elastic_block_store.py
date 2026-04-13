@@ -93,15 +93,15 @@ class VolumeModification:
 
     @property
     def volume_id(self) -> str:
-        return self.volume.id
+        pass
 
     @property
     def modification_state(self) -> str:
-        return "completed"
+        pass
 
     @property
     def progress(self) -> int:
-        return 100
+        pass
 
     def get_filter_value(self, filter_name: str) -> Any:
         if filter_name == "original-size":
@@ -126,11 +126,11 @@ class VolumeAttachment(CloudFormationModel):
 
     @property
     def volume_id(self) -> str:
-        return self.volume.id
+        pass
 
     @property
     def instance_id(self) -> str:
-        return self.instance.id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -203,26 +203,7 @@ class Volume(TaggedEC2Resource, CloudFormationModel):
         target_throughput: Optional[int] = None,
         target_multi_attach_enabled: Optional[bool] = None,
     ) -> None:
-        modification = VolumeModification(
-            volume=self,
-            target_size=target_size,
-            target_volume_type=target_volume_type,
-            target_iops=target_iops,
-            target_throughput=target_throughput,
-            target_multi_attach_enabled=target_multi_attach_enabled,
-        )
-        self.modifications.append(modification)
-
-        if target_size:
-            self.size = target_size
-        if target_volume_type:
-            self.volume_type = target_volume_type
-        if target_iops:
-            self.iops = target_iops
-        if target_throughput:
-            self.throughput = target_throughput
-        if target_multi_attach_enabled:
-            self.multi_attach_enabled = target_multi_attach_enabled
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -254,28 +235,23 @@ class Volume(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def volume_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def availability_zone(self) -> Optional[str]:
-        return self.zone.name if self.zone else None
+        pass
 
     @property
     def attachments(self) -> list["VolumeAttachment"]:
-        if self.attachment:
-            return [self.attachment]
-        return []
+        pass
 
     @property
     def status(self) -> str:
-        if self.attachment:
-            return "in-use"
-        else:
-            return "available"
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -335,19 +311,19 @@ class Snapshot(TaggedEC2Resource):
 
     @property
     def snapshot_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def volume_id(self) -> str:
-        return self.volume.id
+        pass
 
     @property
     def volume_size(self) -> int:
-        return self.volume.size
+        pass
 
     @property
     def progress(self) -> str:
-        return "100%"
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -460,26 +436,12 @@ class EBSBackend:
         target_throughput: Optional[int] = None,
         target_multi_attach_enabled: Optional[bool] = None,
     ) -> Volume:
-        volume = self.get_volume(volume_id)
-        volume.modify(
-            target_size=target_size,
-            target_volume_type=target_volume_type,
-            target_iops=target_iops,
-            target_throughput=target_throughput,
-            target_multi_attach_enabled=target_multi_attach_enabled,
-        )
-        return volume
+        pass
 
     def describe_volumes_modifications(
         self, volume_ids: Optional[list[str]] = None, filters: Any = None
     ) -> list[VolumeModification]:
-        volumes = self.describe_volumes(volume_ids)
-        modifications = []
-        for volume in volumes:
-            modifications.extend(volume.modifications)
-        if filters:
-            modifications = generic_filter(filters, modifications)
-        return modifications
+        pass
 
     def get_volume(self, volume_id: str) -> Volume:
         volume = self.volumes.get(volume_id, None)
@@ -571,36 +533,12 @@ class EBSBackend:
         """
         The CopyTagsFromSource-parameter is not yet implemented.
         """
-        instance = self.get_instance(instance_spec["InstanceId"])  # type: ignore[attr-defined]
-        block_device_mappings = instance.block_device_mapping
-
-        if str(instance_spec.get("ExcludeBootVolume", False)).lower() == "true":
-            volumes = [
-                m.volume_id
-                for k, m in block_device_mappings.items()
-                if k != instance.root_device_name
-            ]
-        else:
-            volumes = [m.volume_id for m in block_device_mappings.values()]
-
-        snapshots = [
-            self.create_snapshot(v_id, description=description) for v_id in volumes
-        ]
-        for snapshot in snapshots:
-            snapshot.add_tags(tags)
-        return snapshots
+        pass
 
     def describe_snapshots(
         self, snapshot_ids: Optional[list[str]] = None, filters: Any = None
     ) -> list[Snapshot]:
-        matches = list(self.snapshots.values())
-        if snapshot_ids:
-            matches = [snap for snap in matches if snap.id in snapshot_ids]
-            if len(snapshot_ids) > len(matches):
-                raise InvalidSnapshotIdError()
-        if filters:
-            matches = generic_filter(filters, matches)
-        return matches
+        pass
 
     def copy_snapshot(
         self,
@@ -609,23 +547,7 @@ class EBSBackend:
         description: str,
         kms_key_id: Optional[str],
     ) -> Snapshot:
-        from ..models import ec2_backends
-
-        backend = ec2_backends[self.account_id][source_region]  # type: ignore[attr-defined]
-        source_snapshot = backend.describe_snapshots(snapshot_ids=[source_snapshot_id])[
-            0
-        ]
-        snapshot_id = random_snapshot_id()
-        snapshot = Snapshot(
-            self,
-            snapshot_id,
-            volume=source_snapshot.volume,
-            description=description,
-            encrypted=source_snapshot.encrypted,
-            kms_key_id=kms_key_id,
-        )
-        self.snapshots[snapshot_id] = snapshot
-        return snapshot
+        pass
 
     def get_snapshot(self, snapshot_id: str) -> Snapshot:
         snapshot = self.snapshots.get(snapshot_id, None)
@@ -634,32 +556,18 @@ class EBSBackend:
         return snapshot
 
     def delete_snapshot(self, snapshot_id: str) -> Snapshot:
-        if snapshot_id in self.snapshots:
-            snapshot = self.snapshots[snapshot_id]
-            if snapshot.from_ami and snapshot.from_ami in self.amis:  # type: ignore[attr-defined]
-                raise InvalidSnapshotInUse(snapshot_id, snapshot.from_ami)
-            return self.snapshots.pop(snapshot_id)
-        raise InvalidSnapshotIdError()
+        pass
 
     def get_create_volume_permission_groups(self, snapshot_id: str) -> set[str]:
-        snapshot = self.get_snapshot(snapshot_id)
-        return snapshot.create_volume_permission_groups
+        pass
 
     def get_create_volume_permission_userids(self, snapshot_id: str) -> set[str]:
-        snapshot = self.get_snapshot(snapshot_id)
-        return snapshot.create_volume_permission_userids
+        pass
 
     def add_create_volume_permission(
         self, snapshot_id: str, user_ids: list[str], groups: list[str]
     ) -> None:
-        snapshot = self.get_snapshot(snapshot_id)
-        if user_ids:
-            snapshot.create_volume_permission_userids.update(user_ids)
-
-        if groups and groups != ["all"]:
-            raise InvalidAMIAttributeItemValueError("UserGroup", groups)
-        else:
-            snapshot.create_volume_permission_groups.update(groups)
+        pass
 
     def remove_create_volume_permission(
         self,
@@ -667,14 +575,7 @@ class EBSBackend:
         user_ids: Optional[list[str]] = None,
         groups: Optional[Iterable[str]] = None,
     ) -> None:
-        snapshot = self.get_snapshot(snapshot_id)
-        if user_ids:
-            snapshot.create_volume_permission_userids.difference_update(user_ids)
-
-        if groups and groups != ["all"]:
-            raise InvalidAMIAttributeItemValueError("UserGroup", groups)
-        else:
-            snapshot.create_volume_permission_groups.difference_update(groups)  # type: ignore[arg-type]
+        pass
 
     def _create_default_encryption_key(self) -> str:
         # https://aws.amazon.com/kms/features/#AWS_Service_Integration
@@ -699,13 +600,4 @@ class EBSBackend:
 
     def modify_ebs_default_kms_key_id(self, kms_key_id: str) -> str:
         # If this parameter is not specified, the standard KMS key for Amazon EBS is used.
-        if not kms_key_id:
-            return self._create_default_encryption_key()
-
-        # Determine if the value is a key ID, alias, key ARN, or alias ARN. All are valid possibilities.
-        from moto.kms import kms_backends
-
-        kms = kms_backends[self.account_id][self.region_name]  # type: ignore[attr-defined]
-        kms_key = kms.describe_key(kms_key_id)
-        self.default_kms_key_id = kms_key.arn
-        return kms_key.arn
+        pass

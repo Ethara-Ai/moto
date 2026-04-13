@@ -14,37 +14,20 @@ class IoTDataPlaneResponse(BaseResponse):
     def setup_class(
         self, request: Any, full_url: str, headers: Any, use_raw_body: bool = False
     ) -> None:
-        super().setup_class(request, full_url, headers, use_raw_body=True)
+        pass
 
     @property
     def iotdata_backend(self) -> IoTDataPlaneBackend:
-        return iotdata_backends[self.current_account][self.region]
+        pass
 
     def update_thing_shadow(self) -> str:
-        thing_name = self._get_param("thingName")
-        shadow_name = self.querystring.get("name", [None])[0]
-        payload = self.iotdata_backend.update_thing_shadow(
-            thing_name=thing_name,
-            payload=self.body,
-            shadow_name=shadow_name,
-        )
-        return json.dumps(payload.to_response_dict())
+        pass
 
     def get_thing_shadow(self) -> str:
-        thing_name = self._get_param("thingName")
-        shadow_name = self.querystring.get("name", [None])[0]
-        payload = self.iotdata_backend.get_thing_shadow(
-            thing_name=thing_name, shadow_name=shadow_name
-        )
-        return json.dumps(payload.to_dict())
+        pass
 
     def delete_thing_shadow(self) -> str:
-        thing_name = self._get_param("thingName")
-        shadow_name = self.querystring.get("name", [None])[0]
-        payload = self.iotdata_backend.delete_thing_shadow(
-            thing_name=thing_name, shadow_name=shadow_name
-        )
-        return json.dumps(payload.to_dict())
+        pass
 
     def publish(self) -> str:
         topic = self.path.split("/topics/")[-1]
@@ -55,6 +38,4 @@ class IoTDataPlaneResponse(BaseResponse):
         return json.dumps({})
 
     def list_named_shadows_for_thing(self) -> str:
-        thing_name = self._get_param("thingName")
-        shadows = self.iotdata_backend.list_named_shadows_for_thing(thing_name)
-        return json.dumps({"results": shadows})
+        pass

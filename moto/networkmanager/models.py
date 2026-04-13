@@ -274,27 +274,14 @@ class NetworkManagerBackend(BaseBackend):
 
     def update_resource_state(self, resource_arn: str, state: str) -> None:
         # Acceptable states: PENDING, AVAILABLE, DELETING, UPDATING
-        resource = self._get_resource_from_arn(resource_arn)
-        resource.state = state
+        pass
 
     def create_global_network(
         self,
         description: Optional[str],
         tags: Optional[list[dict[str, str]]],
     ) -> GlobalNetwork:
-        global_network = GlobalNetwork(
-            description=description,
-            tags=tags,
-            account_id=self.account_id,
-            partition=self.partition,
-        )
-        gnw_id = global_network.global_network_id
-        self.global_networks[gnw_id] = global_network
-        # Create empty dict for resources
-        self.sites[gnw_id] = {}
-        self.links[gnw_id] = {}
-        self.devices[gnw_id] = {}
-        return global_network
+        pass
 
     def create_core_network(
         self,
@@ -305,66 +292,31 @@ class NetworkManagerBackend(BaseBackend):
         client_token: str,
     ) -> CoreNetwork:
         # check if global network exists
-        if global_network_id not in self.global_networks:
-            raise ResourceNotFound(global_network_id)
-
-        core_network = CoreNetwork(
-            global_network_id=global_network_id,
-            description=description,
-            tags=tags,
-            policy_document=policy_document,
-            client_token=client_token,
-            account_id=self.account_id,
-            partition=self.partition,
-        )
-        cnw_id = core_network.core_network_id
-        self.core_networks[cnw_id] = core_network
-        return core_network
+        pass
 
     def delete_core_network(self, core_network_id: str) -> CoreNetwork:
         # Check if core network exists
-        if core_network_id not in self.core_networks:
-            raise ResourceNotFound(core_network_id)
-        core_network = self.core_networks.pop(core_network_id)
-        core_network.state = "DELETING"
-        return core_network
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, Any]]) -> None:
         resource = self._get_resource_from_arn(resource_arn)
         resource.tags.extend(tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: Optional[list[str]]) -> None:
-        resource = self._get_resource_from_arn(resource_arn)
-        if tag_keys:
-            resource.tags = [tag for tag in resource.tags if tag["Key"] not in tag_keys]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_core_networks(self) -> list[CoreNetwork]:
-        return list(self.core_networks.values())
+        pass
 
     def get_core_network(self, core_network_id: str) -> CoreNetwork:
-        if core_network_id not in self.core_networks:
-            raise ResourceNotFound(core_network_id)
-        core_network = self.core_networks[core_network_id]
-        return core_network
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def describe_global_networks(
         self, global_network_ids: list[str]
     ) -> list[GlobalNetwork]:
-        queried_global_networks = []
-        if not global_network_ids:
-            queried_global_networks = list(self.global_networks.values())
-        elif isinstance(global_network_ids, str):
-            if global_network_ids not in self.global_networks:
-                raise ResourceNotFound(global_network_ids)
-            queried_global_networks.append(self.global_networks[global_network_ids])
-        else:
-            for id in global_network_ids:
-                if id in self.global_networks:
-                    global_network = self.global_networks[id]
-                    queried_global_networks.append(global_network)
-        return queried_global_networks
+        pass
 
     def create_site(
         self,
@@ -374,45 +326,14 @@ class NetworkManagerBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]],
     ) -> Site:
         # check if global network exists
-        if global_network_id not in self.global_networks:
-            raise ResourceNotFound(global_network_id)
-        site = Site(
-            global_network_id=global_network_id,
-            description=description,
-            location=location,
-            tags=tags,
-            account_id=self.account_id,
-            partition=self.partition,
-        )
-        site_id = site.site_id
-        self.sites[global_network_id][site_id] = site
-        return site
+        pass
 
     def delete_site(self, global_network_id: str, site_id: str) -> Site:
-        if global_network_id not in self.global_networks:
-            raise ResourceNotFound(global_network_id)
-        if global_network_id not in self.sites:
-            raise ResourceNotFound(site_id)
-        gn_sites = self.sites[global_network_id]
-        site = gn_sites.pop(site_id)
-        site.state = "DELETING"
-        return site
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def get_sites(self, global_network_id: str, site_ids: list[str]) -> list[Site]:
-        if global_network_id not in self.global_networks:
-            raise ValidationError("Incorrect input.")
-        gn_sites = self.sites.get(global_network_id) or {}
-        queried = []
-        if not site_ids:
-            queried = list(gn_sites.values())
-        else:
-            for id in site_ids:
-                if id in gn_sites:
-                    q = gn_sites[id]
-                    queried.append(q)
-
-        return queried
+        pass
 
     def create_link(
         self,
@@ -425,21 +346,7 @@ class NetworkManagerBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]],
     ) -> Link:
         # check if global network exists
-        if global_network_id not in self.global_networks:
-            raise ResourceNotFound(global_network_id)
-        link = Link(
-            global_network_id=global_network_id,
-            description=description,
-            type=type,
-            bandwidth=bandwidth,
-            provider=provider,
-            site_id=site_id,
-            tags=tags,
-            account_id=self.account_id,
-            partition=self.partition,
-        )
-        self.links[global_network_id][link.link_id] = link
-        return link
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def get_links(
@@ -450,27 +357,10 @@ class NetworkManagerBackend(BaseBackend):
         type: str,
         provider: str,
     ) -> list[Link]:
-        if global_network_id not in self.global_networks:
-            raise ValidationError("Incorrect input.")
-        # TODO: Implement filtering by site_id, type, provider
-        gn_links = self.links.get(global_network_id) or {}
-        queried = []
-        if not link_ids:
-            queried = list(gn_links.values())
-        else:
-            for id in link_ids:
-                if id in gn_links:
-                    q = gn_links[id]
-                    queried.append(q)
-        return queried
+        pass
 
     def delete_link(self, global_network_id: str, link_id: str) -> Link:
-        try:
-            link = self.links[global_network_id].pop(link_id)
-        except KeyError:
-            raise ResourceNotFound(link_id)
-        link.state = "DELETING"
-        return link
+        pass
 
     def create_device(
         self,
@@ -486,51 +376,16 @@ class NetworkManagerBackend(BaseBackend):
         tags: Optional[list[dict[str, str]]],
     ) -> Device:
         # check if global network exists
-        if global_network_id not in self.global_networks:
-            raise ResourceNotFound(global_network_id)
-        device = Device(
-            global_network_id=global_network_id,
-            aws_location=aws_location,
-            description=description,
-            type=type,
-            vendor=vendor,
-            model=model,
-            serial_number=serial_number,
-            location=location,
-            site_id=site_id,
-            tags=tags,
-            account_id=self.account_id,
-            partition=self.partition,
-        )
-        self.devices[global_network_id][device.device_id] = device
-        return device
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def get_devices(
         self, global_network_id: str, device_ids: list[str], site_id: Optional[str]
     ) -> list[Device]:
-        if global_network_id not in self.global_networks:
-            raise ValidationError("Incorrect input.")
-        # TODO: Implement filtering by site_id
-        gn_devices = self.devices.get(global_network_id) or {}
-        queried = []
-        if not device_ids:
-            queried = list(gn_devices.values())
-        else:
-            for id in device_ids:
-                if id in gn_devices:
-                    q = gn_devices[id]
-                    queried.append(q)
-
-        return queried
+        pass
 
     def delete_device(self, global_network_id: str, device_id: str) -> Device:
-        try:
-            device = self.devices[global_network_id].pop(device_id)
-        except KeyError:
-            raise ResourceNotFound(device_id)
-        device.state = "DELETING"
-        return device
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         resource = self._get_resource_from_arn(resource_arn)

@@ -128,50 +128,14 @@ class StateTaskServiceSfn(StateTaskServiceCallback):
         execution_arn: str = submission_output["ExecutionArn"]
 
         def _sync_resolver() -> Optional[Any]:
-            describe_execution_output = sfn_client.describe_execution(
-                executionArn=execution_arn
-            )
-            describe_execution_output: DescribeExecutionOutput = select_from_typed_dict(
-                DescribeExecutionOutput, describe_execution_output
-            )
-            execution_status: ExecutionStatus = describe_execution_output["status"]
-
-            if execution_status == ExecutionStatus.RUNNING:
-                return None
-
-            self._normalise_response(
-                response=describe_execution_output,
-                service_action_name="describe_execution",
-            )
-            if execution_status == ExecutionStatus.SUCCEEDED:
-                return describe_execution_output
-            else:
-                raise FailureEventException(
-                    FailureEvent(
-                        env=env,
-                        error_name=StatesErrorName(
-                            typ=StatesErrorNameType.StatesTaskFailed
-                        ),
-                        event_type=HistoryEventType.TaskFailed,
-                        event_details=EventDetails(
-                            taskFailedEventDetails=TaskFailedEventDetails(
-                                resource=self._get_sfn_resource(),
-                                resourceType=self._get_sfn_resource_type(),
-                                error=StatesErrorNameType.StatesTaskFailed.to_name(),
-                                cause=to_json_str(describe_execution_output),
-                            )
-                        ),
-                    )
-                )
+            pass
 
         return _sync_resolver
 
     @staticmethod
     def _sync2_api_output_of(typ: type, value: json) -> None:
         def _replace_with_json_if_str(key: str) -> None:
-            inner_value = value.get(key)
-            if isinstance(inner_value, str):
-                value[key] = json.loads(inner_value)
+            pass
 
         if typ == DescribeExecutionOutput:
             _replace_with_json_if_str("input")
@@ -193,44 +157,7 @@ class StateTaskServiceSfn(StateTaskServiceCallback):
         execution_arn: str = submission_output["ExecutionArn"]
 
         def _sync2_resolver() -> Optional[Any]:
-            describe_execution_output = sfn_client.describe_execution(
-                executionArn=execution_arn
-            )
-            describe_execution_output: DescribeExecutionOutput = select_from_typed_dict(
-                DescribeExecutionOutput, describe_execution_output
-            )
-            execution_status: ExecutionStatus = describe_execution_output["status"]
-
-            if execution_status == ExecutionStatus.RUNNING:
-                return None
-
-            self._sync2_api_output_of(
-                typ=DescribeExecutionOutput, value=describe_execution_output
-            )
-            self._normalise_response(
-                response=describe_execution_output,
-                service_action_name="describe_execution",
-            )
-            if execution_status == ExecutionStatus.SUCCEEDED:
-                return describe_execution_output
-            else:
-                raise FailureEventException(
-                    FailureEvent(
-                        env=env,
-                        error_name=StatesErrorName(
-                            typ=StatesErrorNameType.StatesTaskFailed
-                        ),
-                        event_type=HistoryEventType.TaskFailed,
-                        event_details=EventDetails(
-                            taskFailedEventDetails=TaskFailedEventDetails(
-                                resource=self._get_sfn_resource(),
-                                resourceType=self._get_sfn_resource_type(),
-                                error=StatesErrorNameType.StatesTaskFailed.to_name(),
-                                cause=to_json_str(describe_execution_output),
-                            )
-                        ),
-                    )
-                )
+            pass
 
         return _sync2_resolver
 

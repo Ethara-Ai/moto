@@ -19,7 +19,7 @@ class Metadata:
     version: int = 1
 
     def update_timestamp(self) -> None:
-        self.last_updated_at = datetime.now()
+        pass
 
 
 @dataclass

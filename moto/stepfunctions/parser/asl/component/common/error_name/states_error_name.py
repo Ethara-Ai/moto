@@ -17,5 +17,4 @@ class StatesErrorName(ErrorName):
 
     @classmethod
     def from_name(cls, error_name: str) -> StatesErrorName:
-        error_name_type: StatesErrorNameType = StatesErrorNameType.from_name(error_name)
-        return cls(typ=error_name_type)
+        pass

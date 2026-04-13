@@ -86,4 +86,4 @@ class EC2Response(
 
     @property
     def should_autoescape(self) -> bool:
-        return True
+        pass

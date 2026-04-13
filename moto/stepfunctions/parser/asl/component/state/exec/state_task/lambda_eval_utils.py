@@ -71,21 +71,7 @@ def exec_lambda_function(
     account: str,
     credentials: Any,
 ) -> None:
-    lambda_client = boto_client_for(
-        region=region, service="lambda", state_credentials=credentials
-    )
-
-    invocation_resp = lambda_client.invoke(**parameters)
-
-    func_error: Optional[str] = invocation_resp.get("FunctionError")
-    payload_json = json.load(invocation_resp["Payload"])
-    if func_error:
-        payload_str = json.dumps(payload_json, separators=(",", ":"))
-        raise LambdaFunctionErrorException(func_error, payload_str)
-
-    invocation_resp["Payload"] = payload_json
-
-    env.stack.append(invocation_resp)
+    pass
 
 
 def execute_lambda_function_integration(

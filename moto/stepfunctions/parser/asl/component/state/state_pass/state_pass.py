@@ -34,12 +34,7 @@ class StatePass(CommonStateField):
         self.parameters: Optional[Parameters] = None
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.result = state_props.get(Result)
-        self.result_path = state_props.get(ResultPath) or ResultPath(
-            result_path_src=ResultPath.DEFAULT_PATH
-        )
-        self.parameters = state_props.get(Parargs)
+        pass
 
     def _eval_state(self, env: Environment) -> None:
         if self.parameters:

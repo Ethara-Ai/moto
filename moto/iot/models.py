@@ -869,7 +869,7 @@ class FakePolicyVersion:
 
     @property
     def version_id(self) -> str:
-        return str(self._version_id)
+        pass
 
     def to_get_dict(self) -> dict[str, Any]:
         return {
@@ -1523,27 +1523,12 @@ class IoTBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint service."""
-        return BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "iot"
-        ) + BaseBackend.default_vpc_endpoint_service_factory(
-            service_region,
-            zones,
-            "data.iot",
-            private_dns_names=False,
-            special_service_name="iot.data",
-            policy_supported=False,
-        )
+        pass
 
     def create_certificate_from_csr(
         self, csr: str, set_as_active: bool
     ) -> FakeCertificate:
-        cert = x509.load_pem_x509_csr(csr.encode("utf-8"), default_backend())
-        pem = self._generate_certificate_pem(
-            domain_name="example.com", subject=cert.subject
-        )
-        return self.register_certificate(
-            pem, ca_certificate_pem=None, set_as_active=set_as_active, status="INACTIVE"
-        )
+        pass
 
     def _generate_certificate_pem(
         self,
@@ -1551,34 +1536,7 @@ class IoTBackend(BaseBackend):
         subject: x509.Name,
         key: Optional[rsa.RSAPrivateKey] = None,
     ) -> str:
-        sans = [x509.DNSName(domain_name)]
-
-        key = key or rsa.generate_private_key(
-            public_exponent=65537, key_size=2048, backend=default_backend()
-        )
-        issuer = x509.Name(
-            [  # C = US, O = Moto, OU = Server CA 1B, CN = Moto
-                x509.NameAttribute(x509.NameOID.COUNTRY_NAME, "US"),
-                x509.NameAttribute(x509.NameOID.ORGANIZATION_NAME, "Moto"),
-                x509.NameAttribute(
-                    x509.NameOID.ORGANIZATIONAL_UNIT_NAME, "Server CA 1B"
-                ),
-                x509.NameAttribute(x509.NameOID.COMMON_NAME, "Moto"),
-            ]
-        )
-        cert = (
-            x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(issuer)
-            .public_key(key.public_key())
-            .serial_number(x509.random_serial_number())
-            .not_valid_before(utcnow())
-            .not_valid_after(utcnow() + timedelta(days=365))
-            .add_extension(x509.SubjectAlternativeName(sans), critical=False)
-            .sign(key, hashes.SHA512(), default_backend())
-        )
-
-        return cert.public_bytes(serialization.Encoding.PEM).decode("utf-8")
+        pass
 
     def create_thing(
         self,
@@ -1653,37 +1611,7 @@ class IoTBackend(BaseBackend):
         attribute_value: str,
         thing_type_name: str,
     ) -> list[dict[str, Any]]:
-        all_things = [_.to_dict() for _ in self.things.values()]
-        if attribute_name is not None and thing_type_name is not None:
-            filtered_things = list(
-                filter(
-                    lambda elem: attribute_name in elem["attributes"]
-                    and elem["attributes"][attribute_name] == attribute_value
-                    and "thingTypeName" in elem
-                    and elem["thingTypeName"] == thing_type_name,
-                    all_things,
-                )
-            )
-        elif attribute_name is not None and thing_type_name is None:
-            filtered_things = list(
-                filter(
-                    lambda elem: attribute_name in elem["attributes"]
-                    and elem["attributes"][attribute_name] == attribute_value,
-                    all_things,
-                )
-            )
-        elif attribute_name is None and thing_type_name is not None:
-            filtered_things = list(
-                filter(
-                    lambda elem: "thingTypeName" in elem
-                    and elem["thingTypeName"] == thing_type_name,
-                    all_things,
-                )
-            )
-        else:
-            filtered_things = all_things
-
-        return filtered_things
+        pass
 
     def describe_thing(self, thing_name: str) -> FakeThing:
         things = [_ for _ in self.things.values() if _.thing_name == thing_name]
@@ -1700,8 +1628,7 @@ class IoTBackend(BaseBackend):
         return thing_types[0]
 
     def describe_endpoint(self, endpoint_type: str) -> FakeEndpoint:
-        self.endpoint = FakeEndpoint(endpoint_type, self.region_name)
-        return self.endpoint
+        pass
 
     def delete_thing(self, thing_name: str) -> None:
         """
@@ -1733,13 +1660,7 @@ class IoTBackend(BaseBackend):
     def deprecate_thing_type(
         self, thing_type_name: str, undo_deprecate: bool
     ) -> FakeThingType:
-        thing_types = [
-            _ for _ in self.thing_types.values() if _.thing_type_name == thing_type_name
-        ]
-        if len(thing_types) == 0:
-            raise ResourceNotFoundException()
-        thing_types[0].metadata["deprecated"] = not undo_deprecate
-        return thing_types[0]
+        pass
 
     def update_thing(
         self,
@@ -1792,105 +1713,39 @@ class IoTBackend(BaseBackend):
     ) -> tuple[FakeCertificate, dict[str, str]]:
         # implement here
         # caCertificate can be blank
-        private_key = rsa.generate_private_key(
-            public_exponent=65537, key_size=2048, backend=default_backend()
-        )
-        key_pair = {
-            "PublicKey": private_key.public_key()
-            .public_bytes(
-                encoding=serialization.Encoding.PEM,
-                format=serialization.PublicFormat.SubjectPublicKeyInfo,
-            )
-            .decode("utf-8"),
-            "PrivateKey": private_key.private_bytes(
-                encoding=serialization.Encoding.PEM,
-                format=serialization.PrivateFormat.TraditionalOpenSSL,
-                encryption_algorithm=serialization.NoEncryption(),
-            ).decode("utf-8"),
-        }
-        subject = x509.Name(
-            [x509.NameAttribute(NameOID.COMMON_NAME, "AWS IoT Certificate")]
-        )
-        certificate_pem = self._generate_certificate_pem(
-            "getmoto.org", subject, key=private_key
-        )
-        status = "ACTIVE" if set_as_active else "INACTIVE"
-        certificate = FakeCertificate(
-            certificate_pem, status, self.account_id, self.region_name
-        )
-        self.certificates[certificate.certificate_id] = certificate
-        return certificate, key_pair
+        pass
 
     def delete_ca_certificate(self, certificate_id: str) -> None:
-        cert = self.describe_ca_certificate(certificate_id)
-        self._validation_delete(cert)
-        del self.ca_certificates[certificate_id]
+        pass
 
     def delete_certificate(self, certificate_id: str, force_delete: bool) -> None:
-        cert = self.describe_certificate(certificate_id)
-        self._validation_delete(cert, force_delete)
-        del self.certificates[certificate_id]
+        pass
 
     def _validation_delete(
         self, cert: FakeCertificate, force_delete: bool = False
     ) -> None:
-        if cert.status == "ACTIVE":
-            raise CertificateStateException(
-                "Certificate must be deactivated (not ACTIVE) before deletion.",
-                cert.certificate_id,
-            )
-
-        certs = [
-            k[0]
-            for k, v in self.principal_things.items()
-            if self._get_principal(k[0]).certificate_id == cert.certificate_id
-        ]
-        if len(certs) > 0:
-            raise DeleteConflictException(
-                f"Things must be detached before deletion (arn: {certs[0]})"
-            )
-
-        certs = [
-            k[0]
-            for k, v in self.principal_policies.items()
-            if self._get_principal(k[0]).certificate_id == cert.certificate_id
-        ]
-        if len(certs) > 0 and not force_delete:
-            raise DeleteConflictException(
-                f"Certificate policies must be detached before deletion (arn: {certs[0]})"
-            )
+        pass
 
     def describe_ca_certificate(self, certificate_id: str) -> FakeCaCertificate:
-        if certificate_id not in self.ca_certificates:
-            raise ResourceNotFoundException()
-        return self.ca_certificates[certificate_id]
+        pass
 
     def describe_certificate(self, certificate_id: str) -> FakeCertificate:
-        certs = [
-            _ for _ in self.certificates.values() if _.certificate_id == certificate_id
-        ]
-        if len(certs) == 0:
-            raise ResourceNotFoundException()
-        return certs[0]
+        pass
 
     def get_registration_code(self) -> str:
-        return str(random.uuid4())
+        pass
 
     def list_certificates(self) -> Iterable[FakeCertificate]:
         """
         Pagination is not yet implemented
         """
-        return self.certificates.values()
+        pass
 
     def list_certificates_by_ca(self, ca_certificate_id: str) -> list[FakeCertificate]:
         """
         Pagination is not yet implemented
         """
-        return [
-            cert
-            for cert in self.certificates.values()
-            if cert.ca_certificate_id == ca_certificate_id
-        ]
+        pass
 
     def __raise_if_certificate_already_exists(
         self, certificate_id: str, certificate_arn: str
@@ -1911,16 +1766,7 @@ class IoTBackend(BaseBackend):
         """
         The VerificationCertificate-parameter is not yet implemented
         """
-        certificate = FakeCaCertificate(
-            ca_certificate=ca_certificate,
-            status="ACTIVE" if set_as_active else "INACTIVE",
-            account_id=self.account_id,
-            region_name=self.region_name,
-            registration_config=registration_config,
-        )
-
-        self.ca_certificates[certificate.certificate_id] = certificate
-        return certificate
+        pass
 
     def _find_ca_certificate(self, ca_certificate_pem: Optional[str]) -> Optional[str]:
         for ca_cert in self.ca_certificates.values():
@@ -1953,15 +1799,7 @@ class IoTBackend(BaseBackend):
     def register_certificate_without_ca(
         self, certificate_pem: str, status: str
     ) -> FakeCertificate:
-        certificate = FakeCertificate(
-            certificate_pem, status, self.account_id, self.region_name
-        )
-        self.__raise_if_certificate_already_exists(
-            certificate.certificate_id, certificate_arn=certificate.arn
-        )
-
-        self.certificates[certificate.certificate_id] = certificate
-        return certificate
+        pass
 
     def update_ca_certificate(
         self,
@@ -1972,16 +1810,10 @@ class IoTBackend(BaseBackend):
         """
         The newAutoRegistrationStatus and removeAutoRegistration-parameters are not yet implemented
         """
-        cert = self.describe_ca_certificate(certificate_id)
-        if new_status is not None:
-            cert.status = new_status
-        if config is not None:
-            cert.registration_config = config
+        pass
 
     def update_certificate(self, certificate_id: str, new_status: str) -> None:
-        cert = self.describe_certificate(certificate_id)
-        # TODO: validate new_status
-        cert.status = new_status
+        pass
 
     def create_policy(
         self, policy_name: str, policy_document: dict[str, Any]
@@ -2000,34 +1832,23 @@ class IoTBackend(BaseBackend):
         return policy
 
     def attach_policy(self, policy_name: str, target: str) -> None:
-        principal = self._get_principal(target)
-        policy = self.get_policy(policy_name)
-        k = (target, policy_name)
-        if k in self.principal_policies:
-            return
-        self.principal_policies[k] = (principal, policy)
+        pass
 
     def detach_policy(self, policy_name: str, target: str) -> None:
         # this may raise ResourceNotFoundException
-        self._get_principal(target)
-        self.get_policy(policy_name)
-
-        k = (target, policy_name)
-        if k not in self.principal_policies:
-            raise ResourceNotFoundException()
-        del self.principal_policies[k]
+        pass
 
     def list_attached_policies(self, target: str) -> list[FakePolicy]:
         """
         Pagination is not yet implemented
         """
-        return [v[1] for k, v in self.principal_policies.items() if k[0] == target]
+        pass
 
     def list_policies(self) -> Iterable[FakePolicy]:
         """
         Pagination is not yet implemented
         """
-        return self.policies.values()
+        pass
 
     def get_policy(self, policy_name: str) -> FakePolicy:
         policies = [_ for _ in self.policies.values() if _.name == policy_name]
@@ -2089,91 +1910,32 @@ class IoTBackend(BaseBackend):
     def get_policy_version(
         self, policy_name: str, version_id: str
     ) -> FakePolicyVersion:
-        policy = self.get_policy(policy_name)
-        if not policy:
-            raise ResourceNotFoundException()
-        for version in policy.versions:
-            if version.version_id == version_id:
-                return version
-        raise ResourceNotFoundException()
+        pass
 
     def list_policy_versions(self, policy_name: str) -> Iterable[FakePolicyVersion]:
-        policy = self.get_policy(policy_name)
-        if not policy:
-            raise ResourceNotFoundException()
-        return policy.versions
+        pass
 
     def delete_policy_version(self, policy_name: str, version_id: str) -> None:
-        policy = self.get_policy(policy_name)
-        if not policy:
-            raise ResourceNotFoundException()
-        if version_id == policy.default_version_id:
-            raise InvalidRequestException(
-                "Cannot delete the default version of a policy"
-            )
-        for i, v in enumerate(policy.versions):
-            if v.version_id == version_id:
-                del policy.versions[i]
-                return
-        raise ResourceNotFoundException()
+        pass
 
     def _get_principal(self, principal_arn: str) -> Any:
         """
         raise ResourceNotFoundException
         """
-        if ":cert/" in principal_arn:
-            certs = [_ for _ in self.certificates.values() if _.arn == principal_arn]
-            if len(certs) == 0:
-                raise ResourceNotFoundException()
-            principal = certs[0]
-            return principal
-        if ":thinggroup/" in principal_arn:
-            try:
-                return self.thing_groups[principal_arn]
-            except KeyError:
-                raise ResourceNotFoundException(
-                    f"No thing group with ARN {principal_arn} exists"
-                )
-        from moto.cognitoidentity import cognitoidentity_backends
-
-        cognito = cognitoidentity_backends[self.account_id][self.region_name]
-        identities = []
-        for identity_pool in cognito.identity_pools:
-            pool_identities = cognito.pools_identities.get(identity_pool, {})
-            identities.extend(
-                [pi["IdentityId"] for pi in pool_identities.get("Identities", [])]
-            )
-            if principal_arn in identities:
-                return {"IdentityId": principal_arn}
-
-        raise ResourceNotFoundException()
+        pass
 
     def attach_principal_policy(self, policy_name: str, principal_arn: str) -> None:
-        principal = self._get_principal(principal_arn)
-        policy = self.get_policy(policy_name)
-        k = (principal_arn, policy_name)
-        if k in self.principal_policies:
-            return
-        self.principal_policies[k] = (principal, policy)
+        pass
 
     def detach_principal_policy(self, policy_name: str, principal_arn: str) -> None:
         # this may raises ResourceNotFoundException
-        self._get_principal(principal_arn)
-        self.get_policy(policy_name)
-
-        k = (principal_arn, policy_name)
-        if k not in self.principal_policies:
-            raise ResourceNotFoundException()
-        del self.principal_policies[k]
+        pass
 
     def list_principal_policies(self, principal_arn: str) -> list[FakePolicy]:
         """
         Pagination is not yet implemented
         """
-        policies = [
-            v[1] for k, v in self.principal_policies.items() if k[0] == principal_arn
-        ]
-        return policies
+        pass
 
     def list_policy_principals(self, policy_name: str) -> list[str]:
         """
@@ -2197,53 +1959,23 @@ class IoTBackend(BaseBackend):
         return self.list_policy_principals(policy_name=policy_name)
 
     def attach_thing_principal(self, thing_name: str, principal_arn: str) -> None:
-        principal = self._get_principal(principal_arn)
-        thing = self.describe_thing(thing_name)
-        k = (principal_arn, thing_name)
-        if k in self.principal_things:
-            return
-        self.principal_things[k] = (principal, thing)
+        pass
 
     def detach_thing_principal(self, thing_name: str, principal_arn: str) -> None:
         # this may raises ResourceNotFoundException
-        self._get_principal(principal_arn)
-        self.describe_thing(thing_name)
-
-        k = (principal_arn, thing_name)
-        if k not in self.principal_things:
-            raise ResourceNotFoundException()
-        del self.principal_things[k]
+        pass
 
     def list_principal_things(self, principal_arn: str) -> list[str]:
-        thing_names = [
-            k[1] for k, v in self.principal_things.items() if k[0] == principal_arn
-        ]
-        return thing_names
+        pass
 
     def list_thing_principals(self, thing_name: str) -> list[str]:
-        things = [_ for _ in self.things.values() if _.thing_name == thing_name]
-        if len(things) == 0:
-            raise ResourceNotFoundException(
-                f"Failed to list principals for thing {thing_name} because the thing does not exist in your account"
-            )
-
-        principals = [
-            k[0] for k, v in self.principal_things.items() if k[1] == thing_name
-        ]
-        return principals
+        pass
 
     def list_thing_principals_v2(self, thing_name: str) -> list[str]:
-        return self.list_thing_principals(thing_name)
+        pass
 
     def describe_thing_group(self, thing_group_name: str) -> FakeThingGroup:
-        thing_groups = [
-            _
-            for _ in self.thing_groups.values()
-            if _.thing_group_name == thing_group_name
-        ]
-        if len(thing_groups) == 0:
-            raise ResourceNotFoundException()
-        return thing_groups[0]
+        pass
 
     def create_thing_group(
         self,
@@ -2251,52 +1983,13 @@ class IoTBackend(BaseBackend):
         parent_group_name: str,
         thing_group_properties: dict[str, Any],
     ) -> tuple[str, str, str]:
-        thing_group = FakeThingGroup(
-            thing_group_name,
-            parent_group_name,
-            thing_group_properties,
-            self.account_id,
-            self.region_name,
-            self.thing_groups,
-        )
-        # this behavior is not documented, but AWS does it like that
-        # if a thing group with the same name exists, it's properties are compared
-        # if they differ, an error is returned.
-        # Otherwise, the old thing group is returned
-        if thing_group.arn in self.thing_groups:
-            current_thing_group = self.thing_groups[thing_group.arn]
-            if current_thing_group.thing_group_properties != thing_group_properties:
-                raise ResourceAlreadyExistsException(
-                    msg=f"Thing Group {thing_group_name} already exists in current account with different properties",
-                    resource_arn=thing_group.arn,
-                    resource_id=current_thing_group.thing_group_id,
-                )
-            thing_group = current_thing_group
-        else:
-            self.thing_groups[thing_group.arn] = thing_group
-        return thing_group.thing_group_name, thing_group.arn, thing_group.thing_group_id
+        pass
 
     def delete_thing_group(self, thing_group_name: str) -> None:
         """
         The ExpectedVersion-parameter is not yet implemented
         """
-        child_groups = [
-            thing_group
-            for _, thing_group in self.thing_groups.items()
-            if thing_group.parent_group_name == thing_group_name
-        ]
-        if len(child_groups) > 0:
-            raise InvalidRequestException(
-                " Cannot delete thing group : "
-                + thing_group_name
-                + " when there are still child groups attached to it"
-            )
-        try:
-            thing_group = self.describe_thing_group(thing_group_name)
-            del self.thing_groups[thing_group.arn]
-        except ResourceNotFoundException:
-            # AWS returns success even if the thing group does not exist.
-            pass
+        pass
 
     def list_thing_groups(
         self,
@@ -2335,73 +2028,19 @@ class IoTBackend(BaseBackend):
         thing_group_properties: dict[str, Any],
         expected_version: int,
     ) -> int:
-        thing_group = self.describe_thing_group(thing_group_name)
-        if expected_version and expected_version != thing_group.version:
-            raise VersionConflictException(thing_group_name)
-        attribute_payload = thing_group_properties.get("attributePayload", None)
-        if attribute_payload is not None and "attributes" in attribute_payload:
-            do_merge = attribute_payload.get("merge", False)
-            attributes = attribute_payload["attributes"]
-            if attributes:
-                # might not exist yet, for example when the thing group was created without attributes
-                current_attribute_payload = (
-                    thing_group.thing_group_properties.setdefault(
-                        "attributePayload",
-                        {"attributes": {}},  # type: ignore
-                    )
-                )
-                if not do_merge:
-                    current_attribute_payload["attributes"] = attributes  # type: ignore
-                else:
-                    current_attribute_payload["attributes"].update(attributes)  # type: ignore
-        elif attribute_payload is not None and "attributes" not in attribute_payload:
-            thing_group.attributes = {}  # type: ignore
-        if "thingGroupDescription" in thing_group_properties:
-            thing_group.thing_group_properties["thingGroupDescription"] = (
-                thing_group_properties["thingGroupDescription"]
-            )
-        thing_group.version = thing_group.version + 1
-        return thing_group.version
+        pass
 
     def _identify_thing_group(
         self, thing_group_name: Optional[str], thing_group_arn: Optional[str]
     ) -> FakeThingGroup:
         # identify thing group
-        if thing_group_name is None and thing_group_arn is None:
-            raise InvalidRequestException(
-                " Both thingGroupArn and thingGroupName are empty. Need to specify at least one of them"
-            )
-        if thing_group_name is not None:
-            thing_group = self.describe_thing_group(thing_group_name)
-            if thing_group_arn and thing_group.arn != thing_group_arn:
-                raise InvalidRequestException(
-                    "ThingGroupName thingGroupArn does not match specified thingGroupName in request"
-                )
-        elif thing_group_arn is not None:
-            if thing_group_arn not in self.thing_groups:
-                raise InvalidRequestException()
-            thing_group = self.thing_groups[thing_group_arn]
-        return thing_group
+        pass
 
     def _identify_thing(
         self, thing_name: Optional[str], thing_arn: Optional[str]
     ) -> FakeThing:
         # identify thing
-        if thing_name is None and thing_arn is None:
-            raise InvalidRequestException(
-                "Both thingArn and thingName are empty. Need to specify at least one of them"
-            )
-        if thing_name is not None:
-            thing = self.describe_thing(thing_name)
-            if thing_arn and thing.arn != thing_arn:
-                raise InvalidRequestException(
-                    "ThingName thingArn does not match specified thingName in request"
-                )
-        elif thing_arn is not None:
-            if thing_arn not in self.things:
-                raise InvalidRequestException()
-            thing = self.things[thing_arn]
-        return thing
+        pass
 
     def add_thing_to_thing_group(
         self,
@@ -2410,12 +2049,7 @@ class IoTBackend(BaseBackend):
         thing_name: str,
         thing_arn: Optional[str],
     ) -> None:
-        thing_group = self._identify_thing_group(thing_group_name, thing_group_arn)
-        thing = self._identify_thing(thing_name, thing_arn)
-        if thing.arn in thing_group.things:
-            # aws ignores duplicate registration
-            return
-        thing_group.things[thing.arn] = thing
+        pass
 
     def remove_thing_from_thing_group(
         self,
@@ -2424,36 +2058,19 @@ class IoTBackend(BaseBackend):
         thing_name: str,
         thing_arn: Optional[str],
     ) -> None:
-        thing_group = self._identify_thing_group(thing_group_name, thing_group_arn)
-        thing = self._identify_thing(thing_name, thing_arn)
-        if thing.arn not in thing_group.things:
-            # aws ignores non-registered thing
-            return
-        del thing_group.things[thing.arn]
+        pass
 
     def list_things_in_thing_group(self, thing_group_name: str) -> Iterable[FakeThing]:
         """
         Pagination and the recursive-parameter is not yet implemented
         """
-        thing_group = self.describe_thing_group(thing_group_name)
-        return thing_group.things.values()
+        pass
 
     def list_thing_groups_for_thing(self, thing_name: str) -> list[dict[str, str]]:
         """
         Pagination is not yet implemented
         """
-        thing = self.describe_thing(thing_name)
-        all_thing_groups = self.list_thing_groups(None, None, None)
-        ret = []
-        for thing_group in all_thing_groups:
-            if thing.arn in thing_group.things:
-                ret.append(
-                    {
-                        "groupName": thing_group.thing_group_name,
-                        "groupArn": thing_group.arn,
-                    }
-                )
-        return ret
+        pass
 
     def update_thing_groups_for_thing(
         self,
@@ -2461,17 +2078,7 @@ class IoTBackend(BaseBackend):
         thing_groups_to_add: list[str],
         thing_groups_to_remove: list[str],
     ) -> None:
-        thing = self.describe_thing(thing_name)
-        for thing_group_name in thing_groups_to_add:
-            thing_group = self.describe_thing_group(thing_group_name)
-            self.add_thing_to_thing_group(
-                thing_group.thing_group_name, None, thing.thing_name, None
-            )
-        for thing_group_name in thing_groups_to_remove:
-            thing_group = self.describe_thing_group(thing_group_name)
-            self.remove_thing_from_thing_group(
-                thing_group.thing_group_name, None, thing.thing_name, None
-            )
+        pass
 
     def create_job(
         self,
@@ -2489,196 +2096,77 @@ class IoTBackend(BaseBackend):
         scheduling_config: dict[str, Any],
         timeout_config: dict[str, Any],
     ) -> tuple[str, str, str]:
-        job = FakeJob(
-            job_id=job_id,
-            targets=targets,
-            document_source=document_source,
-            document=document,
-            description=description,
-            presigned_url_config=presigned_url_config,
-            target_selection=target_selection,
-            job_executions_rollout_config=job_executions_rollout_config,
-            abort_config=abort_config,
-            job_execution_retry_config=job_execution_retry_config,
-            scheduling_config=scheduling_config,
-            timeout_config=timeout_config,
-            document_parameters=document_parameters,
-            account_id=self.account_id,
-            region_name=self.region_name,
-        )
-        self.jobs[job_id] = job
-
-        for thing_arn in targets:
-            thing_name = thing_arn.split(":")[-1].split("/")[-1]
-            job_execution = FakeJobExecution(job_id, thing_arn)
-            self.job_executions[(job_id, thing_name)] = job_execution
-        return job.job_arn, job_id, description
+        pass
 
     def describe_job(self, job_id: str) -> FakeJob:
-        jobs = [_ for _ in self.jobs.values() if _.job_id == job_id]
-        if len(jobs) == 0:
-            raise ResourceNotFoundException()
-        return jobs[0]
+        pass
 
     def delete_job(self, job_id: str, force: bool) -> None:
-        job = self.jobs[job_id]
-
-        if job.status == "IN_PROGRESS" and force:
-            del self.jobs[job_id]
-        elif job.status != "IN_PROGRESS":
-            del self.jobs[job_id]
-        else:
-            raise InvalidStateTransitionException()
+        pass
 
     def cancel_job(
         self, job_id: str, reason_code: str, comment: str, force: bool
     ) -> FakeJob:
-        job = self.jobs[job_id]
-
-        job.reason_code = reason_code if reason_code is not None else job.reason_code
-        job.comment = comment if comment is not None else job.comment
-        job.force = force if force is not None and force != job.force else job.force
-        job.status = "CANCELED"
-
-        if job.status == "IN_PROGRESS" and force:
-            self.jobs[job_id] = job
-        elif job.status != "IN_PROGRESS":
-            self.jobs[job_id] = job
-        else:
-            raise InvalidStateTransitionException()
-
-        return job
+        pass
 
     def get_job_document(self, job_id: str) -> FakeJob:
-        return self.jobs[job_id]
+        pass
 
     @paginate(PAGINATION_MODEL)  # type: ignore[misc]
     def list_jobs(self) -> list[FakeJob]:
         """
         The following parameter are not yet implemented: Status, TargetSelection, ThingGroupName, ThingGroupId
         """
-        return list(self.jobs.values())
+        pass
 
     def describe_job_execution(
         self, job_id: str, thing_name: str, execution_number: int
     ) -> FakeJobExecution:
-        try:
-            job_execution = self.job_executions[(job_id, thing_name)]
-        except KeyError:
-            raise ResourceNotFoundException()
-
-        if job_execution is None or (
-            execution_number is not None
-            and job_execution.execution_number != execution_number
-        ):
-            raise ResourceNotFoundException()
-
-        return job_execution
+        pass
 
     def cancel_job_execution(self, job_id: str, thing_name: str, force: bool) -> None:
         """
         The parameters ExpectedVersion and StatusDetails are not yet implemented
         """
-        job_execution = self.job_executions[(job_id, thing_name)]
-
-        if job_execution is None:
-            raise ResourceNotFoundException()
-
-        job_execution.force_canceled = (
-            force if force is not None else job_execution.force_canceled
-        )
-        # TODO: implement expected_version and status_details (at most 10 can be specified)
-
-        if job_execution.status == "IN_PROGRESS" and force:
-            job_execution.status = "CANCELED"
-            self.job_executions[(job_id, thing_name)] = job_execution
-        elif job_execution.status != "IN_PROGRESS":
-            job_execution.status = "CANCELED"
-            self.job_executions[(job_id, thing_name)] = job_execution
-        else:
-            raise InvalidStateTransitionException()
+        pass
 
     def delete_job_execution(
         self, job_id: str, thing_name: str, execution_number: int, force: bool
     ) -> None:
-        job_execution = self.job_executions[(job_id, thing_name)]
-
-        if job_execution.execution_number != execution_number:
-            raise ResourceNotFoundException()
-
-        if job_execution.status == "IN_PROGRESS" and force:
-            del self.job_executions[(job_id, thing_name)]
-        elif job_execution.status != "IN_PROGRESS":
-            del self.job_executions[(job_id, thing_name)]
-        else:
-            raise InvalidStateTransitionException()
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_job_executions_for_job(
         self, job_id: str, status: str
     ) -> list[FakeJobExecution]:
-        return [
-            job_exec
-            for (_id, _), job_exec in self.job_executions.items()
-            if _id == job_id and (not status or job_exec.status == status)
-        ]
+        pass
 
     @paginate(PAGINATION_MODEL)  # type: ignore[misc]
     def list_job_executions_for_thing(
         self, thing_name: str, status: Optional[str]
     ) -> list[FakeJobExecution]:
-        return [
-            job_exec
-            for (_, name), job_exec in self.job_executions.items()
-            if name == thing_name and (not status or job_exec.status == status)
-        ]
+        pass
 
     def list_topic_rules(self) -> list[dict[str, Any]]:
-        return [r.to_dict() for r in self.rules.values()]
+        pass
 
     def get_topic_rule(self, rule_name: str) -> dict[str, Any]:
-        if rule_name not in self.rules:
-            raise ResourceNotFoundException()
-        return self.rules[rule_name].to_get_dict()
+        pass
 
     def create_topic_rule(self, rule_name: str, sql: str, **kwargs: Any) -> None:
-        if not re.match("^[a-zA-Z0-9_]+$", rule_name):
-            msg = f"1 validation error detected: Value '{rule_name}' at 'ruleName' failed to satisfy constraint: Member must satisfy regular expression pattern: ^[a-zA-Z0-9_]+$"
-            raise InvalidRequestException(msg)
-        if rule_name in self.rules:
-            raise ResourceAlreadyExistsException(
-                "Rule with given name already exists", "", self.rules[rule_name].arn
-            )
-        result = re.search(r"FROM\s+([^\s]*)", sql)
-        topic = result.group(1).strip("'") if result else None
-        self.rules[rule_name] = FakeRule(
-            rule_name=rule_name,
-            created_at=utcnow(),
-            topic_pattern=topic,
-            sql=sql,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            **kwargs,
-        )
+        pass
 
     def replace_topic_rule(self, rule_name: str, **kwargs: Any) -> None:
-        self.delete_topic_rule(rule_name)
-        self.create_topic_rule(rule_name, **kwargs)
+        pass
 
     def delete_topic_rule(self, rule_name: str) -> None:
-        if rule_name not in self.rules:
-            raise ResourceNotFoundException()
-        del self.rules[rule_name]
+        pass
 
     def enable_topic_rule(self, rule_name: str) -> None:
-        if rule_name not in self.rules:
-            raise ResourceNotFoundException()
-        self.rules[rule_name].rule_disabled = False
+        pass
 
     def disable_topic_rule(self, rule_name: str) -> None:
-        if rule_name not in self.rules:
-            raise ResourceNotFoundException()
-        self.rules[rule_name].rule_disabled = True
+        pass
 
     def create_domain_configuration(
         self,
@@ -2691,43 +2179,18 @@ class IoTBackend(BaseBackend):
         """
         The ValidationCertificateArn-parameter is not yet implemented
         """
-        if domain_configuration_name in self.domain_configurations:
-            raise ResourceAlreadyExistsException(
-                "Domain configuration with given name already exists.",
-                self.domain_configurations[
-                    domain_configuration_name
-                ].domain_configuration_name,
-                self.domain_configurations[
-                    domain_configuration_name
-                ].domain_configuration_arn,
-            )
-        self.domain_configurations[domain_configuration_name] = FakeDomainConfiguration(
-            self.account_id,
-            self.region_name,
-            domain_configuration_name,
-            domain_name,
-            server_certificate_arns,
-            "ENABLED",
-            service_type,
-            authorizer_config,
-            "CUSTOMER_MANAGED",
-        )
-        return self.domain_configurations[domain_configuration_name]
+        pass
 
     def delete_domain_configuration(self, domain_configuration_name: str) -> None:
-        if domain_configuration_name not in self.domain_configurations:
-            raise ResourceNotFoundException("The specified resource does not exist.")
-        del self.domain_configurations[domain_configuration_name]
+        pass
 
     def describe_domain_configuration(
         self, domain_configuration_name: str
     ) -> FakeDomainConfiguration:
-        if domain_configuration_name not in self.domain_configurations:
-            raise ResourceNotFoundException("The specified resource does not exist.")
-        return self.domain_configurations[domain_configuration_name]
+        pass
 
     def list_domain_configurations(self) -> list[dict[str, Any]]:
-        return [_.to_dict() for _ in self.domain_configurations.values()]
+        pass
 
     def update_domain_configuration(
         self,
@@ -2736,35 +2199,13 @@ class IoTBackend(BaseBackend):
         domain_configuration_status: str,
         remove_authorizer_config: Optional[bool],
     ) -> FakeDomainConfiguration:
-        if domain_configuration_name not in self.domain_configurations:
-            raise ResourceNotFoundException("The specified resource does not exist.")
-        domain_configuration = self.domain_configurations[domain_configuration_name]
-        if authorizer_config is not None:
-            domain_configuration.authorizer_config = authorizer_config
-        if domain_configuration_status is not None:
-            domain_configuration.domain_configuration_status = (
-                domain_configuration_status
-            )
-        if remove_authorizer_config is not None and remove_authorizer_config is True:
-            domain_configuration.authorizer_config = None
-        return domain_configuration
+        pass
 
     def search_index(self, query_string: str) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented. Only basic search queries are supported for now.
         """
-        things = [
-            thing for thing in self.things.values() if thing.matches(query_string)
-        ]
-        return [
-            t.to_dict(
-                include_connectivity=True,
-                include_thing_id=True,
-                include_thing_group_names=True,
-                include_shadows_as_json=True,
-            )
-            for t in things
-        ]
+        pass
 
     def create_role_alias(
         self,
@@ -2790,7 +2231,7 @@ class IoTBackend(BaseBackend):
         return new_role_alias
 
     def list_role_aliases(self) -> Iterable[FakeRoleAlias]:
-        return self.role_aliases.values()
+        pass
 
     def describe_role_alias(self, role_alias_name: str) -> FakeRoleAlias:
         if role_alias_name not in self.role_aliases:
@@ -2805,28 +2246,21 @@ class IoTBackend(BaseBackend):
         role_arn: Optional[str] = None,
         credential_duration_seconds: Optional[int] = None,
     ) -> FakeRoleAlias:
-        role_alias = self.describe_role_alias(role_alias_name=role_alias_name)
-        if role_arn:
-            role_alias.role_arn = role_arn
-        if credential_duration_seconds:
-            role_alias.credential_duration_seconds = credential_duration_seconds
-        return role_alias
+        pass
 
     def delete_role_alias(self, role_alias_name: str) -> None:
         self.describe_role_alias(role_alias_name=role_alias_name)
         del self.role_aliases[role_alias_name]
 
     def get_indexing_configuration(self) -> dict[str, Any]:
-        return self.indexing_configuration.to_dict()
+        pass
 
     def update_indexing_configuration(
         self,
         thingIndexingConfiguration: dict[str, Any],
         thingGroupIndexingConfiguration: dict[str, Any],
     ) -> None:
-        self.indexing_configuration.update_configuration(
-            thingIndexingConfiguration, thingGroupIndexingConfiguration
-        )
+        pass
 
     def create_job_template(
         self,
@@ -2861,7 +2295,7 @@ class IoTBackend(BaseBackend):
 
     @paginate(PAGINATION_MODEL)  # type: ignore[misc]
     def list_job_templates(self) -> list[dict[str, Union[str, datetime]]]:
-        return [_.to_dict() for _ in self.jobs_templates.values()]
+        pass
 
     def delete_job_template(self, job_template_id: str) -> None:
         if job_template_id not in self.jobs_templates:
@@ -2869,9 +2303,7 @@ class IoTBackend(BaseBackend):
         del self.jobs_templates[job_template_id]
 
     def describe_job_template(self, job_template_id: str) -> FakeJobTemplate:
-        if job_template_id not in self.jobs_templates:
-            raise ResourceNotFoundException(f"Job template {job_template_id} not found")
-        return self.jobs_templates[job_template_id]
+        pass
 
     def create_billing_group(
         self,
@@ -2907,14 +2339,7 @@ class IoTBackend(BaseBackend):
     def list_billing_groups(
         self, name_prefix_filter: Optional[str] = None
     ) -> list[dict[str, str]]:
-        if name_prefix_filter:
-            result = [
-                group.to_short_dict()
-                for group in self.billing_groups.values()
-                if group.billing_group_name.startswith(name_prefix_filter)
-            ]
-            return result
-        return [group.to_short_dict() for group in self.billing_groups.values()]
+        pass
 
     def update_billing_group(
         self,
@@ -2965,32 +2390,11 @@ class IoTBackend(BaseBackend):
         thing_name: Optional[str] = None,
         thing_arn: Optional[str] = None,
     ) -> None:
-        if billing_group_name:
-            billing_group = self.describe_billing_group(billing_group_name)
-        elif billing_group_arn:
-            billing_group = self.describe_billing_group(
-                billing_group_arn.split("/")[-1]
-            )
-        else:
-            raise InvalidRequestException(
-                "Both billingGroupName and billingGroupArn cannot be null"
-            )
-
-        if thing_name:
-            thing = self.describe_thing(thing_name)
-        elif thing_arn:
-            thing = self.describe_thing(thing_arn.split("/")[-1])
-        else:
-            raise InvalidRequestException("Both thingName and thingArn cannot be null")
-
-        if thing.arn in billing_group.things:
-            billing_group.things.remove(thing.arn)
-            thing.billing_group_name = None
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_things_in_billing_group(self, billing_group_name: str) -> list[FakeThing]:
-        billing_group = self.describe_billing_group(billing_group_name)
-        return [self.things[arn] for arn in billing_group.things]
+        pass
 
 
 iot_backends = BackendDict(IoTBackend, "iot")

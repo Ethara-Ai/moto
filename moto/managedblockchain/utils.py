@@ -16,9 +16,7 @@ def networkid_from_managedblockchain_url(full_url: str) -> str:
 
 
 def get_network_id() -> str:
-    return "n-" + "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(26)
-    )
+    pass
 
 
 def memberid_from_managedblockchain_request(full_url: str, body: dict[str, Any]) -> str:
@@ -39,47 +37,29 @@ def memberid_from_managedblockchain_request(full_url: str, body: dict[str, Any])
 
 
 def get_member_id() -> str:
-    return "m-" + "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(26)
-    )
+    pass
 
 
 def proposalid_from_managedblockchain_url(full_url: str) -> str:
-    id_search = re.search(r"\/p-[A-Z0-9]{26}", full_url, re.IGNORECASE)
-    return_id = None
-    if id_search:
-        return_id = id_search.group(0).replace("/", "")
-    return return_id  # type: ignore[return-value]
+    pass
 
 
 def get_proposal_id() -> str:
-    return "p-" + "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(26)
-    )
+    pass
 
 
 def invitationid_from_managedblockchain_url(full_url: str) -> str:
-    id_search = re.search(r"\/in-[A-Z0-9]{26}", full_url, re.IGNORECASE)
-    return_id = None
-    if id_search:
-        return_id = id_search.group(0).replace("/", "")
-    return return_id  # type: ignore[return-value]
+    pass
 
 
 def get_invitation_id() -> str:
-    return "in-" + "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(26)
-    )
+    pass
 
 
 def member_name_exist_in_network(
     members: dict[str, Any], networkid: str, membername: str
 ) -> bool:
-    for member in members.values():
-        if member.network_id == networkid:
-            if member.name == membername:
-                return True
-    return False
+    pass
 
 
 def number_of_members_in_network(
@@ -96,43 +76,21 @@ def number_of_members_in_network(
 
 
 def admin_password_ok(password: str) -> bool:
-    if not re.search("[a-z]", password):
-        return False
-    elif not re.search("[A-Z]", password):
-        return False
-    elif not re.search("[0-9]", password):
-        return False
-    elif re.search("['\"@\\/]", password):
-        return False
-    else:
-        return True
+    pass
 
 
 def nodeid_from_managedblockchain_url(full_url: str) -> str:
-    id_search = re.search(r"\/nd-[A-Z0-9]{26}", full_url, re.IGNORECASE)
-    return_id = None
-    if id_search:
-        return_id = id_search.group(0).replace("/", "")
-    return return_id  # type: ignore[return-value]
+    pass
 
 
 def get_node_id() -> str:
-    return "nd-" + "".join(
-        random.choice(string.ascii_uppercase + string.digits) for _ in range(26)
-    )
+    pass
 
 
 def number_of_nodes_in_member(
     nodes: dict[str, Any], memberid: str, node_status: Optional[str] = None
 ) -> int:
-    return len(
-        [
-            node
-            for node in nodes.values()
-            if node.member_id == memberid
-            and (node_status is None or node.node_status == node_status)
-        ]
-    )
+    pass
 
 
 def nodes_in_member(nodes: dict[str, Any], memberid: str) -> list[str]:

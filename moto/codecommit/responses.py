@@ -23,7 +23,7 @@ class CodeCommitResponse(BaseResponse):
 
     @property
     def codecommit_backend(self) -> CodeCommitBackend:
-        return codecommit_backends[self.current_account][self.region]
+        pass
 
     def create_repository(self) -> str:
         if not _is_repository_name_valid(self._get_param("repositoryName")):
@@ -37,14 +37,7 @@ class CodeCommitResponse(BaseResponse):
         return json.dumps({"repositoryMetadata": repository_metadata})
 
     def get_repository(self) -> str:
-        if not _is_repository_name_valid(self._get_param("repositoryName")):
-            raise InvalidRepositoryNameException()
-
-        repository_metadata = self.codecommit_backend.get_repository(
-            self._get_param("repositoryName")
-        )
-
-        return json.dumps({"repositoryMetadata": repository_metadata})
+        pass
 
     def delete_repository(self) -> str:
         if not _is_repository_name_valid(self._get_param("repositoryName")):

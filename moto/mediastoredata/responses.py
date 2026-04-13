@@ -11,7 +11,7 @@ class MediaStoreDataResponse(BaseResponse):
 
     @property
     def mediastoredata_backend(self) -> MediaStoreDataBackend:
-        return mediastoredata_backends[self.current_account][self.region]
+        pass
 
     def get_object(self) -> tuple[str, dict[str, str]]:
         path = self._get_param("Path")
@@ -32,5 +32,4 @@ class MediaStoreDataResponse(BaseResponse):
         return "{}"
 
     def list_items(self) -> str:
-        items = self.mediastoredata_backend.list_items()
-        return json.dumps({"Items": items})
+        pass

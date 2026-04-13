@@ -71,45 +71,25 @@ class PollyBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        if language_code is None:
-            return VOICE_DATA
-
-        return [item for item in VOICE_DATA if item["LanguageCode"] == language_code]
+        pass
 
     def delete_lexicon(self, name: str) -> None:
         # implement here
-        del self._lexicons[name]
+        pass
 
     def get_lexicon(self, name: str) -> Lexicon:
         # Raises KeyError
-        return self._lexicons[name]
+        pass
 
     def list_lexicons(self) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-
-        result = []
-
-        for name, lexicon in self._lexicons.items():
-            lexicon_dict = lexicon.to_dict()
-            lexicon_dict["Name"] = name
-
-            result.append(lexicon_dict)
-
-        return result
+        pass
 
     def put_lexicon(self, name: str, content: str) -> None:
         # If lexicon content is bad, it will raise ValueError
-        if name in self._lexicons:
-            # Regenerated all the stats from the XML
-            # but keeps the ARN
-            self._lexicons[name].update(content)
-        else:
-            lexicon = Lexicon(
-                name, content, self.account_id, region_name=self.region_name
-            )
-            self._lexicons[name] = lexicon
+        pass
 
 
 polly_backends = BackendDict(PollyBackend, "polly")

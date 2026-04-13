@@ -74,12 +74,7 @@ class JobStatus(str, Enum):
 
     @classmethod
     def is_job_before_starting(self, current_status: str) -> bool:
-        validate_job_status(current_status, JobStatus.job_statuses())
-        return current_status in [
-            JobStatus.SUBMITTED,
-            JobStatus.PENDING,
-            JobStatus.RUNNABLE,
-        ]
+        pass
 
     @classmethod
     def status_transitions(self) -> list[tuple[Optional[str], str]]:

@@ -162,12 +162,7 @@ class DirectConnectBackend(BaseBackend):
         self.tagger = TaggingService(key_name="key", value_name="value")
 
     def describe_connections(self, connection_id: Optional[str]) -> list[Connection]:
-        if connection_id and connection_id not in self.connections:
-            raise ConnectionNotFound(connection_id, self.region_name)
-        if connection_id:
-            connection = self.connections.get(connection_id)
-            return [] if not connection else [connection]
-        return list(self.connections.values())
+        pass
 
     def create_connection(
         self,
@@ -179,46 +174,7 @@ class DirectConnectBackend(BaseBackend):
         provider_name: Optional[str],
         request_mac_sec: Optional[bool],
     ) -> Connection:
-        encryption_mode = EncryptionModeType.NO
-        mac_sec_keys = []
-        if request_mac_sec:
-            encryption_mode = EncryptionModeType.MUST
-            mac_sec_keys = [
-                MacSecKey(
-                    secret_arn="mock_secret_arn",
-                    ckn="mock_ckn",
-                    state=MacSecKeyStateType.ASSOCIATED,
-                    start_on=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                )
-            ]
-        connection = Connection(
-            aws_device_v2="mock_device_v2",
-            aws_device="mock_device",
-            aws_logical_device_id="mock_logical_device_id",
-            bandwidth=bandwidth,
-            connection_name=connection_name,
-            connection_state=ConnectionStateType.AVAILABLE,
-            encryption_mode=encryption_mode,
-            has_logical_redundancy=False,
-            jumbo_frame_capable=False,
-            lag_id=lag_id,
-            loa_issue_time=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            location=location,
-            mac_sec_capable=request_mac_sec,
-            mac_sec_keys=mac_sec_keys,
-            owner_account=self.account_id,
-            partner_name="mock_partner",
-            port_encryption_status=PortEncryptionStatusType.DOWN,
-            provider_name=provider_name,
-            region=self.region_name,
-            tags=tags,
-            vlan=0,
-            backend=self,
-        )
-        if tags:
-            self.tag_resource(connection.connection_id, tags)
-        self.connections[connection.connection_id] = connection
-        return connection
+        pass
 
     def tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(
@@ -245,18 +201,10 @@ class DirectConnectBackend(BaseBackend):
         return response
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def delete_connection(self, connection_id: str) -> Connection:
-        if not connection_id:
-            raise ConnectionIdMissing()
-        connection = self.connections.get(connection_id)
-        if connection:
-            self.connections[
-                connection_id
-            ].connection_state = ConnectionStateType.DELETED
-            return connection
-        raise ConnectionNotFound(connection_id, self.region_name)
+        pass
 
     def update_connection(
         self,
@@ -264,16 +212,7 @@ class DirectConnectBackend(BaseBackend):
         new_connection_name: Optional[str],
         new_encryption_mode: Optional[EncryptionModeType],
     ) -> Connection:
-        if not connection_id:
-            raise ConnectionIdMissing()
-        connection = self.connections.get(connection_id)
-        if connection:
-            if new_connection_name:
-                self.connections[connection_id].connection_name = new_connection_name
-            if new_encryption_mode:
-                self.connections[connection_id].encryption_mode = new_encryption_mode
-            return connection
-        raise ConnectionNotFound(connection_id, self.region_name)
+        pass
 
     def associate_mac_sec_key(
         self,
@@ -282,45 +221,17 @@ class DirectConnectBackend(BaseBackend):
         ckn: Optional[str],
         cak: Optional[str],
     ) -> tuple[str, list[MacSecKey]]:
-        mac_sec_key = MacSecKey(
-            secret_arn=secret_arn or "mock_secret_arn",
-            ckn=ckn,
-            cak=cak,
-            state=MacSecKeyStateType.ASSOCIATED,
-            start_on=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        )
-
-        if "dxlag-" in connection_id:
-            return self._associate_mac_sec_key_with_lag(
-                lag_id=connection_id, mac_sec_key=mac_sec_key
-            )
-
-        return self._associate_mac_sec_key_with_connection(
-            connection_id=connection_id, mac_sec_key=mac_sec_key
-        )
+        pass
 
     def _associate_mac_sec_key_with_lag(
         self, lag_id: str, mac_sec_key: MacSecKey
     ) -> tuple[str, list[MacSecKey]]:
-        lag = self.lags.get(lag_id) or None
-        if not lag:
-            raise LAGNotFound(lag_id, self.region_name)
-
-        lag.mac_sec_keys.append(mac_sec_key)
-        for connection in lag.connections:
-            connection.mac_sec_keys = lag.mac_sec_keys
-
-        return lag_id, lag.mac_sec_keys
+        pass
 
     def _associate_mac_sec_key_with_connection(
         self, connection_id: str, mac_sec_key: MacSecKey
     ) -> tuple[str, list[MacSecKey]]:
-        connection = self.connections.get(connection_id) or None
-        if not connection:
-            raise ConnectionNotFound(connection_id, self.region_name)
-
-        self.connections[connection_id].mac_sec_keys.append(mac_sec_key)
-        return connection_id, self.connections[connection_id].mac_sec_keys
+        pass
 
     def create_lag(
         self,
@@ -334,92 +245,15 @@ class DirectConnectBackend(BaseBackend):
         provider_name: Optional[str],
         request_mac_sec: Optional[bool],
     ) -> LAG:
-        if connection_id:
-            raise NotImplementedError(
-                "creating a lag with a connection_id is not currently supported by moto"
-            )
-        encryption_mode = EncryptionModeType.NO
-        mac_sec_keys = []
-        if request_mac_sec:
-            encryption_mode = EncryptionModeType.MUST
-            mac_sec_keys = [
-                MacSecKey(
-                    secret_arn="mock_secret_arn",
-                    ckn="mock_ckn",
-                    state=MacSecKeyStateType.ASSOCIATED,
-                    start_on=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                )
-            ]
-        lag = LAG(
-            aws_device_v2="mock_device_v2",
-            aws_device="mock_device",
-            aws_logical_device_id="mock_logical_device_id",
-            connections_bandwidth=connections_bandwidth,
-            lag_name=lag_name,
-            lag_state=LagStateType.AVAILABLE,
-            minimum_links=0,
-            encryption_mode=encryption_mode,
-            has_logical_redundancy=False,
-            jumbo_frame_capable=False,
-            number_of_connections=number_of_connections,
-            connections=[],
-            location=location,
-            mac_sec_capable=request_mac_sec,
-            mac_sec_keys=mac_sec_keys,
-            owner_account=self.account_id,
-            provider_name=provider_name,
-            region=self.region_name,
-            tags=tags,
-            backend=self,
-        )
-        for i in range(number_of_connections):
-            connection = self.create_connection(
-                location=location,
-                bandwidth=connections_bandwidth,
-                connection_name=f"Requested Connection {i + 1} for Lag {lag.lag_id}",
-                lag_id=lag.lag_id,
-                tags=child_connection_tags,
-                request_mac_sec=False,
-                provider_name=provider_name,
-            )
-            if request_mac_sec:
-                connection.mac_sec_capable = True
-                connection.mac_sec_keys = mac_sec_keys
-                connection.encryption_mode = encryption_mode
-            lag.connections.append(connection)
-
-        if tags:
-            self.tag_resource(lag.lag_id, tags)
-        self.lags[lag.lag_id] = lag
-        return lag
+        pass
 
     def describe_lags(self, lag_id: Optional[str]) -> list[LAG]:
-        if lag_id and lag_id not in self.lags:
-            raise LAGNotFound(lag_id, self.region_name)
-        if lag_id:
-            lag = self.lags.get(lag_id)
-            return [] if not lag else [lag]
-        return list(self.lags.values())
+        pass
 
     def disassociate_mac_sec_key(
         self, connection_id: str, secret_arn: str
     ) -> tuple[str, MacSecKey]:
-        mac_sec_keys: list[MacSecKey] = []
-        if "dxlag-" in connection_id:
-            if connection_id in self.lags:
-                mac_sec_keys = self.lags[connection_id].mac_sec_keys
-        elif connection_id in self.connections:
-            mac_sec_keys = self.connections[connection_id].mac_sec_keys
-        if not mac_sec_keys:
-            raise ConnectionNotFound(connection_id, self.region_name)
-
-        arn_casefold = secret_arn.casefold()
-        for i, mac_sec_key in enumerate(mac_sec_keys):
-            if str(mac_sec_key.secret_arn).casefold() == arn_casefold:
-                mac_sec_key.state = MacSecKeyStateType.DISASSOCIATED
-                return connection_id, mac_sec_keys.pop(i)
-
-        raise MacSecKeyNotFound(secret_arn=secret_arn, connection_id=connection_id)
+        pass
 
 
 directconnect_backends = BackendDict(DirectConnectBackend, "directconnect")

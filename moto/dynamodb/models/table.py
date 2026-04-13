@@ -379,19 +379,12 @@ class Table(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @property
     def attribute_keys(self) -> list[str]:
         # A set of all the hash or range attributes for all indexes
-        def keys_from_index(idx: SecondaryIndex) -> list[str]:
-            schema = idx.schema
-            return [attr["AttributeName"] for attr in schema]
-
-        fieldnames = copy.copy(self.table_key_attrs)
-        for idx in self.indexes + self.global_indexes:
-            fieldnames += keys_from_index(idx)
-        return fieldnames
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -514,21 +507,11 @@ class Table(CloudFormationModel):
 
     @property
     def hash_key_names(self) -> list[str]:
-        keys = [self.hash_key_attr]
-        for index in self.global_indexes:
-            for key in index.schema:
-                if key["KeyType"] == "HASH":
-                    keys.append(key["AttributeName"])
-        return keys
+        pass
 
     @property
     def range_key_names(self) -> list[str]:
-        keys = [self.range_key_attr] if self.has_range_key else []
-        for index in self.global_indexes:
-            for key in index.schema:
-                if key["KeyType"] == "RANGE":
-                    keys.append(key["AttributeName"])
-        return keys  # type: ignore[return-value]
+        pass
 
     def _validate_key_sizes(self, item_attrs: dict[str, Any]) -> None:
         for hash_name in self.hash_key_names:
@@ -703,7 +686,7 @@ class Table(CloudFormationModel):
 
     @property
     def has_range_key(self) -> bool:
-        return self.range_key_attr is not None
+        pass
 
     def get_item(
         self,
@@ -733,18 +716,7 @@ class Table(CloudFormationModel):
     def delete_item(
         self, hash_key: DynamoType, range_key: Optional[DynamoType]
     ) -> Optional[Item]:
-        try:
-            if range_key:
-                item = self.items[hash_key].pop(range_key)
-            else:
-                item = self.items.pop(hash_key)
-
-            if self.stream_shard is not None:
-                self.stream_shard.add(item, None)
-
-            return item
-        except KeyError:
-            return None
+        pass
 
     def query(
         self,
@@ -764,232 +736,7 @@ class Table(CloudFormationModel):
     ) -> tuple[list[Item], int, Optional[dict[str, Any]]]:
         # FIND POSSIBLE RESULTS
         # Initialize variables for range key handling
-        index_range_key: Optional[dict[str, str]] = None
-        last_range_key_name: Optional[str] = None
-
-        # Extract last_range_key_name from range_key_conditions if present
-        if range_key_conditions:
-            last_range_key_name = range_key_conditions[-1][0]
-
-        if index_name:
-            all_indexes = self.all_indexes()
-            indexes_by_name = {i.name: i for i in all_indexes}
-            if index_name not in indexes_by_name:
-                all_names = ", ".join(indexes_by_name.keys())
-                raise MockValidationException(
-                    f"Invalid index: {index_name} for table: {self.name}. Available indexes are: {all_names}"
-                )
-
-            index = indexes_by_name[index_name]
-
-            if consistent_read and index in self.global_indexes:
-                raise MockValidationException(
-                    "Consistent reads are not supported on global secondary indexes"
-                )
-
-            # Get ALL hash keys from schema (multi-attribute support)
-            index_hash_keys = [key for key in index.schema if key["KeyType"] == "HASH"]
-            if not index_hash_keys:
-                raise MockValidationException(
-                    f"Missing Hash Key. KeySchema: {index.name}"
-                )
-
-            # Get ALL range keys from schema (multi-attribute support)
-            index_range_keys = [
-                key for key in index.schema if key["KeyType"] == "RANGE"
-            ]
-
-            if not index_range_keys:
-                if isinstance(index, GlobalSecondaryIndex) and self.range_key_attr:
-                    # If we're querying a GSI that does not have a range key, the main range key acts as a range key
-                    index_range_key = {"AttributeName": self.range_key_attr}
-                else:
-                    # If we don't have a range key on the main table either, the hash key acts as a range key
-                    index_range_key = {"AttributeName": self.hash_key_attr}
-                if range_comparison:
-                    raise ValueError(
-                        f"Range Key comparison but no range key found for index: {index_name}"
-                    )
-            else:
-                # For backward compatibility with single range key
-                index_range_key = index_range_keys[0]
-
-            # Build hash_attrs for sorting: all index hash keys + table hash key
-            hash_attrs = [k["AttributeName"] for k in index_hash_keys] + [
-                self.hash_key_attr
-            ]
-            # Build range_attrs for sorting: all index range keys + table range key
-            # Note: For backward compatibility with _generate_attr_to_sort_by, we always
-            # include table range key (even if None) when there's only one GSI range key
-            if index_range_keys:
-                range_attrs: list[Optional[str]] = [
-                    k["AttributeName"] for k in index_range_keys
-                ]
-                # Always append table range key for backward compatibility with sorting
-                range_attrs.append(self.range_key_attr)
-            elif index_range_key:
-                range_attrs = [index_range_key["AttributeName"], self.range_key_attr]
-            else:
-                range_attrs = [self.range_key_attr]
-
-            # Build a dict of all hash key conditions from new interface
-            all_hash_conditions: dict[str, DynamoType] = {}
-            if hash_key_conditions:
-                for attr_name, value in hash_key_conditions:
-                    all_hash_conditions[attr_name] = value
-
-            # Build a dict of range key equalities (all but last in range_key_conditions)
-            range_equality_conditions: dict[str, DynamoType] = {}
-            if range_key_conditions and len(range_key_conditions) > 1:
-                # All but the last range key condition are equalities
-                for attr_name, _comparison, values in range_key_conditions[:-1]:
-                    range_equality_conditions[attr_name] = values[0]
-
-            possible_results = []
-            for item in self.all_items():
-                if not isinstance(item, Item):
-                    continue
-
-                # Check ALL hash key conditions
-                hash_match = True
-                for attr_name, expected_value in all_hash_conditions.items():
-                    item_value = item.attrs.get(attr_name)
-                    if not item_value or item_value != expected_value:
-                        hash_match = False
-                        break
-
-                if not hash_match:
-                    continue
-
-                # Check range key equality conditions (for multi-attribute range keys)
-                range_equality_match = True
-                for attr_name, expected_value in range_equality_conditions.items():
-                    item_value = item.attrs.get(attr_name)
-                    if not item_value or item_value != expected_value:
-                        range_equality_match = False
-                        break
-
-                if not range_equality_match:
-                    continue
-
-                # For GSI, ensure item has ALL range key attributes (DynamoDB only indexes
-                # items that have all key attributes present)
-                if index_range_keys:
-                    has_all_range_keys = all(
-                        item.attrs.get(key["AttributeName"]) for key in index_range_keys
-                    )
-                    if not has_all_range_keys:
-                        continue
-
-                possible_results.append(item)
-        else:
-            hash_attrs = [self.hash_key_attr]
-            range_attrs = [self.range_key_attr]
-
-            possible_results = [
-                item
-                for item in self.all_items()
-                if isinstance(item, Item) and item.hash_key == hash_key
-            ]
-
-        # SORT
-        if index_name:
-            possible_results = self.sorted_items(
-                hash_attrs, range_attrs, possible_results
-            )
-        else:
-            possible_results.sort(key=lambda item: item.range_key)  # type: ignore
-
-        if scan_index_forward is False:
-            possible_results.reverse()
-
-        # FILTER
-        results: list[Item] = []
-        result_size = 0
-        scanned_count = 0
-        last_evaluated_key = None
-        processing_previous_page = exclusive_start_key is not None
-        for result in possible_results:
-            # Cycle through the previous page of results
-            # When we encounter our start key, we know we've reached the end of the previous page
-            if processing_previous_page:
-                if self._item_comes_before_dct(
-                    result,
-                    exclusive_start_key,
-                    hash_attrs,
-                    range_attrs,
-                    scan_index_forward,
-                ):
-                    continue
-                else:
-                    processing_previous_page = False
-
-            # Check wether we've reached the limit of our result set
-            # That can be either in number, or in size
-            reached_length_limit = len(results) == limit
-            reached_size_limit = (result_size + result.size()) > RESULT_SIZE_LIMIT
-            if reached_length_limit or reached_size_limit:
-                last_evaluated_key = self._get_last_evaluated_key(
-                    results[-1], index_name
-                )
-                break
-
-            if not range_comparison and not filter_kwargs:
-                # If we're not filtering on range key or on an index
-                results.append(result)
-                result_size += result.size()
-                scanned_count += 1
-
-            if range_comparison:
-                # Determine which attribute to apply the range comparison to
-                range_attr_for_comparison: Optional[str] = None
-                if last_range_key_name:
-                    # Multi-attribute key: use the specific range key from the query
-                    range_attr_for_comparison = last_range_key_name
-                elif index_name and index_range_key:
-                    # Single range key GSI: use the index range key
-                    range_attr_for_comparison = index_range_key["AttributeName"]
-
-                if range_attr_for_comparison and result.attrs.get(
-                    range_attr_for_comparison
-                ):
-                    if result.attrs.get(range_attr_for_comparison).compare(  # type: ignore
-                        range_comparison, range_objs
-                    ):
-                        results.append(result)
-                        result_size += result.size()
-                        scanned_count += 1
-                elif not index_name:
-                    # Table query (not GSI): use the table's range key
-                    if result.range_key.compare(range_comparison, range_objs):  # type: ignore[union-attr]
-                        results.append(result)
-                        result_size += result.size()
-                        scanned_count += 1
-
-            if filter_kwargs:
-                for field, value in filter_kwargs.items():
-                    dynamo_types = [
-                        DynamoType(ele) for ele in value["AttributeValueList"]
-                    ]
-                    if result.attrs.get(field).compare(  # type: ignore[union-attr]
-                        value["ComparisonOperator"], dynamo_types
-                    ):
-                        results.append(result)
-                        result_size += result.size()
-                scanned_count += 1
-
-        results = copy.deepcopy(results)
-        if index_name:
-            index = self.get_index(index_name)
-            results = [index.project(r) for r in results]
-
-        if filter_expression is not None:
-            results = [item for item in results if filter_expression.expr(item)]
-
-        if projection_expressions:
-            results = [r.project(projection_expressions) for r in results]
-
-        return results, scanned_count, last_evaluated_key
+        pass
 
     def all_items(self) -> list[Item]:
         items: list[Item] = []
@@ -1017,20 +764,7 @@ class Table(CloudFormationModel):
         return indexes_by_name[index_name]
 
     def has_idx_items(self, index_name: str) -> list[Item]:
-        idx = self.get_index(index_name)
-        idx_col_set = {i["AttributeName"] for i in idx.schema}
-
-        items: list[Item] = []
-
-        for hash_set in self.items.values():
-            if self.range_key_attr:
-                for item in hash_set.values():
-                    if idx_col_set.issubset(set(item.attrs)):
-                        items.append(item)
-            else:
-                if idx_col_set.issubset(set(hash_set.attrs)):  # type: ignore
-                    items.append(hash_set)  # type: ignore
-        return items
+        pass
 
     def scan(
         self,
@@ -1043,116 +777,7 @@ class Table(CloudFormationModel):
         projection_expression: Optional[list[list[str]]] = None,
         segments: Union[tuple[None, None], tuple[int, int]] = (None, None),
     ) -> tuple[list[Item], int, Optional[dict[str, Any]]]:
-        results: list[Item] = []
-        result_size = 0
-        scanned_count = 0
-
-        if index_name:
-            index = self.get_index(index_name, error_if_not=True)
-
-            if consistent_read and index in self.global_indexes:
-                raise MockValidationException(
-                    "Consistent reads are not supported on global secondary indexes"
-                )
-
-            try:
-                index_hash_key = [
-                    key for key in index.schema if key["KeyType"] == "HASH"
-                ][0]
-            except IndexError:
-                raise MockValidationException(
-                    f"Missing Hash Key. KeySchema: {index.name}"
-                )
-
-            try:
-                index_range_key = [
-                    key for key in index.schema if key["KeyType"] == "RANGE"
-                ][0]
-            except IndexError:
-                index_range_key = None
-
-            hash_attrs = [index_hash_key["AttributeName"], self.hash_key_attr]
-            if index_range_key:
-                range_attrs = [index_range_key["AttributeName"], self.range_key_attr]
-            else:
-                range_attrs = [self.range_key_attr]
-
-            items = self.has_idx_items(index_name)
-            items = self.sorted_items(hash_attrs, range_attrs, items)
-        else:
-            hash_attrs = [self.hash_key_attr]
-            range_attrs = [self.range_key_attr]
-
-            items = self.all_items()
-
-        last_evaluated_key = None
-        processing_previous_page = exclusive_start_key is not None
-        for item in items:
-            if not item.is_within_segment(segments):
-                continue
-
-            # Cycle through the previous page of results
-            # When we encounter our start key, we know we've reached the end of the previous page
-            if processing_previous_page:
-                if self._item_comes_before_dct(
-                    item,
-                    exclusive_start_key,
-                    hash_attrs,
-                    range_attrs,
-                    True,
-                ):
-                    continue
-                else:
-                    processing_previous_page = False
-
-            # Check whether we've reached the limit of our result set
-            # That can be either in number, or in size
-            reached_length_limit = len(results) == limit
-            reached_size_limit = (result_size + item.size()) > RESULT_SIZE_LIMIT
-            if reached_length_limit or reached_size_limit:
-                last_evaluated_key = self._get_last_evaluated_key(
-                    results[-1], index_name
-                )
-                break
-
-            passes_all_conditions = True
-            for attribute_name in filters:
-                attribute = item.attrs.get(attribute_name)
-                (comparison_operator, comparison_objs) = filters[attribute_name]
-
-                if attribute:
-                    # Attribute found
-                    if not attribute.compare(comparison_operator, comparison_objs):
-                        passes_all_conditions = False
-                        break
-                elif comparison_operator == "NULL":
-                    # Comparison is NULL and we don't have the attribute
-                    continue
-                else:
-                    # No attribute found and comparison is no NULL. This item
-                    # fails
-                    passes_all_conditions = False
-                    break
-
-            if passes_all_conditions:
-                if index_name:
-                    index = self.get_index(index_name)
-                    results.append(index.project(copy.deepcopy(item)))
-                else:
-                    results.append(copy.deepcopy(item))
-                result_size += item.size()
-
-            scanned_count += 1
-
-        # https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.html#Query.FilterExpression
-        # the filter expression should be evaluated after the query.
-        if filter_expression is not None:
-            results = [item for item in results if filter_expression.expr(item)]
-
-        if projection_expression:
-            results = [r.project(projection_expression) for r in results]
-
-        return results, scanned_count, last_evaluated_key
+        pass
 
     def _item_comes_before_dct(
         self,
@@ -1175,17 +800,7 @@ class Table(CloudFormationModel):
         If that is the case, we compare by the RK of the main table instead
         Related: https://github.com/getmoto/moto/issues/7761
         """
-        attrs_to_sort_by = self._generate_attr_to_sort_by(
-            hash_key_attrs, range_key_attrs
-        )
-        for attr in attrs_to_sort_by:
-            if attr in item.attrs and item.attrs[attr] != DynamoType(dct.get(attr)):  # type: ignore
-                return (
-                    (item.attrs[attr] < DynamoType(dct.get(attr)))  # type: ignore
-                    == scan_index_forward
-                )
-        # Keys were equal, items are identical
-        return True
+        pass
 
     def sorted_items(
         self,
@@ -1193,13 +808,7 @@ class Table(CloudFormationModel):
         range_key_attrs: list[Optional[str]],
         items: list[Item],
     ) -> list[Item]:
-        attrs_to_sort_by = self._generate_attr_to_sort_by(
-            hash_key_attrs, range_key_attrs
-        )
-        items.sort(
-            key=lambda x: tuple([x.attrs[key] for key in attrs_to_sort_by]),
-        )
-        return items
+        pass
 
     def _generate_attr_to_sort_by(
         self, hash_key_attrs: list[str], range_key_attrs: list[Optional[str]]
@@ -1210,41 +819,12 @@ class Table(CloudFormationModel):
         # and range_key_attrs = [table_range_key]
 
         # Extract GSI keys (all but last) and table keys (last)
-        if len(hash_key_attrs) > 1:
-            # GSI query
-            gsi_hash_keys = hash_key_attrs[:-1]
-            table_hash_key = hash_key_attrs[-1]
-            gsi_range_keys = [k for k in range_key_attrs[:-1] if k is not None]
-            table_range_key = range_key_attrs[-1]
-        else:
-            # Table query
-            gsi_hash_keys = []
-            table_hash_key = hash_key_attrs[0]
-            gsi_range_keys = []
-            table_range_key = range_key_attrs[0] if range_key_attrs else None
-
-        # Sort order: GSI hash keys, GSI range keys, table hash key, table range key
-        attrs_to_sort_by: list[Optional[str]] = []
-        attrs_to_sort_by.extend(gsi_hash_keys)
-        attrs_to_sort_by.extend(gsi_range_keys)
-        attrs_to_sort_by.append(table_hash_key)
-        attrs_to_sort_by.append(table_range_key)
-        return [
-            attr for attr in attrs_to_sort_by if attr is not None and attr != "None"
-        ]
+        pass
 
     def _get_last_evaluated_key(
         self, last_result: Item, index_name: Optional[str]
     ) -> dict[str, Any]:
-        last_evaluated_key = {self.hash_key_attr: last_result.hash_key}
-        if self.range_key_attr is not None and last_result.range_key is not None:
-            last_evaluated_key[self.range_key_attr] = last_result.range_key
-        if index_name:
-            index = self.get_index(index_name)
-            idx_col_list = [i["AttributeName"] for i in index.schema]
-            for col in idx_col_list:
-                last_evaluated_key[col] = last_result.attrs[col]
-        return last_evaluated_key
+        pass
 
     def delete(self, account_id: str, region_name: str) -> None:
         from moto.dynamodb.models import dynamodb_backends
@@ -1284,29 +864,11 @@ class Backup:
 
     @property
     def details(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "BackupArn": self.arn,
-            "BackupName": self.name,
-            "BackupSizeBytes": 123,
-            "BackupStatus": self.status,
-            "BackupType": self.type,
-            "BackupCreationDateTime": self.creation_date_time,
-        }
+        pass
 
     @property
     def summary(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "TableName": self.table.name,
-            # 'TableId': 'string',
-            "TableArn": self.table.table_arn,
-            "BackupArn": self.arn,
-            "BackupName": self.name,
-            "BackupCreationDateTime": self.creation_date_time,
-            # 'BackupExpiryDateTime': datetime(2015, 1, 1),
-            "BackupStatus": self.status,
-            "BackupType": self.type,
-            "BackupSizeBytes": 123,
-        }
+        pass
 
     @property
     def description(self) -> dict[str, Any]:  # type: ignore[misc]

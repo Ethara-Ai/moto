@@ -11,7 +11,7 @@ from moto.moto_proxy.proxy3 import CertificateCreator, ProxyRequestHandler, with
 
 
 def signal_handler(signum: Any, frame: Any) -> None:
-    sys.exit(0)
+    pass
 
 
 def get_help_msg() -> str:

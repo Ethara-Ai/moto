@@ -298,18 +298,11 @@ class OpenSearchIngestionBackend(BaseBackend):
 
     @property
     def ec2_backend(self) -> "EC2Backend":  # type: ignore[misc]
-        from moto.ec2 import ec2_backends
-
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def pipelines(self) -> dict[str, Pipeline]:
-        self._pipelines = {
-            name: pipeline
-            for name, pipeline in self._pipelines.items()
-            if pipeline.status != "DELETED"
-        }
-        return self._pipelines
+        pass
 
     def _get_ingest_endpoint_urls(
         self, pipeline_name: str, endpoint_random_string: str
@@ -425,36 +418,13 @@ class OpenSearchIngestionBackend(BaseBackend):
         return pipeline
 
     def delete_pipeline(self, pipeline_name: str) -> None:
-        if pipeline_name not in self.pipelines:
-            raise PipelineNotFoundException(pipeline_name)
-        pipeline = self.pipelines[pipeline_name]
-        if pipeline.status not in self.PIPELINE_DELETE_VALID_STATES:
-            raise PipelineInvalidStateException(
-                "deletion", self.PIPELINE_DELETE_VALID_STATES, pipeline.status
-            )
-        pipeline.delete()
+        pass
 
     def start_pipeline(self, pipeline_name: str) -> Pipeline:
-        if pipeline_name not in self.pipelines:
-            raise PipelineNotFoundException(pipeline_name)
-        pipeline = self.pipelines[pipeline_name]
-        if pipeline.status not in self.PIPELINE_START_VALID_STATES:
-            raise PipelineInvalidStateException(
-                "starting", self.PIPELINE_START_VALID_STATES, pipeline.status
-            )
-        pipeline.start()
-        return pipeline
+        pass
 
     def stop_pipeline(self, pipeline_name: str) -> Pipeline:
-        if pipeline_name not in self.pipelines:
-            raise PipelineNotFoundException(pipeline_name)
-        pipeline = self.pipelines[pipeline_name]
-        if pipeline.status not in self.PIPELINE_STOP_VALID_STATES:
-            raise PipelineInvalidStateException(
-                "stopping", self.PIPELINE_STOP_VALID_STATES, pipeline.status
-            )
-        pipeline.stop()
-        return pipeline
+        pass
 
     def get_pipeline(self, pipeline_name: str) -> Pipeline:
         if pipeline_name not in self.pipelines:
@@ -465,9 +435,7 @@ class OpenSearchIngestionBackend(BaseBackend):
 
     @paginate(pagination_model=PAGINATION_MODEL)  # type: ignore
     def list_pipelines(self) -> list[Pipeline]:
-        for pipeline in self.pipelines.values():
-            pipeline.advance()
-        return list(self.pipelines.values())
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, list[dict[str, str]]]:
         return self.tagger.list_tags_for_resource(arn)
@@ -482,28 +450,13 @@ class OpenSearchIngestionBackend(BaseBackend):
         buffer_options: Optional[dict[str, Any]],
         encryption_at_rest_options: Optional[dict[str, Any]],
     ) -> Pipeline:
-        if pipeline_name not in self.pipelines:
-            raise PipelineNotFoundException(pipeline_name)
-        pipeline = self.pipelines[pipeline_name]
-        if pipeline.status not in self.PIPELINE_UPDATE_VALID_STATES:
-            raise PipelineInvalidStateException(
-                "updates", self.PIPELINE_UPDATE_VALID_STATES, pipeline.status
-            )
-        pipeline.update(
-            min_units,
-            max_units,
-            pipeline_configuration_body,
-            log_publishing_options,
-            buffer_options,
-            encryption_at_rest_options,
-        )
-        return pipeline
+        pass
 
     def tag_resource(self, arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(arn, tags)
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
     def get_resource_policy(self, resource_arn: str) -> str:
         if resource_arn not in self.resource_policies:

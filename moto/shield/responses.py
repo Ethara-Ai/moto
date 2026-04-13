@@ -16,47 +16,19 @@ class ShieldResponse(BaseResponse):
     @property
     def shield_backend(self) -> ShieldBackend:
         """Return backend instance specific for this region."""
-        return shield_backends[self.current_account][self.partition]
+        pass
 
     def create_protection(self) -> str:
-        params = json.loads(self.body)
-        name = params.get("Name")
-        resource_arn = params.get("ResourceArn")
-        tags = params.get("Tags")
-        protection_id = self.shield_backend.create_protection(
-            name=name,
-            resource_arn=resource_arn,
-            tags=tags,
-        )
-        return json.dumps({"ProtectionId": protection_id})
+        pass
 
     def describe_protection(self) -> str:
-        params = json.loads(self.body)
-        protection_id = params.get("ProtectionId")
-        resource_arn = params.get("ResourceArn")
-        protection = self.shield_backend.describe_protection(
-            protection_id=protection_id,
-            resource_arn=resource_arn,
-        )
-        return json.dumps({"Protection": protection.to_dict()})
+        pass
 
     def list_protections(self) -> str:
-        params = json.loads(self.body)
-        inclusion_filters = params.get("InclusionFilters")
-        protections = self.shield_backend.list_protections(
-            inclusion_filters=inclusion_filters,
-        )
-        return json.dumps(
-            {"Protections": [protection.to_dict() for protection in protections]}
-        )
+        pass
 
     def delete_protection(self) -> str:
-        params = json.loads(self.body)
-        protection_id = params.get("ProtectionId")
-        self.shield_backend.delete_protection(
-            protection_id=protection_id,
-        )
-        return "{}"
+        pass
 
     def list_tags_for_resource(self) -> str:
         params = json.loads(self.body)
@@ -77,19 +49,10 @@ class ShieldResponse(BaseResponse):
         return "{}"
 
     def untag_resource(self) -> str:
-        params = json.loads(self.body)
-        resource_arn = params.get("ResourceARN")
-        tag_keys = params.get("TagKeys")
-        self.shield_backend.untag_resource(
-            resource_arn=resource_arn,
-            tag_keys=tag_keys,
-        )
-        return "{}"
+        pass
 
     def create_subscription(self) -> str:
-        self.shield_backend.create_subscription()
-        return "{}"
+        pass
 
     def describe_subscription(self) -> str:
-        subscription = self.shield_backend.describe_subscription()
-        return json.dumps({"Subscription": subscription.to_dict()})
+        pass

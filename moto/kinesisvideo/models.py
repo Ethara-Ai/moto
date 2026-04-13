@@ -36,8 +36,7 @@ class Stream(BaseModel):
         self.arn = stream_arn
 
     def get_data_endpoint(self, api_name: str) -> str:
-        data_endpoint_prefix = "s-" if api_name in ("PUT_MEDIA", "GET_MEDIA") else "b-"
-        return f"https://{data_endpoint_prefix}{self.data_endpoint_number}.kinesisvideo.{self.region_name}.amazonaws.com"
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -116,8 +115,7 @@ class KinesisVideoBackend(BaseBackend):
     def get_data_endpoint(
         self, stream_name: str, stream_arn: str, api_name: str
     ) -> str:
-        stream = self._get_stream(stream_name, stream_arn)
-        return stream.get_data_endpoint(api_name)
+        pass
 
 
 kinesisvideo_backends = BackendDict(KinesisVideoBackend, "kinesisvideo")

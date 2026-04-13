@@ -59,11 +59,7 @@ class DHCPOptionsSet(TaggedEC2Resource):
 
     @property
     def dhcp_configurations(self) -> list[dict[str, Any]]:
-        return [
-            {"Key": key, "Values": [{"Value": v} for v in values]}
-            for key, values in self._options.items()
-            if values
-        ]
+        pass
 
 
 class DHCPOptionsSetBackend:
@@ -71,13 +67,10 @@ class DHCPOptionsSetBackend:
         self.dhcp_options_sets: dict[str, DHCPOptionsSet] = {}
 
     def associate_dhcp_options(self, dhcp_options: DHCPOptionsSet, vpc: Any) -> None:
-        dhcp_options.vpc = vpc
-        vpc.dhcp_options = dhcp_options
+        pass
 
     def disassociate_dhcp_options(self, vpc: Any) -> None:
-        if vpc.dhcp_options:
-            vpc.dhcp_options.vpc = None
-        vpc.dhcp_options = None
+        pass
 
     def create_dhcp_options(
         self,
@@ -87,25 +80,7 @@ class DHCPOptionsSetBackend:
         netbios_name_servers: Optional[list[str]] = None,
         netbios_node_type: Optional[str] = None,
     ) -> DHCPOptionsSet:
-        NETBIOS_NODE_TYPES = [1, 2, 4, 8]
-
-        for field_value in domain_name_servers, ntp_servers, netbios_name_servers:
-            if field_value and len(field_value) > 4:
-                raise InvalidParameterValueError(",".join(field_value))
-
-        if netbios_node_type and int(netbios_node_type[0]) not in NETBIOS_NODE_TYPES:
-            raise InvalidParameterValueError(netbios_node_type)
-
-        options = DHCPOptionsSet(
-            self,
-            domain_name_servers,
-            domain_name,
-            ntp_servers,
-            netbios_name_servers,
-            netbios_node_type,
-        )
-        self.dhcp_options_sets[options.id] = options
-        return options
+        pass
 
     def delete_dhcp_options_set(self, options_id: Optional[str]) -> None:
         if not (options_id and options_id.startswith("dopt-")):

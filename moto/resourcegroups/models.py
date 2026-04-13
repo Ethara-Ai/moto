@@ -186,23 +186,19 @@ class FakeResourceGroup(BaseModel):
 
     @property
     def resource_query(self) -> dict[str, str]:
-        return self._resource_query
+        pass
 
     @resource_query.setter
     def resource_query(self, value: dict[str, str]) -> None:
-        if not self._validate_resource_query(value=value):
-            self._raise_errors()
-        self._resource_query = value
+        pass
 
     @property
     def tags(self) -> dict[str, str]:
-        return self._tags
+        pass
 
     @tags.setter
     def tags(self, value: dict[str, str]) -> None:
-        if not self._validate_tags(value=value):
-            self._raise_errors()
-        self._tags = value
+        pass
 
 
 class FakeTagSyncTask(BaseModel):
@@ -378,28 +374,10 @@ class ResourceGroupsBackend(BaseBackend):
         tags: Optional[dict[str, str]] = None,
         configuration: Optional[list[dict[str, Any]]] = None,
     ) -> FakeResourceGroup:
-        tags = tags or {}
-        group = FakeResourceGroup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            name=name,
-            resource_query=resource_query,
-            description=description,
-            tags=tags,
-            configuration=configuration,
-        )
-        if name in self.groups:
-            raise BadRequestException("Cannot create group: group already exists")
-        if name.upper().startswith("AWS"):
-            raise BadRequestException("Group name must not start with 'AWS'")
-        self._validate_tags(tags)
-        self._validate_resource_query(resource_query)
-        self.groups.append(group)
-        return group
+        pass
 
     def delete_group(self, group_name: str) -> FakeResourceGroup:
-        group = self.get_group(group_name)
-        return self.groups.delete(name=group.name)
+        pass
 
     def get_group(self, group_name: str) -> FakeResourceGroup:
         try:
@@ -409,12 +387,10 @@ class ResourceGroupsBackend(BaseBackend):
         return group
 
     def get_tag_sync_task(self, task_arn: str) -> dict[str, Any]:
-        tag_sync_task = self.tag_sync_tasks[task_arn]
-        return tag_sync_task.as_dict()
+        pass
 
     def cancel_tag_sync_task(self, task_arn: str) -> None:
-        del self.tag_sync_tasks[task_arn]
-        return
+        pass
 
     def get_tags(self, arn: str) -> dict[str, str]:
         return self.groups.by_arn[arn].tags
@@ -423,54 +399,40 @@ class ResourceGroupsBackend(BaseBackend):
         """
         Pagination or the Filters-parameter is not yet implemented
         """
-        return self.groups.by_name
+        pass
 
     def tag(self, arn: str, tags: dict[str, str]) -> None:
-        all_tags = self.groups.by_arn[arn].tags
-        all_tags.update(tags)
-        self._validate_tags(all_tags)
-        self.groups.by_arn[arn].tags = all_tags
+        pass
 
     def untag(self, arn: str, keys: list[str]) -> None:
-        group = self.groups.by_arn[arn]
-        for key in keys:
-            del group.tags[key]
+        pass
 
     def update_group(
         self, group_name: str, description: Optional[str] = None
     ) -> FakeResourceGroup:
-        if description:
-            self.groups.by_name[group_name].description = description
-        return self.groups.by_name[group_name]
+        pass
 
     def update_group_query(
         self, group_name: str, resource_query: dict[str, str]
     ) -> FakeResourceGroup:
-        self._validate_resource_query(resource_query)
-        self.groups.by_name[group_name].resource_query = resource_query
-        return self.groups.by_name[group_name]
+        pass
 
     def get_group_configuration(
         self, group_name: str
     ) -> Optional[list[dict[str, Any]]]:
-        group = self.groups.by_name[group_name]
-        return group.configuration
+        pass
 
     def put_group_configuration(
         self, group_name: str, configuration: list[dict[str, Any]]
     ) -> FakeResourceGroup:
-        self.groups.by_name[group_name].configuration = configuration
-        return self.groups.by_name[group_name]
+        pass
 
     def list_tag_sync_tasks(
         self,
         filters: Optional[list[dict[str, str]]] = None,
         max_results: Optional[int] = None,
     ) -> list[dict[str, Any]]:
-        tag_sync_tasks = []
-        for task in self.tag_sync_tasks.values():
-            tag_sync_tasks.append(task.as_dict())
-        return tag_sync_tasks
+        pass
 
     def start_tag_sync_task(
         self,
@@ -480,35 +442,7 @@ class ResourceGroupsBackend(BaseBackend):
         tag_value: Optional[str] = None,
         resource_query: Optional[dict[str, str]] = None,
     ) -> dict[str, Any]:
-        group_arn, group_name = None, None
-        group_arn_regex = r"arn:aws(-[a-z]+)*:resource-groups:[a-z]{2}(-[a-z]+)+-\d{1}:[0-9]{12}:group/([a-zA-Z0-9_\.-]{1,300}|[a-zA-Z0-9_\.-]{1,150}/[a-z0-9]{26})"
-        match = re.search(group_arn_regex, group)
-        if match is not None:
-            group_arn = group
-            split_group = re.split(r":[0-9]{12}:group/", group_arn)
-            group_name = split_group[-1]
-        else:
-            group_name = group
-            group_arn = "".join(
-                [
-                    "arn:",
-                    get_partition(self.region_name),
-                    ":resource-groups:",
-                    self.region_name,
-                    ":",
-                    self.account_id,
-                    ":",
-                    group_name,
-                ]
-            )
-        task = FakeTagSyncTask(
-            group_arn, group_name, role_arn, tag_key, tag_value, resource_query
-        )
-        self.tag_sync_tasks[task.task_arn] = task
-        task_dict = task.as_dict()
-        del task_dict["Status"]
-        del task_dict["CreatedAt"]
-        return task_dict
+        pass
 
 
 resourcegroups_backends = BackendDict(ResourceGroupsBackend, "resource-groups")

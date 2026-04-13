@@ -19,16 +19,4 @@ from moto.stepfunctions.parser.asl.component.state.exec.state_task.state_task_la
 
 
 def state_task_for(resource: Resource) -> StateTask:
-    if not resource:
-        raise ValueError("No Resource declaration in State Task.")
-    if isinstance(resource, ServiceResource):
-        state = state_task_service_for(service_name=resource.service_name)
-    elif isinstance(resource, LambdaResource):
-        state = StateTaskLambda()
-    elif isinstance(resource, ActivityResource):
-        state = StateTaskActivity()
-    else:
-        raise NotImplementedError(
-            f"Resource of type '{type(resource)}' are not supported: '{resource}'."
-        )
-    return state
+    pass

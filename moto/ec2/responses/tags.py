@@ -17,14 +17,7 @@ class TagResponse(EC2BaseResponse):
         return EmptyResult()
 
     def delete_tags(self) -> ActionResult:
-        resource_ids = self._get_param("Resources", [])
-        validate_resource_ids(resource_ids)
-        tags = {tag["Key"]: tag.get("Value") for tag in self._get_param("Tags", [])}
-
-        self.error_on_dryrun()
-
-        self.ec2_backend.delete_tags(resource_ids, tags)
-        return EmptyResult()
+        pass
 
     def describe_tags(self) -> ActionResult:
         filters = self._filters_from_querystring()

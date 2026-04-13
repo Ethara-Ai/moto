@@ -42,37 +42,15 @@ class InspectionDataKey(enum.Enum):
 
 
 def _decorated_updated_choice_inspection_data(method):
-    def wrapper(env: TestStateEnvironment, *args, **kwargs):
-        method(env, *args, **kwargs)
-        env.set_choice_selected(env.next_state_name)
-
-    return wrapper
+    pass
 
 
 def _decorated_updates_inspection_data(method, inspection_data_key: InspectionDataKey):
-    def wrapper(env: TestStateEnvironment, *args, **kwargs):
-        method(env, *args, **kwargs)
-        result = to_json_str(env.stack[-1])
-        # We know that the enum value used here corresponds to a supported inspection data field by design.
-        env.inspection_data[inspection_data_key.value] = result  # noqa
-
-    return wrapper
+    pass
 
 
 def _decorate_state_field(state_field: CommonStateField) -> None:
-    if isinstance(state_field, ExecutionState):
-        state_field._eval_execution = _decorated_updates_inspection_data(
-            # As part of the decoration process, we intentionally access this protected member
-            # to facilitate the decorator's functionality.
-            method=state_field._eval_execution,  # noqa
-            inspection_data_key=InspectionDataKey.RESULT,
-        )
-    elif isinstance(state_field, StateChoice):
-        state_field._eval_body = _decorated_updated_choice_inspection_data(
-            # As part of the decoration process, we intentionally access this protected member
-            # to facilitate the decorator's functionality.
-            method=state_field._eval_body  # noqa
-        )
+    pass
 
 
 class TestStatePreprocessor(Preprocessor):
@@ -81,59 +59,23 @@ class TestStatePreprocessor(Preprocessor):
     def visitState_decl_body(
         self, ctx: ASLParser.State_decl_bodyContext
     ) -> TestStateProgram:
-        self._open_query_language_scope(ctx)
-        state_props = TestStateStateProps()
-        state_props.name = self.STATE_NAME
-        for child in ctx.children:
-            cmp = self.visit(child)
-            state_props.add(cmp)
-        state_field = self._common_state_field_of(state_props=state_props)
-        if state_props.get(QueryLanguage) is None:
-            state_props.add(self._get_current_query_language())
-        _decorate_state_field(state_field)
-        self._close_query_language_scope()
-        return TestStateProgram(state_field)
+        pass
 
     def visitInput_path_decl(self, ctx: ASLParser.Input_path_declContext) -> InputPath:
-        input_path: InputPath = super().visitInput_path_decl(ctx=ctx)
-        input_path._eval_body = _decorated_updates_inspection_data(
-            method=input_path._eval_body,  # noqa
-            inspection_data_key=InspectionDataKey.AFTER_INPUT_PATH,
-        )
-        return input_path
+        pass
 
     def visitParameters_decl(self, ctx: ASLParser.Parameters_declContext) -> Parameters:
-        parameters: Parameters = super().visitParameters_decl(ctx=ctx)
-        parameters._eval_body = _decorated_updates_inspection_data(
-            method=parameters._eval_body,  # noqa
-            inspection_data_key=InspectionDataKey.AFTER_PARAMETERS,
-        )
-        return parameters
+        pass
 
     def visitResult_selector_decl(
         self, ctx: ASLParser.Result_selector_declContext
     ) -> ResultSelector:
-        result_selector: ResultSelector = super().visitResult_selector_decl(ctx=ctx)
-        result_selector._eval_body = _decorated_updates_inspection_data(
-            method=result_selector._eval_body,  # noqa
-            inspection_data_key=InspectionDataKey.AFTER_RESULT_SELECTOR,
-        )
-        return result_selector
+        pass
 
     def visitResult_path_decl(
         self, ctx: ASLParser.Result_path_declContext
     ) -> ResultPath:
-        result_path: ResultPath = super().visitResult_path_decl(ctx=ctx)
-        result_path._eval_body = _decorated_updates_inspection_data(
-            method=result_path._eval_body,  # noqa
-            inspection_data_key=InspectionDataKey.AFTER_RESULT_PATH,
-        )
-        return result_path
+        pass
 
     def visitResult_decl(self, ctx: ASLParser.Result_declContext) -> Result:
-        result: Result = super().visitResult_decl(ctx=ctx)
-        result._eval_body = _decorated_updates_inspection_data(
-            method=result._eval_body,
-            inspection_data_key=InspectionDataKey.RESULT,  # noqa
-        )
-        return result
+        pass

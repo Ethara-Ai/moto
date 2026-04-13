@@ -9,7 +9,7 @@ class KinesisResponse(BaseResponse):
 
     @property
     def kinesis_backend(self) -> KinesisBackend:
-        return kinesis_backends[self.current_account][self.region]
+        pass
 
     def create_stream(self) -> ActionResult:
         stream_name = self._get_param("StreamName")
@@ -28,10 +28,7 @@ class KinesisResponse(BaseResponse):
         return ActionResult(stream.to_json(shard_limit=limit))
 
     def describe_stream_summary(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        stream = self.kinesis_backend.describe_stream_summary(stream_arn, stream_name)
-        return ActionResult(stream.to_json_summary())
+        pass
 
     def list_streams(self) -> ActionResult:
         streams = self.kinesis_backend.list_streams()
@@ -68,42 +65,10 @@ class KinesisResponse(BaseResponse):
         return EmptyResult()
 
     def get_shard_iterator(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        shard_id = self._get_param("ShardId")
-        shard_iterator_type = self._get_param("ShardIteratorType")
-        starting_sequence_number = self._get_param("StartingSequenceNumber")
-        at_timestamp = self._get_param("Timestamp")
-
-        shard_iterator = self.kinesis_backend.get_shard_iterator(
-            stream_arn,
-            stream_name,
-            shard_id,
-            shard_iterator_type,
-            starting_sequence_number,
-            at_timestamp,
-        )
-
-        return ActionResult({"ShardIterator": shard_iterator})
+        pass
 
     def get_records(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        shard_iterator = self._get_param("ShardIterator")
-        limit = self._get_param("Limit")
-
-        (
-            next_shard_iterator,
-            records,
-            millis_behind_latest,
-        ) = self.kinesis_backend.get_records(stream_arn, shard_iterator, limit)
-
-        return ActionResult(
-            {
-                "NextShardIterator": next_shard_iterator,
-                "Records": [record.to_json() for record in records],
-                "MillisBehindLatest": millis_behind_latest,
-            }
-        )
+        pass
 
     def put_record(self) -> ActionResult:
         stream_arn = self._get_param("StreamARN")
@@ -123,13 +88,7 @@ class KinesisResponse(BaseResponse):
         return ActionResult({"SequenceNumber": sequence_number, "ShardId": shard_id})
 
     def put_records(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        records = self._get_param("Records")
-
-        response = self.kinesis_backend.put_records(stream_arn, stream_name, records)
-
-        return ActionResult(response)
+        pass
 
     def split_shard(self) -> ActionResult:
         stream_arn = self._get_param("StreamARN")
@@ -152,19 +111,7 @@ class KinesisResponse(BaseResponse):
         return EmptyResult()
 
     def list_shards(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        next_token = self._get_param("NextToken")
-        max_results = self._get_param("MaxResults", 10000)
-        shards, token = self.kinesis_backend.list_shards(
-            stream_arn=stream_arn,
-            stream_name=stream_name,
-            limit=max_results,
-            next_token=next_token,
-        )
-        return ActionResult(
-            {"Shards": [s.to_json() for s in shards], "NextToken": token}
-        )
+        pass
 
     def update_shard_count(self) -> ActionResult:
         stream_arn = self._get_param("StreamARN")
@@ -184,22 +131,10 @@ class KinesisResponse(BaseResponse):
         )
 
     def increase_stream_retention_period(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        retention_period_hours = self._get_param("RetentionPeriodHours")
-        self.kinesis_backend.increase_stream_retention_period(
-            stream_arn, stream_name, retention_period_hours
-        )
-        return EmptyResult()
+        pass
 
     def decrease_stream_retention_period(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        retention_period_hours = self._get_param("RetentionPeriodHours")
-        self.kinesis_backend.decrease_stream_retention_period(
-            stream_arn, stream_name, retention_period_hours
-        )
-        return EmptyResult()
+        pass
 
     def add_tags_to_stream(self) -> ActionResult:
         stream_arn = self._get_param("StreamARN")
@@ -209,121 +144,37 @@ class KinesisResponse(BaseResponse):
         return EmptyResult()
 
     def list_tags_for_stream(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        exclusive_start_tag_key = self._get_param("ExclusiveStartTagKey")
-        limit = self._get_param("Limit")
-        response = self.kinesis_backend.list_tags_for_stream(
-            stream_arn, stream_name, exclusive_start_tag_key, limit
-        )
-        return ActionResult(response)
+        pass
 
     def remove_tags_from_stream(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        tag_keys = self._get_param("TagKeys")
-        self.kinesis_backend.remove_tags_from_stream(stream_arn, stream_name, tag_keys)
-        return EmptyResult()
+        pass
 
     def enable_enhanced_monitoring(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        shard_level_metrics = self._get_param("ShardLevelMetrics")
-        arn, name, current, desired = self.kinesis_backend.enable_enhanced_monitoring(
-            stream_arn=stream_arn,
-            stream_name=stream_name,
-            shard_level_metrics=shard_level_metrics,
-        )
-        return ActionResult(
-            {
-                "StreamName": name,
-                "CurrentShardLevelMetrics": current,
-                "DesiredShardLevelMetrics": desired,
-                "StreamARN": arn,
-            }
-        )
+        pass
 
     def disable_enhanced_monitoring(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        shard_level_metrics = self._get_param("ShardLevelMetrics")
-        arn, name, current, desired = self.kinesis_backend.disable_enhanced_monitoring(
-            stream_arn=stream_arn,
-            stream_name=stream_name,
-            to_be_disabled=shard_level_metrics,
-        )
-        return ActionResult(
-            {
-                "StreamName": name,
-                "CurrentShardLevelMetrics": current,
-                "DesiredShardLevelMetrics": desired,
-                "StreamARN": arn,
-            }
-        )
+        pass
 
     def list_stream_consumers(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        consumers = self.kinesis_backend.list_stream_consumers(stream_arn=stream_arn)
-        return ActionResult({"Consumers": [c.to_json() for c in consumers]})
+        pass
 
     def register_stream_consumer(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        consumer_name = self._get_param("ConsumerName")
-        consumer = self.kinesis_backend.register_stream_consumer(
-            stream_arn=stream_arn, consumer_name=consumer_name
-        )
-        return ActionResult({"Consumer": consumer.to_json()})
+        pass
 
     def describe_stream_consumer(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        consumer_name = self._get_param("ConsumerName")
-        consumer_arn = self._get_param("ConsumerARN")
-        consumer = self.kinesis_backend.describe_stream_consumer(
-            stream_arn=stream_arn,
-            consumer_name=consumer_name,
-            consumer_arn=consumer_arn,
-        )
-        return ActionResult(
-            {"ConsumerDescription": consumer.to_json(include_stream_arn=True)}
-        )
+        pass
 
     def deregister_stream_consumer(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        consumer_name = self._get_param("ConsumerName")
-        consumer_arn = self._get_param("ConsumerARN")
-        self.kinesis_backend.deregister_stream_consumer(
-            stream_arn=stream_arn,
-            consumer_name=consumer_name,
-            consumer_arn=consumer_arn,
-        )
-        return EmptyResult()
+        pass
 
     def start_stream_encryption(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        encryption_type = self._get_param("EncryptionType")
-        key_id = self._get_param("KeyId")
-        self.kinesis_backend.start_stream_encryption(
-            stream_arn=stream_arn,
-            stream_name=stream_name,
-            encryption_type=encryption_type,
-            key_id=key_id,
-        )
-        return EmptyResult()
+        pass
 
     def stop_stream_encryption(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_name = self._get_param("StreamName")
-        self.kinesis_backend.stop_stream_encryption(
-            stream_arn=stream_arn, stream_name=stream_name
-        )
-        return EmptyResult()
+        pass
 
     def update_stream_mode(self) -> ActionResult:
-        stream_arn = self._get_param("StreamARN")
-        stream_mode = self._get_param("StreamModeDetails")
-        self.kinesis_backend.update_stream_mode(stream_arn, stream_mode)
-        return EmptyResult()
+        pass
 
     def put_resource_policy(self) -> ActionResult:
         resource_arn = self._get_param("ResourceARN")
@@ -347,5 +198,4 @@ class KinesisResponse(BaseResponse):
         return EmptyResult()
 
     def describe_limits(self) -> ActionResult:
-        limits = self.kinesis_backend.describe_limits()
-        return ActionResult(limits)
+        pass

@@ -54,7 +54,7 @@ class TimestreamTable(BaseModel):
             self.schema = schema
 
     def write_records(self, records: list[dict[str, Any]]) -> None:
-        self.records.extend(records)
+        pass
 
     def description(self) -> dict[str, Any]:
         return {
@@ -113,24 +113,16 @@ class TimestreamDatabase(BaseModel):
         magnetic_store_write_properties: dict[str, Any],
         schema: dict[str, Any],
     ) -> TimestreamTable:
-        table = self.tables[table_name]
-        table.update(
-            retention_properties=retention_properties,
-            magnetic_store_write_properties=magnetic_store_write_properties,
-            schema=schema,
-        )
-        return table
+        pass
 
     def delete_table(self, table_name: str) -> None:
         self.tables.pop(table_name, None)
 
     def describe_table(self, table_name: str) -> TimestreamTable:
-        if table_name not in self.tables:
-            raise ResourceNotFound(f"The table {table_name} does not exist.")
-        return self.tables[table_name]
+        pass
 
     def list_tables(self) -> Iterable[TimestreamTable]:
-        return self.tables.values()
+        pass
 
     def description(self) -> dict[str, Any]:
         return {
@@ -165,15 +157,10 @@ class TimestreamWriteBackend(BaseBackend):
     def create_database(
         self, database_name: str, kms_key_id: str, tags: list[dict[str, str]]
     ) -> TimestreamDatabase:
-        database = TimestreamDatabase(
-            self.account_id, self.region_name, database_name, kms_key_id
-        )
-        self.databases[database_name] = database
-        self.tagging_service.tag_resource(database.arn, tags)
-        return database
+        pass
 
     def delete_database(self, database_name: str) -> None:
-        del self.databases[database_name]
+        pass
 
     def describe_database(self, database_name: str) -> TimestreamDatabase:
         if database_name not in self.databases:
@@ -181,14 +168,12 @@ class TimestreamWriteBackend(BaseBackend):
         return self.databases[database_name]
 
     def list_databases(self) -> Iterable[TimestreamDatabase]:
-        return self.databases.values()
+        pass
 
     def update_database(
         self, database_name: str, kms_key_id: str
     ) -> TimestreamDatabase:
-        database = self.databases[database_name]
-        database.update(kms_key_id=kms_key_id)
-        return database
+        pass
 
     def create_table(
         self,
@@ -214,18 +199,10 @@ class TimestreamWriteBackend(BaseBackend):
         database.delete_table(table_name)
 
     def describe_table(self, database_name: str, table_name: str) -> TimestreamTable:
-        database = self.describe_database(database_name)
-        return database.describe_table(table_name)
+        pass
 
     def list_tables(self, database_name: str) -> Iterable[TimestreamTable]:
-        if database_name is None:
-            tables = (
-                table for db in self.list_databases() for table in db.list_tables()
-            )
-        else:
-            database = self.describe_database(database_name)
-            tables = database.list_tables()
-        return tables
+        pass
 
     def update_table(
         self,
@@ -235,20 +212,12 @@ class TimestreamWriteBackend(BaseBackend):
         magnetic_store_write_properties: dict[str, Any],
         schema: dict[str, Any],
     ) -> TimestreamTable:
-        database = self.describe_database(database_name)
-        return database.update_table(
-            table_name,
-            retention_properties,
-            magnetic_store_write_properties,
-            schema,
-        )
+        pass
 
     def write_records(
         self, database_name: str, table_name: str, records: list[dict[str, Any]]
     ) -> None:
-        database = self.describe_database(database_name)
-        table = database.describe_table(table_name)
-        table.write_records(records)
+        pass
 
     def describe_endpoints(self) -> dict[str, list[dict[str, Any]]]:
         # https://docs.aws.amazon.com/timestream/latest/developerguide/Using-API.endpoint-discovery.how-it-works.html
@@ -256,14 +225,7 @@ class TimestreamWriteBackend(BaseBackend):
         # ingest-cell1.timestream.us-east-1.amazonaws.com
         # Where 'cell1' can be any number, 'cell2', 'cell3', etc - whichever endpoint happens to be available for that particular account
         # We don't implement a cellular architecture in Moto though, so let's keep it simple
-        return {
-            "Endpoints": [
-                {
-                    "Address": f"ingest.timestream.{self.region_name}.amazonaws.com",
-                    "CachePeriodInMinutes": 1440,
-                }
-            ]
-        }
+        pass
 
     def list_tags_for_resource(
         self, resource_arn: str
@@ -274,7 +236,7 @@ class TimestreamWriteBackend(BaseBackend):
         self.tagging_service.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagging_service.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
 
 # Boto does not return any regions at the time of writing (20/10/2021)

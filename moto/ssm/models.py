@@ -187,13 +187,7 @@ class ParameterDict(defaultdict[str, list["Parameter"]]):
         return super().__contains__(self.normalize_name(k))
 
     def get_keys_beginning_with(self, path: str, recursive: bool) -> Iterator[str]:
-        self._check_loading_status(path)
-        for param_name in self:
-            if path != "/" and not param_name.startswith(path):
-                continue
-            if "/" in param_name[len(path) + 1 :] and not recursive:
-                continue
-            yield param_name
+        pass
 
     @staticmethod
     def normalize_name(name: str) -> str:
@@ -295,23 +289,7 @@ class Parameter(CloudFormationModel):
     def describe_response_object(
         self, decrypt: bool = False, include_labels: bool = False
     ) -> dict[str, Any]:
-        r: dict[str, Any] = self.response_object(decrypt)
-        r["LastModifiedDate"] = self.last_modified_date
-        r["LastModifiedUser"] = "N/A"
-
-        if self.description:
-            r["Description"] = self.description
-
-        if self.keyid:
-            r["KeyId"] = self.keyid
-
-        if self.allowed_pattern:
-            r["AllowedPattern"] = self.allowed_pattern
-
-        if include_labels:
-            r["Labels"] = self.labels
-
-        return r
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -383,7 +361,7 @@ class Parameter(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
 
 MAX_TIMEOUT_SECONDS = 3600
@@ -497,9 +475,7 @@ class Documents(BaseModel):
         return self.find(document_version, version_name, strict=False) is not None
 
     def add_new_version(self, new_document_version: "Document") -> None:
-        version = new_document_version.document_version
-        self.latest_version = version
-        self.versions[version] = new_document_version
+        pass
 
     def update_default_version(self, version: str) -> "Document":
         ssm_document = self.find_by_version(version)
@@ -554,38 +530,10 @@ class Documents(BaseModel):
     def modify_permissions(
         self, accounts_to_add: list[str], accounts_to_remove: list[str], version: str
     ) -> None:
-        version = version or "$DEFAULT"
-        if accounts_to_add:
-            if "all" in accounts_to_add:
-                self.permissions.clear()
-            else:
-                self.permissions.pop("all", None)
-
-            new_permissions = {
-                account_id: AccountPermission(account_id, version, utcnow())
-                for account_id in accounts_to_add
-            }
-            self.permissions.update(**new_permissions)
-
-        if accounts_to_remove:
-            if "all" in accounts_to_remove:
-                self.permissions.clear()
-            else:
-                for account_id in accounts_to_remove:
-                    self.permissions.pop(account_id, None)
+        pass
 
     def describe_permissions(self) -> dict[str, Any]:
-        permissions_ordered_by_date = sorted(
-            self.permissions.values(), key=lambda p: p.created_at
-        )
-
-        return {
-            "AccountIds": [p.account_id for p in permissions_ordered_by_date],
-            "AccountSharingInfoList": [
-                {"AccountId": p.account_id, "SharedDocumentVersion": p.version}
-                for p in permissions_ordered_by_date
-            ],
-        }
+        pass
 
     def is_shared(self) -> bool:
         return len(self.permissions) > 0
@@ -662,31 +610,12 @@ class Document(CloudFormationModel):
 
     @property
     def hash(self) -> str:
-        return hashlib.sha256(self.content.encode("utf-8")).hexdigest()
+        pass
 
     def list_describe(
         self, tags: Optional[list[dict[str, str]]] = None
     ) -> dict[str, Any]:
-        base: dict[str, Any] = {
-            "Name": self.name,
-            "Owner": self.owner,
-            "DocumentVersion": self.document_version,
-            "DocumentType": self.document_type,
-            "SchemaVersion": self.schema_version,
-            "DocumentFormat": self.document_format,
-        }
-        if self.version_name:
-            base["VersionName"] = self.version_name
-        if self.platform_types:
-            base["PlatformTypes"] = self.platform_types
-        if self.target_type:
-            base["TargetType"] = self.target_type
-        if self.requires:
-            base["Requires"] = self.requires
-        if tags:
-            base["Tags"] = tags
-
-        return base
+        pass
 
     @staticmethod
     def cloudformation_type() -> str:
@@ -755,7 +684,7 @@ class Document(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
 
 class Command(BaseModel):
@@ -899,28 +828,7 @@ class Command(BaseModel):
     def get_invocation(
         self, instance_id: str, plugin_name: Optional[str]
     ) -> dict[str, Any]:
-        invocation = next(
-            (
-                invocation
-                for invocation in self.invocations
-                if invocation["InstanceId"] == instance_id
-            ),
-            None,
-        )
-
-        if invocation is None:
-            raise RESTError(
-                "InvocationDoesNotExist",
-                "An error occurred (InvocationDoesNotExist) when calling the GetCommandInvocation operation",
-            )
-
-        if plugin_name is not None and invocation["PluginName"] != plugin_name:
-            raise RESTError(
-                "InvocationDoesNotExist",
-                "An error occurred (InvocationDoesNotExist) when calling the GetCommandInvocation operation",
-            )
-
-        return invocation
+        pass
 
 
 def _validate_document_format(document_format: str) -> None:
@@ -969,57 +877,19 @@ def _validate_document_info(
 def _document_filter_equal_comparator(
     keyed_value: str, _filter: dict[str, Any]
 ) -> bool:
-    for v in _filter["Values"]:
-        if keyed_value == v:
-            return True
-    return False
+    pass
 
 
 def _document_filter_list_includes_comparator(
     keyed_value_list: list[str], _filter: dict[str, Any]
 ) -> bool:
-    for v in _filter["Values"]:
-        if v in keyed_value_list:
-            return True
-    return False
+    pass
 
 
 def _document_filter_match(
     account_id: str, filters: list[dict[str, Any]], ssm_doc: Document
 ) -> bool:
-    for _filter in filters:
-        if _filter["Key"] == "Name" and not _document_filter_equal_comparator(
-            ssm_doc.name, _filter
-        ):
-            return False
-
-        elif _filter["Key"] == "Owner":
-            if len(_filter["Values"]) != 1:
-                raise ValidationException("Owner filter can only have one value.")
-            if _filter["Values"][0] == "Self":
-                # Update to running account ID
-                _filter["Values"][0] = account_id
-            if not _document_filter_equal_comparator(ssm_doc.owner, _filter):
-                return False
-
-        elif _filter[
-            "Key"
-        ] == "PlatformTypes" and not _document_filter_list_includes_comparator(
-            ssm_doc.platform_types, _filter
-        ):
-            return False
-
-        elif _filter["Key"] == "DocumentType" and not _document_filter_equal_comparator(
-            ssm_doc.document_type, _filter
-        ):
-            return False
-
-        elif _filter["Key"] == "TargetType" and not _document_filter_equal_comparator(
-            ssm_doc.target_type, _filter
-        ):
-            return False
-
-    return True
+    pass
 
 
 def _valid_parameter_type(type_: str) -> bool:
@@ -1134,17 +1004,13 @@ class FakeMaintenanceWindowTask:
 def _maintenance_window_target_filter_match(
     filters: Optional[list[dict[str, Any]]], target: FakeMaintenanceWindowTarget
 ) -> bool:
-    if not filters and target:
-        return True
-    return False
+    pass
 
 
 def _maintenance_window_task_filter_match(
     filters: Optional[list[dict[str, Any]]], task: FakeMaintenanceWindowTask
 ) -> bool:
-    if not filters and task:
-        return True
-    return False
+    pass
 
 
 class FakeMaintenanceWindow:
@@ -1297,36 +1163,11 @@ class SimpleSystemManagerBackend(BaseBackend):
     def _generate_document_information(
         self, ssm_document: Document, document_format: str
     ) -> dict[str, Any]:
-        content = self._get_document_content(document_format, ssm_document)
-        base: dict[str, Any] = {
-            "Name": ssm_document.name,
-            "DocumentVersion": ssm_document.document_version,
-            "Status": ssm_document.status,
-            "Content": content,
-            "DocumentType": ssm_document.document_type,
-            "DocumentFormat": document_format,
-        }
-
-        if ssm_document.version_name:
-            base["VersionName"] = ssm_document.version_name
-        if ssm_document.requires:
-            base["Requires"] = ssm_document.requires
-        if ssm_document.attachments:
-            base["AttachmentsContent"] = ssm_document.attachments
-
-        return base
+        pass
 
     @staticmethod
     def _get_document_content(document_format: str, ssm_document: Document) -> str:
-        if document_format == ssm_document.document_format:
-            content = ssm_document.content
-        elif document_format == "JSON":
-            content = json.dumps(ssm_document.content_json)
-        elif document_format == "YAML":
-            content = yaml.dump(ssm_document.content_json)
-        else:
-            raise ValidationException("Invalid document format " + str(document_format))
-        return content
+        pass
 
     def _get_documents(self, name: str) -> Documents:
         documents = self._documents.get(name)
@@ -1443,31 +1284,12 @@ class SimpleSystemManagerBackend(BaseBackend):
     def get_document(
         self, name: str, document_version: str, version_name: str, document_format: str
     ) -> dict[str, Any]:
-        documents = self._get_documents(name)
-        ssm_document = documents.find(document_version, version_name)
-
-        if not document_format:
-            document_format = ssm_document.document_format
-        else:
-            _validate_document_format(document_format=document_format)
-
-        return self._generate_document_information(ssm_document, document_format)
+        pass
 
     def update_document_default_version(
         self, name: str, document_version: str
     ) -> dict[str, Any]:
-        documents = self._get_documents(name)
-        ssm_document = documents.update_default_version(document_version)
-
-        result: dict[str, Any] = {
-            "Name": ssm_document.name,
-            "DefaultVersion": document_version,
-        }
-
-        if ssm_document.version_name:
-            result["DefaultVersionName"] = ssm_document.version_name
-
-        return result
+        pass
 
     def update_document(
         self,
@@ -1479,66 +1301,12 @@ class SimpleSystemManagerBackend(BaseBackend):
         document_format: str,
         target_type: str,
     ) -> dict[str, Any]:
-        _validate_document_info(
-            content=content,
-            name=name,
-            document_type=None,
-            document_format=document_format,
-            strict=False,
-        )
-
-        documents = self._documents.get(name)
-        if not documents:
-            raise InvalidDocument("The specified document does not exist.")
-
-        if (
-            documents.latest_version != document_version
-            and document_version != "$LATEST"
-        ):
-            raise InvalidDocumentVersion(
-                "The document version is not valid or does not exist."
-            )
-
-        if version_name:
-            if documents.exists(version_name=version_name):
-                raise DuplicateDocumentVersionName(
-                    "The specified version name is a duplicate."
-                )
-
-        old_ssm_document = documents.get_default_version()
-
-        new_version = str(int(documents.latest_version) + 1)
-        new_ssm_document = Document(
-            account_id=self.account_id,
-            name=name,
-            version_name=version_name,
-            content=content,
-            document_type=old_ssm_document.document_type,
-            document_format=document_format,
-            requires=old_ssm_document.requires,
-            attachments=attachments,
-            target_type=target_type,
-            document_version=new_version,
-        )
-
-        for document in documents.versions.values():
-            if document.content == new_ssm_document.content:
-                if not target_type or target_type == document.target_type:
-                    raise DuplicateDocumentContent(
-                        "The content of the association document matches another document. "
-                        "Change the content of the document and try again."
-                    )
-
-        documents.add_new_version(new_ssm_document)
-        tags = self._get_documents_tags(name)
-        return documents.describe(document_version=new_version, tags=tags)
+        pass
 
     def describe_document(
         self, name: str, document_version: str, version_name: str
     ) -> dict[str, Any]:
-        documents = self._get_documents(name)
-        tags = self._get_documents_tags(name)
-        return documents.describe(document_version, version_name, tags=tags)
+        pass
 
     def list_documents(
         self,
@@ -1547,44 +1315,13 @@ class SimpleSystemManagerBackend(BaseBackend):
         max_results: int = 10,
         token: str = "0",
     ) -> tuple[list[dict[str, Any]], str]:
-        if document_filter_list:
-            raise ValidationException(
-                "DocumentFilterList is deprecated. Instead use Filters."
-            )
-
-        next_token = int(token or "0")
-        results: list[dict[str, Any]] = []
-        dummy_token_tracker = 0
-        # Sort to maintain next token adjacency
-        for _, documents in sorted(self._documents.items()):
-            if len(results) == max_results:
-                # There's still more to go so we need a next token
-                return results, str(next_token + len(results))
-
-            if dummy_token_tracker < next_token:
-                dummy_token_tracker += 1
-                continue
-
-            ssm_doc = documents.get_default_version()
-            if filters and not _document_filter_match(
-                self.account_id, filters, ssm_doc
-            ):
-                # If we have filters enabled, and we don't match them,
-                continue
-            else:
-                tags = self._get_documents_tags(ssm_doc.name)
-                doc_describe = ssm_doc.list_describe(tags=tags)
-                results.append(doc_describe)
-
-        # If we've fallen out of the loop, there are no more documents. No next token.
-        return results, ""
+        pass
 
     def describe_document_permission(self, name: str) -> dict[str, Any]:
         """
         Parameters max_results, permission_type, and next_token not yet implemented
         """
-        document = self._get_documents(name)
-        return document.describe_permissions()
+        pass
 
     def modify_document_permission(
         self,
@@ -1594,52 +1331,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         shared_document_version: str,
         permission_type: str,
     ) -> None:
-        account_id_regex = re.compile(r"^(all|[0-9]{12})$", re.IGNORECASE)
-        version_regex = re.compile(r"^([$]LATEST|[$]DEFAULT|[$]ALL)$")
-
-        account_ids_to_add = account_ids_to_add or []
-        account_ids_to_remove = account_ids_to_remove or []
-
-        if shared_document_version and not version_regex.match(shared_document_version):
-            raise ValidationException(
-                f"Value '{shared_document_version}' at 'sharedDocumentVersion' failed to satisfy constraint: "
-                f"Member must satisfy regular expression pattern: ([$]LATEST|[$]DEFAULT|[$]ALL)."
-            )
-
-        for account_id in account_ids_to_add:
-            if not account_id_regex.match(account_id):
-                raise ValidationException(
-                    f"Value '[{account_id}]' at 'accountIdsToAdd' failed to satisfy constraint: "
-                    "Member must satisfy regular expression pattern: (all|[0-9]{12}])."
-                )
-
-        for account_id in account_ids_to_remove:
-            if not account_id_regex.match(account_id):
-                raise ValidationException(
-                    f"Value '[{account_id}]' at 'accountIdsToRemove' failed to satisfy constraint: "
-                    "Member must satisfy regular expression pattern: (?i)all|[0-9]{12}]."
-                )
-
-        if "all" in account_ids_to_add and len(account_ids_to_add) > 1:
-            raise DocumentPermissionLimit(
-                "Accounts can either be all or a group of AWS accounts"
-            )
-
-        if "all" in account_ids_to_remove and len(account_ids_to_remove) > 1:
-            raise DocumentPermissionLimit(
-                "Accounts can either be all or a group of AWS accounts"
-            )
-
-        if permission_type != "Share":
-            raise InvalidPermissionType(
-                f"Value '{permission_type}' at 'permissionType' failed to satisfy constraint: "
-                "Member must satisfy enum value set: [Share]."
-            )
-
-        document = self._get_documents(name)
-        document.modify_permissions(
-            account_ids_to_add, account_ids_to_remove, shared_document_version
-        )
+        pass
 
     def delete_parameter(self, name: str) -> None:
         normalized_parameter_name = self._parameters.normalize_name(name)
@@ -1649,207 +1341,17 @@ class SimpleSystemManagerBackend(BaseBackend):
         self._resource_tags.get("Parameter", {}).pop(normalized_parameter_name, None)  # type: ignore
 
     def delete_parameters(self, names: list[str]) -> list[str]:
-        result = []
-        for name in names:
-            try:
-                normalized_parameter_name = self._parameters.normalize_name(name)
-                del self._parameters[normalized_parameter_name]
-                result.append(name)
-                self._resource_tags.get("Parameter", {}).pop(
-                    normalized_parameter_name, None
-                )  # type: ignore
-            except KeyError:
-                pass
-        return result
+        pass
 
     def describe_parameters(
         self, filters: list[dict[str, Any]], parameter_filters: list[dict[str, Any]]
     ) -> list[Parameter]:
-        if filters and parameter_filters:
-            raise ValidationException(
-                "You can use either Filters or ParameterFilters in a single request."
-            )
-
-        self._validate_parameter_filters(parameter_filters, by_path=False)
-
-        result = []
-        for param_name in self._parameters:
-            ssm_parameter: Parameter = self.get_parameter(param_name)  # type: ignore[assignment]
-            if not self._match_filters(ssm_parameter, parameter_filters):
-                continue
-
-            if filters:
-                for _filter in filters:
-                    if _filter["Key"] == "Name":
-                        for v in _filter["Values"]:
-                            if ssm_parameter.name.startswith(v):
-                                result.append(ssm_parameter)
-                                break
-                    elif _filter["Key"] == "Type":
-                        for v in _filter["Values"]:
-                            if ssm_parameter.parameter_type == v:
-                                result.append(ssm_parameter)
-                                break
-                    elif _filter["Key"] == "KeyId":
-                        keyid = ssm_parameter.keyid
-                        if keyid:
-                            for v in _filter["Values"]:
-                                if keyid == v:
-                                    result.append(ssm_parameter)
-                                    break
-                continue
-
-            result.append(ssm_parameter)
-
-        return result
+        pass
 
     def _validate_parameter_filters(
         self, parameter_filters: Optional[list[dict[str, Any]]], by_path: bool
     ) -> None:
-        for index, filter_obj in enumerate(parameter_filters or []):
-            key = filter_obj["Key"]
-            values = filter_obj.get("Values", [])
-
-            if key == "Path":
-                option = filter_obj.get("Option", "OneLevel")
-            else:
-                option = filter_obj.get("Option", "Equals")
-
-            if not re.match(r"^tag:.+|Name|Type|KeyId|Path|Label|Tier$", key):
-                self._errors.append(
-                    self._format_error(
-                        key=f"parameterFilters.{index + 1}.member.key",
-                        value=key,
-                        constraint="Member must satisfy regular expression pattern: tag:.+|Name|Type|KeyId|Path|Label|Tier",
-                    )
-                )
-
-            if len(key) > 132:
-                self._errors.append(
-                    self._format_error(
-                        key=f"parameterFilters.{index + 1}.member.key",
-                        value=key,
-                        constraint="Member must have length less than or equal to 132",
-                    )
-                )
-
-            if len(option) > 10:
-                self._errors.append(
-                    self._format_error(
-                        key=f"parameterFilters.{index + 1}.member.option",
-                        value="over 10 chars",
-                        constraint="Member must have length less than or equal to 10",
-                    )
-                )
-
-            if len(values) > 50:
-                self._errors.append(
-                    self._format_error(
-                        key=f"parameterFilters.{index + 1}.member.values",
-                        value=values,
-                        constraint="Member must have length less than or equal to 50",
-                    )
-                )
-
-            if any(len(value) > 1024 for value in values):
-                self._errors.append(
-                    self._format_error(
-                        key=f"parameterFilters.{index + 1}.member.values",
-                        value=values,
-                        constraint="[Member must have length less than or equal to 1024, Member must have length greater than or equal to 1]",
-                    )
-                )
-
-        self._raise_errors()
-
-        filter_keys = []
-        for filter_obj in parameter_filters or []:
-            key = filter_obj["Key"]
-
-            if key == "Path":
-                option = filter_obj.get("Option", "OneLevel")
-            else:
-                option = filter_obj.get("Option", "Equals")
-
-            if not by_path and key == "Label":
-                raise InvalidFilterKey(
-                    "The following filter key is not valid: Label. Valid filter keys include: [Path, Name, Type, KeyId, Tier]."
-                )
-
-            if by_path and key in ["Name", "Path", "Tier"]:
-                raise InvalidFilterKey(
-                    f"The following filter key is not valid: {key}. Valid filter keys include: [Type, KeyId]."
-                )
-
-            if key in ["Name", "Type", "Path", "Tier", "Keyid"] and not filter_obj.get(
-                "Values"
-            ):
-                raise InvalidFilterValue(
-                    "The following filter values are missing : null for filter key Name."
-                )
-
-            if key in filter_keys:
-                raise InvalidFilterKey(
-                    "The following filter is duplicated in the request: Name. A request can contain only one occurrence of a specific filter."
-                )
-
-            if key == "Path":
-                path_values = filter_obj["Values"]
-                if option not in ["Recursive", "OneLevel"]:
-                    raise InvalidFilterOption(
-                        f"The following filter option is not valid: {option}. Valid options include: [Recursive, OneLevel]."
-                    )
-                if any(
-                    value.lower().startswith(("/aws", "/ssm")) for value in path_values
-                ):
-                    raise ValidationException(
-                        'Filters for common parameters can\'t be prefixed with "aws" or "ssm" (case-insensitive). '
-                        "When using global parameters, please specify within a global namespace."
-                    )
-                for value in path_values:
-                    if value.lower().startswith(("/aws", "/ssm")):
-                        raise ValidationException(
-                            'Filters for common parameters can\'t be prefixed with "aws" or "ssm" (case-insensitive). '
-                            "When using global parameters, please specify within a global namespace."
-                        )
-                    if (
-                        "//" in value
-                        or not value.startswith("/")
-                        or not re.match(r"^[a-zA-Z0-9_.\-/]*$", value)
-                    ):
-                        raise ValidationException(
-                            'The parameter doesn\'t meet the parameter name requirements. The parameter name must begin with a forward slash "/". '
-                            'It can\'t be prefixed with "aws" or "ssm" (case-insensitive). '
-                            "It must use only letters, numbers, or the following symbols: . (period), - (hyphen), _ (underscore). "
-                            'Special characters are not allowed. All sub-paths, if specified, must use the forward slash symbol "/". '
-                            "Valid example: /get/parameters2-/by1./path0_."
-                        )
-
-            if key == "Tier":
-                tier_values = filter_obj["Values"]
-                for value in tier_values:
-                    if value not in ["Standard", "Advanced", "Intelligent-Tiering"]:
-                        raise InvalidFilterOption(
-                            f"The following filter value is not valid: {value}. Valid values include: [Standard, Advanced, Intelligent-Tiering]."
-                        )
-
-            if key == "Type":
-                type_values = filter_obj["Values"]
-                for value in type_values:
-                    if value not in ["String", "StringList", "SecureString"]:
-                        raise InvalidFilterOption(
-                            f"The following filter value is not valid: {value}. Valid values include: [String, StringList, SecureString]."
-                        )
-
-            allowed_options = ["Equals", "BeginsWith"]
-            if key == "Name":
-                allowed_options += ["Contains"]
-            if key != "Path" and option not in allowed_options:
-                raise InvalidFilterOption(
-                    f"The following filter option is not valid: {option}. Valid options include: [BeginsWith, Equals]."
-                )
-
-            filter_keys.append(key)
+        pass
 
     def _format_error(self, key: str, value: Any, constraint: str) -> str:
         return f'Value "{value}" at "{key}" failed to satisfy constraint: {constraint}'
@@ -1895,26 +1397,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         max_results: int = 10,
     ) -> tuple[list[Parameter], Optional[str]]:
         """Implement the get-parameters-by-path-API in the backend."""
-        if max_results > PARAMETER_BY_PATH_MAX_RESULTS:
-            raise ValidationException(
-                "1 validation error detected: "
-                f"Value {max_results} at 'maxResults' failed to satisfy constraint: "
-                f"Member must have value less than or equal to {PARAMETER_BY_PATH_MAX_RESULTS}"
-            )
-
-        self._validate_parameter_filters(filters, by_path=True)
-
-        result: list[Parameter] = []
-        # path could be with or without a trailing /. we handle this
-        # difference here.
-        path = path.rstrip("/") + "/"
-        for param_name in self._parameters.get_keys_beginning_with(path, recursive):
-            parameter: Parameter = self.get_parameter(param_name)  # type: ignore[assignment]
-            if not self._match_filters(parameter, filters):
-                continue
-            result.append(parameter)
-
-        return self._get_values_nexttoken(result, max_results, next_token)
+        pass
 
     def _get_values_nexttoken(
         self,
@@ -1933,115 +1416,18 @@ class SimpleSystemManagerBackend(BaseBackend):
     def get_parameter_history(
         self, name: str, next_token: Optional[str], max_results: int = 50
     ) -> tuple[Optional[list[Parameter]], Optional[str]]:
-        if max_results > PARAMETER_HISTORY_MAX_RESULTS:
-            raise ValidationException(
-                "1 validation error detected: "
-                f"Value '{max_results}' at 'maxResults' failed to satisfy constraint: "
-                f"Member must have value less than or equal to {PARAMETER_HISTORY_MAX_RESULTS}."
-            )
-
-        if name in self._parameters:
-            history = self._parameters[name]
-            return self._get_history_nexttoken(history, next_token, max_results)
-
-        return None, None
+        pass
 
     def _get_history_nexttoken(
         self, history: list[Parameter], token: Optional[str], max_results: int
     ) -> tuple[list[Parameter], Optional[str]]:
-        next_token = int(token or "0")
-        max_results = int(max_results)
-        history_to_return = history[next_token : next_token + max_results]
-        if (
-            len(history_to_return) == max_results
-            and len(history) > next_token + max_results
-        ):
-            new_next_token = next_token + max_results
-            return history_to_return, str(new_next_token)
-        return history_to_return, None
+        pass
 
     def _match_filters(
         self, parameter: Parameter, filters: Optional[list[dict[str, Any]]] = None
     ) -> bool:
         """Return True if the given parameter matches all the filters"""
-        parameter_tags = self.list_tags_for_resource("Parameter", parameter.name)
-        for filter_obj in filters or []:
-            key = filter_obj["Key"]
-            values = filter_obj.get("Values", [])
-
-            if key == "Path":
-                option = filter_obj.get("Option", "OneLevel")
-            else:
-                option = filter_obj.get("Option", "Equals")
-
-            what: Any = None
-            if key == "KeyId":
-                what = parameter.keyid
-            elif key == "Name":
-                what = "/" + parameter.name.lstrip("/")
-                if option != "Contains":
-                    values = ["/" + value.lstrip("/") for value in values]
-            elif key == "Path":
-                what = "/" + parameter.name.lstrip("/")
-                values = ["/" + value.strip("/") for value in values]
-            elif key == "Type":
-                what = parameter.parameter_type
-            elif key == "Label":
-                what = parameter.labels
-                # Label filter can only have option="Equals" (also valid implicitly)
-                if len(what) == 0 or not all(label in values for label in what):
-                    return False
-                else:
-                    continue
-            elif key.startswith("tag:"):
-                what = [
-                    tag_value
-                    for tag_key, tag_value in parameter_tags.items()
-                    if tag_key == key[4:]
-                ]
-
-            if what is None or what == []:
-                return False
-            # 'what' can be a list (of multiple tag-values, for instance)
-            is_list = isinstance(what, list)
-            if option == "BeginsWith":
-                if is_list and not any(
-                    any(w.startswith(val) for w in what) for val in values
-                ):
-                    return False
-                elif not is_list and not any(what.startswith(val) for val in values):
-                    return False
-            elif option == "Contains" and not any(value in what for value in values):
-                return False
-            elif option == "Equals":
-                if is_list and len(values) == 0:
-                    # User hasn't provided possible tag-values - they just want to know whether the tag exists
-                    return True
-                if is_list and not any(val in what for val in values):
-                    return False
-                elif not is_list and not any(what == val for val in values):
-                    return False
-            elif option == "OneLevel":
-                if any(value == "/" and len(what.split("/")) == 2 for value in values):
-                    continue
-                elif any(
-                    value != "/"
-                    and what.startswith(value + "/")
-                    and len(what.split("/")) - 1 == len(value.split("/"))
-                    for value in values
-                ):
-                    continue
-                else:
-                    return False
-            elif option == "Recursive":
-                if any(value == "/" for value in values):
-                    continue
-                elif any(what.startswith(value + "/") for value in values):
-                    continue
-                else:
-                    return False
-        # True if no false match (or no filters at all)
-        return True
+        pass
 
     def get_parameter(self, name: str) -> Optional[Parameter]:
         if name.startswith(self.ssm_prefix):
@@ -2083,99 +1469,12 @@ class SimpleSystemManagerBackend(BaseBackend):
     def label_parameter_version(
         self, name: str, version: int, labels: list[str]
     ) -> tuple[list[str], int]:
-        previous_parameter_versions = self._parameters[name]
-        if not previous_parameter_versions:
-            raise ParameterNotFound(f"Parameter {name} not found.")
-        found_parameter = None
-        labels_needing_removal = []
-        if not version:
-            version = 1
-            for parameter in previous_parameter_versions:
-                if parameter.version >= version:
-                    version = parameter.version
-        for parameter in previous_parameter_versions:
-            if parameter.version == version:
-                found_parameter = parameter
-            else:
-                for label in labels:
-                    if label in parameter.labels:
-                        labels_needing_removal.append(label)
-        if not found_parameter:
-            raise ParameterVersionNotFound(
-                f"Systems Manager could not find version {version} of {name}. Verify the version and try again."
-            )
-        labels_to_append = []
-        invalid_labels = []
-        for label in labels:
-            if (
-                label.startswith("aws")
-                or label.startswith("ssm")
-                or label[:1].isdigit()
-                or not re.match(r"^[a-zA-Z0-9_\.\-]*$", label)
-            ):
-                invalid_labels.append(label)
-                continue
-            if len(label) > 100:
-                raise ValidationException(
-                    "1 validation error detected: "
-                    f"Value '[{label}]' at 'labels' failed to satisfy constraint: "
-                    "Member must satisfy constraint: "
-                    "[Member must have length less than or equal to 100, Member must have length greater than or equal to 1]"
-                )
-                continue
-            if label not in found_parameter.labels:
-                labels_to_append.append(label)
-        if (len(found_parameter.labels) + len(labels_to_append)) > 10:
-            raise ParameterVersionLabelLimitExceeded(
-                "An error occurred (ParameterVersionLabelLimitExceeded) when calling the LabelParameterVersion operation: "
-                "A parameter version can have maximum 10 labels."
-                "Move one or more labels to another version and try again."
-            )
-        found_parameter.labels = found_parameter.labels + labels_to_append
-        for parameter in previous_parameter_versions:
-            if parameter.version != version:
-                for label in parameter.labels[:]:
-                    if label in labels_needing_removal:
-                        parameter.labels.remove(label)
-        return (invalid_labels, version)
+        pass
 
     def unlabel_parameter_version(
         self, name: str, version: int, labels: list[str]
     ) -> tuple[list[str], list[str]]:
-        previous_parameter_versions = self._parameters[name]
-        if not previous_parameter_versions:
-            raise ParameterNotFound(f"Parameter {name} not found.")
-
-        if version is None:
-            raise ValidationException(
-                "1 validation error detected: Value 'null' at 'parameterVersion' failed to satisfy constraint: Member must not be null"
-            )
-
-        found_parameter = None
-        for parameter in previous_parameter_versions:
-            if parameter.version == version:
-                found_parameter = parameter
-                break
-
-        if not found_parameter:
-            raise ParameterVersionNotFound(
-                f"Systems Manager could not find version {version} of {name}. Verify the version and try again."
-            )
-
-        removed_labels: list[str] = []
-        invalid_labels: list[str] = []
-
-        if not labels:
-            return removed_labels, invalid_labels
-
-        for label in labels:
-            if label in found_parameter.labels:
-                found_parameter.labels.remove(label)
-                removed_labels.append(label)
-            else:
-                invalid_labels.append(label)
-
-        return removed_labels, invalid_labels
+        pass
 
     def _check_for_parameter_version_limit_exception(self, name: str) -> None:
         # https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-paramstore-versions.html
@@ -2327,11 +1626,7 @@ class SimpleSystemManagerBackend(BaseBackend):
     def remove_tags_from_resource(
         self, resource_type: str, resource_id: str, keys: list[str]
     ) -> None:
-        resource_id = self._validate_resource_type_and_id(resource_type, resource_id)
-        tags = self._resource_tags[resource_type][resource_id]
-        for key in keys:
-            if key in tags:
-                del tags[key]
+        pass
 
     def list_tags_for_resource(
         self, resource_type: str, resource_id: str
@@ -2383,26 +1678,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         service_role_arn: str,
         targets: list[dict[str, Any]],
     ) -> Command:
-        command = Command(
-            account_id=self.account_id,
-            comment=comment,
-            document_name=document_name,
-            timeout_seconds=timeout_seconds,
-            instance_ids=instance_ids,
-            max_concurrency=max_concurrency,
-            max_errors=max_errors,
-            notification_config=notification_config,
-            output_s3_bucket_name=output_s3_bucket_name,
-            output_s3_key_prefix=output_s3_key_prefix,
-            output_s3_region=output_s3_region,
-            parameters=parameters,
-            service_role_arn=service_role_arn,
-            targets=targets,
-            backend_region=self.region_name,
-        )
-
-        self._commands.append(command)
-        return command
+        pass
 
     def list_commands(
         self, command_id: Optional[str], instance_id: Optional[str]
@@ -2410,34 +1686,18 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Pagination and the Filters-parameter is not yet implemented
         """
-        if command_id:
-            return [self.get_command_by_id(command_id)]
-        if instance_id:
-            return self.get_commands_by_instance_id(instance_id)
-
-        return self._commands
+        pass
 
     def get_command_by_id(self, command_id: str) -> Command:
-        command = next(
-            (command for command in self._commands if command.command_id == command_id),
-            None,
-        )
-
-        if command is None:
-            raise RESTError("InvalidCommandId", "Invalid command id.")
-
-        return command
+        pass
 
     def get_commands_by_instance_id(self, instance_id: str) -> list[Command]:
-        return [
-            command for command in self._commands if instance_id in command.instance_ids
-        ]
+        pass
 
     def get_command_invocation(
         self, command_id: str, instance_id: str, plugin_name: Optional[str]
     ) -> dict[str, Any]:
-        command = self.get_command_by_id(command_id)
-        return command.get_invocation(instance_id, plugin_name)
+        pass
 
     def create_maintenance_window(
         self,
@@ -2455,32 +1715,13 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Creates a maintenance window. No error handling or input validation has been implemented yet.
         """
-        window = FakeMaintenanceWindow(
-            name,
-            description,
-            duration,
-            cutoff,
-            schedule,
-            schedule_timezone,
-            schedule_offset,
-            start_date,
-            end_date,
-        )
-        self.windows[window.id] = window
-
-        if tags:
-            window_tags = {t["Key"]: t["Value"] for t in tags}
-            self.add_tags_to_resource("MaintenanceWindow", window.id, window_tags)
-
-        return window.id
+        pass
 
     def get_maintenance_window(self, window_id: str) -> FakeMaintenanceWindow:
         """
         The NextExecutionTime-field is not returned.
         """
-        if window_id not in self.windows:
-            raise DoesNotExistException(window_id)
-        return self.windows[window_id]
+        pass
 
     def describe_maintenance_windows(
         self, filters: Optional[list[dict[str, Any]]]
@@ -2490,20 +1731,13 @@ class SimpleSystemManagerBackend(BaseBackend):
         The NextExecutionTime-field is not returned.
 
         """
-        res = list(self.windows.values())
-        if filters:
-            for f in filters:
-                if f["Key"] == "Name":
-                    res = [w for w in res if w.name in f["Values"]]
-        return res
+        pass
 
     def delete_maintenance_window(self, window_id: str) -> None:
         """
         Delete a maintenance window.
         """
-        if window_id not in self.windows:
-            raise DoesNotExistException(window_id)
-        del self.windows[window_id]
+        pass
 
     def create_patch_baseline(
         self,
@@ -2523,26 +1757,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Registers a patch baseline. No error handling or input validation has been implemented yet.
         """
-        baseline = FakePatchBaseline(
-            name,
-            operating_system,
-            global_filters,
-            approval_rules,
-            approved_patches,
-            approved_patches_compliance_level,
-            approved_patches_enable_non_security,
-            rejected_patches,
-            rejected_patches_action,
-            description,
-            sources,
-        )
-        self.baselines[baseline.id] = baseline
-
-        if tags:
-            baseline_tags = {t["Key"]: t["Value"] for t in tags}
-            self.add_tags_to_resource("PatchBaseline", baseline.id, baseline_tags)
-
-        return baseline.id
+        pass
 
     def describe_patch_baselines(
         self, filters: Optional[list[dict[str, Any]]]
@@ -2550,22 +1765,13 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Returns all baselines. No pagination has been implemented yet.
         """
-        baselines = list(self.baselines.values())
-        if filters:
-            for f in filters:
-                if f["Key"] == "NAME_PREFIX":
-                    baselines = [
-                        baseline
-                        for baseline in baselines
-                        if baseline.name in f["Values"]
-                    ]
-        return baselines
+        pass
 
     def delete_patch_baseline(self, baseline_id: str) -> None:
         """
         Assumes the provided BaselineId exists. No error handling has been implemented yet.
         """
-        del self.baselines[baseline_id]
+        pass
 
     def register_target_with_maintenance_window(
         self,
@@ -2579,18 +1785,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Registers a target with a maintenance window. No error handling has been implemented yet.
         """
-        window = self.get_maintenance_window(window_id)
-
-        target = FakeMaintenanceWindowTarget(
-            window_id,
-            resource_type,
-            targets,
-            owner_information=owner_information,
-            name=name,
-            description=description,
-        )
-        window.targets[target.window_target_id] = target
-        return target.window_target_id
+        pass
 
     def deregister_target_from_maintenance_window(
         self, window_id: str, window_target_id: str
@@ -2598,8 +1793,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Deregisters a target from a maintenance window. No error handling has been implemented yet.
         """
-        window = self.get_maintenance_window(window_id)
-        del window.targets[window_target_id]
+        pass
 
     def describe_maintenance_window_targets(
         self, window_id: str, filters: Optional[list[dict[str, Any]]]
@@ -2607,13 +1801,7 @@ class SimpleSystemManagerBackend(BaseBackend):
         """
         Describes all targets for a maintenance window. No error handling has been implemented yet.
         """
-        window = self.get_maintenance_window(window_id)
-        targets = [
-            target
-            for target in window.targets.values()
-            if _maintenance_window_target_filter_match(filters, target)
-        ]
-        return targets
+        pass
 
     def register_task_with_maintenance_window(
         self,
@@ -2633,82 +1821,35 @@ class SimpleSystemManagerBackend(BaseBackend):
         cutoff_behavior: Optional[str],
         alarm_configurations: Optional[dict[str, Any]],
     ) -> str:
-        window = self.get_maintenance_window(window_id)
-        task = FakeMaintenanceWindowTask(
-            window_id,
-            targets,
-            task_arn,
-            service_role_arn,
-            task_type,
-            task_parameters,
-            task_invocation_parameters,
-            priority,
-            max_concurrency,
-            max_errors,
-            logging_info,
-            name,
-            description,
-            cutoff_behavior,
-            alarm_configurations,
-        )
-        window.tasks[task.window_task_id] = task
-        return task.window_task_id
+        pass
 
     def describe_maintenance_window_tasks(
         self, window_id: str, filters: list[dict[str, Any]]
     ) -> list[FakeMaintenanceWindowTask]:
-        window = self.get_maintenance_window(window_id)
-        tasks = [
-            task
-            for task in window.tasks.values()
-            if _maintenance_window_task_filter_match(filters, task)
-        ]
-        return tasks
+        pass
 
     def deregister_task_from_maintenance_window(
         self, window_id: str, window_task_id: str
     ) -> None:
-        window = self.get_maintenance_window(window_id)
-        del window.tasks[window_task_id]
+        pass
 
     def register_patch_baseline_for_patch_group(
         self, baseline_id: str, patch_group: str
     ) -> tuple[str, str]:
         """register a patch group in ssm backend"""
-        if baseline_id not in self.baselines.keys():
-            raise DoesNotExistException(baseline_id)
-        baseline_os = self.baselines[baseline_id].operating_system
-        if patch_group in self.patch_groups.keys():
-            if self.patch_groups[patch_group].associations[baseline_os] != baseline_id:
-                raise AlreadyExistsException(baseline_os)
-            self.patch_groups[patch_group].associations[baseline_os] = baseline_id
-        else:
-            fake_patch_group = FakePatchGroup(patch_group, self.region_name)
-            fake_patch_group.associations[baseline_os] = baseline_id
-            self.patch_groups[patch_group] = fake_patch_group
-        return baseline_id, patch_group
+        pass
 
     def get_patch_baseline_for_patch_group(
         self, patch_group: str, operating_system: str
     ) -> tuple[str, str, str]:
         """get baselineid for patch group for operating system"""
-        if patch_group not in self.patch_groups.keys():
-            fake_patch_group = FakePatchGroup("Fake", self.region_name)
-            baseline_id = fake_patch_group.associations[operating_system]
-        else:
-            baseline_id = self.patch_groups[patch_group].associations[operating_system]
-        return baseline_id, patch_group, operating_system
+        pass
 
     def deregister_patch_baseline_for_patch_group(
         self, baseline_id: str, patch_group: str
     ) -> tuple[str, str]:
         """deregister a patch baseline for os on patch group, set default"""
-        if patch_group in self.patch_groups.keys():
-            if baseline_id not in self.baselines.keys():
-                raise BaselineDoesNotExistException
-            baseline_os = self.baselines[baseline_id].operating_system
-            self.patch_groups[patch_group].associations[baseline_os] = baseline_id
-        return baseline_id, patch_group
+        pass
 
 
 ssm_backends = BackendDict(SimpleSystemManagerBackend, "ssm")

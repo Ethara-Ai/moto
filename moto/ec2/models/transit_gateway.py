@@ -50,19 +50,19 @@ class TransitGateway(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def tags(self) -> list[dict[str, str]]:
-        return self.get_tags()
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def creation_time(self) -> str:
-        return iso_8601_datetime_with_milliseconds(self._created_at)
+        pass
 
     @property
     def owner_id(self) -> str:
-        return self.ec2_backend.account_id
+        pass
 
     @property
     def arn(self) -> str:
@@ -154,9 +154,4 @@ class TransitGatewayBackend:
         description: Optional[str] = None,
         options: Optional[dict[str, str]] = None,
     ) -> TransitGateway:
-        transit_gateway = self.transit_gateways[transit_gateway_id]
-        if description:
-            transit_gateway.description = description
-        if options:
-            transit_gateway.options.update(options)
-        return transit_gateway
+        pass

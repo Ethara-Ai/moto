@@ -66,18 +66,11 @@ class StateTaskService(StateTask, abc.ABC):
     }
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props=state_props)
-        # Validate the service integration is supported on program creation.
-        self._validate_service_integration_is_supported()
+        pass
 
     def _validate_service_integration_is_supported(self):
         # Validate the service integration is supported.
-        supported_parameters = self._get_supported_parameters()
-        if supported_parameters is None:
-            raise ValueError(
-                f"The resource provided {self.resource.resource_arn} not recognized. "
-                "The value is not a valid resource ARN, or the resource is not available in this region."
-            )
+        pass
 
     def _get_sfn_resource(self) -> str:
         return self.resource.api_action
@@ -100,102 +93,26 @@ class StateTaskService(StateTask, abc.ABC):
         )
 
     def _to_boto_request_value(self, request_value: Any, value_shape: Shape) -> Any:
-        boto_request_value = request_value
-        if isinstance(value_shape, StructureShape):
-            self._to_boto_request(request_value, value_shape)
-        elif isinstance(value_shape, ListShape) and isinstance(request_value, list):
-            for request_list_value in request_value:
-                self._to_boto_request_value(request_list_value, value_shape.member)  # noqa
-        elif isinstance(value_shape, StringShape) and not isinstance(
-            request_value, str
-        ):
-            boto_request_value = to_json_str(request_value)
-        elif value_shape.type_name == "blob" and not isinstance(
-            boto_request_value, bytes
-        ):
-            boto_request_value = to_json_str(request_value, separators=(",", ":"))
-            boto_request_value = to_bytes(boto_request_value)
-        return boto_request_value
+        pass
 
     def _to_boto_request(
         self, parameters: dict, structure_shape: StructureShape
     ) -> None:
-        if not isinstance(structure_shape, StructureShape):
-            LOG.warning(
-                "Step Functions could not normalise the request for integration '%s' due to the unexpected request template value of type '%s'",
-                self.resource.resource_arn,
-                type(structure_shape),
-            )
-            return
-        shape_members = structure_shape.members
-        norm_member_binds: dict[str, tuple[str, StructureShape]] = {
-            camel_to_snake_case(member_key): (member_key, member_value)
-            for member_key, member_value in shape_members.items()
-        }
-        parameters_bind_keys: list[str] = list(parameters.keys())
-        for parameter_key in parameters_bind_keys:
-            norm_parameter_key = camel_to_snake_case(parameter_key)
-            norm_member_bind: Optional[tuple[str, Optional[StructureShape]]] = (
-                norm_member_binds.get(norm_parameter_key)
-            )
-            if norm_member_bind is not None:
-                norm_member_bind_key, norm_member_bind_shape = norm_member_bind
-                parameter_value = parameters.pop(parameter_key)
-                parameter_value = self._to_boto_request_value(
-                    parameter_value, norm_member_bind_shape
-                )
-                parameters[norm_member_bind_key] = parameter_value
+        pass
 
     @staticmethod
     def _to_sfn_cased(member_key: str) -> str:
         # Normalise the string to snake case, e.g. "HelloWorld_hello__world" -> "hello_world_hello_world"
-        norm_member_key = camel_to_snake_case(member_key)
-        # Normalise the snake case to camel case, e.g. "hello_world_hello_world" -> "HelloWorldHelloWorld"
-        norm_member_key = snake_to_camel_case(norm_member_key)
-        return norm_member_key
+        pass
 
     @staticmethod
     def _from_boto_response_value(response_value: Any) -> Any:
-        if isinstance(response_value, StreamingBody):
-            body_str = to_str(response_value.read())
-            return body_str
-        return response_value
+        pass
 
     def _from_boto_response(
         self, response: Any, structure_shape: StructureShape
     ) -> None:
-        if not isinstance(response, dict):
-            return
-
-        if not isinstance(structure_shape, StructureShape):
-            LOG.warning(
-                "Step Functions could not normalise the response of integration '%s' due to the unexpected request template value of type '%s'",
-                self.resource.resource_arn,
-                type(structure_shape),
-            )
-            return
-
-        shape_members = structure_shape.members
-        response_bind_keys: list[str] = list(response.keys())
-        for response_key in response_bind_keys:
-            norm_response_key = self._to_sfn_cased(response_key)
-            if response_key in shape_members:
-                shape_member = shape_members[response_key]
-
-                response_value = response.pop(response_key)
-                response_value = self._from_boto_response_value(response_value)
-
-                if isinstance(shape_member, StructureShape):
-                    self._from_boto_response(response_value, shape_member)
-                elif isinstance(shape_member, ListShape) and isinstance(
-                    response_value, list
-                ):
-                    for response_value_member in response_value:
-                        self._from_boto_response(
-                            response_value_member, shape_member.member
-                        )  # noqa
-
-                response[norm_response_key] = response_value
+        pass
 
     def _get_boto_service_name(self, boto_service_name: Optional[str] = None) -> str:
         api_name = boto_service_name or self.resource.api_name

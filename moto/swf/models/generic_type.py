@@ -38,27 +38,10 @@ class GenericType(BaseModel):
         return {"name": self.name, "version": self.version}
 
     def to_medium_dict(self) -> dict[str, Any]:
-        hsh: dict[str, Any] = {
-            f"{self.kind}Type": self.to_short_dict(),
-            "creationDate": 1420066800,
-            "status": self.status,
-        }
-        if self.status == "DEPRECATED":
-            hsh["deprecationDate"] = 1422745200
-        if hasattr(self, "description"):
-            hsh["description"] = self.description
-        return hsh
+        pass
 
     def to_full_dict(self) -> dict[str, Any]:
-        hsh: dict[str, Any] = {"typeInfo": self.to_medium_dict(), "configuration": {}}
-        if self.task_list:
-            hsh["configuration"]["defaultTaskList"] = {"name": self.task_list}
-        for key in self._configuration_keys:
-            attr = camelcase_to_underscores(key)
-            if not getattr(self, attr):
-                continue
-            hsh["configuration"][key] = getattr(self, attr)
-        return hsh
+        pass
 
 
 TGenericType = TypeVar("TGenericType", bound=GenericType)

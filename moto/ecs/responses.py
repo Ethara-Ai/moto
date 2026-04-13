@@ -19,10 +19,7 @@ DESCRIBE_TASK_SETS_TAGS = "DescribeTaskSetsResponse.taskSets.TaskSet.tags"
 # that matches the AWS spec.
 # TODO: model ContainerInstance.Attribute properly on the backend and remove this transformer.
 def format_attributes(attributes: dict[str, str] | None) -> list[dict[str, str]] | None:
-    if attributes is None:
-        return None
-    formatted = [{"name": name, "value": value} for name, value in attributes.items()]
-    return formatted
+    pass
 
 
 class EC2ContainerServiceResponse(BaseResponse):
@@ -37,14 +34,10 @@ class EC2ContainerServiceResponse(BaseResponse):
 
     @property
     def ecs_backend(self) -> EC2ContainerServiceBackend:
-        return ecs_backends[self.current_account][self.region]
+        pass
 
     def create_capacity_provider(self) -> ActionResult:
-        name = self._get_param("name")
-        asg_provider = self._get_param("autoScalingGroupProvider")
-        tags = self._get_param("tags")
-        provider = self.ecs_backend.create_capacity_provider(name, asg_provider, tags)
-        return ActionResult({"capacityProvider": provider})
+        pass
 
     def create_cluster(self) -> ActionResult:
         cluster_name = self._get_param("clusterName")
@@ -70,53 +63,22 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult({"cluster": cluster})
 
     def list_clusters(self) -> ActionResult:
-        cluster_arns = self.ecs_backend.list_clusters()
-        return ActionResult({"clusterArns": cluster_arns})
+        pass
 
     def update_cluster(self) -> ActionResult:
-        cluster_name = self._get_param("cluster")
-        settings = self._get_param("settings")
-        configuration = self._get_param("configuration")
-        service_connect_defaults = self._get_param("serviceConnectDefaults")
-        cluster = self.ecs_backend.update_cluster(
-            cluster_name=cluster_name,
-            cluster_settings=settings,
-            configuration=configuration,
-            service_connect_defaults=service_connect_defaults,
-        )
-        return ActionResult({"cluster": cluster})
+        pass
 
     def put_cluster_capacity_providers(self) -> ActionResult:
-        cluster_name = self._get_param("cluster")
-        capacity_providers = self._get_param("capacityProviders")
-        default_capacity_provider_strategy = self._get_param(
-            "defaultCapacityProviderStrategy"
-        )
-        cluster = self.ecs_backend.put_cluster_capacity_providers(
-            cluster_name, capacity_providers, default_capacity_provider_strategy
-        )
-        return ActionResult({"cluster": cluster})
+        pass
 
     def delete_capacity_provider(self) -> ActionResult:
-        name = self._get_param("capacityProvider")
-        provider = self.ecs_backend.delete_capacity_provider(name)
-        return ActionResult({"capacityProvider": provider})
+        pass
 
     def update_capacity_provider(self) -> ActionResult:
-        name = self._get_param("name")
-        asg_provider = self._get_param("autoScalingGroupProvider")
-        provider = self.ecs_backend.update_capacity_provider(name, asg_provider)
-        return ActionResult({"capacityProvider": provider})
+        pass
 
     def describe_capacity_providers(self) -> ActionResult:
-        names = self._get_param("capacityProviders")
-        providers, failures = self.ecs_backend.describe_capacity_providers(names)
-        return ActionResult(
-            {
-                "capacityProviders": providers,
-                "failures": failures,
-            }
-        )
+        pass
 
     def describe_clusters(self) -> ActionResult:
         cluster_names = self._get_param("clusters", [])
@@ -201,29 +163,7 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult({"taskDefinition": task_definition})
 
     def run_task(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        overrides = self._get_param("overrides")
-        task_definition_str = self._get_param("taskDefinition")
-        count = self._get_int_param("count", 1)
-        started_by = self._get_param("startedBy")
-        tags = self._get_param("tags")
-        launch_type = self._get_param("launchType")
-        network_configuration = self._get_param("networkConfiguration")
-        group = self._get_param("group")
-        platform_version = self._get_param("platformVersion")
-        tasks = self.ecs_backend.run_task(
-            cluster_str,
-            task_definition_str,
-            count,
-            overrides,
-            started_by,
-            tags,
-            launch_type,
-            network_configuration,
-            group,
-            platform_version,
-        )
-        return ActionResult({"tasks": tasks, "failures": []})
+        pass
 
     def describe_tasks(self) -> ActionResult:
         cluster = self._get_param("cluster", "default")
@@ -241,23 +181,7 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult(result)
 
     def start_task(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        overrides = self._get_param("overrides")
-        task_definition_str = self._get_param("taskDefinition")
-        container_instances = self._get_param("containerInstances")
-        started_by = self._get_param("startedBy")
-        tags = self._get_param("tags")
-        group = self._get_param("group")
-        tasks = self.ecs_backend.start_task(
-            cluster_str,
-            task_definition_str,
-            container_instances,
-            overrides,
-            started_by,
-            tags,
-            group,
-        )
-        return ActionResult({"tasks": tasks, "failures": []})
+        pass
 
     def list_tasks(self) -> ActionResult:
         cluster_str = self._get_param("cluster", "default")
@@ -277,11 +201,7 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult({"taskArns": [t.task_arn for t in tasks]})
 
     def stop_task(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        task = self._get_param("task")
-        reason = self._get_param("reason")
-        task = self.ecs_backend.stop_task(cluster_str, task, reason)
-        return ActionResult({"task": task})
+        pass
 
     def create_service(self) -> ActionResult:
         cluster_str = self._get_param("cluster", "default")
@@ -317,13 +237,7 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult({"service": service})
 
     def list_services(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        scheduling_strategy = self._get_param("schedulingStrategy")
-        launch_type = self._get_param("launchType")
-        service_arns = self.ecs_backend.list_services(
-            cluster_str, scheduling_strategy, launch_type=launch_type
-        )
-        return ActionResult({"serviceArns": service_arns})
+        pass
 
     def describe_services(self) -> ActionResult:
         cluster_str = self._get_param("cluster", "default")
@@ -359,109 +273,38 @@ class EC2ContainerServiceResponse(BaseResponse):
         return ActionResult({"service": service})
 
     def register_container_instance(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        instance_identity_document_str = self._get_param("instanceIdentityDocument")
-        instance_identity_document = json.loads(instance_identity_document_str)
-        ec2_instance_id = instance_identity_document["instanceId"]
-        container_instance = self.ecs_backend.register_container_instance(
-            cluster_str, ec2_instance_id
-        )
-        return ActionResult({"containerInstance": container_instance})
+        pass
 
     def deregister_container_instance(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        container_instance_str = self._get_param("containerInstance")
-        force = self._get_param("force")
-        container_instance = self.ecs_backend.deregister_container_instance(
-            cluster_str, container_instance_str, force
-        )
-        return ActionResult({"containerInstance": container_instance})
+        pass
 
     def list_container_instances(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        container_instance_arns = self.ecs_backend.list_container_instances(cluster_str)
-        return ActionResult({"containerInstanceArns": container_instance_arns})
+        pass
 
     def describe_container_instances(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        list_container_instance_arns = self._get_param("containerInstances")
-        container_instances, failures = self.ecs_backend.describe_container_instances(
-            cluster_str, list_container_instance_arns
-        )
-        return ActionResult(
-            {
-                "failures": failures,
-                "containerInstances": container_instances,
-            }
-        )
+        pass
 
     def update_container_instances_state(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        list_container_instance_arns = self._get_param("containerInstances")
-        status_str = self._get_param("status")
-        (
-            container_instances,
-            failures,
-        ) = self.ecs_backend.update_container_instances_state(
-            cluster_str, list_container_instance_arns, status_str
-        )
-        return ActionResult(
-            {
-                "failures": failures,
-                "containerInstances": container_instances,
-            }
-        )
+        pass
 
     def put_attributes(self) -> ActionResult:
-        cluster_name = self._get_param("cluster")
-        attributes = self._get_param("attributes", [])
-
-        self.ecs_backend.put_attributes(cluster_name, attributes)
-
-        return ActionResult({"attributes": attributes})
+        pass
 
     def list_attributes(self) -> ActionResult:
-        cluster_name = self._get_param("cluster")
-        attr_name = self._get_param("attributeName")
-        attr_value = self._get_param("attributeValue")
-        target_type = self._get_param("targetType")
-
-        results = self.ecs_backend.list_attributes(
-            target_type, cluster_name, attr_name, attr_value
-        )
-        # Result will be [item will be {0 cluster_name, 1 arn, 2 name, 3 value}]
-
-        formatted_results = []
-        for _, arn, name, value in results:
-            tmp_result = {"name": name, "targetId": arn}
-            if value is not None:
-                tmp_result["value"] = value
-            formatted_results.append(tmp_result)
-
-        return ActionResult({"attributes": formatted_results})
+        pass
 
     def delete_attributes(self) -> ActionResult:
-        cluster_name = self._get_param("cluster", "default")
-        attributes = self._get_param("attributes")
-
-        self.ecs_backend.delete_attributes(cluster_name, attributes)
-
-        return ActionResult({"attributes": attributes})
+        pass
 
     def discover_poll_endpoint(self) -> ActionResult:
         # Here are the arguments, this api is used by the ecs client so obviously no decent
         # documentation. Hence I've responded with valid but useless data
         # cluster_name = self._get_param('cluster')
         # instance = self._get_param('containerInstance')
-        return ActionResult(
-            {"endpoint": "http://localhost", "telemetryEndpoint": "http://localhost"}
-        )
+        pass
 
     def list_task_definition_families(self) -> ActionResult:
-        family_prefix = self._get_param("familyPrefix")
-        results = self.ecs_backend.list_task_definition_families(family_prefix)
-
-        return ActionResult({"families": list(results)})
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         resource_arn = self._get_param("resourceArn")
@@ -475,109 +318,31 @@ class EC2ContainerServiceResponse(BaseResponse):
         return EmptyResult()
 
     def untag_resource(self) -> ActionResult:
-        resource_arn = self._get_param("resourceArn")
-        tag_keys = self._get_param("tagKeys")
-        self.ecs_backend.untag_resource(resource_arn, tag_keys)
-        return EmptyResult()
+        pass
 
     def create_task_set(self) -> ActionResult:
-        service_str = self._get_param("service")
-        cluster_str = self._get_param("cluster", "default")
-        task_definition = self._get_param("taskDefinition")
-        external_id = self._get_param("externalId")
-        network_configuration = self._get_param("networkConfiguration")
-        load_balancers = self._get_param("loadBalancers")
-        service_registries = self._get_param("serviceRegistries")
-        launch_type = self._get_param("launchType")
-        capacity_provider_strategy = self._get_param("capacityProviderStrategy")
-        platform_version = self._get_param("platformVersion")
-        scale = self._get_param("scale")
-        client_token = self._get_param("clientToken")
-        tags = self._get_param("tags")
-        task_set = self.ecs_backend.create_task_set(
-            service_str,
-            cluster_str,
-            task_definition,
-            external_id=external_id,
-            network_configuration=network_configuration,
-            load_balancers=load_balancers,
-            service_registries=service_registries,
-            launch_type=launch_type,
-            capacity_provider_strategy=capacity_provider_strategy,
-            platform_version=platform_version,
-            scale=scale,
-            client_token=client_token,
-            tags=tags,
-        )
-        return ActionResult({"taskSet": task_set})
+        pass
 
     def describe_task_sets(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        service_str = self._get_param("service")
-        task_set_ids = self._get_param("taskSets", [])
-        task_sets = self.ecs_backend.describe_task_sets(
-            cluster_str, service_str, task_set_ids
-        )
-        include = self._get_param("include", [])
-        if "TAGS" in include:
-            self._include_in_response(DESCRIBE_TASK_SETS_TAGS)
-        else:
-            self._exclude_from_response(DESCRIBE_TASK_SETS_TAGS)
-        return ActionResult({"taskSets": task_sets})
+        pass
 
     def delete_task_set(self) -> ActionResult:
-        cluster_str = self._get_param("cluster")
-        service_str = self._get_param("service")
-        task_set = self._get_param("taskSet")
-        task_set = self.ecs_backend.delete_task_set(cluster_str, service_str, task_set)
-        return ActionResult({"taskSet": task_set})
+        pass
 
     def update_task_set(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        service_str = self._get_param("service")
-        task_set = self._get_param("taskSet")
-        scale = self._get_param("scale")
-
-        task_set = self.ecs_backend.update_task_set(
-            cluster_str, service_str, task_set, scale
-        )
-        return ActionResult({"taskSet": task_set})
+        pass
 
     def update_service_primary_task_set(self) -> ActionResult:
-        cluster_str = self._get_param("cluster", "default")
-        service_str = self._get_param("service")
-        primary_task_set = self._get_param("primaryTaskSet")
-
-        task_set = self.ecs_backend.update_service_primary_task_set(
-            cluster_str, service_str, primary_task_set
-        )
-        return ActionResult({"taskSet": task_set})
+        pass
 
     def put_account_setting(self) -> ActionResult:
-        name = self._get_param("name")
-        value = self._get_param("value")
-        account_setting = self.ecs_backend.put_account_setting(name, value)
-        return ActionResult({"setting": account_setting})
+        pass
 
     def list_account_settings(self) -> ActionResult:
-        name = self._get_param("name")
-        value = self._get_param("value")
-        account_settings = self.ecs_backend.list_account_settings(name, value)
-        return ActionResult({"settings": account_settings})
+        pass
 
     def delete_account_setting(self) -> ActionResult:
-        name = self._get_param("name")
-        self.ecs_backend.delete_account_setting(name)
-        return EmptyResult()
+        pass
 
     def delete_task_definitions(self) -> ActionResult:
-        task_definitions = self._get_param("taskDefinitions")
-        deleted_task_definitions, failures = self.ecs_backend.delete_task_definitions(
-            task_definitions=task_definitions,
-        )
-        return ActionResult(
-            {
-                "taskDefinitions": deleted_task_definitions,
-                "failures": failures,
-            }
-        )
+        pass

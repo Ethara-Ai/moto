@@ -68,92 +68,37 @@ class Policy:
 
     # removes the statement that matches 'sid' from the policy
     def del_statement(self, sid: str, revision: str = "") -> None:
-        if len(revision) > 0 and self.revision != revision:
-            raise PreconditionFailedException(
-                "The RevisionId provided does not match the latest RevisionId"
-                " for the Lambda function or alias. Call the GetFunction or the GetAlias API to retrieve"
-                " the latest RevisionId for your resource."
-            )
-        for statement in self.statements:
-            if "Sid" in statement and statement["Sid"] == sid:
-                self.statements.remove(statement)
-                break
-        else:
-            raise UnknownPolicyException()
+        pass
 
     # converts AddPermission request to PolicyStatement
     # https://docs.aws.amazon.com/lambda/latest/dg/API_AddPermission.html
     def decode_policy(self, obj: dict[str, Any]) -> "Policy":
         # Circumvent circular cimport
-        from moto.awslambda.models import LayerVersion
-
-        policy = Policy(self.parent)
-        policy.revision = obj.get("RevisionId", "")
-        # get function_arn or arn from parent
-        if isinstance(self.parent, LayerVersion):
-            resource_arn = self.parent.arn
-        else:
-            resource_arn = self.parent.function_arn
-
-        # set some default values if these keys are not set
-        self.ensure_set(obj, "Effect", "Allow")
-        self.ensure_set(obj, "Resource", resource_arn + ":$LATEST")
-        self.ensure_set(obj, "StatementId", str(mock_random.uuid4()))
-
-        # transform field names and values
-        self.transform_property(obj, "StatementId", "Sid", self.nop_formatter)
-        self.transform_property(obj, "Principal", "Principal", self.principal_formatter)
-
-        self.transform_property(
-            obj, "SourceArn", "SourceArn", self.source_arn_formatter
-        )
-        self.transform_property(
-            obj, "SourceAccount", "SourceAccount", self.source_account_formatter
-        )
-        self.transform_property(
-            obj, "PrincipalOrgID", "Condition", self.principal_org_id_formatter
-        )
-
-        # remove RevisionId and EventSourceToken if they are set
-        self.remove_if_set(obj, ["RevisionId", "EventSourceToken"])
-
-        # merge conditional statements into a single map under the Condition key
-        self.condition_merge(obj)
-
-        # append resulting statement to policy.statements
-        policy.statements.append(obj)
-
-        return policy
+        pass
 
     def nop_formatter(self, obj: TYPE_IDENTITY) -> TYPE_IDENTITY:
-        return obj
+        pass
 
     def ensure_set(self, obj: dict[str, Any], key: str, value: Any) -> None:
-        if key not in obj:
-            obj[key] = value
+        pass
 
     def principal_formatter(self, obj: dict[str, Any]) -> dict[str, Any]:
-        if isinstance(obj, str):
-            if obj.endswith(".amazonaws.com"):
-                return {"Service": obj}
-            if obj.endswith(":root"):
-                return {"AWS": obj}
-        return obj
+        pass
 
     def source_account_formatter(
         self, obj: TYPE_IDENTITY
     ) -> dict[str, dict[str, TYPE_IDENTITY]]:
-        return {"StringEquals": {"AWS:SourceAccount": obj}}
+        pass
 
     def source_arn_formatter(
         self, obj: TYPE_IDENTITY
     ) -> dict[str, dict[str, TYPE_IDENTITY]]:
-        return {"ArnLike": {"AWS:SourceArn": obj}}
+        pass
 
     def principal_org_id_formatter(
         self, obj: TYPE_IDENTITY
     ) -> dict[str, dict[str, TYPE_IDENTITY]]:
-        return {"StringEquals": {"aws:PrincipalOrgID": obj}}
+        pass
 
     def transform_property(
         self,
@@ -162,25 +107,10 @@ class Policy:
         new_name: str,
         formatter: Callable[..., Any],
     ) -> None:
-        if old_name in obj:
-            obj[new_name] = formatter(obj[old_name])
-            if new_name != old_name:
-                del obj[old_name]
+        pass
 
     def remove_if_set(self, obj: dict[str, Any], keys: list[str]) -> None:
-        for key in keys:
-            if key in obj:
-                del obj[key]
+        pass
 
     def condition_merge(self, obj: dict[str, Any]) -> None:
-        if "SourceArn" in obj:
-            if "Condition" not in obj:
-                obj["Condition"] = {}
-            obj["Condition"].update(obj["SourceArn"])
-            del obj["SourceArn"]
-
-        if "SourceAccount" in obj:
-            if "Condition" not in obj:
-                obj["Condition"] = {}
-            obj["Condition"].update(obj["SourceAccount"])
-            del obj["SourceAccount"]
+        pass

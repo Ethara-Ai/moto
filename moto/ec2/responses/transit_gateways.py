@@ -31,12 +31,4 @@ class TransitGateways(EC2BaseResponse):
         return ActionResult({"TransitGateways": transit_gateways})
 
     def modify_transit_gateway(self) -> ActionResult:
-        transit_gateway_id = self._get_param("TransitGatewayId")
-        description = self._get_param("Description") or None
-        options = self._get_param("Options", {})
-        transit_gateway = self.ec2_backend.modify_transit_gateway(
-            transit_gateway_id=transit_gateway_id,
-            description=description,
-            options=options,
-        )
-        return ActionResult({"TransitGateway": transit_gateway})
+        pass

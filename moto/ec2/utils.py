@@ -89,7 +89,7 @@ def random_id(prefix: str = "", size: int = 17) -> str:
 
 
 def random_ami_id() -> str:
-    return random_id(prefix=EC2_RESOURCE_TO_PREFIX["image"])
+    pass
 
 
 def random_instance_id() -> str:
@@ -109,7 +109,7 @@ def random_security_group_rule_id() -> str:
 
 
 def random_fleet_id() -> str:
-    return f"fleet-{random_resource_id(size=8)}-{random_resource_id(size=4)}-{random_resource_id(size=4)}-{random_resource_id(size=4)}-{random_resource_id(size=12)}"
+    pass
 
 
 def random_flow_log_id() -> str:
@@ -155,7 +155,7 @@ def random_vpn_gateway_id() -> str:
 
 
 def random_vpn_connection_id() -> str:
-    return random_id(prefix=EC2_RESOURCE_TO_PREFIX["vpn-connection"])
+    pass
 
 
 def random_customer_gateway_id() -> str:
@@ -291,7 +291,7 @@ def random_mac_address() -> str:
 
 
 def randor_ipv4_cidr() -> str:
-    return f"10.0.{random.randint(0, 255)}.{random.randint(0, 255)}/16"
+    pass
 
 
 def random_ipv6_cidr() -> str:
@@ -327,8 +327,7 @@ def format_timestamp(dt: datetime) -> str:
 
 
 def split_route_id(route_id: str) -> tuple[str, str]:
-    values = route_id.split("~")
-    return values[0], values[1]
+    pass
 
 
 def get_object_value(obj: Any, attr: str) -> Any:
@@ -582,49 +581,11 @@ class KeyDetails(TypedDict):
 
 
 def random_ed25519_key_pair() -> KeyDetails:
-    private_key = Ed25519PrivateKey.generate()
-    private_key_material = private_key.private_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PrivateFormat.OpenSSH,
-        encryption_algorithm=serialization.NoEncryption(),
-    )
-    public_key = private_key.public_key()
-    public_key_material = public_key.public_bytes(
-        encoding=serialization.Encoding.OpenSSH,
-        format=serialization.PublicFormat.OpenSSH,
-    )
-    hash_constructor = select_hash_algorithm(public_key)
-    fingerprint = public_key_fingerprint(public_key, hash_constructor)
-
-    return {
-        "fingerprint": fingerprint,
-        "material": private_key_material,
-        "material_public": public_key_material,
-    }
+    pass
 
 
 def random_rsa_key_pair() -> KeyDetails:
-    private_key = rsa.generate_private_key(
-        public_exponent=65537, key_size=2048, backend=default_backend()
-    )
-    private_key_material = private_key.private_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PrivateFormat.TraditionalOpenSSL,
-        encryption_algorithm=serialization.NoEncryption(),
-    )
-    public_key = private_key.public_key()
-    public_key_material = public_key.public_bytes(
-        encoding=serialization.Encoding.OpenSSH,
-        format=serialization.PublicFormat.OpenSSH,
-    )
-    hash_constructor = select_hash_algorithm(public_key, is_imported=False)
-    fingerprint = public_key_fingerprint(public_key, hash_constructor)
-
-    return {
-        "fingerprint": fingerprint,
-        "material": private_key_material,
-        "material_public": public_key_material,
-    }
+    pass
 
 
 def get_prefix(resource_id: str) -> str:
@@ -672,9 +633,7 @@ def is_valid_ipv6_cidr(cird: str) -> bool:
 
 
 def is_valid_security_group_id(sg_id: str) -> bool:
-    security_group_id_pattern = r"^sg-[a-f0-9]{8,17}$"
-    compiled_re = re.compile(security_group_id_pattern)
-    return compiled_re.match(sg_id) is not None
+    pass
 
 
 def generate_instance_identity_document(instance: Any) -> dict[str, Any]:
@@ -688,105 +647,29 @@ def generate_instance_identity_document(instance: Any) -> dict[str, Any]:
     Typically, this document is used by the amazon-ecs-agent when registering a
     new ContainerInstance
     """
-
-    document = {
-        "devPayProductCodes": None,
-        "availabilityZone": instance.placement["AvailabilityZone"],
-        "privateIp": instance.private_ip_address,
-        "version": "2010-8-31",
-        "region": instance.placement["AvailabilityZone"][:-1],
-        "instanceId": instance.id,
-        "billingProducts": None,
-        "instanceType": instance.instance_type,
-        "accountId": "012345678910",
-        "pendingTime": "2015-11-19T16:32:11Z",
-        "imageId": instance.image_id,
-        "kernelId": instance.kernel_id,
-        "ramdiskId": instance.ramdisk_id,
-        "architecture": instance.architecture,
-    }
-
-    return document
+    pass
 
 
 def _convert_rfc4716(data: bytes) -> bytes:
     """Convert an RFC 4716 public key to OpenSSH authorized_keys format"""
-
-    # Normalize line endings and join continuation lines
-    data_normalized = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    data_joined = data_normalized.replace(b"\\\n", b"")
-    lines = data_joined.splitlines()
-
-    # Trim header and footer
-    if lines[0] != b"---- BEGIN SSH2 PUBLIC KEY ----":
-        raise ValueError("Invalid RFC4716 header line")
-    if lines[-1] != b"---- END SSH2 PUBLIC KEY ----":
-        raise ValueError("Invalid RFC4716 footer line")
-    lines = lines[1:-1]
-
-    # Leading lines containing a colon are headers
-    headers = {}
-    num_header_lines = 0
-    for line in lines:
-        if b":" not in line:
-            break
-        num_header_lines += 1
-        header_name, header_value = line.split(b": ")
-        headers[header_name.lower()] = header_value
-
-    # Remaining lines are key data
-    data_lines = lines[num_header_lines:]
-    b64_key = b"".join(data_lines)
-
-    # Extract the algo name from the binary packet
-    packet = base64.b64decode(b64_key)
-    alg_len = int.from_bytes(packet[:4], "big")
-    alg = packet[4 : 4 + alg_len]
-
-    result_parts = [alg, b64_key]
-    if b"comment" in headers:
-        result_parts.append(headers[b"comment"])
-    return b" ".join(result_parts)
+    pass
 
 
 def public_key_parse(key_material: bytes) -> Union[RSAPublicKey, Ed25519PublicKey]:
-    try:
-        if key_material.startswith(b"---- BEGIN SSH2 PUBLIC KEY ----"):
-            # cryptography doesn't parse RFC4716 key format, so we have to convert it first
-            key_material = _convert_rfc4716(key_material)
-
-        public_key = serialization.load_ssh_public_key(key_material)
-
-        if not isinstance(public_key, (RSAPublicKey, Ed25519PublicKey)):
-            raise ValueError("bad key")
-    except UnicodeDecodeError:
-        raise ValueError("bad key")
-
-    return public_key
+    pass
 
 
 def public_key_fingerprint(
     public_key: Union[RSAPublicKey, Ed25519PublicKey],
     hash_constructor: Callable[[bytes], "HashType"],
 ) -> str:
-    key_data = public_key.public_bytes(
-        encoding=serialization.Encoding.DER,
-        format=serialization.PublicFormat.SubjectPublicKeyInfo,
-    )
-    fingerprint_hex = hash_constructor(key_data).hexdigest()
-    fingerprint = re.sub(r"([a-f0-9]{2})(?!$)", r"\1:", fingerprint_hex)
-    return fingerprint
+    pass
 
 
 def select_hash_algorithm(
     public_key: Union[RSAPublicKey, Ed25519PublicKey], is_imported: bool = True
 ) -> Callable[[bytes], "HashType"]:
-    if isinstance(public_key, Ed25519PublicKey):
-        return hashlib.sha256
-    elif is_imported:
-        return md5_hash
-
-    return hashlib.sha1
+    pass
 
 
 def filter_iam_instance_profile_associations(
@@ -893,32 +776,7 @@ def gen_moto_amis(
     ========
     * :ref:`moto.ec2.models.EC2Backend`
     """
-    result = []
-    for image in described_images:
-        try:
-            tmp = {
-                "ami_id": image["ImageId"],
-                "name": image["Name"],
-                "description": image["Description"],
-                "owner_id": image["OwnerId"],
-                "public": image["Public"],
-                "virtualization_type": image["VirtualizationType"],
-                "architecture": image["Architecture"],
-                "state": image["State"],
-                "platform": image.get("Platform"),
-                "image_type": image["ImageType"],
-                "hypervisor": image["Hypervisor"],
-                "root_device_name": image["RootDeviceName"],
-                "root_device_type": image["RootDeviceType"],
-                "sriov": image.get("SriovNetSupport", "simple"),
-                "tags": {tag["Key"]: tag["Value"] for tag in image.get("Tags", [])},
-            }
-            result.append(tmp)
-        except Exception as err:
-            if not drop_images_missing_keys:
-                raise err
-
-    return result
+    pass
 
 
 def convert_tag_spec(

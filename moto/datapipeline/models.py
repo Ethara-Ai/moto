@@ -33,10 +33,10 @@ class Pipeline(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.pipeline_id
+        pass
 
     def to_meta_json(self) -> dict[str, str]:
-        return {"id": self.pipeline_id, "name": self.name}
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -121,42 +121,29 @@ class DataPipelineBackend(BaseBackend):
         return pipeline
 
     def list_pipelines(self) -> Iterable[Pipeline]:
-        return self.pipelines.values()
+        pass
 
     def describe_pipelines(self, pipeline_ids: list[str]) -> list[Pipeline]:
-        pipelines = [
-            pipeline
-            for pipeline in self.pipelines.values()
-            if pipeline.pipeline_id in pipeline_ids
-        ]
-        return pipelines
+        pass
 
     def get_pipeline(self, pipeline_id: str) -> Pipeline:
         return self.pipelines[pipeline_id]
 
     def delete_pipeline(self, pipeline_id: str) -> None:
-        self.pipelines.pop(pipeline_id, None)
+        pass
 
     def put_pipeline_definition(self, pipeline_id: str, pipeline_objects: Any) -> None:
         pipeline = self.get_pipeline(pipeline_id)
         pipeline.set_pipeline_objects(pipeline_objects)
 
     def get_pipeline_definition(self, pipeline_id: str) -> Any:
-        pipeline = self.get_pipeline(pipeline_id)
-        return pipeline.objects
+        pass
 
     def describe_objects(self, object_ids: list[str], pipeline_id: str) -> list[Any]:
-        pipeline = self.get_pipeline(pipeline_id)
-        pipeline_objects = [
-            pipeline_object
-            for pipeline_object in pipeline.objects
-            if pipeline_object.object_id in object_ids
-        ]
-        return pipeline_objects
+        pass
 
     def activate_pipeline(self, pipeline_id: str) -> None:
-        pipeline = self.get_pipeline(pipeline_id)
-        pipeline.activate()
+        pass
 
 
 datapipeline_backends = BackendDict(DataPipelineBackend, "datapipeline")

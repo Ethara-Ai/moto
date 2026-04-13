@@ -11,7 +11,7 @@ class CodePipelineResponse(BaseResponse):
 
     @property
     def codepipeline_backend(self) -> CodePipelineBackend:
-        return codepipeline_backends[self.current_account][self.region]
+        pass
 
     def create_pipeline(self) -> str:
         pipeline, tags = self.codepipeline_backend.create_pipeline(
@@ -28,21 +28,13 @@ class CodePipelineResponse(BaseResponse):
         return json.dumps({"pipeline": pipeline, "metadata": metadata})
 
     def update_pipeline(self) -> str:
-        pipeline = self.codepipeline_backend.update_pipeline(
-            self._get_param("pipeline")
-        )
-
-        return json.dumps({"pipeline": pipeline})
+        pass
 
     def list_pipelines(self) -> str:
-        pipelines = self.codepipeline_backend.list_pipelines()
-
-        return json.dumps({"pipelines": pipelines})
+        pass
 
     def delete_pipeline(self) -> str:
-        self.codepipeline_backend.delete_pipeline(self._get_param("name"))
-
-        return ""
+        pass
 
     def list_tags_for_resource(self) -> str:
         tags = self.codepipeline_backend.list_tags_for_resource(
@@ -59,8 +51,4 @@ class CodePipelineResponse(BaseResponse):
         return ""
 
     def untag_resource(self) -> str:
-        self.codepipeline_backend.untag_resource(
-            self._get_param("resourceArn"), self._get_param("tagKeys")
-        )
-
-        return ""
+        pass

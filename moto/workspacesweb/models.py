@@ -235,29 +235,16 @@ class WorkSpacesWebBackend(BaseBackend):
         tags: dict[str, str],
         vpc_id: str,
     ) -> str:
-        network_settings_object = FakeNetworkSettings(
-            security_group_ids,
-            subnet_ids,
-            vpc_id,
-            self.region_name,
-            self.account_id,
-        )
-        self.network_settings[network_settings_object.arn] = network_settings_object
-        if tags:
-            self.tag_resource("TEMP_CLIENT_TOKEN", network_settings_object.arn, tags)
-        return network_settings_object.arn
+        pass
 
     def list_network_settings(self) -> list[dict[str, str]]:
-        return [
-            {"networkSettingsArn": network_setting.arn, "vpcId": network_setting.vpc_id}
-            for network_setting in self.network_settings.values()
-        ]
+        pass
 
     def get_network_settings(self, network_settings_arn: str) -> dict[str, Any]:
-        return self.network_settings[network_settings_arn].to_dict()
+        pass
 
     def delete_network_settings(self, network_settings_arn: str) -> None:
-        self.network_settings.pop(network_settings_arn)
+        pass
 
     def create_browser_settings(
         self,
@@ -267,30 +254,16 @@ class WorkSpacesWebBackend(BaseBackend):
         customer_managed_key: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> str:
-        browser_settings_object = FakeBrowserSettings(
-            additional_encryption_context,
-            browser_policy,
-            client_token,
-            customer_managed_key,
-            self.region_name,
-            self.account_id,
-        )
-        self.browser_settings[browser_settings_object.arn] = browser_settings_object
-        if tags:
-            self.tag_resource(client_token, browser_settings_object.arn, tags)
-        return browser_settings_object.arn
+        pass
 
     def list_browser_settings(self) -> list[dict[str, str]]:
-        return [
-            {"browserSettingsArn": browser_setting.arn}
-            for browser_setting in self.browser_settings.values()
-        ]
+        pass
 
     def get_browser_settings(self, browser_settings_arn: str) -> dict[str, Any]:
-        return self.browser_settings[browser_settings_arn].to_dict()
+        pass
 
     def delete_browser_settings(self, browser_settings_arn: str) -> None:
-        self.browser_settings.pop(browser_settings_arn)
+        pass
 
     def create_portal(
         self,
@@ -303,70 +276,26 @@ class WorkSpacesWebBackend(BaseBackend):
         max_concurrent_sessions: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> tuple[str, str]:
-        portal_object = FakePortal(
-            additional_encryption_context,
-            authentication_type,
-            client_token,
-            customer_managed_key,
-            display_name,
-            instance_type,
-            max_concurrent_sessions,
-            self.region_name,
-            self.account_id,
-        )
-        self.portals[portal_object.arn] = portal_object
-        if tags:
-            self.tag_resource(client_token, portal_object.arn, tags)
-        return portal_object.arn, portal_object.portal_endpoint
+        pass
 
     def list_portals(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "authenticationType": portal.authentication_type,
-                "browserSettingsArn": portal.browser_settings_arn,
-                "browserType": portal.browser_type,
-                "creationDate": portal.creation_time,
-                "customerManagedKey": portal.customer_managed_key,
-                "displayName": portal.display_name,
-                "instanceType": portal.instance_type,
-                "ipAccessSettingsArn": portal.ip_access_settings_arn,
-                "maxConcurrentSessions": portal.max_concurrent_sessions,
-                "networkSettingsArn": portal.network_settings_arn,
-                "portalArn": portal.arn,
-                "portalEndpoint": portal.portal_endpoint,
-                "portalStatus": portal.status,
-                "rendererType": portal.renderer_type,
-                "statusReason": portal.status_reason,
-                "trustStoreArn": portal.trust_store_arn,
-                "userAccessLoggingSettingsArn": portal.user_access_logging_settings_arn,
-                "userSettingsArn": portal.user_settings_arn,
-            }
-            for portal in self.portals.values()
-        ]
+        pass
 
     def get_portal(self, portal_arn: str) -> dict[str, Any]:
-        return self.portals[portal_arn].to_dict()
+        pass
 
     def delete_portal(self, portal_arn: str) -> None:
-        self.portals.pop(portal_arn)
+        pass
 
     def associate_browser_settings(
         self, browser_settings_arn: str, portal_arn: str
     ) -> tuple[str, str]:
-        browser_settings_object = self.browser_settings[browser_settings_arn]
-        portal_object = self.portals[portal_arn]
-        browser_settings_object.associated_portal_arns.append(portal_arn)
-        portal_object.browser_settings_arn = browser_settings_arn
-        return browser_settings_arn, portal_arn
+        pass
 
     def associate_network_settings(
         self, network_settings_arn: str, portal_arn: str
     ) -> tuple[str, str]:
-        network_settings_object = self.network_settings[network_settings_arn]
-        portal_object = self.portals[portal_arn]
-        network_settings_object.associated_portal_arns.append(portal_arn)
-        portal_object.network_settings_arn = network_settings_arn
-        return network_settings_arn, portal_arn
+        pass
 
     def create_user_settings(
         self,
@@ -384,99 +313,50 @@ class WorkSpacesWebBackend(BaseBackend):
         tags: Any,
         upload_allowed: Any,
     ) -> str:
-        user_settings_object = FakeUserSettings(
-            additional_encryption_context,
-            client_token,
-            cookie_synchronization_configuration,
-            copy_allowed,
-            customer_managed_key,
-            deep_link_allowed,
-            disconnect_timeout_in_minutes,
-            download_allowed,
-            idle_disconnect_timeout_in_minutes,
-            paste_allowed,
-            print_allowed,
-            upload_allowed,
-            self.region_name,
-            self.account_id,
-        )
-        self.user_settings[user_settings_object.arn] = user_settings_object
-        if tags:
-            self.tag_resource(client_token, user_settings_object.arn, tags)
-        return user_settings_object.arn
+        pass
 
     def get_user_settings(self, user_settings_arn: str) -> dict[str, Any]:
-        return self.user_settings[user_settings_arn].to_dict()
+        pass
 
     def delete_user_settings(self, user_settings_arn: str) -> None:
-        self.user_settings.pop(user_settings_arn)
+        pass
 
     def create_user_access_logging_settings(
         self, client_token: Any, kinesis_stream_arn: Any, tags: Any
     ) -> str:
-        user_access_logging_settings_object = FakeUserAccessLoggingSettings(
-            client_token, kinesis_stream_arn, self.region_name, self.account_id
-        )
-        self.user_access_logging_settings[user_access_logging_settings_object.arn] = (
-            user_access_logging_settings_object
-        )
-        if tags:
-            self.tag_resource(
-                client_token, user_access_logging_settings_object.arn, tags
-            )
-        return user_access_logging_settings_object.arn
+        pass
 
     def get_user_access_logging_settings(
         self, user_access_logging_settings_arn: str
     ) -> dict[str, Any]:
-        return self.user_access_logging_settings[
-            user_access_logging_settings_arn
-        ].to_dict()
+        pass
 
     def delete_user_access_logging_settings(
         self, user_access_logging_settings_arn: str
     ) -> None:
-        self.user_access_logging_settings.pop(user_access_logging_settings_arn)
+        pass
 
     def associate_user_settings(
         self, portal_arn: str, user_settings_arn: str
     ) -> tuple[str, str]:
-        user_settings_object = self.user_settings[user_settings_arn]
-        portal_object = self.portals[portal_arn]
-        user_settings_object.associated_portal_arns.append(portal_arn)
-        portal_object.user_settings_arn = user_settings_arn
-        return portal_arn, user_settings_arn
+        pass
 
     def associate_user_access_logging_settings(
         self, portal_arn: str, user_access_logging_settings_arn: str
     ) -> tuple[str, str]:
-        user_access_logging_settings_object = self.user_access_logging_settings[
-            user_access_logging_settings_arn
-        ]
-        portal_object = self.portals[portal_arn]
-        user_access_logging_settings_object.associated_portal_arns.append(portal_arn)
-        portal_object.user_access_logging_settings_arn = (
-            user_access_logging_settings_arn
-        )
-        return portal_arn, user_access_logging_settings_arn
+        pass
 
     def list_user_settings(self) -> list[dict[str, str]]:
-        return [
-            {"userSettingsArn": user_settings.arn}
-            for user_settings in self.user_settings.values()
-        ]
+        pass
 
     def list_user_access_logging_settings(self) -> list[dict[str, str]]:
-        return [
-            {"userAccessLoggingSettingsArn": user_access_logging_settings.arn}
-            for user_access_logging_settings in self.user_access_logging_settings.values()
-        ]
+        pass
 
     def tag_resource(self, client_token: str, resource_arn: str, tags: Any) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: Any) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         tags = self.tagger.get_tag_dict_for_resource(resource_arn)

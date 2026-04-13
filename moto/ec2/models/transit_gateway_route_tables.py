@@ -52,15 +52,15 @@ class TransitGatewayRouteTable(TaggedEC2Resource):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     @property
     def create_time(self) -> datetime:
-        return self._created_at
+        pass
 
     @property
     def creation_time(self) -> datetime:
-        return self.create_time
+        pass
 
 
 class TransitGatewayRelations:
@@ -150,40 +150,12 @@ class TransitGatewayRouteTableBackend:
         transit_gateway_attachment_id: Optional[str] = None,
         blackhole: bool = False,
     ) -> dict[str, Optional[str]]:
-        transit_gateways_route_table = self.transit_gateways_route_tables[
-            transit_gateway_route_table_id
-        ]
-        transit_gateway_attachment = self.transit_gateway_attachments.get(  # type: ignore[attr-defined]
-            transit_gateway_attachment_id
-        )
-        transit_gateways_route_table.routes[destination_cidr_block] = {
-            "destinationCidrBlock": destination_cidr_block,
-            "prefixListId": None,
-            "state": "blackhole" if blackhole else "active",
-            "type": "static",
-        }
-
-        if transit_gateway_attachment:
-            transit_gateway_attachment_dict = {
-                "transitGatewayAttachments": {
-                    "resourceId": transit_gateway_attachment.resource_id,
-                    "resourceType": transit_gateway_attachment.resource_type,
-                    "transitGatewayAttachmentId": transit_gateway_attachment_id,
-                }
-            }
-            transit_gateways_route_table.routes[destination_cidr_block].update(
-                transit_gateway_attachment_dict  # type: ignore
-            )
-        return transit_gateways_route_table.routes[destination_cidr_block]
+        pass
 
     def delete_transit_gateway_route(
         self, transit_gateway_route_table_id: str, destination_cidr_block: str
     ) -> dict[str, Optional[str]]:
-        transit_gateways_route_table = self.transit_gateways_route_tables[
-            transit_gateway_route_table_id
-        ]
-        transit_gateways_route_table.routes[destination_cidr_block]["state"] = "deleted"
-        return transit_gateways_route_table.routes.pop(destination_cidr_block)
+        pass
 
     def search_transit_gateway_routes(
         self,
@@ -194,197 +166,52 @@ class TransitGatewayRouteTableBackend:
         """
         The following filters are currently supported: type, state, route-search.exact-match
         """
-        transit_gateway_route_table = self.transit_gateways_route_tables.get(
-            transit_gateway_route_table_id
-        )
-        if not transit_gateway_route_table:
-            return []
-
-        attr_pairs = (
-            ("type", "type"),
-            ("state", "state"),
-            ("route-search.exact-match", "destinationCidrBlock"),
-        )
-
-        routes = transit_gateway_route_table.routes.copy()
-        for key in transit_gateway_route_table.routes:
-            for attrs in attr_pairs:
-                values = filters.get(attrs[0]) or None
-                if values:
-                    if routes[key].get(attrs[1]) not in values:
-                        routes.pop(key)
-                        break
-        if max_results:
-            routes = routes[: int(max_results)]  # type: ignore
-        return list(routes.values())
+        pass
 
     def set_route_table_association(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> None:
-        table = self.transit_gateways_route_tables[transit_gateway_route_table_id]
-        attachment = self.transit_gateway_attachments[transit_gateway_attachment_id]  # type: ignore[attr-defined]
-        table.route_table_associations[transit_gateway_attachment_id] = (
-            RouteTableAssociation(
-                resource_id=attachment.resource_id,
-                resource_type=attachment.resource_type,
-                state="associated",
-                transit_gateway_attachment_id=transit_gateway_attachment_id,
-            )
-        )
+        pass
 
     def unset_route_table_association(self, tgw_rt_id: str, tgw_attach_id: str) -> None:
-        tgw_rt = self.transit_gateways_route_tables[tgw_rt_id]
-        tgw_rt.route_table_associations.pop(tgw_attach_id)
+        pass
 
     def set_route_table_propagation(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> None:
-        route_table = self.transit_gateways_route_tables[transit_gateway_route_table_id]
-        attchment = self.transit_gateway_attachments[transit_gateway_attachment_id]  # type: ignore[attr-defined]
-        propagation = RouteTablePropagation(
-            resource_id=attchment.resource_id,
-            resource_type=attchment.resource_type,
-            state="enabled",
-            transit_gateway_attachment_id=transit_gateway_attachment_id,
-        )
-        route_table.route_table_propagation.append(propagation)
+        pass
 
     def disable_route_table_propagation(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> None:
-        route_table = self.transit_gateways_route_tables[transit_gateway_route_table_id]
-        route_table.route_table_propagation = [
-            prop
-            for prop in route_table.route_table_propagation
-            if prop.transitGatewayAttachmentId != transit_gateway_attachment_id
-        ]
+        pass
 
     def get_transit_gateway_route_table_associations(
         self, transit_gateway_route_table_id: list[str], filters: Any = None
     ) -> list[RouteTableAssociation]:
-        transit_gateway_route_tables = list(self.transit_gateways_route_tables.values())
-
-        if transit_gateway_route_tables:
-            transit_gateway_route_tables = [
-                transit_gateway_route_table
-                for transit_gateway_route_table in transit_gateway_route_tables
-                if transit_gateway_route_table.id in transit_gateway_route_table_id
-            ]
-
-        attr_pairs = (
-            ("resource-id", "resourceId"),
-            ("resource-type", "resourceType"),
-            (
-                "transit-gateway-attachment-id",
-                "transitGatewayAttachmentId",
-            ),
-        )
-
-        result: list[RouteTableAssociation] = []
-        for table in transit_gateway_route_tables:
-            result.extend(table.route_table_associations.values())
-        if filters:
-            result = filter_resources(result, filters, attr_pairs)
-        return result
+        pass
 
     def get_transit_gateway_route_table_propagations(
         self, transit_gateway_route_table_id: str, filters: Any = None
     ) -> list[RouteTablePropagation]:
-        transit_gateway_route_tables = list(self.transit_gateways_route_tables.values())
-
-        if transit_gateway_route_tables:
-            transit_gateway_route_tables = [
-                transit_gateway_route_table
-                for transit_gateway_route_table in transit_gateway_route_tables
-                if transit_gateway_route_table.id in transit_gateway_route_table_id
-            ]
-
-        attr_pairs = (
-            ("resource-id", "resourceId"),
-            ("resource-type", "resourceType"),
-            (
-                "transit-gateway-attachment-id",
-                "transitGatewayAttachmentId",
-            ),
-        )
-
-        result = list(
-            itertools.chain.from_iterable(
-                table.route_table_propagation for table in transit_gateway_route_tables
-            )
-        )
-        if filters:
-            result = filter_resources(result, filters, attr_pairs)
-        return result
+        pass
 
     def associate_transit_gateway_route_table(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> TransitGatewayRelations:
-        transit_gateway_association = TransitGatewayRelations(
-            self,
-            transit_gateway_attachment_id,
-            transit_gateway_route_table_id,
-            state="associated",
-        )
-        self.set_route_table_association(
-            transit_gateway_attachment_id, transit_gateway_route_table_id
-        )
-        self.set_attachment_association(  # type: ignore[attr-defined]
-            transit_gateway_attachment_id, transit_gateway_route_table_id
-        )
-        self.transit_gateway_associations[transit_gateway_attachment_id] = (
-            transit_gateway_association
-        )
-
-        return transit_gateway_association
+        pass
 
     def enable_transit_gateway_route_table_propagation(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> TransitGatewayRelations:
-        transit_gateway_propagation = TransitGatewayRelations(
-            self,
-            transit_gateway_attachment_id,
-            transit_gateway_route_table_id,
-            state="enabled",
-        )
-        self.set_route_table_propagation(
-            transit_gateway_attachment_id, transit_gateway_route_table_id
-        )
-        self.set_attachment_propagation(  # type: ignore[attr-defined]
-            transit_gateway_attachment_id, transit_gateway_route_table_id
-        )
-        self.transit_gateway_propagations[transit_gateway_attachment_id] = (
-            transit_gateway_propagation
-        )
-
-        return transit_gateway_propagation
+        pass
 
     def disable_transit_gateway_route_table_propagation(
         self, transit_gateway_attachment_id: str, transit_gateway_route_table_id: str
     ) -> TransitGatewayRelations:
-        self.disable_route_table_propagation(
-            transit_gateway_attachment_id=transit_gateway_attachment_id,
-            transit_gateway_route_table_id=transit_gateway_route_table_id,
-        )
-        self.disable_attachment_propagation(  # type: ignore[attr-defined]
-            transit_gateway_attachment_id=transit_gateway_attachment_id
-        )
-        self.transit_gateway_propagations[
-            transit_gateway_attachment_id
-        ].state = "disabled"
-        transit_gateway_propagation = self.transit_gateway_propagations.pop(
-            transit_gateway_attachment_id
-        )
-
-        return transit_gateway_propagation
+        pass
 
     def disassociate_transit_gateway_route_table(
         self, tgw_attach_id: str, tgw_rt_id: str
     ) -> TransitGatewayRelations:
-        tgw_association = self.transit_gateway_associations.pop(tgw_attach_id)
-        tgw_association.state = "disassociated"
-
-        self.unset_route_table_association(tgw_rt_id, tgw_attach_id=tgw_attach_id)
-        self.unset_attachment_association(tgw_attach_id)  # type: ignore[attr-defined]
-
-        return tgw_association
+        pass

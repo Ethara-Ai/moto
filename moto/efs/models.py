@@ -173,27 +173,19 @@ class FileSystem(CloudFormationModel):
 
     @property
     def size_in_bytes(self) -> dict[str, Any]:  # type: ignore[misc]
-        return {
-            "Value": self._size_value,
-            "ValueInIA": 0,
-            "ValueInStandard": self._size_value,
-            "Timestamp": time.time(),
-        }
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.file_system_id
+        pass
 
     @property
     def number_of_mount_targets(self) -> int:
-        return len(self._mount_targets)
+        pass
 
     @property
     def backup_policy(self) -> Optional[dict[str, str]]:
-        if self._backup:
-            return {"Status": "ENABLED"}
-        else:
-            return None
+        pass
 
     def info_json(self) -> dict[str, Any]:
         ret = {
@@ -230,10 +222,10 @@ class FileSystem(CloudFormationModel):
         self._mount_targets[subnet.availability_zone] = mount_target
 
     def has_mount_target(self, subnet: Subnet) -> bool:
-        return subnet.availability_zone in self._mount_targets
+        pass
 
     def iter_mount_targets(self) -> Iterator["MountTarget"]:
-        yield from self._mount_targets.values()
+        pass
 
     def remove_mount_target(self, subnet: Subnet) -> None:
         del self._mount_targets[subnet.availability_zone]
@@ -362,11 +354,11 @@ class MountTarget(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.mount_target_id
+        pass
 
     @property
     def subnet_vpc_id(self) -> str:
-        return self._subnet.vpc_id
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -445,7 +437,7 @@ class EFSBackend(BaseBackend):
 
     @property
     def ec2_backend(self) -> Any:  # type: ignore[misc]
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     def create_file_system(
         self,
@@ -591,38 +583,7 @@ class EFSBackend(BaseBackend):
 
         https://docs.aws.amazon.com/efs/latest/ug/API_DescribeMountTargets.html
         """
-        # Restrict the possible corpus of results based on inputs.
-        if not (bool(file_system_id) ^ bool(mount_target_id) ^ bool(access_point_id)):
-            raise BadRequest("Must specify exactly one mutually exclusive parameter.")
-
-        if access_point_id:
-            file_system_id = self.access_points[access_point_id].file_system_id
-
-        if file_system_id:
-            # Handle the case that a file_system_id is given.
-            if file_system_id not in self.file_systems_by_id:
-                raise FileSystemNotFound(file_system_id)
-            corpus = list(self.file_systems_by_id[file_system_id].iter_mount_targets())
-        elif mount_target_id:
-            if mount_target_id not in self.mount_targets_by_id:
-                raise MountTargetNotFound(mount_target_id)
-            # Handle mount target specification case.
-            corpus = [self.mount_targets_by_id[mount_target_id]]
-
-        # Handle the case that a marker is given. Note that the handling is quite
-        # different from that in describe_file_systems.
-        if marker is not None:
-            if marker not in self.next_markers:
-                raise BadRequest("Invalid Marker")
-            corpus_mtids = {m.mount_target_id for m in corpus}
-            marked_mtids = {m.mount_target_id for m in self.next_markers[marker]}  # type: ignore[union-attr]
-            mt_ids = corpus_mtids & marked_mtids
-            corpus = [self.mount_targets_by_id[mt_id] for mt_id in mt_ids]
-
-        # Handle the max_items parameter.
-        mount_targets = corpus[:max_items]
-        next_marker = self._mark_description(corpus, max_items)
-        return next_marker, mount_targets
+        pass
 
     def delete_file_system(self, file_system_id: str) -> None:
         """Delete the file system specified by the given file_system_id.
@@ -659,10 +620,7 @@ class EFSBackend(BaseBackend):
         mount_target.clean_up()
 
     def describe_backup_policy(self, file_system_id: str) -> dict[str, str]:
-        backup_policy = self.file_systems_by_id[file_system_id].backup_policy
-        if not backup_policy:
-            raise PolicyNotFound("None")
-        return backup_policy
+        pass
 
     def put_lifecycle_configuration(
         self, file_system_id: str, policies: list[dict[str, str]]
@@ -674,31 +632,17 @@ class EFSBackend(BaseBackend):
     def describe_lifecycle_configuration(
         self, file_system_id: str
     ) -> list[dict[str, str]]:
-        _, fss = self.describe_file_systems(file_system_id=file_system_id)
-        file_system = fss[0]
-        return file_system.lifecycle_policies
+        pass
 
     def describe_mount_target_security_groups(
         self, mount_target_id: str
     ) -> Optional[list[str]]:
-        if mount_target_id not in self.mount_targets_by_id:
-            raise MountTargetNotFound(mount_target_id)
-
-        mount_target = self.mount_targets_by_id[mount_target_id]
-        return mount_target.security_groups
+        pass
 
     def modify_mount_target_security_groups(
         self, mount_target_id: str, security_groups: list[str]
     ) -> None:
-        if mount_target_id not in self.mount_targets_by_id:
-            raise MountTargetNotFound(mount_target_id)
-
-        mount_target = self.mount_targets_by_id[mount_target_id]
-        mount_target.security_groups = security_groups
-
-        self.ec2_backend.modify_network_interface_attribute(
-            eni_id=mount_target.network_interface_id, group_ids=security_groups
-        )
+        pass
 
     def create_access_point(
         self,
@@ -731,17 +675,7 @@ class EFSBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        if access_point_id:
-            if access_point_id not in self.access_points:
-                raise AccessPointNotFound(access_point_id)
-            return [self.access_points[access_point_id]]
-        elif file_system_id:
-            return [
-                access_point
-                for access_point in self.access_points.values()
-                if access_point.file_system_id == file_system_id
-            ]
-        return list(self.access_points.values())
+        pass
 
     def delete_access_point(self, access_point_id: str) -> None:
         self.access_points.pop(access_point_id, None)
@@ -753,19 +687,15 @@ class EFSBackend(BaseBackend):
         self.tagging_service.tag_resource(resource_id, tags)
 
     def untag_resource(self, resource_id: str, tag_keys: list[str]) -> None:
-        self.tagging_service.untag_resource_using_names(resource_id, tag_keys)
+        pass
 
     def describe_file_system_policy(self, file_system_id: str) -> str:
-        policy = self.file_systems_by_id[file_system_id].file_system_policy
-        if not policy:
-            raise PolicyNotFound("None")
-        return policy
+        pass
 
     def put_file_system_policy(
         self, file_system_id: str, policy: str, bypass_policy_lockout_safety_check: bool
     ) -> None:
-        file_system = self.file_systems_by_id[file_system_id]
-        file_system.file_system_policy = policy
+        pass
 
 
 efs_backends = BackendDict(EFSBackend, "efs")

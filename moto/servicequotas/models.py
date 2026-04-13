@@ -21,16 +21,10 @@ class ServiceQuotasBackend(BaseBackend):
         The ServiceCodes that are currently implemented are: vpc
         Pagination is not yet implemented.
         """
-        if service_code == "vpc":
-            return VPC_DEFAULT_QUOTAS
-        raise NoSuchResource
+        pass
 
     def get_service_quota(self, service_code: str, quota_code: str) -> dict[str, Any]:
-        if service_code == "vpc":
-            for quota in VPC_DEFAULT_QUOTAS:
-                if quota["QuotaCode"] == quota_code:
-                    return quota
-        raise NoSuchResource
+        pass
 
 
 servicequotas_backends = BackendDict(ServiceQuotasBackend, "service-quotas")

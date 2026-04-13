@@ -17,7 +17,7 @@ class AuroraDSQLResponse(BaseResponse):
     @property
     def dsql_backend(self) -> AuroraDSQLBackend:
         """Return backend instance specific for this region."""
-        return dsql_backends[self.current_account][self.region]
+        pass
 
     def create_cluster(self) -> ActionResult:
         params = json.loads(self.body)
@@ -48,9 +48,7 @@ class AuroraDSQLResponse(BaseResponse):
         return ActionResult(cluster)
 
     def get_vpc_endpoint_service_name(self) -> ActionResult:
-        identifier = self.path.split("/")[-2]
-        result = self.dsql_backend.get_vpc_endpoint_service_name(identifier)
-        return ActionResult(result)
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         arn = unquote(self.path.split("/")[-1])

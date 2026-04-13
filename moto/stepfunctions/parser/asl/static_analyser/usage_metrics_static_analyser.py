@@ -59,26 +59,19 @@ class UsageMetricsStaticAnalyser(StaticAnalyser):
         self.uses_variables = False
 
     def visitQuery_language_decl(self, ctx: ASLParser.Query_language_declContext):
-        if len(self.query_language_modes) == 2:
-            # Both query language modes have been confirmed to be in use.
-            return
-        query_language_mode_int = ctx.children[-1].getSymbol().type
-        query_language_mode = QueryLanguageMode(value=query_language_mode_int)
-        self.query_language_modes.add(query_language_mode)
+        pass
 
     def visitState_decl(self, ctx: ASLParser.State_declContext):
         # If before entering a state, no query language was explicitly enforced, then we know
         # this is the first state operating under the default mode (JSONPath)
-        if not self.query_language_modes:
-            self.query_language_modes.add(QueryLanguageMode.JSONPath)
-        super().visitState_decl(ctx=ctx)
+        pass
 
     def visitString_literal(self, ctx: ASLParser.String_literalContext):
         # Prune everything parsed as a string literal.
-        return
+        pass
 
     def visitString_variable_sample(self, ctx: ASLParser.String_variable_sampleContext):
-        self.uses_variables = True
+        pass
 
     def visitAssign_decl(self, ctx: ASLParser.Assign_declContext):
-        self.uses_variables = True
+        pass

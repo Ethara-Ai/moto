@@ -18,32 +18,29 @@ def random_id(uppercase: bool = True, length: int = 13) -> str:
 
 
 def match_task_arn(task: FakeReplicationTask, arns: list[str]) -> bool:
-    return task.arn in arns
+    pass
 
 
 def match_task_id(task: FakeReplicationTask, ids: list[str]) -> bool:
-    return task.id in ids
+    pass
 
 
 def match_task_migration_type(
     task: FakeReplicationTask, migration_types: list[str]
 ) -> bool:
-    return task.migration_type in migration_types
+    pass
 
 
 def match_task_endpoint_arn(
     task: FakeReplicationTask, endpoint_arns: list[str]
 ) -> bool:
-    return (
-        task.source_endpoint_arn in endpoint_arns
-        or task.target_endpoint_arn in endpoint_arns
-    )
+    pass
 
 
 def match_task_replication_instance_arn(
     task: FakeReplicationTask, replication_instance_arns: list[str]
 ) -> bool:
-    return task.replication_instance_arn in replication_instance_arns
+    pass
 
 
 task_filter_functions = {
@@ -58,16 +55,4 @@ task_filter_functions = {
 def filter_tasks(
     tasks: list[FakeReplicationTask], filters: list[dict[str, Any]]
 ) -> Any:
-    matching_tasks = tasks
-
-    for f in filters:
-        filter_function = task_filter_functions.get(f["Name"])
-
-        if not filter_function:
-            continue
-
-        matching_tasks = list(
-            filter(lambda task: filter_function(task, f["Values"]), matching_tasks)
-        )
-
-    return matching_tasks
+    pass

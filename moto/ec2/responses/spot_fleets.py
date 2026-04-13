@@ -5,56 +5,16 @@ from ._base_response import EC2BaseResponse
 
 class SpotFleets(EC2BaseResponse):
     def cancel_spot_fleet_requests(self) -> ActionResult:
-        spot_fleet_request_ids = self._get_param("SpotFleetRequestIds", [])
-        terminate_instances = self._get_bool_param("TerminateInstances")
-        spot_fleets = self.ec2_backend.cancel_spot_fleet_requests(
-            spot_fleet_request_ids, terminate_instances
-        )
-        successful = [
-            {
-                "SpotFleetRequestId": sf.id,
-                "CurrentSpotFleetRequestState": "cancelled_terminating",
-                "PreviousSpotFleetRequestState": "active",
-            }
-            for sf in spot_fleets
-        ]
-        return ActionResult({"SuccessfulFleetRequests": successful})
+        pass
 
     def describe_spot_fleet_instances(self) -> ActionResult:
-        spot_fleet_request_id = self._get_param("SpotFleetRequestId")
-        spot_requests = self.ec2_backend.describe_spot_fleet_instances(
-            spot_fleet_request_id
-        )
-        active_instances = [
-            {
-                "InstanceId": sr.instance.id,
-                "SpotInstanceRequestId": sr.id,
-                "InstanceType": sr.instance.instance_type,
-            }
-            for sr in spot_requests
-        ]
-        return ActionResult(
-            {
-                "SpotFleetRequestId": spot_fleet_request_id,
-                "ActiveInstances": active_instances,
-            }
-        )
+        pass
 
     def describe_spot_fleet_requests(self) -> ActionResult:
-        spot_fleet_request_ids = self._get_param("SpotFleetRequestIds", [])
-        requests = self.ec2_backend.describe_spot_fleet_requests(spot_fleet_request_ids)
-        return ActionResult({"SpotFleetRequestConfigs": requests})
+        pass
 
     def modify_spot_fleet_request(self) -> ActionResult:
-        spot_fleet_request_id = self._get_param("SpotFleetRequestId")
-        target_capacity = self._get_int_param("TargetCapacity")
-        terminate_instances = self._get_param(
-            "ExcessCapacityTerminationPolicy", if_none="Default"
-        )
-        self.ec2_backend.modify_spot_fleet_request(
-            spot_fleet_request_id, target_capacity, terminate_instances
-        )
-        return ActionResult({"Return": True})
+        pass
 
     def request_spot_fleet(self) -> ActionResult:
         spot_config = self._get_param("SpotFleetRequestConfig", {})

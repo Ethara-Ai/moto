@@ -77,104 +77,26 @@ class CertificateAuthority(BaseModel):
         public_key: rsa.RSAPublicKey,
         extensions: list[tuple[x509.ExtensionType, bool]],
     ) -> bytes:
-        builder = (
-            x509.CertificateBuilder()
-            .subject_name(subject)
-            .issuer_name(self.issuer)
-            .public_key(public_key)
-            .serial_number(x509.random_serial_number())
-            .not_valid_before(utcnow())
-            .not_valid_after(utcnow() + datetime.timedelta(days=365))
-        )
-
-        for extension, critical in extensions:
-            builder = builder.add_extension(extension, critical)
-
-        cert = builder.sign(self.key, hashes.SHA512(), default_backend())
-
-        return cert.public_bytes(serialization.Encoding.PEM)
+        pass
 
     @property
     def key(self) -> rsa.RSAPrivateKey:
-        private_key = serialization.load_pem_private_key(
-            self.private_bytes,
-            password=self.password,
-        )
-        return cast(rsa.RSAPrivateKey, private_key)
+        pass
 
     @property
     def certificate(self) -> Optional[x509.Certificate]:
-        if self.certificate_bytes:
-            return x509.load_pem_x509_certificate(self.certificate_bytes)
-        return None
+        pass
 
     @property
     def issuer(self) -> x509.Name:
-        name_attributes = []
-        if "Country" in self.subject:
-            name_attributes.append(
-                x509.NameAttribute(x509.NameOID.COUNTRY_NAME, self.subject["Country"])
-            )
-        if "State" in self.subject:
-            name_attributes.append(
-                x509.NameAttribute(
-                    x509.NameOID.STATE_OR_PROVINCE_NAME, self.subject["State"]
-                )
-            )
-        if "Organization" in self.subject:
-            name_attributes.append(
-                x509.NameAttribute(
-                    x509.NameOID.ORGANIZATION_NAME, self.subject["Organization"]
-                )
-            )
-        if "OrganizationalUnit" in self.subject:
-            name_attributes.append(
-                x509.NameAttribute(
-                    x509.NameOID.ORGANIZATIONAL_UNIT_NAME,
-                    self.subject["OrganizationalUnit"],
-                )
-            )
-        if "CommonName" in self.subject:
-            name_attributes.append(
-                x509.NameAttribute(x509.NameOID.COMMON_NAME, self.subject["CommonName"])
-            )
-        return x509.Name(name_attributes)
+        pass
 
     @property
     def csr(self) -> bytes:
-        csr = (
-            x509.CertificateSigningRequestBuilder()
-            .subject_name(self.issuer)
-            .add_extension(
-                x509.BasicConstraints(ca=True, path_length=None),
-                critical=True,
-            )
-            .sign(self.key, hashes.SHA256())
-        )
-        return csr.public_bytes(serialization.Encoding.PEM)
+        pass
 
     def issue_certificate(self, csr_bytes: bytes, template_arn: Optional[str]) -> str:
-        csr = x509.load_pem_x509_csr(base64.b64decode(csr_bytes))
-        extensions = self._x509_extensions(csr, template_arn)
-        new_cert = self.generate_cert(
-            subject=csr.subject,
-            public_key=csr.public_key(),  # type: ignore[arg-type]
-            extensions=extensions,
-        )
-
-        cert_id = str(mock_random.uuid4()).replace("-", "")
-        cert_arn = f"arn:{get_partition(self.region_name)}:acm-pca:{self.region_name}:{self.account_id}:certificate-authority/{self.id}/certificate/{cert_id}"
-        self.issued_certificates[cert_arn] = new_cert
-
-        # Store certificate with its chain
-        # For root CA certificates, chain is empty; for others, include CA certificate
-        is_root_cert = template_arn == "arn:aws:acm-pca:::template/RootCACertificate/V1"
-        if not is_root_cert:
-            self.issued_certificates_certificate_chains[cert_arn] = (
-                self.certificate_bytes
-            )
-
-        return cert_arn
+        pass
 
     def _x509_extensions(
         self, csr: x509.CertificateSigningRequest, template_arn: Optional[str]
@@ -185,95 +107,7 @@ class CertificateAuthority(BaseModel):
 
         See https://docs.aws.amazon.com/privateca/latest/userguide/UsingTemplates.html
         """
-        extensions = []
-
-        if template_arn == "arn:aws:acm-pca:::template/RootCACertificate/V1":
-            extensions.extend(
-                [
-                    (
-                        x509.BasicConstraints(ca=True, path_length=None),
-                        True,
-                    ),
-                    (
-                        x509.KeyUsage(
-                            crl_sign=True,
-                            key_cert_sign=True,
-                            digital_signature=True,
-                            content_commitment=False,
-                            key_encipherment=False,
-                            data_encipherment=False,
-                            key_agreement=False,
-                            encipher_only=False,
-                            decipher_only=False,
-                        ),
-                        True,
-                    ),
-                    (
-                        x509.SubjectKeyIdentifier.from_public_key(csr.public_key()),
-                        False,
-                    ),
-                ]
-            )
-
-        elif template_arn in (
-            "arn:aws:acm-pca:::template/EndEntityCertificate/V1",
-            None,
-        ):
-            extensions.extend(
-                [
-                    (
-                        x509.BasicConstraints(ca=False, path_length=None),
-                        True,
-                    ),
-                    (
-                        x509.AuthorityKeyIdentifier.from_issuer_public_key(
-                            self.key.public_key()
-                        ),
-                        False,
-                    ),
-                    (
-                        x509.SubjectKeyIdentifier.from_public_key(csr.public_key()),
-                        False,
-                    ),
-                    (
-                        x509.KeyUsage(
-                            crl_sign=False,
-                            key_cert_sign=False,
-                            digital_signature=True,
-                            content_commitment=False,
-                            key_encipherment=True,
-                            data_encipherment=False,
-                            key_agreement=False,
-                            encipher_only=False,
-                            decipher_only=False,
-                        ),
-                        True,
-                    ),
-                    (
-                        x509.ExtendedKeyUsage(
-                            [
-                                x509.ExtendedKeyUsageOID.SERVER_AUTH,
-                                x509.ExtendedKeyUsageOID.CLIENT_AUTH,
-                            ]
-                        ),
-                        False,
-                    ),
-                ]
-            )
-
-        # Subject Alternative Name passthrough from CSR to the new certificate
-        with contextlib.suppress(x509.ExtensionNotFound):
-            san = csr.extensions.get_extension_for_oid(
-                x509.ExtensionOID.SUBJECT_ALTERNATIVE_NAME
-            )
-            extensions.append(
-                (
-                    san.value,
-                    san.critical,
-                )
-            )
-
-        return extensions
+        pass
 
     def get_certificate(self, certificate_arn: str) -> tuple[bytes, bytes]:
         certificate = self.issued_certificates[certificate_arn]
@@ -320,15 +154,7 @@ class CertificateAuthority(BaseModel):
     def import_certificate_authority_certificate(
         self, certificate: bytes, certificate_chain: Optional[bytes]
     ) -> None:
-        try:
-            x509.load_pem_x509_certificate(certificate)
-        except ValueError:
-            raise MalformedCertificateAuthorityException()
-
-        self.certificate_bytes = certificate
-        self.certificate_chain = certificate_chain
-        self.status = "ACTIVE"
-        self.updated_at = unix_time()
+        pass
 
     def to_json(self) -> dict[str, Any]:
         dct = {
@@ -382,18 +208,7 @@ class ACMPCABackend(BaseBackend):
         """
         The following parameters are not yet implemented: IdempotencyToken, KeyStorageSecurityStandard, UsageMode
         """
-        authority = CertificateAuthority(
-            region=self.region_name,
-            account_id=self.account_id,
-            certificate_authority_configuration=certificate_authority_configuration,
-            certificate_authority_type=certificate_authority_type,
-            revocation_configuration=revocation_configuration,
-            security_standard=security_standard,
-        )
-        self.certificate_authorities[authority.arn] = authority
-        if tags:
-            self.tagger.tag_resource(authority.arn, tags)
-        return authority.arn
+        pass
 
     def describe_certificate_authority(
         self, certificate_authority_arn: str
@@ -405,14 +220,10 @@ class ACMPCABackend(BaseBackend):
     def get_certificate_authority_certificate(
         self, certificate_authority_arn: str
     ) -> tuple[bytes, Optional[bytes]]:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        if ca.status != "ACTIVE":
-            raise InvalidStateException(certificate_authority_arn)
-        return ca.certificate_bytes, ca.certificate_chain
+        pass
 
     def get_certificate_authority_csr(self, certificate_authority_arn: str) -> bytes:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        return ca.csr
+        pass
 
     def list_tags(
         self, certificate_authority_arn: str
@@ -428,15 +239,10 @@ class ACMPCABackend(BaseBackend):
         revocation_configuration: dict[str, Any],
         status: str,
     ) -> None:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        if status is not None:
-            ca.status = status
-        ca.set_revocation_configuration(revocation_configuration)
-        ca.updated_at = unix_time()
+        pass
 
     def delete_certificate_authority(self, certificate_authority_arn: str) -> None:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        ca.status = "DELETED"
+        pass
 
     def issue_certificate(
         self, certificate_authority_arn: str, csr: bytes, template_arn: Optional[str]
@@ -445,9 +251,7 @@ class ACMPCABackend(BaseBackend):
         The following parameters are not yet implemented: ApiPassthrough, SigningAlgorithm, Validity, ValidityNotBefore, IdempotencyToken
         Some fields of the resulting certificate will have default values, instead of using the CSR
         """
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        certificate_arn = ca.issue_certificate(csr, template_arn)
-        return certificate_arn
+        pass
 
     def get_certificate(
         self, certificate_authority_arn: str, certificate_arn: str
@@ -473,8 +277,7 @@ class ACMPCABackend(BaseBackend):
         certificate: bytes,
         certificate_chain: Optional[bytes],
     ) -> None:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-        ca.import_certificate_authority_certificate(certificate, certificate_chain)
+        pass
 
     def revoke_certificate(
         self,
@@ -482,27 +285,17 @@ class ACMPCABackend(BaseBackend):
         certificate_serial: str,
         revocation_reason: str,
     ) -> None:
-        ca = self.describe_certificate_authority(certificate_authority_arn)
-
-        # Check if CA is active
-        if ca.status != "ACTIVE":
-            raise InvalidStateException(certificate_authority_arn)
-
-        # Store revocation information
-        ca.revoked_certificates[certificate_serial] = {
-            "revocation_reason": revocation_reason,
-            "revocation_time": unix_time(),
-        }
+        pass
 
     def tag_certificate_authority(
         self, certificate_authority_arn: str, tags: list[dict[str, str]]
     ) -> None:
-        self.tagger.tag_resource(certificate_authority_arn, tags)
+        pass
 
     def untag_certificate_authority(
         self, certificate_authority_arn: str, tags: list[dict[str, str]]
     ) -> None:
-        self.tagger.untag_resource_using_tags(certificate_authority_arn, tags)
+        pass
 
     def put_policy(self, resource_arn: str, policy: str) -> None:
         """
@@ -537,16 +330,7 @@ class ACMPCABackend(BaseBackend):
         """
         Lists the private certificate authorities that you created by using the CreateCertificateAuthority action.
         """
-        cas = list(self.certificate_authorities.values())
-
-        if resource_owner == "OTHER_ACCOUNTS":
-            cas = [ca for ca in cas if ca.account_id != self.account_id]
-        elif resource_owner == "SELF" or resource_owner is None:
-            cas = [ca for ca in cas if ca.account_id == self.account_id]
-
-        cas.sort(key=lambda x: x.created_at, reverse=True)
-
-        return cas
+        pass
 
 
 acmpca_backends = BackendDict(ACMPCABackend, "acm-pca")

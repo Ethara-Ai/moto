@@ -19,17 +19,7 @@ class ServiceQuotasResponse(BaseResponse):
         return servicequotas_backends[self.current_account][self.region]
 
     def list_aws_default_service_quotas(self) -> str:
-        params = json.loads(self.body)
-        service_code = str(params.get("ServiceCode"))
-        quotas = self.backend.list_aws_default_service_quotas(service_code)
-        return json.dumps({"Quotas": quotas})
+        pass
 
     def get_service_quota(self) -> str:
-        params = json.loads(self.body)
-        service_code = str(params.get("ServiceCode"))
-        quota_code = str(params.get("QuotaCode"))
-        quota = self.backend.get_service_quota(
-            service_code=service_code,
-            quota_code=quota_code,
-        )
-        return json.dumps({"Quota": quota})
+        pass

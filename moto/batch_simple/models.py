@@ -40,8 +40,7 @@ class BatchSimpleBackend(BatchBackend):
         if name in ["submit_job", "_mark_job_as_finished"]:
 
             def newfunc(*args: Any, **kwargs: Any) -> Any:
-                attr = object.__getattribute__(self, name)
-                return attr(*args, **kwargs)
+                pass
 
             return newfunc
         else:
@@ -61,81 +60,10 @@ class BatchSimpleBackend(BatchBackend):
         tags: Optional[dict[str, str]] = None,
     ) -> tuple[str, str, str]:
         # Look for job definition
-        job_def = self.get_job_definition(job_def_id)
-        if job_def is None:
-            raise ClientException(f"Job definition {job_def_id} does not exist")
-
-        queue = self.get_job_queue(job_queue)
-        if queue is None:
-            raise ClientException(f"Job queue {job_queue} does not exist")
-
-        job = Job(
-            job_name,
-            job_def,
-            queue,
-            self,
-            log_backend=self.logs_backend,
-            container_overrides=container_overrides,
-            eks_properties_override=eks_properties_override,
-            depends_on=depends_on,
-            all_jobs=self._jobs,
-            timeout=timeout,
-            array_properties=array_properties,
-            parameters=parameters,
-            tags=tags,
-        )
-
-        if "size" in array_properties:
-            child_jobs: list[Job] = []
-            for array_index in range(array_properties.get("size", 0)):
-                provided_job_id = f"{job.job_id}:{array_index}"
-                child_job = Job(
-                    job_name,
-                    job_def,
-                    queue,
-                    self,
-                    log_backend=self.logs_backend,
-                    container_overrides=container_overrides,
-                    eks_properties_override=eks_properties_override,
-                    depends_on=depends_on,
-                    all_jobs=self._jobs,
-                    timeout=timeout,
-                    array_properties={"statusSummary": {}, "index": array_index},
-                    provided_job_id=provided_job_id,
-                    parameters=parameters,
-                )
-                self._mark_job_as_finished(include_start_attempt=True, job=child_job)
-                child_jobs.append(child_job)
-            self._mark_job_as_finished(include_start_attempt=False, job=job)
-            job._child_jobs = child_jobs
-        else:
-            self._mark_job_as_finished(include_start_attempt=True, job=job)
-
-        return job_name, job.job_id, job.arn
+        pass
 
     def _mark_job_as_finished(self, include_start_attempt: bool, job: Job) -> None:
-        self.backend._jobs[job.job_id] = job
-        job.job_started_at = datetime.datetime.now()
-        job.log_stream_name = job._stream_name
-        if include_start_attempt:
-            job._start_attempt()
-        # We don't want to actually run the job - just mark it as succeeded or failed
-        # depending on whether env var MOTO_SIMPLE_BATCH_FAIL_AFTER is set
-        # if MOTO_SIMPLE_BATCH_FAIL_AFTER is set to an integer then batch will
-        # sleep this many seconds
-        should_batch_fail = getenv("MOTO_SIMPLE_BATCH_FAIL_AFTER")
-        if should_batch_fail:
-            try:
-                batch_fail_delay = int(should_batch_fail)
-                sleep(batch_fail_delay)
-            except ValueError:
-                # Unable to parse value of MOTO_SIMPLE_BATCH_FAIL_AFTER as an integer
-                pass
-
-            # fail the job
-            job._mark_stopped(success=False)
-        else:
-            job._mark_stopped(success=True)
+        pass
 
 
 batch_simple_backends = BackendDict(BatchSimpleBackend, "batch")

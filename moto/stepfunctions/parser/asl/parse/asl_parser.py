@@ -20,13 +20,7 @@ class SyntaxErrorListener(ErrorListener):
     def syntaxError(
         self, recognizer, offending_symbol, line, column, message, exception
     ):
-        log_parts = [f"line {line}:{column}"]
-        if offending_symbol is not None and offending_symbol.text:
-            log_parts.append(f"at {offending_symbol.text}")
-        if message:
-            log_parts.append(message)
-        error_log = ", ".join(log_parts)
-        self.errors.append(error_log)
+        pass
 
 
 class ASLParserException(Exception):

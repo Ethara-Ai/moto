@@ -103,44 +103,17 @@ class NetworkFirewallBackend(BaseBackend):
         encryption_configuration: dict[str, str],
         enabled_analysis_types: list[str],
     ) -> NetworkFirewallModel:
-        firewall = NetworkFirewallModel(
-            self.account_id,
-            self.region_name,
-            firewall_name=firewall_name,
-            firewall_policy_arn=firewall_policy_arn,
-            vpc_id=vpc_id,
-            subnet_mappings=subnet_mappings,
-            delete_protection=delete_protection,
-            subnet_change_protection=subnet_change_protection,
-            firewall_policy_change_protection=firewall_policy_change_protection,
-            description=description,
-            tags=tags,
-            encryption_configuration=encryption_configuration,
-            enabled_analysis_types=enabled_analysis_types,
-        )
-        self.firewalls[firewall.arn] = firewall
-
-        if tags:
-            self.tagger.tag_resource(firewall.arn, tags)
-
-        return firewall
+        pass
 
     def _get_firewall(
         self, firewall_arn: Optional[str], firewall_name: Optional[str]
     ) -> NetworkFirewallModel:
-        if firewall_arn:
-            if firewall_arn in self.firewalls:
-                return self.firewalls[firewall_arn]
-        for firewall in self.firewalls.values():
-            if firewall.firewall_name == firewall_name:
-                return firewall
-        raise ResourceNotFound("NetworkFirewall", str(firewall_arn or firewall_name))
+        pass
 
     def describe_logging_configuration(
         self, firewall_arn: str, firewall_name: str
     ) -> NetworkFirewallModel:
-        firewall: NetworkFirewallModel = self._get_firewall(firewall_arn, firewall_name)
-        return firewall
+        pass
 
     def update_logging_configuration(
         self,
@@ -148,21 +121,16 @@ class NetworkFirewallBackend(BaseBackend):
         firewall_name: str,
         logging_configuration: dict[str, list[dict[str, Any]]],
     ) -> NetworkFirewallModel:
-        firewall: NetworkFirewallModel = self._get_firewall(firewall_arn, firewall_name)
-        firewall.logging_configs = logging_configuration
-        return firewall
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_firewalls(self, vpc_ids: list[str]) -> list[NetworkFirewallModel]:
-        firewalls = list(self.firewalls.values())
-        if vpc_ids:
-            firewalls = [fw for fw in firewalls if fw.vpc_id in vpc_ids]
-        return firewalls
+        pass
 
     def describe_firewall(
         self, firewall_name: str, firewall_arn: str
     ) -> NetworkFirewallModel:
-        return self._get_firewall(firewall_arn, firewall_name)
+        pass
 
 
 networkfirewall_backends = BackendDict(NetworkFirewallBackend, "network-firewall")

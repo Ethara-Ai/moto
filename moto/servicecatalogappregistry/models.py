@@ -127,40 +127,27 @@ class AppRegistryBackend(BaseBackend):
     def create_application(
         self, name: str, description: str, tags: dict[str, str], client_token: str
     ) -> Application:
-        app = Application(
-            name,
-            description,
-            region=self.region_name,
-            account_id=self.account_id,
-        )
-        self.applications[app.arn] = app
-        self._tag_resource(app.arn, tags)
-        return app
+        pass
 
     def list_applications(self) -> list[Application]:
-        return list(self.applications.values())
+        pass
 
     def associate_resource(
         self, application: str, resource_type: str, resource: str, options: list[str]
     ) -> dict[str, Any]:
-        app = self.applications[application]
-        new_resource = AssociatedResource(
-            resource_type, resource, options, app, self.account_id, self.region_name
-        )
-        app.associated_resources[new_resource.resource] = new_resource
-        return {"applicationArn": app.arn, "resourceArn": resource, "options": options}
+        pass
 
     def _list_tags_for_resource(self, arn: str) -> dict[str, str]:
-        return self.tagger.get_tag_dict_for_resource(arn)
+        pass
 
     def _tag_resource(self, arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(arn, TaggingService.convert_dict_to_tags_input(tags))
 
     def _untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
     def put_configuration(self, configuration: dict[str, Any]) -> None:
-        self.configuration = configuration
+        pass
 
     def get_configuration(
         self,

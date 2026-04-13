@@ -14,7 +14,7 @@ class EKSResponse(BaseResponse):
 
     @property
     def eks_backend(self) -> EKSBackend:
-        return eks_backends[self.current_account][self.region]
+        pass
 
     def create_cluster(self) -> ActionResult:
         name = self._get_param("name")
@@ -113,23 +113,7 @@ class EKSResponse(BaseResponse):
         return ActionResult({"cluster": cluster})
 
     def update_cluster_config(self) -> ActionResult:
-        name = self._get_param("name")
-        resources_vpc_config = self._get_param("resourcesVpcConfig")
-        logging = self._get_param("logging")
-        client_request_token = self._get_param("clientRequestToken")
-        kubernetes_network_config = self._get_param("kubernetesNetworkConfig")
-        remote_network_config = self._get_param("remoteNetworkConfig")
-
-        cluster = self.eks_backend.update_cluster_config(
-            name=name,
-            resources_vpc_config=resources_vpc_config,
-            logging=logging,
-            client_request_token=client_request_token,
-            kubernetes_network_config=kubernetes_network_config,
-            remote_network_config=remote_network_config,
-        )
-
-        return ActionResult({"cluster": cluster})
+        pass
 
     def describe_fargate_profile(self) -> ActionResult:
         cluster_name = self._get_param("name")
@@ -151,61 +135,16 @@ class EKSResponse(BaseResponse):
         return ActionResult({"nodegroup": nodegroup})
 
     def update_nodegroup_config(self) -> ActionResult:
-        cluster_name = self._get_param("name")
-        nodegroup_name = self._get_param("nodegroupName")
-        labels = self._get_param("labels")
-        taints = self._get_param("taints")
-        scaling_config = self._get_param("scalingConfig")
-        update_config = self._get_param("updateConfig")
-        node_repair_config = self._get_param("nodeRepairConfig")
-        client_request_token = self._get_param("clientRequestToken")
-
-        update = self.eks_backend.update_nodegroup_config(
-            cluster_name=cluster_name,
-            nodegroup_name=nodegroup_name,
-            labels=labels,
-            taints=taints,
-            scaling_config=scaling_config,
-            update_config=update_config,
-            node_repair_config=node_repair_config,
-            client_request_token=client_request_token,
-        )
-
-        return ActionResult({"update": update})
+        pass
 
     def list_clusters(self) -> ActionResult:
-        max_results = self._get_int_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        clusters, next_token = self.eks_backend.list_clusters(
-            max_results=max_results, next_token=next_token
-        )
-
-        return ActionResult({"clusters": clusters, "nextToken": next_token})
+        pass
 
     def list_fargate_profiles(self) -> ActionResult:
-        cluster_name = self._get_param("name")
-        max_results = self._get_int_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        fargate_profile_names, next_token = self.eks_backend.list_fargate_profiles(
-            cluster_name=cluster_name, max_results=max_results, next_token=next_token
-        )
-
-        return ActionResult(
-            {"fargateProfileNames": fargate_profile_names, "nextToken": next_token}
-        )
+        pass
 
     def list_nodegroups(self) -> ActionResult:
-        cluster_name = self._get_param("name")
-        max_results = self._get_int_param("maxResults", DEFAULT_MAX_RESULTS)
-        next_token = self._get_param("nextToken", DEFAULT_NEXT_TOKEN)
-
-        nodegroups, next_token = self.eks_backend.list_nodegroups(
-            cluster_name=cluster_name, max_results=max_results, next_token=next_token
-        )
-
-        return ActionResult({"nodegroups": nodegroups, "nextToken": next_token})
+        pass
 
     def delete_cluster(self) -> ActionResult:
         name = self._get_param("name")
@@ -215,24 +154,10 @@ class EKSResponse(BaseResponse):
         return ActionResult({"cluster": cluster})
 
     def delete_fargate_profile(self) -> ActionResult:
-        cluster_name = self._get_param("name")
-        fargate_profile_name = self._get_param("fargateProfileName")
-
-        fargate_profile = self.eks_backend.delete_fargate_profile(
-            cluster_name=cluster_name, fargate_profile_name=fargate_profile_name
-        )
-
-        return ActionResult({"fargateProfile": fargate_profile})
+        pass
 
     def delete_nodegroup(self) -> ActionResult:
-        cluster_name = self._get_param("name")
-        nodegroup_name = self._get_param("nodegroupName")
-
-        nodegroup = self.eks_backend.delete_nodegroup(
-            cluster_name=cluster_name, nodegroup_name=nodegroup_name
-        )
-
-        return ActionResult({"nodegroup": nodegroup})
+        pass
 
     def tag_resource(self) -> ActionResult:
         self.eks_backend.tag_resource(
@@ -242,11 +167,7 @@ class EKSResponse(BaseResponse):
         return EmptyResult()
 
     def untag_resource(self) -> ActionResult:
-        self.eks_backend.untag_resource(
-            self._extract_arn_from_path(), self._get_param("tagKeys")
-        )
-
-        return EmptyResult()
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         tags = self.eks_backend.list_tags_for_resource(self._extract_arn_from_path())

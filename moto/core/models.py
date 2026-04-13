@@ -115,12 +115,7 @@ class MockAWS(AbstractContextManager["MockAWS"]):
         self, func: "Callable[P, T]", reset: bool, remove_data: bool
     ) -> "Callable[P, T]":
         def wrapper(*args: Any, **kwargs: Any) -> T:
-            self.start(reset=reset)
-            try:
-                result = func(*args, **kwargs)
-            finally:
-                self.stop(remove_data=remove_data)
-            return result
+            pass
 
         functools.update_wrapper(wrapper, func)
         wrapper.__wrapped__ = func  # type: ignore[attr-defined]
@@ -272,50 +267,14 @@ def patch_client(client: botocore.client.BaseClient) -> None:
     """
     Explicitly patch a boto3-client
     """
-    """
-    Adding the botocore_stubber to the BUILTIN_HANDLERS, as above, will mock everything as long as the import ordering is correct
-     - user:   start mock_aws decorator
-     - system: imports core.model
-     - system: adds the stubber to the BUILTIN_HANDLERS
-     - user:   create a boto3 client - which will use the BUILTIN_HANDLERS
-
-    But, if for whatever reason the imports are wrong and the client is created first, it doesn't know about our stub yet
-    This method can be used to tell a client that it needs to be mocked, and append the botocore_stubber after creation
-    :param client:
-    :return:
-    """
-    if isinstance(client, botocore.client.BaseClient):
-        # Check if our event handler was already registered
-        try:
-            event_emitter = client._ruleset_resolver._event_emitter._emitter  # type: ignore[attr-defined]
-            all_handlers = event_emitter._handlers._root["children"]
-            handler_trie = list(all_handlers["before-send"].values())[1]
-            handlers_list = handler_trie.first + handler_trie.middle + handler_trie.last
-            if botocore_stubber in handlers_list:
-                # No need to patch - this client already has the botocore_stubber registered
-                return
-        except:  # noqa: E722 Do not use bare except
-            # Because we're accessing all kinds of private methods, the API may change and newer versions of botocore may throw an exception
-            # One of our tests will fail if this happens (test_patch_can_be_called_on_a_mocked_client)
-            # If this happens for a user, just continue and hope for the best
-            #  - in 99% of the cases there are no duplicate event handlers, so it doesn't matter if the check fails
-            pass
-
-        client.meta.events.register("before-send", botocore_stubber)  # type: ignore[arg-type]
-    else:
-        raise Exception(f"Argument {client} should be of type boto3.client")
+    pass
 
 
 def patch_resource(resource: Any) -> None:
     """
     Explicitly patch a boto3-resource
     """
-    if hasattr(resource, "meta") and isinstance(
-        resource.meta, boto3.resources.factory.ResourceMeta
-    ):
-        patch_client(resource.meta.client)
-    else:
-        raise Exception(f"Argument {resource} should be of type boto3.resource")
+    pass
 
 
 def override_responses_real_send(user_mock: Optional[responses.RequestsMock]) -> None:
@@ -329,10 +288,7 @@ def override_responses_real_send(user_mock: Optional[responses.RequestsMock]) ->
 
     Note that this is only supported from Responses>=0.24.0
     """
-    if user_mock is None:
-        responses_mock._real_send = responses._real_send
-    else:
-        responses_mock._real_send = user_mock.unbound_on_send()
+    pass
 
 
 class ServerModeMockAWS(MockAWS):
@@ -361,24 +317,10 @@ class ServerModeMockAWS(MockAWS):
         from boto3 import resource as real_boto3_resource
 
         def fake_boto3_client(*args: Any, **kwargs: Any) -> botocore.client.BaseClient:
-            region = self._get_region(*args, **kwargs)
-            if region:
-                if "config" in kwargs:
-                    user_agent = kwargs["config"].__dict__.get("user_agent_extra") or ""
-                    kwargs["config"].__dict__["user_agent_extra"] = (
-                        f"{user_agent} region/{region}"
-                    )
-                else:
-                    config = Config(user_agent_extra="region/" + region)
-                    kwargs["config"] = config
-            if "endpoint_url" not in kwargs:
-                kwargs["endpoint_url"] = self._test_server_mode_endpoint
-            return real_boto3_client(*args, **kwargs)
+            pass
 
         def fake_boto3_resource(*args: Any, **kwargs: Any) -> Any:
-            if "endpoint_url" not in kwargs:
-                kwargs["endpoint_url"] = self._test_server_mode_endpoint
-            return real_boto3_resource(*args, **kwargs)
+            pass
 
         self._client_patcher = patch("boto3.client", fake_boto3_client)
         self._resource_patcher = patch("boto3.resource", fake_boto3_resource)
@@ -427,31 +369,10 @@ class ProxyModeMockAWS(MockAWS):
         from boto3 import resource as real_boto3_resource
 
         def fake_boto3_client(*args: Any, **kwargs: Any) -> botocore.client.BaseClient:
-            kwargs["verify"] = False
-            proxy_endpoint = (
-                f"http://localhost:{os.environ.get('MOTO_PROXY_PORT', 5005)}"
-            )
-            proxies = {"http": proxy_endpoint, "https": proxy_endpoint}
-            if "config" in kwargs:
-                kwargs["config"].__dict__["proxies"] = proxies
-            else:
-                config = Config(proxies=proxies)
-                kwargs["config"] = config
-
-            return real_boto3_client(*args, **kwargs)
+            pass
 
         def fake_boto3_resource(*args: Any, **kwargs: Any) -> Any:
-            kwargs["verify"] = False
-            proxy_endpoint = (
-                f"http://localhost:{os.environ.get('MOTO_PROXY_PORT', 5005)}"
-            )
-            proxies = {"http": proxy_endpoint, "https": proxy_endpoint}
-            if "config" in kwargs:
-                kwargs["config"].__dict__["proxies"] = proxies
-            else:
-                config = Config(proxies=proxies)
-                kwargs["config"] = config
-            return real_boto3_resource(*args, **kwargs)
+            pass
 
         self._client_patcher = patch("boto3.client", fake_boto3_client)
         self._resource_patcher = patch("boto3.resource", fake_boto3_resource)

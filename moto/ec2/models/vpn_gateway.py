@@ -53,7 +53,7 @@ class VPCGatewayAttachment(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.vpc_id
+        pass
 
 
 class VpnGateway(CloudFormationModel, TaggedEC2Resource):
@@ -79,7 +79,7 @@ class VpnGateway(CloudFormationModel, TaggedEC2Resource):
 
     @property
     def vpc_attachments(self) -> list["VPCGatewayAttachment"]:
-        return list(self.attachments.values())
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -110,7 +110,7 @@ class VpnGateway(CloudFormationModel, TaggedEC2Resource):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -171,18 +171,9 @@ class VpnGatewayBackend:
         return attachment
 
     def delete_vpn_gateway(self, vpn_gateway_id: str) -> VpnGateway:
-        deleted = self.vpn_gateways.get(vpn_gateway_id, None)
-        if not deleted:
-            raise InvalidVpnGatewayIdError(vpn_gateway_id)
-        deleted.state = "deleted"
-        return deleted
+        pass
 
     def detach_vpn_gateway(
         self, vpn_gateway_id: str, vpc_id: str
     ) -> VPCGatewayAttachment:
-        vpn_gateway = self.get_vpn_gateway(vpn_gateway_id)
-        detached = vpn_gateway.attachments.get(vpc_id, None)
-        if not detached:
-            raise InvalidVpnGatewayAttachmentError(vpn_gateway.id, vpc_id)
-        detached.state = "detached"
-        return detached
+        pass

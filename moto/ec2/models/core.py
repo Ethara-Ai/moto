@@ -14,11 +14,11 @@ class TaggedEC2Resource(BaseModel):
 
     @property
     def tag_list(self) -> list[dict[str, str]]:
-        return self.tag_set
+        pass
 
     @property
     def tag_set(self) -> list[dict[str, str]]:
-        return self.get_tags()
+        pass
 
     def add_tag(self, key: str, value: str) -> None:
         self.ec2_backend.create_tags([self.id], {key: value})  # type: ignore[attr-defined]
@@ -51,8 +51,4 @@ class TaggedEC2Resource(BaseModel):
         raise FilterNotImplementedError(filter_name, method_name)
 
     def match_tags(self, filters: dict[str, str]) -> bool:
-        for tag_name in filters.keys():
-            tag_value = self.get_filter_value(tag_name)
-            if tag_value == filters[tag_name][0]:
-                return True
-        return False
+        pass

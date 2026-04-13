@@ -19,10 +19,7 @@ class MockRawResponse(BytesIO):
         super().__init__(response_input)
 
     def stream(self, **kwargs: Any) -> Any:
-        contents = self.read()
-        while contents:
-            yield contents
-            contents = self.read()
+        pass
 
 
 class BotocoreStubber:

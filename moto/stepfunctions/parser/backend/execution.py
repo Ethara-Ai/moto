@@ -164,91 +164,24 @@ class Execution:
 
     @property
     def status(self):
-        return self.exec_status.value
+        pass
 
     def to_start_output(self) -> StartExecutionOutput:
-        return StartExecutionOutput(
-            executionArn=self.exec_arn, startDate=self.start_date
-        )
+        pass
 
     def to_describe_output(self) -> DescribeExecutionOutput:
-        describe_output = DescribeExecutionOutput(
-            executionArn=self.exec_arn,
-            stateMachineArn=self.state_machine.arn,
-            name=self.name,
-            status=self.exec_status,
-            startDate=self.start_date,
-            stopDate=self.stop_date,
-            input=to_json_str(self.input_data, separators=(",", ":")),
-            inputDetails=self.input_details,
-            traceHeader=self.trace_header,
-        )
-        if describe_output["status"] == ExecutionStatus.SUCCEEDED:
-            describe_output["output"] = to_json_str(self.output, separators=(",", ":"))
-            describe_output["outputDetails"] = self.output_details
-        if self.error is not None:
-            describe_output["error"] = self.error
-        if self.cause is not None:
-            describe_output["cause"] = self.cause
-        return describe_output
+        pass
 
     def to_describe_state_machine_for_execution_output(
         self,
     ) -> DescribeStateMachineForExecutionOutput:
-        state_machine: StateMachineInstance = self.state_machine
-        state_machine_arn = (
-            state_machine.source_arn
-            if isinstance(state_machine, StateMachineVersion)
-            else state_machine.arn
-        )
-        out = DescribeStateMachineForExecutionOutput(
-            stateMachineArn=state_machine_arn,
-            name=state_machine.name,
-            definition=state_machine.definition,
-            roleArn=self.role_arn,
-            # The date and time the state machine associated with an execution was updated.
-            updateDate=state_machine.create_date,
-            loggingConfiguration=state_machine.logging_config,
-        )
-        revision_id = self.state_machine.revision_id
-        if self.state_machine.revision_id:
-            out["revisionId"] = revision_id
-        variable_references: VariableReferences = (
-            VariableReferencesStaticAnalyser.process_and_get(
-                definition=self.state_machine.definition
-            )
-        )
-        if variable_references:
-            out["variableReferences"] = variable_references
-        return out
+        pass
 
     def to_execution_list_item(self) -> ExecutionListItem:
-        if isinstance(self.state_machine, StateMachineVersion):
-            state_machine_arn = self.state_machine.source_arn
-            state_machine_version_arn = self.state_machine.arn
-        else:
-            state_machine_arn = self.state_machine.arn
-            state_machine_version_arn = None
-
-        item = ExecutionListItem(
-            executionArn=self.exec_arn,
-            stateMachineArn=state_machine_arn,
-            name=self.name,
-            status=self.exec_status,
-            startDate=self.start_date,
-            stopDate=self.stop_date,
-        )
-        if state_machine_version_arn is not None:
-            item["stateMachineVersionArn"] = state_machine_version_arn
-        return item
+        pass
 
     def to_history_output(self) -> GetExecutionHistoryOutput:
-        env = self.exec_worker.env
-        event_history: HistoryEventList = []
-        if env is not None:
-            # The execution has not started yet.
-            event_history: HistoryEventList = env.event_manager.get_event_history()
-        return GetExecutionHistoryOutput(events=event_history)
+        pass
 
     def _get_start_execution_worker_comm(self) -> BaseExecutionWorkerCommunication:
         return BaseExecutionWorkerCommunication(self)
@@ -336,23 +269,4 @@ class SyncExecution(Execution):
         return SyncExecutionWorkerCommunication(self)
 
     def to_start_sync_execution_output(self) -> StartSyncExecutionOutput:
-        start_output = StartSyncExecutionOutput(
-            executionArn=self.exec_arn,
-            stateMachineArn=self.state_machine.arn,
-            name=self.name,
-            status=self.sync_execution_status,
-            startDate=self.start_date,
-            stopDate=self.stop_date,
-            input=to_json_str(self.input_data, separators=(",", ":")),
-            inputDetails=self.input_details,
-            traceHeader=self.trace_header,
-        )
-        if self.sync_execution_status == SyncExecutionStatus.SUCCEEDED:
-            start_output["output"] = to_json_str(self.output, separators=(",", ":"))
-        if self.output_details:
-            start_output["outputDetails"] = self.output_details
-        if self.error is not None:
-            start_output["error"] = self.error
-        if self.cause is not None:
-            start_output["cause"] = self.cause
-        return start_output
+        pass

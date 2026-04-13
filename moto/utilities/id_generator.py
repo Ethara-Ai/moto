@@ -44,9 +44,7 @@ class ResourceIdentifier(abc.ABC):
 
     @property
     def unique_identifier(self) -> str:
-        return ".".join(
-            [self.account_id, self.region, self.service, self.resource, self.name]
-        )
+        pass
 
     def __str__(self) -> str:
         return self.unique_identifier
@@ -74,21 +72,17 @@ class MotoIdManager:
     ) -> Union[str, None]:
         # retrieves a custom_id for a resource. Returns None if no id were registered
         # that matches the `resource_identifier`
-        return self._custom_ids.get(resource_identifier.unique_identifier)
+        pass
 
     def set_custom_id(
         self, resource_identifier: ResourceIdentifier, custom_id: str
     ) -> None:
         # Do not set a custom_id for a resource no value was found for the name
-        if not resource_identifier.name:
-            return
-        with self._lock:
-            self._custom_ids[resource_identifier.unique_identifier] = custom_id
+        pass
 
     def unset_custom_id(self, resource_identifier: ResourceIdentifier) -> None:
         # removes a set custom_id for a resource
-        with self._lock:
-            self._custom_ids.pop(resource_identifier.unique_identifier, None)
+        pass
 
     def add_id_source(
         self, id_source: Callable[[IdSourceContext], Union[str, None]]
@@ -97,46 +91,18 @@ class MotoIdManager:
 
     @staticmethod
     def get_id_from_tags(id_source_context: IdSourceContext) -> Union[str, None]:
-        if not (tags := id_source_context.get("tags")):
-            return None
-
-        if isinstance(tags, dict):
-            return tags.get(TAG_KEY_CUSTOM_ID)
-
-        if isinstance(tags, list):
-            return next(
-                (
-                    tag.get("Value")
-                    for tag in tags
-                    if tag.get("Key") == TAG_KEY_CUSTOM_ID
-                ),
-                None,
-            )
+        pass
 
     def get_custom_id_from_context(
         self, id_source_context: IdSourceContext
     ) -> Union[str, None]:
         # retrieves a custom_id for a resource. Returns None
-        if resource_identifier := id_source_context.get("resource_identifier"):
-            return self.get_custom_id(resource_identifier)
-        return None
+        pass
 
     def find_id_from_sources(
         self, id_source_context: IdSourceContext
     ) -> Union[str, None]:
-        existing_ids = id_source_context.get("existing_ids") or []
-        for id_source in self._id_sources:
-            if found_id := id_source(id_source_context):
-                if found_id in existing_ids:
-                    log.debug(
-                        "Found id %s for resource %s, but a resource already exists with this id.",
-                        found_id,
-                        id_source_context.get("resource_identifier"),
-                    )
-                else:
-                    return found_id
-
-        return None
+        pass
 
 
 moto_id_manager = MotoIdManager()
@@ -154,32 +120,7 @@ def moto_id(fn: Callable[..., str]) -> Callable[..., str]:
     :param tags
         If provided will look for a tag named `_custom_id_`. This will take precedence over registered custom ids
     """
-
-    def _wrapper(
-        resource_identifier: ResourceIdentifier,
-        existing_ids: ExistingIds = None,
-        tags: Tags = None,
-        **kwargs: dict[str, Any],
-    ) -> str:
-        if resource_identifier and (
-            found_id := moto_id_manager.find_id_from_sources(
-                IdSourceContext(
-                    resource_identifier=resource_identifier,
-                    existing_ids=existing_ids,
-                    tags=tags,
-                )
-            )
-        ):
-            return found_id
-
-        return fn(
-            resource_identifier=resource_identifier,
-            existing_ids=existing_ids,
-            tags=tags,
-            **kwargs,
-        )
-
-    return _wrapper
+    pass
 
 
 @moto_id

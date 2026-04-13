@@ -57,10 +57,7 @@ class Domain(BaseModel):
         return hsh
 
     def to_full_dict(self) -> dict[str, Any]:
-        return {
-            "domainInfo": self.to_short_dict(),
-            "configuration": {"workflowExecutionRetentionPeriodInDays": self.retention},
-        }
+        pass
 
     def get_type(  # type: ignore
         self, kind: str, name: str, version: str, ignore_empty: bool = False
@@ -75,21 +72,13 @@ class Domain(BaseModel):
                 )
 
     def add_type(self, _type: "TGenericType") -> None:
-        self.types[_type.kind][_type.name][_type.version] = _type
+        pass
 
     def find_types(self, kind: str, status: str) -> list["GenericType"]:
-        _all = []
-        for family in self.types[kind].values():
-            for _type in family.values():
-                if _type.status == status:
-                    _all.append(_type)
-        return _all
+        pass
 
     def add_workflow_execution(self, workflow_execution: "WorkflowExecution") -> None:
-        _id = workflow_execution.workflow_id
-        if self.get_workflow_execution(_id, raise_if_none=False):
-            raise SWFWorkflowExecutionAlreadyStartedFault()
-        self.workflow_executions.append(workflow_execution)
+        pass
 
     def get_workflow_execution(
         self,
@@ -99,48 +88,16 @@ class Domain(BaseModel):
         raise_if_closed: bool = False,
     ) -> Optional["WorkflowExecution"]:
         # query
-        if run_id:
-            _all = [
-                w
-                for w in self.workflow_executions
-                if w.workflow_id == workflow_id and w.run_id == run_id
-            ]
-        else:
-            _all = [
-                w
-                for w in self.workflow_executions
-                if w.workflow_id == workflow_id and w.open
-            ]
-        # reduce
-        wfe = _all[0] if _all else None
-        # raise if closed / none
-        if raise_if_closed and wfe and wfe.execution_status == "CLOSED":
-            wfe = None
-        if not wfe and raise_if_none:
-            if run_id:
-                args = [
-                    "execution",
-                    f"WorkflowExecution=[workflowId={workflow_id}, runId={run_id}]",
-                ]
-            else:
-                args = [f"execution, workflowId = {workflow_id}"]
-            raise SWFUnknownResourceFault(*args)
-        # at last return workflow execution
-        return wfe
+        pass
 
     def add_to_activity_task_list(
         self, task_list: list[str], obj: "ActivityTask"
     ) -> None:
-        if task_list not in self.activity_task_lists:
-            self.activity_task_lists[task_list] = []
-        self.activity_task_lists[task_list].append(obj)
+        pass
 
     @property
     def activity_tasks(self) -> list["ActivityTask"]:
-        _all: list[ActivityTask] = []
-        for tasks in self.activity_task_lists.values():
-            _all += tasks
-        return _all
+        pass
 
     def add_to_decision_task_list(self, task_list: str, obj: "DecisionTask") -> None:
         if task_list not in self.decision_task_lists:
@@ -149,7 +106,4 @@ class Domain(BaseModel):
 
     @property
     def decision_tasks(self) -> list["DecisionTask"]:
-        _all: list[DecisionTask] = []
-        for tasks in self.decision_task_lists.values():
-            _all += tasks
-        return _all
+        pass

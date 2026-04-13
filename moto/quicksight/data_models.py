@@ -66,20 +66,16 @@ class QuicksightGroup(BaseModel):
         self.members: dict[str, QuicksightMembership] = {}
 
     def add_member(self, member_name: str) -> QuicksightMembership:
-        membership = QuicksightMembership(
-            self.aws_account_id, self.region, self.group_name, member_name
-        )
-        self.members[member_name] = membership
-        return membership
+        pass
 
     def delete_member(self, user_name: str) -> None:
         self.members.pop(user_name, None)
 
     def get_member(self, user_name: str) -> Union[QuicksightMembership, None]:
-        return self.members.get(user_name, None)
+        pass
 
     def list_members(self) -> list[QuicksightMembership]:
-        return list(self.members.values())
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {

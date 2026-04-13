@@ -65,16 +65,13 @@ class SettingsBackend:
         self.ebs_encryption_by_default = False
 
     def disable_ebs_encryption_by_default(self) -> None:
-        ec2_backend = ec2_backends[self.account_id][self.region_name]  # type: ignore[attr-defined]
-        ec2_backend.ebs_encryption_by_default = False
+        pass
 
     def enable_ebs_encryption_by_default(self) -> None:
-        ec2_backend = ec2_backends[self.account_id][self.region_name]  # type: ignore[attr-defined]
-        ec2_backend.ebs_encryption_by_default = True
+        pass
 
     def get_ebs_encryption_by_default(self) -> bool:
-        ec2_backend = ec2_backends[self.account_id][self.region_name]  # type: ignore[attr-defined]
-        return ec2_backend.ebs_encryption_by_default
+        pass
 
 
 class EC2Backend(

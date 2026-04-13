@@ -46,35 +46,19 @@ class MediaStoreBackend(BaseBackend):
         self._containers: dict[str, Container] = OrderedDict()
 
     def create_container(self, name: str, tags: dict[str, str]) -> Container:
-        arn = f"arn:{get_partition(self.region_name)}:mediastore:container:{name}"
-        container = Container(
-            arn=arn,
-            name=name,
-            endpoint=f"/{name}",
-            status="CREATING",
-            creation_time=date.today().strftime("%m/%d/%Y, %H:%M:%S"),
-            tags=tags,
-        )
-        self._containers[name] = container
-        return container
+        pass
 
     def delete_container(self, name: str) -> None:
-        if name not in self._containers:
-            raise ContainerNotFoundException()
-        del self._containers[name]
+        pass
 
     def describe_container(self, name: str) -> Container:
-        if name not in self._containers:
-            raise ResourceNotFoundException()
-        container = self._containers[name]
-        container.status = "ACTIVE"
-        return container
+        pass
 
     def list_containers(self) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        return [c.to_dict() for c in self._containers.values()]
+        pass
 
     def list_tags_for_resource(self, name: str) -> Optional[dict[str, str]]:
         if name not in self._containers:
@@ -83,43 +67,22 @@ class MediaStoreBackend(BaseBackend):
         return tags
 
     def put_lifecycle_policy(self, container_name: str, lifecycle_policy: str) -> None:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        self._containers[container_name].lifecycle_policy = lifecycle_policy
+        pass
 
     def get_lifecycle_policy(self, container_name: str) -> str:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        lifecycle_policy = self._containers[container_name].lifecycle_policy
-        if not lifecycle_policy:
-            raise PolicyNotFoundException()
-        return lifecycle_policy
+        pass
 
     def put_container_policy(self, container_name: str, policy: str) -> None:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        self._containers[container_name].policy = policy
+        pass
 
     def get_container_policy(self, container_name: str) -> str:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        policy = self._containers[container_name].policy
-        if not policy:
-            raise PolicyNotFoundException()
-        return policy
+        pass
 
     def put_metric_policy(self, container_name: str, metric_policy: str) -> None:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        self._containers[container_name].metric_policy = metric_policy
+        pass
 
     def get_metric_policy(self, container_name: str) -> str:
-        if container_name not in self._containers:
-            raise ResourceNotFoundException()
-        metric_policy = self._containers[container_name].metric_policy
-        if not metric_policy:
-            raise PolicyNotFoundException()
-        return metric_policy
+        pass
 
 
 mediastore_backends = BackendDict(MediaStoreBackend, "mediastore")

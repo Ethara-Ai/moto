@@ -11,27 +11,19 @@ class MediaStoreResponse(BaseResponse):
 
     @property
     def mediastore_backend(self) -> MediaStoreBackend:
-        return mediastore_backends[self.current_account][self.region]
+        pass
 
     def create_container(self) -> str:
-        name = self._get_param("ContainerName")
-        tags = self._get_param("Tags")
-        container = self.mediastore_backend.create_container(name=name, tags=tags)
-        return json.dumps({"Container": container.to_dict()})
+        pass
 
     def delete_container(self) -> str:
-        name = self._get_param("ContainerName")
-        self.mediastore_backend.delete_container(name=name)
-        return "{}"
+        pass
 
     def describe_container(self) -> str:
-        name = self._get_param("ContainerName")
-        container = self.mediastore_backend.describe_container(name=name)
-        return json.dumps({"Container": container.to_dict()})
+        pass
 
     def list_containers(self) -> str:
-        containers = self.mediastore_backend.list_containers()
-        return json.dumps(dict({"Containers": containers}, NextToken=None))
+        pass
 
     def list_tags_for_resource(self) -> str:
         name = self._get_param("Resource")
@@ -39,46 +31,19 @@ class MediaStoreResponse(BaseResponse):
         return json.dumps({"Tags": tags})
 
     def put_lifecycle_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        lifecycle_policy = self._get_param("LifecyclePolicy")
-        self.mediastore_backend.put_lifecycle_policy(
-            container_name=container_name, lifecycle_policy=lifecycle_policy
-        )
-        return "{}"
+        pass
 
     def get_lifecycle_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        lifecycle_policy = self.mediastore_backend.get_lifecycle_policy(
-            container_name=container_name
-        )
-        return json.dumps({"LifecyclePolicy": lifecycle_policy})
+        pass
 
     def put_container_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        policy = self._get_param("Policy")
-        self.mediastore_backend.put_container_policy(
-            container_name=container_name, policy=policy
-        )
-        return "{}"
+        pass
 
     def get_container_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        policy = self.mediastore_backend.get_container_policy(
-            container_name=container_name
-        )
-        return json.dumps({"Policy": policy})
+        pass
 
     def put_metric_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        metric_policy = self._get_param("MetricPolicy")
-        self.mediastore_backend.put_metric_policy(
-            container_name=container_name, metric_policy=metric_policy
-        )
-        return json.dumps(metric_policy)
+        pass
 
     def get_metric_policy(self) -> str:
-        container_name = self._get_param("ContainerName")
-        metric_policy = self.mediastore_backend.get_metric_policy(
-            container_name=container_name
-        )
-        return json.dumps({"MetricPolicy": metric_policy})
+        pass

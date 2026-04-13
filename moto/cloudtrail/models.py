@@ -35,14 +35,10 @@ class TrailStatus:
         self.stopped: Optional[datetime] = None
 
     def start_logging(self) -> None:
-        self.is_logging = True
-        self.started = utcnow()
-        self.latest_delivery_time = datetime2int(utcnow())
-        self.latest_delivery_attempt = iso_8601_datetime_without_milliseconds(utcnow())
+        pass
 
     def stop_logging(self) -> None:
-        self.is_logging = False
-        self.stopped = utcnow()
+        pass
 
     def description(self) -> dict[str, Any]:
         if self.is_logging:
@@ -118,9 +114,7 @@ class Trail(BaseModel):
 
     @property
     def topic_arn(self) -> Optional[str]:
-        if self.sns_topic_name:
-            return f"arn:{get_partition(self.region_name)}:sns:{self.region_name}:{self.account_id}:{self.sns_topic_name}"
-        return None
+        pass
 
     def check_name(self) -> None:
         if len(self.trail_name) < 3:
@@ -157,30 +151,26 @@ class Trail(BaseModel):
                 )
 
     def start_logging(self) -> None:
-        self.status.start_logging()
+        pass
 
     def stop_logging(self) -> None:
-        self.status.stop_logging()
+        pass
 
     def put_event_selectors(
         self,
         event_selectors: list[dict[str, Any]],
         advanced_event_selectors: list[dict[str, Any]],
     ) -> None:
-        if event_selectors:
-            self.event_selectors = event_selectors
-        elif advanced_event_selectors:
-            self.event_selectors = []
-            self.advanced_event_selectors = advanced_event_selectors
+        pass
 
     def get_event_selectors(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        return self.event_selectors, self.advanced_event_selectors
+        pass
 
     def put_insight_selectors(self, insight_selectors: list[dict[str, str]]) -> None:
-        self.insight_selectors.extend(insight_selectors)
+        pass
 
     def get_insight_selectors(self) -> list[dict[str, str]]:
-        return self.insight_selectors
+        pass
 
     def update(
         self,
@@ -217,11 +207,7 @@ class Trail(BaseModel):
             self.kms_key_id = kms_key_id
 
     def short(self) -> dict[str, str]:
-        return {
-            "Name": self.trail_name,
-            "TrailARN": self.arn,
-            "HomeRegion": self.region_name,
-        }
+        pass
 
     def description(self, include_region: bool = False) -> dict[str, Any]:
         desc = {
@@ -271,80 +257,28 @@ class CloudTrailBackend(BaseBackend):
         kms_key_id: str,
         tags_list: list[dict[str, str]],
     ) -> Trail:
-        trail = Trail(
-            self.account_id,
-            self.region_name,
-            name,
-            bucket_name,
-            s3_key_prefix,
-            sns_topic_name,
-            is_global,
-            is_multi_region,
-            log_validation,
-            is_org_trail,
-            cw_log_group_arn,
-            cw_role_arn,
-            kms_key_id,
-        )
-        self.trails[name] = trail
-        self.tagging_service.tag_resource(trail.arn, tags_list)
-        return trail
+        pass
 
     def get_trail(self, name_or_arn: str) -> Trail:
-        if len(name_or_arn) < 3:
-            raise TrailNameTooShort(actual_length=len(name_or_arn))
-        if name_or_arn in self.trails:
-            return self.trails[name_or_arn]
-        for trail in self.trails.values():
-            if trail.arn == name_or_arn:
-                return trail
-        raise TrailNotFoundException(account_id=self.account_id, name=name_or_arn)
+        pass
 
     def get_trail_status(self, name: str) -> TrailStatus:
-        if len(name) < 3:
-            raise TrailNameTooShort(actual_length=len(name))
-
-        all_trails = self.describe_trails(include_shadow_trails=True)
-        trail = next(
-            (
-                trail
-                for trail in all_trails
-                if trail.trail_name == name or trail.arn == name
-            ),
-            None,
-        )
-        if not trail:
-            # This particular method returns the ARN as part of the error message
-            arn = f"arn:{get_partition(self.region_name)}:cloudtrail:{self.region_name}:{self.account_id}:trail/{name}"
-            raise TrailNotFoundException(account_id=self.account_id, name=arn)
-        return trail.status
+        pass
 
     def describe_trails(self, include_shadow_trails: bool) -> Iterable[Trail]:
-        all_trails = []
-        if include_shadow_trails:
-            current_account = cloudtrail_backends[self.account_id]
-            for backend in current_account.values():
-                for trail in backend.trails.values():
-                    if trail.is_multi_region or trail.region_name == self.region_name:
-                        all_trails.append(trail)
-        else:
-            all_trails.extend(self.trails.values())
-        return all_trails
+        pass
 
     def list_trails(self) -> Iterable[Trail]:
-        return self.describe_trails(include_shadow_trails=True)
+        pass
 
     def start_logging(self, name: str) -> None:
-        trail = self.trails[name]
-        trail.start_logging()
+        pass
 
     def stop_logging(self, name: str) -> None:
-        trail = self.trails[name]
-        trail.stop_logging()
+        pass
 
     def delete_trail(self, name: str) -> None:
-        if name in self.trails:
-            del self.trails[name]
+        pass
 
     def update_trail(
         self,
@@ -360,20 +294,7 @@ class CloudTrailBackend(BaseBackend):
         cw_role_arn: str,
         kms_key_id: str,
     ) -> Trail:
-        trail = self.get_trail(name_or_arn=name)
-        trail.update(
-            s3_bucket_name=s3_bucket_name,
-            s3_key_prefix=s3_key_prefix,
-            sns_topic_name=sns_topic_name,
-            include_global_service_events=include_global_service_events,
-            is_multi_region_trail=is_multi_region_trail,
-            enable_log_file_validation=enable_log_file_validation,
-            is_organization_trail=is_organization_trail,
-            cw_log_group_arn=cw_log_group_arn,
-            cw_role_arn=cw_role_arn,
-            kms_key_id=kms_key_id,
-        )
-        return trail
+        pass
 
     def put_event_selectors(
         self,
@@ -381,23 +302,18 @@ class CloudTrailBackend(BaseBackend):
         event_selectors: list[dict[str, Any]],
         advanced_event_selectors: list[dict[str, Any]],
     ) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
-        trail = self.get_trail(trail_name)
-        trail.put_event_selectors(event_selectors, advanced_event_selectors)
-        trail_arn = trail.arn
-        return trail_arn, event_selectors, advanced_event_selectors
+        pass
 
     def get_event_selectors(
         self, trail_name: str
     ) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
-        trail = self.get_trail(trail_name)
-        event_selectors, advanced_event_selectors = trail.get_event_selectors()
-        return trail.arn, event_selectors, advanced_event_selectors
+        pass
 
     def add_tags(self, resource_id: str, tags_list: list[dict[str, str]]) -> None:
         self.tagging_service.tag_resource(resource_id, tags_list)
 
     def remove_tags(self, resource_id: str, tags_list: list[dict[str, str]]) -> None:
-        self.tagging_service.untag_resource_using_tags(resource_id, tags_list)
+        pass
 
     def list_tags(self, resource_id_list: list[str]) -> list[dict[str, Any]]:
         """
@@ -413,15 +329,12 @@ class CloudTrailBackend(BaseBackend):
     def put_insight_selectors(
         self, trail_name: str, insight_selectors: list[dict[str, str]]
     ) -> tuple[str, list[dict[str, str]]]:
-        trail = self.get_trail(trail_name)
-        trail.put_insight_selectors(insight_selectors)
-        return trail.arn, insight_selectors
+        pass
 
     def get_insight_selectors(
         self, trail_name: str
     ) -> tuple[str, list[dict[str, str]]]:
-        trail = self.get_trail(trail_name)
-        return trail.arn, trail.get_insight_selectors()
+        pass
 
 
 cloudtrail_backends = BackendDict(CloudTrailBackend, "cloudtrail")

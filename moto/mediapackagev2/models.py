@@ -54,9 +54,7 @@ class ChannelGroup(BaseModel):
         self.channels: dict[str, Channel] = {}
 
     def create_channel(self, channel_name: str) -> Channel:
-        channel = Channel(group=self, channel_name=channel_name)
-        self.channels[channel_name] = channel
-        return channel
+        pass
 
 
 class MediaPackagev2Backend(BaseBackend):
@@ -65,42 +63,26 @@ class MediaPackagev2Backend(BaseBackend):
         self.channel_groups: dict[str, ChannelGroup] = {}
 
     def create_channel_group(self, channel_group_name: str) -> ChannelGroup:
-        group = ChannelGroup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            channel_group_name=channel_group_name,
-        )
-        self.channel_groups[channel_group_name] = group
-        return group
+        pass
 
     def create_channel(self, channel_group_name: str, channel_name: str) -> Channel:
-        group = self.get_channel_group(channel_group_name)
-        return group.create_channel(channel_name)
+        pass
 
     def get_channel_group(self, channel_group_name: str) -> ChannelGroup:
-        if channel_group_name not in self.channel_groups:
-            raise ChannelGroupNotFound
-        return self.channel_groups[channel_group_name]
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_channel_groups(self) -> list[ChannelGroup]:
-        return list(self.channel_groups.values())
+        pass
 
     def get_channel(self, channel_group_name: str, channel_name: str) -> Channel:
-        group = self.get_channel_group(channel_group_name)
-        if channel_name not in group.channels:
-            raise ChannelNotFound
-        return group.channels[channel_name]
+        pass
 
     def delete_channel_group(self, channel_group_name: str) -> None:
-        if channel := self.channel_groups.get(channel_group_name):
-            if channel.channels:
-                raise ChannelGroupNotEmpty
-        self.channel_groups.pop(channel_group_name, None)
+        pass
 
     def delete_channel(self, channel_group_name: str, channel_name: str) -> None:
-        group = self.get_channel_group(channel_group_name)
-        group.channels.pop(channel_name, None)
+        pass
 
 
 mediapackagev2_backends = BackendDict(MediaPackagev2Backend, "mediapackagev2")

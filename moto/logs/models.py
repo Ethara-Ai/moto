@@ -88,13 +88,7 @@ class LogQuery(BaseModel):
         }
 
     def to_result_json(self) -> dict[str, Any]:
-        return {
-            "results": [
-                [{"field": key, "value": str(val)} for key, val in result.items()]
-                for result in self.results
-            ],
-            "status": self.status,
-        }
+        pass
 
 
 class LogEvent(BaseModel):
@@ -109,20 +103,10 @@ class LogEvent(BaseModel):
         ""
 
     def to_filter_dict(self) -> dict[str, Any]:
-        return {
-            "eventId": str(self.event_id),
-            "ingestionTime": self.ingestion_time,
-            # "logStreamName":
-            "message": self.message,
-            "timestamp": self.timestamp,
-        }
+        pass
 
     def to_response_dict(self) -> dict[str, Any]:
-        return {
-            "ingestionTime": self.ingestion_time,
-            "message": self.message,
-            "timestamp": self.timestamp,
-        }
+        pass
 
 
 class LogStream(BaseModel):
@@ -147,32 +131,11 @@ class LogStream(BaseModel):
 
     def _update(self) -> None:
         # events can be empty when stream is described soon after creation
-        self.first_event_timestamp = (
-            min([x.timestamp for x in self.events]) if self.events else None
-        )
-        self.last_event_timestamp = (
-            max([x.timestamp for x in self.events]) if self.events else None
-        )
+        pass
 
     def to_describe_dict(self) -> dict[str, Any]:
         # Compute start and end times
-        self._update()
-
-        res = {
-            "arn": self.arn,
-            "creationTime": self.creation_time,
-            "logStreamName": self.log_stream_name,
-            "storedBytes": self.stored_bytes,
-        }
-        if self.events:
-            rest = {
-                "firstEventTimestamp": self.first_event_timestamp,
-                "lastEventTimestamp": self.last_event_timestamp,
-                "lastIngestionTime": self.last_ingestion_time,
-                "uploadSequenceToken": str(self.upload_sequence_token),
-            }
-            res.update(rest)
-        return res
+        pass
 
     def put_log_events(self, log_events: list[dict[str, Any]]) -> str:
         # TODO: ensure sequence_token
@@ -260,93 +223,12 @@ class LogStream(BaseModel):
         next_token: Optional[str],
         start_from_head: str,
     ) -> tuple[list[dict[str, Any]], Optional[str], Optional[str]]:
-        if limit is None:
-            limit = 10000
-
-        def filter_func(event: LogEvent) -> bool:
-            if start_time and event.timestamp < start_time:
-                return False
-
-            if end_time and event.timestamp > end_time:
-                return False
-
-            return True
-
-        def get_index_and_direction_from_token(
-            token: Optional[str],
-        ) -> tuple[Optional[str], int]:
-            if token is not None:
-                try:
-                    return token[0], int(token[2:])
-                except Exception:
-                    raise InvalidParameterException(
-                        "The specified nextToken is invalid."
-                    )
-            return None, 0
-
-        events = sorted(
-            filter(filter_func, self.events), key=lambda event: event.timestamp
-        )
-
-        direction, index = get_index_and_direction_from_token(next_token)
-        limit_index = limit - 1
-        final_index = len(events) - 1
-
-        if direction is None:
-            if start_from_head:
-                start_index = 0
-                end_index = start_index + limit_index
-            else:
-                end_index = final_index
-                start_index = end_index - limit_index
-        elif direction == "f":
-            start_index = index + 1
-            end_index = start_index + limit_index
-        elif direction == "b":
-            end_index = index - 1
-            start_index = end_index - limit_index
-        else:
-            raise InvalidParameterException("The specified nextToken is invalid.")
-
-        if start_index < 0:
-            start_index = 0
-        elif start_index > final_index:
-            return ([], f"b/{final_index:056d}", f"f/{final_index:056d}")
-
-        if end_index > final_index:
-            end_index = final_index
-        elif end_index < 0:
-            return ([], f"b/{0:056d}", f"f/{0:056d}")
-
-        events_page = [
-            event.to_response_dict() for event in events[start_index : end_index + 1]
-        ]
-
-        return (events_page, f"b/{start_index:056d}", f"f/{end_index:056d}")
+        pass
 
     def filter_log_events(
         self, start_time: int, end_time: int, filter_pattern: str
     ) -> list[dict[str, Any]]:
-        def filter_func(event: LogEvent) -> bool:
-            if start_time and event.timestamp < start_time:
-                return False
-
-            if end_time and event.timestamp > end_time:
-                return False
-
-            if not EventMessageFilter(filter_pattern).matches(event.message):
-                return False
-
-            return True
-
-        events: list[dict[str, Any]] = []
-        for event in sorted(
-            filter(filter_func, self.events), key=lambda x: x.timestamp
-        ):
-            event_obj = event.to_filter_dict()
-            event_obj["logStreamName"] = self.log_stream_name
-            events.append(event_obj)
-        return events
+        pass
 
 
 class SubscriptionFilter(BaseModel):
@@ -450,7 +332,7 @@ class LogGroup(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     def create_log_stream(self, log_stream_name: str) -> None:
         if log_stream_name in self.streams:
@@ -460,9 +342,7 @@ class LogGroup(CloudFormationModel):
         self.streams[log_stream_name] = stream
 
     def delete_log_stream(self, log_stream_name: str) -> None:
-        if log_stream_name not in self.streams:
-            raise ResourceNotFoundException()
-        del self.streams[log_stream_name]
+        pass
 
     def describe_log_streams(
         self,
@@ -475,47 +355,7 @@ class LogGroup(CloudFormationModel):
     ) -> tuple[list[dict[str, Any]], Optional[str]]:
         # responses only log_stream_name, creation_time, arn, stored_bytes when no events are stored.
 
-        log_streams = [
-            (name, stream.to_describe_dict())
-            for name, stream in self.streams.items()
-            if name.startswith(log_stream_name_prefix)
-        ]
-
-        def sorter(item: Any) -> Any:
-            return (
-                item[0]
-                if order_by == "LogStreamName"
-                else item[1].get("lastEventTimestamp", 0)
-            )
-
-        log_streams = sorted(log_streams, key=sorter, reverse=descending)
-        first_index = 0
-        if next_token:
-            try:
-                group, stream = next_token.split("@")
-                if group != log_group_name:
-                    raise ValueError()
-                first_index = (
-                    next(
-                        index
-                        for (index, e) in enumerate(log_streams)
-                        if e[1]["logStreamName"] == stream
-                    )
-                    + 1
-                )
-            except (ValueError, StopIteration):
-                first_index = 0
-                log_streams = []
-
-        last_index = first_index + limit
-        if last_index > len(log_streams):
-            last_index = len(log_streams)
-        log_streams_page = [x[1] for x in log_streams[first_index:last_index]]
-        new_token = None
-        if log_streams_page and last_index < len(log_streams):
-            new_token = f"{log_group_name}@{log_streams_page[-1]['logStreamName']}"
-
-        return log_streams_page, new_token
+        pass
 
     def put_log_events(
         self,
@@ -536,16 +376,7 @@ class LogGroup(CloudFormationModel):
         next_token: Optional[str],
         start_from_head: str,
     ) -> tuple[list[dict[str, Any]], Optional[str], Optional[str]]:
-        if log_stream_name not in self.streams:
-            raise ResourceNotFoundException()
-        stream = self.streams[log_stream_name]
-        return stream.get_log_events(
-            start_time,
-            end_time,
-            limit,
-            next_token,
-            start_from_head,
-        )
+        pass
 
     def filter_log_events(
         self,
@@ -558,107 +389,25 @@ class LogGroup(CloudFormationModel):
         filter_pattern: str,
         interleaved: bool,
     ) -> tuple[list[dict[str, Any]], Optional[str], list[dict[str, Any]]]:
-        if not limit:
-            limit = 10000
-        streams = [
-            stream
-            for name, stream in self.streams.items()
-            if not log_stream_names or name in log_stream_names
-        ]
-
-        events = []
-        for stream in streams:
-            events += stream.filter_log_events(start_time, end_time, filter_pattern)
-
-        if interleaved:
-            events = sorted(events, key=lambda event: event["timestamp"])
-
-        first_index = 0
-        if next_token:
-            try:
-                group, stream_name, event_id = next_token.split("@")
-                if group != log_group_name:
-                    raise ValueError()
-                first_index = (
-                    next(
-                        index
-                        for (index, e) in enumerate(events)
-                        if e["logStreamName"] == stream_name
-                        and e["eventId"] == event_id
-                    )
-                    + 1
-                )
-            except (ValueError, StopIteration):
-                first_index = 0
-                # AWS returns an empty list if it receives an invalid token.
-                events = []
-
-        last_index = first_index + limit
-        if last_index > len(events):
-            last_index = len(events)
-        events_page = events[first_index:last_index]
-        next_token = None
-        if events_page and last_index < len(events):
-            last_event = events_page[-1]
-            next_token = f"{log_group_name}@{last_event['logStreamName']}@{last_event['eventId']}"
-
-        searched_streams = [
-            {"logStreamName": stream.log_stream_name, "searchedCompletely": True}
-            for stream in streams
-        ]
-        return events_page, next_token, searched_streams
+        pass
 
     def to_describe_dict(self) -> dict[str, Any]:
-        log_group = {
-            "arn": f"{self.arn}:*",
-            "logGroupArn": self.arn,
-            "creationTime": self.creation_time,
-            "logGroupName": self.name,
-            "metricFilterCount": 0,
-            "storedBytes": sum(s.stored_bytes for s in self.streams.values()),
-        }
-        # AWS only returns retentionInDays if a value is set for the log group (ie. not Never Expire)
-        if self.retention_in_days:
-            log_group["retentionInDays"] = self.retention_in_days
-        if self.kms_key_id:
-            log_group["kmsKeyId"] = self.kms_key_id
-        return log_group
+        pass
 
     def set_retention_policy(self, retention_in_days: Optional[str]) -> None:
-        self.retention_in_days = retention_in_days
+        pass
 
     def describe_subscription_filters(self) -> Iterable[SubscriptionFilter]:
-        return self.subscription_filters.values()
+        pass
 
     def put_subscription_filter(
         self, filter_name: str, filter_pattern: str, destination_arn: str, role_arn: str
     ) -> None:
         # only two subscription filters can be associated with a log group
-        if len(self.subscription_filters) == 2:
-            raise LimitExceededException()
-
-        # Update existing filter
-        if filter_name in self.subscription_filters:
-            self.subscription_filters[filter_name].update(
-                filter_pattern, destination_arn, role_arn
-            )
-            return
-
-        self.subscription_filters[filter_name] = SubscriptionFilter(
-            name=filter_name,
-            log_group_name=self.name,
-            filter_pattern=filter_pattern,
-            destination_arn=destination_arn,
-            role_arn=role_arn,
-        )
+        pass
 
     def delete_subscription_filter(self, filter_name: str) -> None:
-        if filter_name not in self.subscription_filters:
-            raise ResourceNotFoundException(
-                "The specified subscription filter does not exist."
-            )
-
-        self.subscription_filters.pop(filter_name)
+        pass
 
 
 class LogResourcePolicy(CloudFormationModel):
@@ -680,7 +429,7 @@ class LogResourcePolicy(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.policy_name
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -976,18 +725,10 @@ class LogsBackend(BaseBackend):
     def describe_log_groups(
         self, log_group_name_prefix: Optional[str] = None
     ) -> list[LogGroup]:
-        groups = [
-            group
-            for name, group in self.groups.items()
-            if name.startswith(log_group_name_prefix or "")
-        ]
-        return sorted(groups, key=lambda x: x.name)
+        pass
 
     def get_destination(self, destination_name: str) -> Destination:
-        for destination in self.destinations:
-            if self.destinations[destination].destination_name == destination_name:
-                return self.destinations[destination]
-        raise ResourceNotFoundException()
+        pass
 
     def put_destination(
         self,
@@ -996,54 +737,18 @@ class LogsBackend(BaseBackend):
         target_arn: str,
         tags: dict[str, str],
     ) -> Destination:
-        for _, destination in self.destinations.items():
-            if destination.destination_name == destination_name:
-                if role_arn:
-                    destination.role_arn = role_arn
-                if target_arn:
-                    destination.target_arn = target_arn
-                return destination
-        destination = Destination(
-            self.account_id, self.region_name, destination_name, role_arn, target_arn
-        )
-        self.destinations[destination.arn] = destination
-        self.tag_resource(destination.arn, tags)
-        return destination
+        pass
 
     def delete_destination(self, destination_name: str) -> None:
-        destination = self.get_destination(destination_name)
-        self.destinations.pop(destination.arn)
-        return
+        pass
 
     def describe_destinations(
         self, destination_name_prefix: str, limit: int, next_token: Optional[int] = None
     ) -> tuple[list[dict[str, Any]], Optional[int]]:
-        if limit > 50:
-            raise InvalidParameterException(
-                constraint="Member must have value less than or equal to 50",
-                parameter="limit",
-                value=limit,
-            )
-
-        result = []
-        for destination in self.destinations:
-            result.append(self.destinations[destination].to_dict())
-        if next_token:
-            result = result[: int(next_token)]
-
-        if destination_name_prefix:
-            result = [
-                destination
-                for destination in result
-                if destination["destinationName"].startswith(destination_name_prefix)
-            ]
-
-        return result, next_token
+        pass
 
     def put_destination_policy(self, destination_name: str, access_policy: str) -> None:
-        destination = self.get_destination(destination_name)
-        destination.access_policy = access_policy
-        return
+        pass
 
     def create_log_stream(self, log_group_name: str, log_stream_name: str) -> None:
         if log_group_name not in self.groups:
@@ -1061,10 +766,7 @@ class LogsBackend(BaseBackend):
         self.create_log_stream(log_group_name, log_stream_name)
 
     def delete_log_stream(self, log_group_name: str, log_stream_name: str) -> None:
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        log_group = self.groups[log_group_name]
-        log_group.delete_log_stream(log_stream_name)
+        pass
 
     def describe_log_streams(
         self,
@@ -1076,31 +778,7 @@ class LogsBackend(BaseBackend):
         next_token: Optional[str],
         order_by: str,
     ) -> tuple[list[dict[str, Any]], Optional[str]]:
-        log_group = self._find_log_group(log_group_id, log_group_name=log_group_name)
-        if limit > 50:
-            raise InvalidParameterException(
-                constraint="Member must have value less than or equal to 50",
-                parameter="limit",
-                value=limit,
-            )
-        if order_by not in ["LogStreamName", "LastEventTime"]:
-            raise InvalidParameterException(
-                constraint="Member must satisfy enum value set: [LogStreamName, LastEventTime]",
-                parameter="orderBy",
-                value=order_by,
-            )
-        if order_by == "LastEventTime" and log_stream_name_prefix:
-            raise InvalidParameterException(
-                msg="Cannot order by LastEventTime with a logStreamNamePrefix."
-            )
-        return log_group.describe_log_streams(
-            descending=descending,
-            limit=limit,
-            log_group_name=log_group_name,
-            log_stream_name_prefix=log_stream_name_prefix,
-            next_token=next_token,
-            order_by=order_by,
-        )
+        pass
 
     def put_log_events(
         self,
@@ -1148,18 +826,7 @@ class LogsBackend(BaseBackend):
         next_token: Optional[str],
         start_from_head: str,
     ) -> tuple[list[dict[str, Any]], Optional[str], Optional[str]]:
-        log_group = self._find_log_group(
-            log_group_id=log_group_id, log_group_name=log_group_name
-        )
-        if limit and limit > 10000:
-            raise InvalidParameterException(
-                constraint="Member must have value less than or equal to 10000",
-                parameter="limit",
-                value=limit,
-            )
-        return log_group.get_log_events(
-            log_stream_name, start_time, end_time, limit, next_token, start_from_head
-        )
+        pass
 
     def filter_log_events(
         self,
@@ -1176,35 +843,13 @@ class LogsBackend(BaseBackend):
         The following filter patterns are currently supported: Single Terms, Multiple Terms, Exact Phrases.
         If the pattern is not supported, all events are returned.
         """
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        if limit and limit > 10000:
-            raise InvalidParameterException(
-                constraint="Member must have value less than or equal to 10000",
-                parameter="limit",
-                value=limit,
-            )
-        log_group = self.groups[log_group_name]
-        return log_group.filter_log_events(
-            log_group_name,
-            log_stream_names,
-            start_time,
-            end_time,
-            limit,
-            next_token,
-            filter_pattern,
-            interleaved,
-        )
+        pass
 
     def put_retention_policy(self, log_group_name: str, retention_in_days: str) -> None:
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        self.groups[log_group_name].set_retention_policy(retention_in_days)
+        pass
 
     def delete_retention_policy(self, log_group_name: str) -> None:
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        self.groups[log_group_name].set_retention_policy(None)
+        pass
 
     def describe_resource_policies(self) -> list[LogResourcePolicy]:
         """
@@ -1214,8 +859,7 @@ class LogsBackend(BaseBackend):
         number of resource policies per region is a small number (less
         than 50), so pagination isn't needed.
         """
-
-        return list(self.resource_policies.values())
+        pass
 
     def put_resource_policy(
         self, policy_name: str, policy_doc: str
@@ -1250,16 +894,10 @@ class LogsBackend(BaseBackend):
         return self.list_tags_for_resource(log_group.arn)
 
     def tag_log_group(self, log_group_name: str, tags: dict[str, str]) -> None:
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        log_group = self.groups[log_group_name]
-        self.tag_resource(log_group.arn, tags)
+        pass
 
     def untag_log_group(self, log_group_name: str, tags: list[str]) -> None:
-        if log_group_name not in self.groups:
-            raise ResourceNotFoundException()
-        log_group = self.groups[log_group_name]
-        self.untag_resource(log_group.arn, tags)
+        pass
 
     def put_metric_filter(
         self,
@@ -1268,9 +906,7 @@ class LogsBackend(BaseBackend):
         log_group_name: str,
         metric_transformations: str,
     ) -> None:
-        self.filters.add_filter(
-            filter_name, filter_pattern, log_group_name, metric_transformations
-        )
+        pass
 
     def describe_metric_filters(
         self,
@@ -1279,25 +915,17 @@ class LogsBackend(BaseBackend):
         metric_name: Optional[str] = None,
         metric_namespace: Optional[str] = None,
     ) -> list[dict[str, Any]]:
-        filters = self.filters.get_matching_filters(
-            prefix, log_group_name, metric_name, metric_namespace
-        )
-        return filters
+        pass
 
     def delete_metric_filter(
         self, filter_name: Optional[str] = None, log_group_name: Optional[str] = None
     ) -> None:
-        self.filters.delete_filter(filter_name, log_group_name)
+        pass
 
     def describe_subscription_filters(
         self, log_group_name: str
     ) -> Iterable[SubscriptionFilter]:
-        log_group = self.groups.get(log_group_name)
-
-        if not log_group:
-            raise ResourceNotFoundException()
-
-        return log_group.describe_subscription_filters()
+        pass
 
     def put_subscription_filter(
         self,
@@ -1307,72 +935,10 @@ class LogsBackend(BaseBackend):
         destination_arn: str,
         role_arn: str,
     ) -> None:
-        log_group = self.groups.get(log_group_name)
-
-        if not log_group:
-            raise ResourceNotFoundException()
-
-        parsed_arn = parse_arn(destination_arn)
-        service = parsed_arn.service
-
-        if service == "lambda":
-            from moto.awslambda.utils import get_backend
-
-            try:
-                get_backend(self.account_id, self.region_name).get_function(
-                    destination_arn
-                )
-            # no specific permission check implemented
-            except Exception:
-                raise InvalidParameterException(
-                    "Could not execute the lambda function. Make sure you "
-                    "have given CloudWatch Logs permission to execute your "
-                    "function."
-                )
-        elif service == "firehose":
-            from moto.firehose import firehose_backends
-
-            firehose = firehose_backends[self.account_id][
-                self.region_name
-            ].lookup_name_from_arn(destination_arn)
-            if not firehose:
-                raise InvalidParameterException(
-                    "Could not deliver test message to specified Firehose "
-                    "stream. Check if the given Firehose stream is in ACTIVE "
-                    "state."
-                )
-        elif service == "kinesis":
-            from moto.kinesis import kinesis_backends
-
-            kinesis = kinesis_backends[self.account_id][self.region_name]
-            try:
-                kinesis.describe_stream(stream_arn=destination_arn, stream_name=None)
-            except Exception:
-                raise InvalidParameterException(
-                    "Could not deliver test message to specified Kinesis stream. Verify the stream exists "
-                )
-        elif service == "logs":
-            backend: LogsBackend = logs_backends[parsed_arn.account][parsed_arn.region]
-            # {name}:* --> We only need the name
-            target_group_name = parsed_arn.resource_id.split(":")[0]
-            backend._find_log_group(log_group_name=target_group_name)
-        else:
-            # TODO: support Kinesis stream destinations
-            raise InvalidParameterException(
-                f"Service '{service}' has not implemented for put_subscription_filter()"
-            )
-
-        log_group.put_subscription_filter(
-            filter_name, filter_pattern, destination_arn, role_arn
-        )
+        pass
 
     def delete_subscription_filter(self, log_group_name: str, filter_name: str) -> None:
-        log_group = self.groups.get(log_group_name)
-
-        if not log_group:
-            raise ResourceNotFoundException()
-
-        log_group.delete_subscription_filter(filter_name)
+        pass
 
     def start_query(
         self,
@@ -1381,16 +947,7 @@ class LogsBackend(BaseBackend):
         end_time: int,
         query_string: str,
     ) -> str:
-        for log_group_name in log_group_names:
-            if log_group_name not in self.groups:
-                raise ResourceNotFoundException()
-        log_groups = [self.groups[name] for name in log_group_names]
-
-        query_id = str(mock_random.uuid1())
-        self.queries[query_id] = LogQuery(
-            query_id, start_time, end_time, query_string, log_groups
-        )
-        return query_id
+        pass
 
     def describe_queries(
         self, log_stream_name: str, status: Optional[str]
@@ -1398,29 +955,16 @@ class LogsBackend(BaseBackend):
         """
         Pagination is not yet implemented
         """
-        queries: list[LogQuery] = []
-        for query in self.queries.values():
-            if log_stream_name in query.log_group_names and (
-                not status or status == query.status
-            ):
-                queries.append(query)
-        return queries
+        pass
 
     def get_query_results(self, query_id: str) -> LogQuery:
         """
         Not all query commands are implemented yet. Please raise an issue if you encounter unexpected results.
         """
-        return self.queries[query_id]
+        pass
 
     def cancel_export_task(self, task_id: str) -> None:
-        task = self.export_tasks.get(task_id)
-        if not task:
-            raise ResourceNotFoundException("The specified export task does not exist.")
-        # If the task has already finished, AWS throws an InvalidOperationException
-        #     'The specified export task has already finished'
-        # However, the export task is currently syncronous, meaning it finishes immediately
-        # When we make the Task async, we can also implement the error behaviour
-        task.status = {"code": "CANCELLED", "message": "Cancelled by user"}
+        pass
 
     def create_export_task(
         self,
@@ -1431,71 +975,13 @@ class LogsBackend(BaseBackend):
         fromTime: int,
         to: int,
     ) -> str:
-        try:
-            s3_backends[self.account_id][self.partition].get_bucket(destination)
-        except MissingBucket:
-            raise InvalidParameterException(
-                "The given bucket does not exist. Please make sure the bucket is valid."
-            )
-        if logGroupName not in self.groups:
-            raise ResourceNotFoundException()
-        task_id = str(mock_random.uuid4())
-        self.export_tasks[task_id] = ExportTask(
-            task_id,
-            taskName,
-            logGroupName,
-            destination,
-            destinationPrefix,
-            fromTime,
-            to,
-        )
-
-        s3_backends[self.account_id][self.partition].put_object(
-            bucket_name=destination,
-            key_name="aws-logs-write-test",
-            value=b"Permission Check Successful",
-        )
-
-        if fromTime <= to:
-            for stream_name in self.groups[logGroupName].streams.keys():
-                logs, _, _ = self.filter_log_events(
-                    log_group_name=logGroupName,
-                    log_stream_names=[stream_name],
-                    start_time=fromTime,
-                    end_time=to,
-                    limit=None,
-                    next_token=None,
-                    filter_pattern="",
-                    interleaved=False,
-                )
-                raw_logs = "\n".join(
-                    [
-                        f"{datetime.fromtimestamp(log['timestamp'] / 1000).strftime('%Y-%m-%dT%H:%M:%S.000Z')} {log['message']}"
-                        for log in logs
-                    ]
-                )
-                folder = str(mock_random.uuid4()) + "/" + stream_name.replace("/", "-")
-                key_name = f"{destinationPrefix}/{folder}/000000.gz"
-                s3_backends[self.account_id][self.partition].put_object(
-                    bucket_name=destination,
-                    key_name=key_name,
-                    value=gzip_compress(raw_logs.encode("utf-8")),
-                )
-            self.export_tasks[task_id].status["code"] = "COMPLETED"
-            self.export_tasks[task_id].status["message"] = "Completed successfully"
-
-        return task_id
+        pass
 
     def describe_export_tasks(self, task_id: str) -> list[ExportTask]:
         """
         Pagination is not yet implemented
         """
-        if task_id:
-            if task_id not in self.export_tasks:
-                raise ResourceNotFoundException()
-            return [self.export_tasks[task_id]]
-        else:
-            return list(self.export_tasks.values())
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -1504,7 +990,7 @@ class LogsBackend(BaseBackend):
         self.tagger.tag_resource(arn, TaggingService.convert_dict_to_tags_input(tags))
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
     def _find_log_group(
         self, log_group_id: Optional[str] = None, log_group_name: Optional[str] = None
@@ -1535,142 +1021,36 @@ class LogsBackend(BaseBackend):
         delivery_destination_configuration: dict[str, str],
         tags: Optional[dict[str, str]],
     ) -> DeliveryDestination:
-        if output_format and output_format not in [
-            "w3c",
-            "raw",
-            "json",
-            "plain",
-            "parquet",
-        ]:
-            msg = f"1 validation error detected: Value '{output_format}' at 'outputFormat' failed to satisfy constraint: Member must satisfy enum value set: [w3c, raw, json, plain, parquet]"
-            raise ValidationException(msg)
-        if name in self.delivery_destinations:
-            if tags:
-                raise ConflictException(
-                    msg="Tags can only be provided when a resource is being created, not updated."
-                )
-            if (
-                output_format
-                and self.delivery_destinations[name].output_format != output_format
-            ):
-                msg = "Update to existing Delivery Destination with new Output Format is not allowed. Please create a new Delivery Destination instead."
-                raise ValidationException(msg)
-        delivery_destination = DeliveryDestination(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            output_format=output_format,
-            delivery_destination_configuration=delivery_destination_configuration,
-            tags=tags,
-            policy=None,
-        )
-        self.delivery_destinations[name] = delivery_destination
-        if tags:
-            self.tag_resource(delivery_destination.arn, tags)
-        return delivery_destination
+        pass
 
     def get_delivery_destination(self, name: str) -> DeliveryDestination:
-        if name not in self.delivery_destinations:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-        delivery_destination = self.delivery_destinations[name]
-        return delivery_destination
+        pass
 
     def describe_delivery_destinations(self) -> list[DeliveryDestination]:
         # Pagination not yet implemented
-        delivery_destinations = list(self.delivery_destinations.values())
-        return delivery_destinations
+        pass
 
     def put_delivery_destination_policy(
         self, delivery_destination_name: str, delivery_destination_policy: str
     ) -> dict[str, str]:
-        if delivery_destination_name not in self.delivery_destinations:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-        dd = self.delivery_destinations[delivery_destination_name]
-        dd.policy = delivery_destination_policy
-        return {"deliveryDestinationPolicy": delivery_destination_policy}
+        pass
 
     def get_delivery_destination_policy(
         self, delivery_destination_name: str
     ) -> dict[str, Any]:
-        if delivery_destination_name not in self.delivery_destinations:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-        policy = self.delivery_destinations[delivery_destination_name].policy
-        return {"deliveryDestinationPolicy": policy}
+        pass
 
     def put_delivery_source(
         self, name: str, resource_arn: str, log_type: str, tags: dict[str, str]
     ) -> DeliverySource:
-        log_types = {
-            "cloudfront": "ACCESS_LOGS",
-            "bedrock": "APPLICATION_LOGS",
-            "codewhisperer": "EVENT_LOGS",
-            "mediapackage": ["EGRESS_ACCESS_LOGS", "INGRESS_ACCESS_LOGS"],
-            "mediatailor": [
-                "AD_DECISION_SERVER_LOGS",
-                "MANIFEST_SERVICE_LOGS",
-                "TRANSCODE_LOGS",
-            ],
-            "sso": "ERROR_LOGS",
-            "qdeveloper": "EVENT_LOGS",
-            "ses": "APPLICATION_LOG",
-            "workmail": [
-                "ACCESS_CONTROL_LOGS",
-                "AUTHENTICATION_LOGS",
-                "WORKMAIL_AVAILABILITY_PROVIDER_LOGS",
-                "WORKMAIL_MAILBOX_ACCESS_LOGS",
-                "WORKMAIL_PERSONAL_ACCESS_TOKEN_LOGS",
-            ],
-        }
-        resource_type = resource_arn.split(":")[2]
-
-        if resource_type not in log_types:
-            raise ResourceNotFoundException(msg="Cannot access provided service.")
-
-        if log_type not in log_types[resource_type]:
-            raise ValidationException(
-                msg=" This service is not allowed for this LogSource."
-            )
-
-        if name in self.delivery_sources:
-            if tags:
-                raise ConflictException(
-                    msg="Tags can only be provided when a resource is being created, not updated."
-                )
-            if resource_arn not in self.delivery_sources[name].resource_arns:
-                raise ConflictException(
-                    msg="Update to existing Delivery Source with new ResourceId is not allowed. Please create a new Delivery Source instead."
-                )
-        delivery_source = DeliverySource(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            resource_arn=resource_arn,
-            log_type=log_type,
-            tags=tags,
-        )
-        self.delivery_sources[name] = delivery_source
-        if tags:
-            self.tag_resource(delivery_source.arn, tags)
-        return delivery_source
+        pass
 
     def describe_delivery_sources(self) -> list[DeliverySource]:
         # Pagination not yet implemented
-        delivery_sources = list(self.delivery_sources.values())
-        return delivery_sources
+        pass
 
     def get_delivery_source(self, name: str) -> DeliverySource:
-        if name not in self.delivery_sources:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Source does not exist in this account.."
-            )
-        delivery_source = self.delivery_sources[name]
-        return delivery_source
+        pass
 
     def create_delivery(
         self,
@@ -1681,100 +1061,28 @@ class LogsBackend(BaseBackend):
         s3_delivery_configuration: Optional[dict[str, Any]],
         tags: Optional[dict[str, str]],
     ) -> Delivery:
-        if delivery_source_name not in self.delivery_sources:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Source does not exist in this account."
-            )
-        if delivery_destination_arn not in [
-            dd.arn for dd in self.delivery_destinations.values()
-        ]:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-
-        for delivery in self.deliveries.values():
-            if (
-                delivery.delivery_source_name == delivery_source_name
-                and delivery.delivery_destination_arn == delivery_destination_arn
-            ):
-                raise ConflictException(msg="The specified Delivery already exists")
-            if delivery.delivery_source_name == delivery_source_name:
-                for dd in self.delivery_destinations.values():
-                    if (
-                        dd.arn == delivery_destination_arn
-                        and delivery.destination_type == dd.delivery_destination_type
-                    ):
-                        raise ConflictException(
-                            msg="Delivery already exists for this Delivery Source with the same Delivery Destination Type."
-                        )
-
-        for dd in list(self.delivery_destinations.values()):
-            if dd.arn == delivery_destination_arn:
-                destination_type = dd.delivery_destination_type
-
-        delivery = Delivery(
-            account_id=self.account_id,
-            region=self.region_name,
-            delivery_source_name=delivery_source_name,
-            delivery_destination_arn=delivery_destination_arn,
-            destination_type=destination_type,
-            record_fields=record_fields,
-            field_delimiter=field_delimiter,
-            s3_delivery_configuration=s3_delivery_configuration,
-            tags=tags,
-        )
-        self.deliveries[delivery.id] = delivery
-        if tags:
-            self.tag_resource(delivery.arn, tags)
-        return delivery
+        pass
 
     def describe_deliveries(self) -> list[Delivery]:
         # Pagination not yet implemented
-        deliveries = list(self.deliveries.values())
-        return deliveries
+        pass
 
     def get_delivery(self, id: str) -> Delivery:
-        if id not in self.deliveries:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery does not exist in this account."
-            )
-        delivery = self.deliveries[id]
-        return delivery
+        pass
 
     def delete_delivery(self, id: str) -> None:
-        if id not in self.deliveries:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery does not exist in this account."
-            )
-        self.deliveries.pop(id)
-        return
+        pass
 
     def delete_delivery_destination(self, name: str) -> None:
-        if name not in self.delivery_destinations:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-        self.delivery_destinations.pop(name)
-        return
+        pass
 
     def delete_delivery_destination_policy(
         self, delivery_destination_name: str
     ) -> None:
-        delivery_destination = self.delivery_destinations.get(delivery_destination_name)
-        if not delivery_destination:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Destination does not exist in this account."
-            )
-        delivery_destination.policy = None
-        return
+        pass
 
     def delete_delivery_source(self, name: str) -> None:
-        if name not in self.delivery_sources:
-            raise ResourceNotFoundException(
-                msg="Requested Delivery Source does not exist in this account."
-            )
-        self.delivery_sources.pop(name)
-        return
+        pass
 
 
 logs_backends = BackendDict(LogsBackend, "logs")

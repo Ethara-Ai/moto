@@ -30,37 +30,16 @@ class VPCPeeringConnections(EC2BaseResponse):
         return ActionResult({"VpcPeeringConnection": vpc_pcx})
 
     def delete_vpc_peering_connection(self) -> ActionResult:
-        vpc_pcx_id = self._get_param("VpcPeeringConnectionId")
-        self.ec2_backend.delete_vpc_peering_connection(vpc_pcx_id)
-        return ActionResult({"Return": True})
+        pass
 
     def describe_vpc_peering_connections(self) -> ActionResult:
-        ids = self._get_param("VpcPeeringConnectionIds", [])
-        vpc_pcxs = self.ec2_backend.describe_vpc_peering_connections(
-            vpc_peering_ids=ids
-        )
-        return ActionResult({"VpcPeeringConnections": vpc_pcxs})
+        pass
 
     def accept_vpc_peering_connection(self) -> ActionResult:
-        vpc_pcx_id = self._get_param("VpcPeeringConnectionId")
-        vpc_pcx = self.ec2_backend.accept_vpc_peering_connection(vpc_pcx_id)
-        return ActionResult({"VpcPeeringConnection": vpc_pcx})
+        pass
 
     def reject_vpc_peering_connection(self) -> ActionResult:
-        vpc_pcx_id = self._get_param("VpcPeeringConnectionId")
-        self.ec2_backend.reject_vpc_peering_connection(vpc_pcx_id)
-        return ActionResult({"Return": True})
+        pass
 
     def modify_vpc_peering_connection_options(self) -> ActionResult:
-        vpc_pcx_id = self._get_param("VpcPeeringConnectionId")
-        accepter_options = self._get_param("AccepterPeeringConnectionOptions", {})
-        requester_options = self._get_param("RequesterPeeringConnectionOptions", {})
-        vpc_pcx = self.ec2_backend.modify_vpc_peering_connection_options(
-            vpc_pcx_id, accepter_options, requester_options
-        )
-        return ActionResult(
-            {
-                "AccepterPeeringConnectionOptions": vpc_pcx.accepter_options,
-                "RequesterPeeringConnectionOptions": vpc_pcx.requester_options,
-            }
-        )
+        pass

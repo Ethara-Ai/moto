@@ -81,205 +81,191 @@ class ResourceGroupsTaggingAPIBackend(BaseBackend):
 
     @property
     def appsync_backend(self) -> AppSyncBackend:
-        return appsync_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def s3_backend(self) -> S3Backend:
-        return s3_backends[self.account_id][self.partition]
+        pass
 
     @property
     def directconnect_backend(self) -> DirectConnectBackend:
-        return directconnect_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def dms_backend(self) -> DatabaseMigrationServiceBackend:
-        return dms_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def ec2_backend(self) -> Any:  # type: ignore[misc]
-        return ec2_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def efs_backend(self) -> EFSBackend:
-        return efs_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def eb_backend(self) -> EBBackend:
-        return eb_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def elb_backend(self) -> ELBBackend:
-        return elb_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def elbv2_backend(self) -> ELBv2Backend:
-        return elbv2_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def events_backend(self) -> EventsBackend:
-        return events_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def glue_backend(self) -> GlueBackend:
-        return glue_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def kinesis_backend(self) -> KinesisBackend:
-        return kinesis_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def kinesisanalyticsv2_backend(self) -> KinesisAnalyticsV2Backend:
-        return kinesisanalyticsv2_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def kms_backend(self) -> KmsBackend:
-        return kms_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def logs_backend(self) -> LogsBackend:
-        return logs_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def rds_backend(self) -> RDSBackend:
-        return rds_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def fsx_backends(self) -> FSxBackend:
-        return fsx_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def glacier_backend(self) -> GlacierBackend:
-        return glacier_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def emr_backend(self) -> ElasticMapReduceBackend:
-        return emr_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def redshift_backend(self) -> RedshiftBackend:
-        return redshift_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def lambda_backend(self) -> LambdaBackend:
-        return lambda_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def ecs_backend(self) -> EC2ContainerServiceBackend:
-        return ecs_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def firehose_backend(self) -> FirehoseBackend:
-        return firehose_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def acm_backend(self) -> AWSCertificateManagerBackend:
-        return acm_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def secretsmanager_backend(self) -> SecretsManagerBackend:
-        return secretsmanager_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def sns_backend(self) -> SNSBackend:
-        return sns_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def ssm_backend(self) -> SimpleSystemManagerBackend:
-        return ssm_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def sqs_backend(self) -> SQSBackend:
-        return sqs_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def servicecatalog_backend(self) -> ServiceCatalogBackend:
-        return servicecatalog_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def stepfunctions_backend(self) -> StepFunctionBackend:
-        return stepfunctions_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def backup_backend(self) -> BackupBackend:
-        return backup_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def dynamodb_backend(self) -> DynamoDBBackend:
-        return dynamodb_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def workspaces_backend(self) -> Optional[WorkSpacesBackend]:
         # Workspaces service has limited region availability
-        if self.region_name in workspaces_backends[self.account_id].regions:
-            return workspaces_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def workspacesweb_backends(self) -> Optional[WorkSpacesWebBackend]:
         # WorkspacesWeb service has limited region availability
-        if self.region_name in workspacesweb_backends[self.account_id].regions:
-            return workspacesweb_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def comprehend_backend(self) -> Optional[ComprehendBackend]:
         # aws Comprehend has limited region availability
-        if self.region_name in comprehend_backends[self.account_id].regions:
-            return comprehend_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def kafka_backend(self) -> KafkaBackend:
-        return kafka_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def sagemaker_backend(self) -> SageMakerModelBackend:
-        return sagemaker_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def lexv2_backend(self) -> Optional[LexModelsV2Backend]:
-        if self.region_name in lexv2models_backends[self.account_id].regions:
-            return lexv2models_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def clouddirectory_backend(self) -> Optional[CloudDirectoryBackend]:
-        if self.region_name in clouddirectory_backends[self.account_id].regions:
-            return clouddirectory_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def cloudfront_backend(self) -> CloudFrontBackend:
-        return cloudfront_backends[self.account_id][self.partition]
+        pass
 
     @property
     def cloudwatch_backend(self) -> CloudWatchBackend:
-        return cloudwatch_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def connectcampaigns_backend(self) -> Optional[ConnectCampaignServiceBackend]:
         # Connect Campaigns service has limited region availability
-        if self.region_name in connectcampaigns_backends[self.account_id].regions:
-            return connectcampaigns_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def quicksight_backend(self) -> Optional[QuickSightBackend]:
-        if self.region_name in quicksight_backends[self.account_id].regions:
-            return quicksight_backends[self.account_id][self.region_name]
-        return None
+        pass
 
     @property
     def elasticache_backend(self) -> ElastiCacheBackend:
-        return elasticache_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def vpclattice_backend(self) -> VPCLatticeBackend:
-        return vpclattice_backends[self.account_id][self.region_name]
+        pass
 
     @property
     def sesv2_backend(self) -> SESV2Backend:
-        return sesv2_backends[self.account_id][self.region_name]
+        pass
 
     def _get_resources_generator(
         self,
@@ -1400,118 +1386,14 @@ class ResourceGroupsTaggingAPIBackend(BaseBackend):
         # https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html
 
         # S3
-        for bucket in self.s3_backend.buckets.values():
-            tags = self.s3_backend.tagger.get_tag_dict_for_resource(bucket.arn)
-            for key, _ in tags.items():
-                yield key
-
-        # EC2 tags
-        def get_ec2_keys(res_id: str) -> list[dict[str, str]]:
-            result = []
-            for key in self.ec2_backend.tags.get(res_id, {}):
-                result.append(key)
-            return result
-
-        # EC2 AMI, resource type ec2:image
-        for ami in self.ec2_backend.amis.values():
-            for key in get_ec2_keys(ami.id):  # type: ignore[assignment]
-                yield key
-
-        # EC2 Instance, resource type ec2:instance
-        for reservation in self.ec2_backend.reservations.values():
-            for instance in reservation.instances:
-                for key in get_ec2_keys(instance.id):  # type: ignore[assignment]
-                    yield key
-
-        # EC2 NetworkInterface, resource type ec2:network-interface
-        for eni in self.ec2_backend.enis.values():
-            for key in get_ec2_keys(eni.id):  # type: ignore[assignment]
-                yield key
-
-        # TODO EC2 ReservedInstance
-
-        # EC2 SecurityGroup, resource type ec2:security-group
-        for vpc in self.ec2_backend.groups.values():
-            for sg in vpc.values():
-                for key in get_ec2_keys(sg.id):  # type: ignore[assignment]
-                    yield key
-
-        # EC2 Snapshot, resource type ec2:snapshot
-        for snapshot in self.ec2_backend.snapshots.values():
-            for key in get_ec2_keys(snapshot.id):  # type: ignore[assignment]
-                yield key
-
-        # TODO EC2 SpotInstanceRequest
-
-        # EC2 Volume, resource type ec2:volume
-        for volume in self.ec2_backend.volumes.values():
-            for key in get_ec2_keys(volume.id):  # type: ignore[assignment]
-                yield key
-
-        # Glue
-        for tag_dict in self.glue_backend.tagger.tags.values():
-            yield from tag_dict.keys()
+        pass
 
     def _get_tag_values_generator(self, tag_key: str) -> Iterator[str]:
         # Look at
         # https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html
 
         # Do S3, resource type s3
-        for bucket in self.s3_backend.buckets.values():
-            tags = self.s3_backend.tagger.get_tag_dict_for_resource(bucket.arn)
-            for key, value in tags.items():
-                if key == tag_key:
-                    yield value
-
-        # EC2 tags
-        def get_ec2_values(res_id: str) -> list[dict[str, str]]:
-            result = []
-            for key, value in self.ec2_backend.tags.get(res_id, {}).items():
-                if key == tag_key:
-                    result.append(value)
-            return result
-
-        # EC2 AMI, resource type ec2:image
-        for ami in self.ec2_backend.amis.values():
-            for value in get_ec2_values(ami.id):  # type: ignore[assignment]
-                yield value
-
-        # EC2 Instance, resource type ec2:instance
-        for reservation in self.ec2_backend.reservations.values():
-            for instance in reservation.instances:
-                for value in get_ec2_values(instance.id):  # type: ignore[assignment]
-                    yield value
-
-        # EC2 NetworkInterface, resource type ec2:network-interface
-        for eni in self.ec2_backend.enis.values():
-            for value in get_ec2_values(eni.id):  # type: ignore[assignment]
-                yield value
-
-        # TODO EC2 ReservedInstance
-
-        # EC2 SecurityGroup, resource type ec2:security-group
-        for vpc in self.ec2_backend.groups.values():
-            for sg in vpc.values():
-                for value in get_ec2_values(sg.id):  # type: ignore[assignment]
-                    yield value
-
-        # EC2 Snapshot, resource type ec2:snapshot
-        for snapshot in self.ec2_backend.snapshots.values():
-            for value in get_ec2_values(snapshot.id):  # type: ignore[assignment]
-                yield value
-
-        # TODO EC2 SpotInstanceRequest
-
-        # EC2 Volume, resource type ec2:volume
-        for volume in self.ec2_backend.volumes.values():
-            for value in get_ec2_values(volume.id):  # type: ignore[assignment]
-                yield value
-
-        # Glue
-        for tag_dict in self.glue_backend.tagger.tags.values():
-            for key, tag_value in tag_dict.items():
-                if key == tag_key and tag_value is not None:
-                    yield tag_value
+        pass
 
     def get_resources(
         self,
@@ -1586,96 +1468,12 @@ class ResourceGroupsTaggingAPIBackend(BaseBackend):
     def get_tag_keys(
         self, pagination_token: Optional[str] = None
     ) -> tuple[Optional[str], list[str]]:
-        if pagination_token:
-            if pagination_token not in self._pages:
-                raise RESTError(
-                    "PaginationTokenExpiredException", "Token does not exist"
-                )
-
-            generator = self._pages[pagination_token]["gen"]
-            left_over = self._pages[pagination_token]["misc"]
-        else:
-            generator = self._get_tag_keys_generator()
-            left_over = None
-
-        result = []
-        current_tags = 0
-        if left_over:
-            result.append(left_over)
-            current_tags += 1
-
-        try:
-            while True:
-                # Generator format: ['tag', 'tag', 'tag', ...]
-                next_item = next(generator)
-
-                if current_tags + 1 >= 128:
-                    break
-
-                current_tags += 1
-
-                result.append(next_item)
-
-        except StopIteration:
-            # Finished generator before invalidating page limiting constraints
-            return None, result
-
-        # Didn't hit StopIteration so there's stuff left in generator
-        new_token = str(mock_random.uuid4())
-        self._pages[new_token] = {"gen": generator, "misc": next_item}
-
-        # Token used up, might as well bin now, if you call it again your an idiot
-        if pagination_token:
-            del self._pages[pagination_token]
-
-        return new_token, result
+        pass
 
     def get_tag_values(
         self, pagination_token: Optional[str], key: str
     ) -> tuple[Optional[str], list[str]]:
-        if pagination_token:
-            if pagination_token not in self._pages:
-                raise RESTError(
-                    "PaginationTokenExpiredException", "Token does not exist"
-                )
-
-            generator = self._pages[pagination_token]["gen"]
-            left_over = self._pages[pagination_token]["misc"]
-        else:
-            generator = self._get_tag_values_generator(key)
-            left_over = None
-
-        result = []
-        current_tags = 0
-        if left_over:
-            result.append(left_over)
-            current_tags += 1
-
-        try:
-            while True:
-                # Generator format: ['value', 'value', 'value', ...]
-                next_item = next(generator)
-
-                if current_tags + 1 >= 128:
-                    break
-
-                current_tags += 1
-
-                result.append(next_item)
-
-        except StopIteration:
-            # Finished generator before invalidating page limiting constraints
-            return None, result
-
-        # Didn't hit StopIteration so there's stuff left in generator
-        new_token = str(mock_random.uuid4())
-        self._pages[new_token] = {"gen": generator, "misc": next_item}
-
-        # Token used up, might as well bin now, if you call it again your an idiot
-        if pagination_token:
-            del self._pages[pagination_token]
-
-        return new_token, result
+        pass
 
     def tag_resources(
         self, resource_arns: list[str], tags: dict[str, str]
@@ -1683,71 +1481,7 @@ class ResourceGroupsTaggingAPIBackend(BaseBackend):
         """
         Only CloudFront, DynamoDB, EFS, Elasticache, Lambda Logs, Quicksight RDS, SageMaker, and SES resources are currently supported
         """
-        missing_resources = []
-        missing_error: dict[str, Any] = {
-            "StatusCode": 404,
-            "ErrorCode": "InternalServiceException",
-            "ErrorMessage": "Service not yet supported",
-        }
-
-        for arn in resource_arns:
-            if arn.startswith(
-                f"arn:{get_partition(self.region_name)}:rds:"
-            ) or arn.startswith(f"arn:{get_partition(self.region_name)}:snapshot:"):
-                self.rds_backend.add_tags_to_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(
-                f"arn:{get_partition(self.region_name)}:workspaces-web:"
-            ):
-                resource_id = arn.split("/")[-1]
-                self.workspacesweb_backends.create_tags(  # type: ignore[union-attr]
-                    resource_id, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:workspaces:"):
-                resource_id = arn.split("/")[-1]
-                self.workspaces_backend.create_tags(  # type: ignore[union-attr]
-                    resource_id, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:logs:"):
-                self.logs_backend.tag_resource(arn, tags)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:dynamodb"):
-                self.dynamodb_backend.tag_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:sagemaker:"):
-                self.sagemaker_backend.add_tags(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:lambda:"):
-                self.lambda_backend.tag_resource(arn, tags)
-            elif arn.startswith(
-                f"arn:{get_partition(self.region_name)}:elasticfilesystem:"
-            ):
-                resource_id = arn.split("/")[-1]
-                self.efs_backend.tag_resource(
-                    resource_id, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:quicksight:"):
-                assert self.quicksight_backend is not None
-                self.quicksight_backend.tag_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:elasticache:"):
-                self.elasticache_backend.add_tags_to_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:ses:"):
-                self.sesv2_backend.tag_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:cloudfront:"):
-                self.cloudfront_backend.tag_resource(
-                    arn, TaggingService.convert_dict_to_tags_input(tags)
-                )
-            else:
-                missing_resources.append(arn)
-        return dict.fromkeys(missing_resources, missing_error)
+        pass
 
     def untag_resources(
         self, resource_arn_list: list[str], tag_keys: list[str]
@@ -1755,36 +1489,7 @@ class ResourceGroupsTaggingAPIBackend(BaseBackend):
         """
         Only CloudFront, EFS, Elasticache, Lambda, Quicksight, and SES resources are currently supported
         """
-        missing_resources = []
-        missing_error: dict[str, Any] = {
-            "StatusCode": 404,
-            "ErrorCode": "InternalServiceException",
-            "ErrorMessage": "Service not yet supported",
-        }
-
-        for arn in resource_arn_list:
-            if arn.startswith(f"arn:{get_partition(self.region_name)}:lambda:"):
-                self.lambda_backend.untag_resource(arn, tag_keys)
-            elif arn.startswith(
-                f"arn:{get_partition(self.region_name)}:elasticfilesystem:"
-            ):
-                resource_id = arn.split("/")[-1]
-                self.efs_backend.untag_resource(resource_id, tag_keys)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:quicksight:"):
-                assert self.quicksight_backend is not None
-                self.quicksight_backend.untag_resource(arn, tag_keys)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:elasticache:"):
-                self.elasticache_backend.remove_tags_from_resource(arn, tag_keys)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:rds:"):
-                self.rds_backend.remove_tags_from_resource(arn, tag_keys)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:ses:"):
-                self.sesv2_backend.untag_resource(arn, tag_keys)
-            elif arn.startswith(f"arn:{get_partition(self.region_name)}:cloudfront:"):
-                self.cloudfront_backend.untag_resource(arn, tag_keys)
-            else:
-                missing_resources.append(arn)
-
-        return dict.fromkeys(missing_resources, missing_error)
+        pass
 
 
 resourcegroupstaggingapi_backends = BackendDict(

@@ -13,10 +13,10 @@ class JSONataPackage(Package):
         super().__init__("JSONataLibs", JSONATA_DEFAULT_VERSION)
 
     def get_versions(self) -> list[str]:
-        return list(JSONATA_JACKSON_VERSION_STORE.keys())
+        pass
 
     def _get_installer(self, version: str) -> PackageInstaller:
-        return JSONataPackageInstaller(version)
+        pass
 
 
 class JSONataPackageInstaller(JavaInstallerMixin, MavenPackageInstaller):
@@ -38,11 +38,11 @@ class JSONataPackageInstaller(JavaInstallerMixin, MavenPackageInstaller):
 
     def _prepare_installation(self, target: InstallTarget) -> None:
         # override to install correct java version
-        java_package.get_installer(self.java_version).install(target)
+        pass
 
     def get_java_home(self) -> str | None:
         """Override to use the specific Java version"""
-        return java_package.get_installer(self.java_version).get_java_home()
+        pass
 
 
 jpype_jsonata_package = JSONataPackage()

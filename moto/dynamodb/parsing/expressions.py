@@ -222,7 +222,7 @@ class ExpressionParser(metaclass=abc.ABCMeta):
 
     def is_at_start(self):
         """Return boolean indicating whether we are at start of the parsing"""
-        return self.token_pos == 0
+        pass
 
     def get_last_token_value(self):
         """Get the last token that was correctly parsed or return empty string"""

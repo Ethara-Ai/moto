@@ -30,10 +30,7 @@ class BranchWorker:
         self._worker_thread = None
 
     def _thread_routine(self) -> None:
-        LOG.info("[BranchWorker] [launched] [id: %s]", self._worker_thread.native_id)
-        self._program.eval(self.env)
-        LOG.info("[BranchWorker] [terminated] [id: %s]", self._worker_thread.native_id)
-        self._branch_worker_comm.on_terminated(env=self.env)
+        pass
 
     def start(self):
         if self._worker_thread is not None:

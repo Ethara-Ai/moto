@@ -140,15 +140,15 @@ class Topic(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.arn
+        pass
 
     @property
     def policy(self) -> str:
-        return json.dumps(self._policy_json, separators=(",", ":"))
+        pass
 
     @policy.setter
     def policy(self, policy: Any) -> None:
-        self._policy_json = json.loads(policy)
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -239,7 +239,7 @@ class Subscription(BaseModel):
 
     @property
     def topic_arn(self) -> str:
-        return self.topic.arn
+        pass
 
     def publish(
         self,
@@ -479,7 +479,7 @@ class PlatformEndpoint(BaseModel):
 
     @property
     def enabled(self) -> bool:
-        return self.attributes.get("Enabled", True) is True
+        pass
 
     def publish(self, message: str) -> str:
         if not self.enabled:
@@ -536,13 +536,10 @@ class SNSBackend(BaseBackend):
         self._message_public_keys: dict[str, bytes] = {}
 
     def get_sms_attributes(self, filter_list: set[str]) -> dict[str, str]:
-        if len(filter_list) > 0:
-            return {k: v for k, v in self.sms_attributes.items() if k in filter_list}
-        else:
-            return self.sms_attributes
+        pass
 
     def set_sms_attributes(self, attrs: dict[str, str]) -> None:
-        self.sms_attributes.update(attrs)
+        pass
 
     def create_topic(
         self,
@@ -598,7 +595,7 @@ class SNSBackend(BaseBackend):
     def list_topics(
         self, next_token: Optional[str] = None
     ) -> tuple[list[Topic], Optional[int]]:
-        return self._get_values_nexttoken(self.topics, next_token)
+        pass
 
     def delete_topic_subscriptions(self, topic: Topic) -> None:
         for key, value in dict(self.subscriptions).items():
@@ -622,8 +619,7 @@ class SNSBackend(BaseBackend):
     def set_topic_attribute(
         self, topic_arn: str, attribute_name: str, attribute_value: str
     ) -> None:
-        topic = self.get_topic(topic_arn)
-        setattr(topic, attribute_name, attribute_value)
+        pass
 
     def subscribe(self, topic_arn: str, endpoint: str, protocol: str) -> Subscription:
         topic = self.get_topic(topic_arn)
@@ -709,7 +705,7 @@ class SNSBackend(BaseBackend):
     def list_subscriptions(
         self, next_token: Optional[str] = None
     ) -> tuple[list[Subscription], Optional[int]]:
-        return self._get_values_nexttoken(self.subscriptions, next_token)
+        pass
 
     def list_subscriptions_by_topic(
         self, topic_arn: str, next_token: Optional[str] = None
@@ -790,11 +786,7 @@ class SNSBackend(BaseBackend):
     def create_platform_application(
         self, name: str, platform: str, attributes: dict[str, str]
     ) -> PlatformApplication:
-        application = PlatformApplication(
-            self.account_id, self.region_name, name, platform, attributes
-        )
-        self.applications[application.arn] = application
-        return application
+        pass
 
     def get_application(self, arn: str) -> PlatformApplication:
         try:
@@ -805,18 +797,13 @@ class SNSBackend(BaseBackend):
     def set_platform_application_attributes(
         self, arn: str, attributes: dict[str, Any]
     ) -> PlatformApplication:
-        application = self.get_application(arn)
-        application.attributes.update(attributes)
-        return application
+        pass
 
     def list_platform_applications(self) -> Iterable[PlatformApplication]:
-        return self.applications.values()
+        pass
 
     def delete_platform_application(self, platform_arn: str) -> None:
-        self.applications.pop(platform_arn)
-        endpoints = self.list_endpoints_by_platform_application(platform_arn)
-        for endpoint in endpoints:
-            self.platform_endpoints.pop(endpoint.arn)
+        pass
 
     def create_platform_endpoint(
         self,
@@ -825,37 +812,12 @@ class SNSBackend(BaseBackend):
         token: str,
         attributes: dict[str, str],
     ) -> PlatformEndpoint:
-        for endpoint in self.platform_endpoints.values():
-            if token == endpoint.token:
-                same_user_data = custom_user_data == endpoint.custom_user_data
-                same_attrs = (
-                    attributes.get("Enabled", True) == endpoint.attributes["Enabled"]
-                )
-
-                if same_user_data and same_attrs:
-                    return endpoint
-                raise DuplicateSnsEndpointError(
-                    f"Invalid parameter: Token Reason: Endpoint {endpoint.arn} already exists with the same Token, but different attributes."
-                )
-        platform_endpoint = PlatformEndpoint(
-            self.account_id,
-            self.region_name,
-            application,
-            custom_user_data,
-            token,
-            attributes,
-        )
-        self.platform_endpoints[platform_endpoint.arn] = platform_endpoint
-        return platform_endpoint
+        pass
 
     def list_endpoints_by_platform_application(
         self, application_arn: str
     ) -> list[PlatformEndpoint]:
-        return [
-            endpoint
-            for endpoint in self.platform_endpoints.values()
-            if endpoint.application.arn == application_arn
-        ]
+        pass
 
     def get_endpoint(self, arn: str) -> PlatformEndpoint:
         try:
@@ -866,9 +828,7 @@ class SNSBackend(BaseBackend):
     def set_endpoint_attributes(
         self, arn: str, attributes: dict[str, Any]
     ) -> PlatformEndpoint:
-        endpoint = self.get_endpoint(arn)
-        endpoint.attributes.update(attributes)
-        return endpoint
+        pass
 
     def delete_endpoint(self, arn: str) -> None:
         try:
@@ -877,21 +837,7 @@ class SNSBackend(BaseBackend):
             pass  # idempotent operation
 
     def get_subscription_attributes(self, arn: str) -> dict[str, Any]:
-        subscription = self.subscriptions.get(arn)
-
-        if not subscription:
-            raise SNSNotFoundError("Subscription does not exist")
-        # AWS does not return the FilterPolicy scope if the FilterPolicy is not set
-        # if the FilterPolicy is set and not the FilterPolicyScope, it returns the default value
-        attributes = {**subscription.attributes}
-        if "FilterPolicyScope" in attributes and not attributes.get("FilterPolicy"):
-            attributes.pop("FilterPolicyScope", None)
-            attributes.pop("FilterPolicy", None)
-
-        elif "FilterPolicy" in attributes and "FilterPolicyScope" not in attributes:
-            attributes["FilterPolicyScope"] = "MessageAttributes"
-
-        return attributes
+        pass
 
     def set_subscription_attributes(self, arn: str, name: str, value: Any) -> None:
         if name not in [
@@ -1109,47 +1055,10 @@ class SNSBackend(BaseBackend):
         aws_account_ids: list[str],
         action_names: list[str],
     ) -> None:
-        topic = self.get_topic(topic_arn)
-        policy = topic._policy_json
-        statement = next(
-            (
-                statement
-                for statement in policy["Statement"]
-                if statement["Sid"] == label
-            ),
-            None,
-        )
-
-        if statement:
-            raise SNSInvalidParameter("Statement already exists")
-
-        if any(action_name not in VALID_POLICY_ACTIONS for action_name in action_names):
-            raise SNSInvalidParameter("Policy statement action out of service scope!")
-
-        principals = [
-            f"arn:{get_partition(region_name)}:iam::{account_id}:root"
-            for account_id in aws_account_ids
-        ]
-        actions = [f"SNS:{action_name}" for action_name in action_names]
-
-        statement = {
-            "Sid": label,
-            "Effect": "Allow",
-            "Principal": {"AWS": principals[0] if len(principals) == 1 else principals},
-            "Action": actions[0] if len(actions) == 1 else actions,
-            "Resource": topic_arn,
-        }
-
-        topic._policy_json["Statement"].append(statement)
+        pass
 
     def remove_permission(self, topic_arn: str, label: str) -> None:
-        topic = self.get_topic(topic_arn)
-        statements = topic._policy_json["Statement"]
-        statements = [
-            statement for statement in statements if statement["Sid"] != label
-        ]
-
-        topic._policy_json["Statement"] = statements
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         if resource_arn not in self.topics:
@@ -1170,11 +1079,7 @@ class SNSBackend(BaseBackend):
         self.topics[resource_arn]._tags = updated_tags
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        if resource_arn not in self.topics:
-            raise ResourceNotFoundError
-
-        for key in tag_keys:
-            self.topics[resource_arn]._tags.pop(key, None)
+        pass
 
     def publish_batch(
         self, topic_arn: str, publish_batch_request_entries: list[dict[str, Any]]
@@ -1182,64 +1087,19 @@ class SNSBackend(BaseBackend):
         """
         The MessageDeduplicationId-parameter has not yet been implemented.
         """
-        topic = self.get_topic(topic_arn)
-
-        if len(publish_batch_request_entries) > 10:
-            raise TooManyEntriesInBatchRequest
-
-        ids = [m["Id"] for m in publish_batch_request_entries]
-        if len(set(ids)) != len(ids):
-            raise BatchEntryIdsNotDistinct
-
-        if topic.fifo_topic:
-            if not all(
-                "MessageGroupId" in entry for entry in publish_batch_request_entries
-            ):
-                raise SNSInvalidParameter(
-                    "Invalid parameter: The MessageGroupId parameter is required for FIFO topics"
-                )
-
-        successful: list[dict[str, str]] = []
-        failed: list[dict[str, Any]] = []
-
-        for entry in publish_batch_request_entries:
-            try:
-                message_id = self.publish(
-                    message=entry["Message"],
-                    arn=topic_arn,
-                    subject=entry.get("Subject"),
-                    message_attributes=entry.get("MessageAttributes", {}),
-                    group_id=entry.get("MessageGroupId"),
-                    deduplication_id=entry.get("MessageDeduplicationId"),
-                    message_structure=entry.get("MessageStructure"),
-                )
-                successful.append({"MessageId": message_id, "Id": entry["Id"]})
-            except Exception as e:
-                if isinstance(e, InvalidParameterValue):
-                    failed.append(
-                        {
-                            "Id": entry["Id"],
-                            "Code": "InvalidParameter",
-                            "Message": e.message,
-                            "SenderFault": True,
-                        }
-                    )
-        return successful, failed
+        pass
 
     def check_if_phone_number_is_opted_out(self, number: str) -> bool:
         """
         Current implementation returns True for all numbers ending in '99'
         """
-        return number.endswith("99")
+        pass
 
     def list_phone_numbers_opted_out(self) -> list[str]:
-        return self.opt_out_numbers
+        pass
 
     def opt_in_phone_number(self, number: str) -> None:
-        try:
-            self.opt_out_numbers.remove(number)
-        except ValueError:
-            pass
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)  # type: ignore[misc]
     def list_config_service_resources(  # type: ignore[misc]
@@ -1248,86 +1108,20 @@ class SNSBackend(BaseBackend):
         resource_name: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         """List SNS topics for AWS Config."""
-        topics = list(self.topics.values())
-
-        if resource_ids:
-            topics = [t for t in topics if t.arn in resource_ids]
-
-        if resource_name:
-            topics = [t for t in topics if t.name == resource_name]
-
-        config_resources = []
-        for topic in topics:
-            config_resources.append(
-                {
-                    "type": "AWS::SNS::Topic",
-                    "id": topic.arn,
-                    "name": topic.name,
-                    "region": self.region_name,
-                }
-            )
-
-        return config_resources
+        pass
 
     def get_config_resource(self, resource_id: str) -> Optional[dict[str, Any]]:
         """Get a specific SNS topic configuration for AWS Config."""
-        if resource_id not in self.topics:
-            return None
-
-        topic = self.topics[resource_id]
-
-        config_item = {
-            "version": "1.3",
-            "accountId": self.account_id,
-            "configurationItemCaptureTime": unix_time(),
-            "configurationItemStatus": "ResourceDiscovered",
-            "configurationStateId": "1",
-            "resourceType": "AWS::SNS::Topic",
-            "resourceId": topic.arn,
-            "resourceName": topic.name,
-            "arn": topic.arn,
-            "awsRegion": self.region_name,
-            "availabilityZone": "Not Applicable",
-            "configuration": {
-                "topicArn": topic.arn,
-                "displayName": topic.display_name,
-                "policy": topic._policy_json,
-                "deliveryPolicy": topic.delivery_policy,
-                "effectiveDeliveryPolicy": json.loads(topic.effective_delivery_policy),
-                "subscriptionsConfirmed": topic.subscriptions_confimed,
-                "subscriptionsPending": topic.subscriptions_pending,
-                "subscriptionsDeleted": topic.subscriptions_deleted,
-            },
-            "supplementaryConfiguration": {
-                "Tags": json.dumps(
-                    [{"Key": k, "Value": v} for k, v in topic._tags.items()]
-                )
-            },
-            "configurationItemMD5Hash": "",
-        }
-        configuration = cast(dict[str, Any], config_item["configuration"])
-
-        if topic.kms_master_key_id:
-            configuration["kmsMasterKeyId"] = topic.kms_master_key_id
-
-        if topic.fifo_topic:
-            configuration["fifoTopic"] = True
-            configuration["contentBasedDeduplication"] = (
-                topic.content_based_deduplication
-            )
-
-        return config_item
+        pass
 
     def confirm_subscription(self) -> None:
         pass
 
     def get_endpoint_attributes(self, arn: str) -> dict[str, str]:
-        endpoint = self.get_endpoint(arn)
-        return endpoint.attributes
+        pass
 
     def get_platform_application_attributes(self, arn: str) -> dict[str, str]:
-        application = self.get_application(arn)
-        return application.attributes
+        pass
 
     def get_topic_attributes(self) -> None:
         pass

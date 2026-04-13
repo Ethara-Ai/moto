@@ -120,28 +120,17 @@ class TimestampSerializer:
         serialized[key] = serialized_value
 
     def _timestamp_iso8601(self, value: datetime) -> str:
-        if value.microsecond > 0:
-            timestamp_format = self.ISO8601_MICRO
-        else:
-            timestamp_format = self.ISO8601
-        return value.strftime(timestamp_format)
+        pass
 
     def _timestamp_iso8601_zeroed(self, value: datetime) -> str:
-        return value.strftime(self.ISO8601_MICRO_ZEROED)
+        pass
 
     @staticmethod
     def _timestamp_unixtimestamp(value: datetime) -> Union[int, float]:
-        base_timestamp = calendar.timegm(value.timetuple())
-        if value.microsecond:
-            # Smithy spec: "Values that are more granular than millisecond
-            # precision SHOULD be truncated to fit millisecond precision."
-            return base_timestamp + (value.microsecond // 1000) / 1000.0
-        return base_timestamp
+        pass
 
     def _timestamp_rfc822(self, value: Union[datetime, float]) -> str:
-        if isinstance(value, datetime):
-            value = self._timestamp_unixtimestamp(value)
-        return formatdate(value, usegmt=True)
+        pass
 
     def _convert_timestamp_to_str(
         self, value: Union[int, str, datetime], timestamp_format: str
@@ -174,48 +163,35 @@ class HeaderSerializer:
     def _default_serialize(
         serialized: Serialized, value: Any, _: Shape, key: str
     ) -> None:
-        serialized[key] = str(value)
+        pass
 
     def _serialize_type_boolean(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        boolean_value = "true" if value else "false"
-        self._default_serialize(serialized, boolean_value, shape, key)
+        pass
 
     def _serialize_type_list(
         self, serialized: Serialized, value: Any, shape: ListShape, key: str
     ) -> None:
-        list_value = ",".join(value)
-        self._default_serialize(serialized, list_value, shape, key)
+        pass
 
     def _serialize_type_map(
         self, serialized: Serialized, value: Any, shape: MapShape, _: str
     ) -> None:
-        header_prefix = shape.serialization.get("name", "")
-        for key, val in value.items():
-            full_key = header_prefix + key
-            self._default_serialize(serialized, val, shape, full_key)
+        pass
 
     def _serialize_type_string(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        string_value = value
-        if is_json_value_header(shape):
-            json_value = json.dumps(value, separators=(",", ":"))
-            string_value = self._base64(json_value)
-        self._default_serialize(serialized, string_value, shape, key)
+        pass
 
     def _serialize_type_timestamp(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        wrapper = {}
-        self._timestamp_serializer.serialize(wrapper, value, shape, "timestamp")
-        self._default_serialize(serialized, wrapper["timestamp"], shape, key)
+        pass
 
     def _base64(self, value: Union[str, bytes]) -> str:
-        if isinstance(value, str):
-            value = value.encode(self.DEFAULT_ENCODING)
-        return base64.b64encode(value).strip().decode(self.DEFAULT_ENCODING)
+        pass
 
 
 class ResponseSerializer:
@@ -324,9 +300,7 @@ class ResponseSerializer:
         return isinstance(result, Exception)
 
     def _base64(self, value: Union[str, bytes]) -> str:
-        if isinstance(value, str):
-            value = value.encode(self.DEFAULT_ENCODING)
-        return base64.b64encode(value).strip().decode(self.DEFAULT_ENCODING)
+        pass
 
     def get_value(self, value: Any, key: str, shape: Shape) -> Any:
         context = AttributePickerContext(
@@ -359,81 +333,49 @@ class ResponseSerializer:
     def _default_serialize(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        serialization_key = self.get_serialized_name(shape, key)
-        serialized[serialization_key] = value
+        pass
 
     def _serialize_type_structure(
         self, serialized: Serialized, value: Any, shape: StructureShape, key: str
     ) -> None:
-        if value is None:
-            return
-        if key:
-            wrapper: Any = self.MAP_TYPE()
-        else:
-            wrapper = serialized
-        for member_key, member_shape in shape.members.items():
-            member_shape.parent = shape  # type: ignore[attr-defined]
-            self._serialize_structure_member(wrapper, value, member_shape, member_key)
-        if key:
-            self._default_serialize(serialized, wrapper, shape, key)
+        pass
 
     def _serialize_structure_member(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        member_value = self.get_value(value, key, shape)
-        if member_value is not None:
-            self._serialize(serialized, member_value, shape, key)
+        pass
 
     def _serialize_type_map(
         self, serialized: Serialized, value: Any, shape: MapShape, key: str
     ) -> None:
-        key_shape = shape.key
-        assert isinstance(key_shape, Shape)
-        value_shape = shape.value
-        assert isinstance(value_shape, Shape)
-        map_list = []
-        for k, v in value.items():
-            wrapper = {"__current__": {}}
-            self._serialize(wrapper["__current__"], k, key_shape, "key")
-            self._serialize(wrapper["__current__"], v, value_shape, "value")
-            map_list.append(wrapper["__current__"])
-        if shape.is_flattened:
-            self._default_serialize(serialized, map_list, shape, key)
-        else:
-            self._default_serialize(serialized, {"entry": map_list}, shape, key)
+        pass
 
     def _serialize_type_timestamp(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        value_wrapper = {}
-        value_key = "timestamp"
-        self._timestamp_serializer.serialize(value_wrapper, value, shape, value_key)
-        self._default_serialize(serialized, value_wrapper[value_key], shape, key)
+        pass
 
     def _serialize_type_blob(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        blob_value = self._base64(value)
-        self._default_serialize(serialized, blob_value, shape, key)
+        pass
 
     def _serialize_type_integer(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        integer_value = int(value)
-        self._default_serialize(serialized, integer_value, shape, key)
+        pass
 
     _serialize_type_long = _serialize_type_integer
 
     def _serialize_type_float(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        integer_value = float(value)
-        self._default_serialize(serialized, integer_value, shape, key)
+        pass
 
     _serialize_type_double = _serialize_type_float
 
     def get_serialized_name(self, shape: Shape, default_name: str) -> str:
-        return shape.serialization.get("name", default_name)
+        pass
 
 
 class BaseJSONSerializer(ResponseSerializer):
@@ -524,38 +466,17 @@ class BaseJSONSerializer(ResponseSerializer):
     def _serialize_type_map(
         self, serialized: Serialized, value: Any, shape: MapShape, key: str
     ) -> None:
-        map_obj = self.MAP_TYPE()
-        self._default_serialize(serialized, map_obj, shape, key)
-        for sub_key, sub_value in value.items():
-            assert isinstance(shape.value, Shape)  # mypy hint
-            self._serialize(map_obj, sub_value, shape.value, sub_key)
+        pass
 
     def _serialize_type_list(
         self, serialized: Serialized, value: Any, shape: ListShape, key: str
     ) -> None:
-        list_obj = []
-        for list_item in value:
-            wrapper = {}
-            # The JSON list serialization is the only case where we aren't
-            # setting a key on a dict.  We handle this by using
-            # a __current__ key on a wrapper dict to serialize each
-            # list item before appending it to the serialized list.
-            assert isinstance(shape.member, Shape)  # mypy hint
-            item_key = shape.member.name
-            self._serialize(wrapper, list_item, shape.member, item_key)
-            if item_key in wrapper:
-                list_obj.append(wrapper[item_key])
-            else:
-                list_obj.append(list_item)
-        self._default_serialize(serialized, list_obj, shape, key)
+        pass
 
     def _serialize_type_structure(
         self, serialized: Serialized, value: Any, shape: StructureShape, key: str
     ) -> None:
-        if shape.is_document_type:
-            serialized[key] = value
-            return
-        super()._serialize_type_structure(serialized, value, shape, key)
+        pass
 
 
 class BaseXMLSerializer(ResponseSerializer):
@@ -646,67 +567,29 @@ class BaseXMLSerializer(ResponseSerializer):
         # We're slightly more permissive here than we should be because the
         # moto backends are not consistent in how they store boolean values.
         # TODO: This should eventually be turned into a strict `is True` check.
-        boolean_conditions = [
-            (value is True),
-            (str(value).lower() == "true"),
-        ]
-        boolean_value = "true" if any(boolean_conditions) else "false"
-        self._default_serialize(serialized, boolean_value, shape, key)
+        pass
 
     def _serialize_type_integer(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        integer_value = int(value)
-        self._default_serialize(serialized, integer_value, shape, key)
+        pass
 
     def _serialize_type_list(
         self, serialized: Serialized, value: Any, shape: ListShape, key: str
     ) -> None:
-        assert isinstance(shape.member, Shape)  # mypy hinting
-        list_obj = []
-        for list_item in value:
-            wrapper = {}
-            self._serialize(wrapper, list_item, shape.member, shape.member.name)
-            if wrapper:
-                item_key = self.get_serialized_name(shape.member, shape.member.name)
-                value = wrapper[item_key]
-                if value != {}:
-                    list_obj.append(value)
-        if not list_obj:
-            if not shape.is_flattened:
-                # Empty (non-flattened) list serialized as "" in XML
-                self._default_serialize(serialized, "", shape, key)
-            return
-        if shape.is_flattened:
-            items_name = self.get_serialized_name(shape, key)
-            self._default_serialize(serialized, list_obj, shape.member, items_name)
-        else:
-            items_name = self.get_serialized_name(shape.member, "member")
-            self._default_serialize(serialized, {items_name: list_obj}, shape, key)
+        pass
 
     _serialize_type_long = _serialize_type_integer
 
     def _serialize_type_string(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        string_value = str(value)
-        self._default_serialize(serialized, string_value, shape, key)
+        pass
 
     def _default_serialize(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        if xml_namespace := shape.serialization.get("xmlNamespace"):
-            wrapper = self.MAP_TYPE()
-            namespace_key = "@xmlns"
-            if xml_namespace_prefix := xml_namespace.get("prefix"):
-                namespace_key = f"{namespace_key}:{xml_namespace_prefix}"
-            wrapper[namespace_key] = xml_namespace.get("uri")
-            value = wrapper | value
-        if shape.serialization.get("xmlAttribute", False):
-            serialization_key = "@" + self.get_serialized_name(shape, key)
-        else:
-            serialization_key = self.get_serialized_name(shape, key)
-        serialized[serialization_key] = value
+        pass
 
 
 class BaseRestSerializer(ResponseSerializer):
@@ -781,23 +664,7 @@ class BaseRestSerializer(ResponseSerializer):
     def _serialize_structure_member(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        if shape.is_not_bound_to_body:
-            if shape.is_http_header_trait and "headers" in serialized:
-                member_value = self.get_value(value, key, shape)
-                if member_value is not None:
-                    key_name = self.get_serialized_name(shape, key)
-                    header_serializer = HeaderSerializer()
-                    header_serializer.serialize(
-                        serialized["headers"], member_value, shape, key_name
-                    )
-        elif "body" in serialized:
-            if not serialized["body"]:
-                serialized["body"] = self.MAP_TYPE()
-            # we're at the top-level structure
-            super()._serialize_structure_member(serialized["body"], value, shape, key)
-        else:
-            # we're in nested structure
-            super()._serialize_structure_member(serialized, value, shape, key)
+        pass
 
 
 class RestXMLSerializer(BaseRestSerializer, BaseXMLSerializer):
@@ -869,23 +736,7 @@ class QuerySerializer(BaseXMLSerializer):
     def _serialize_type_map(
         self, serialized: Serialized, value: Any, shape: MapShape, key: str
     ) -> None:
-        key_shape = shape.key
-        assert isinstance(key_shape, Shape)
-        value_shape = shape.value
-        assert isinstance(value_shape, Shape)
-        map_list = []
-        for k, v in value.items():
-            # Query protocol does not serialize null values
-            if v is None:
-                continue
-            wrapper = {"__current__": {}}
-            self._serialize(wrapper["__current__"], k, key_shape, "key")
-            self._serialize(wrapper["__current__"], v, value_shape, "value")
-            map_list.append(wrapper["__current__"])
-        if shape.is_flattened:
-            self._default_serialize(serialized, map_list, shape, key)
-        else:
-            self._default_serialize(serialized, {"entry": map_list}, shape, key)
+        pass
 
 
 class QueryJSONSerializer(QuerySerializer):
@@ -922,23 +773,12 @@ class QueryJSONSerializer(QuerySerializer):
         # We're slightly more permissive here than we should be because the
         # moto backends are not consistent in how they store boolean values.
         # TODO: This should eventually be turned into a strict `is True` check.
-        boolean_value = True if value in [True, "True", "true"] else False
-        self._default_serialize(serialized, boolean_value, shape, key)
+        pass
 
     def _serialize_type_list(
         self, serialized: Serialized, value: Any, shape: ListShape, key: str
     ) -> None:
-        list_obj = []
-        serialized[key] = list_obj
-        for list_item in value:
-            wrapper = {}
-            assert isinstance(shape.member, Shape)  # mypy hint
-            item_key = shape.member.name
-            self._serialize(wrapper, list_item, shape.member, item_key)
-            if item_key in wrapper:
-                list_obj.append(wrapper[item_key])
-            else:
-                list_obj.append(list_item)
+        pass
 
 
 class EC2Serializer(QuerySerializer):
@@ -1084,9 +924,7 @@ class DoublePassEncoder:
         self.encodings = encodings
 
     def mark(self, value: str) -> str:
-        for item in self.encodings:
-            value = value.replace(item.char, item.marker)
-        return value
+        pass
 
     def escape(self, value: str) -> str:
         for item in self.encodings:
@@ -1119,9 +957,7 @@ class SqsQuerySerializer(QuerySerializer):
     def _default_serialize(
         self, serialized: Serialized, value: Any, shape: Shape, key: str
     ) -> None:
-        if isinstance(value, str):
-            value = self.encoder.mark(value)
-        super()._default_serialize(serialized, value, shape, key)
+        pass
 
     def _serialize_body(self, body: Serialized) -> str:
         body_encoded = super()._serialize_body(body)
@@ -1129,12 +965,7 @@ class SqsQuerySerializer(QuerySerializer):
         return body_escaped
 
     def get_serialized_name(self, shape: Shape, default_name: str) -> str:
-        serialized_name = super().get_serialized_name(shape, default_name)
-        if self.service_model.is_query_compatible:
-            serialized_name = shape.serialization.get(
-                "locationNameForQueryCompatibility", serialized_name
-            )
-        return serialized_name
+        pass
 
 
 SERIALIZERS = {
@@ -1377,7 +1208,7 @@ def never_return(_: Any) -> None:
     in the response. This is useful for attributes that should not be exposed or are not
     relevant in the context of the response.
     """
-    return None
+    pass
 
 
 def return_if_not_empty(value: Any) -> Any:
@@ -1386,11 +1217,9 @@ def return_if_not_empty(value: Any) -> Any:
     otherwise returns None. This is useful for attributes that should only be included in the
     response if they have a meaningful value.
     """
-    return value if value not in [None, "", {}, []] else None
+    pass
 
 
 def url_encode(value: Any) -> Any:
     """A utility function that url encodes a value before inclusion in a response."""
-    from urllib.parse import quote
-
-    return quote(value) if isinstance(value, str) else value
+    pass

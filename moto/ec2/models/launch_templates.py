@@ -44,23 +44,19 @@ class LaunchTemplateVersion:
 
     @property
     def image_id(self) -> str:
-        return self.data.get("ImageId", "")
+        pass
 
     @property
     def instance_type(self) -> str:
-        return self.data.get("InstanceType", "")
+        pass
 
     @property
     def security_groups(self) -> list[str]:
-        return self.data.get("SecurityGroups", [])
+        pass
 
     @property
     def user_data(self) -> Optional[Base64EncodedString]:
-        user_data = self.data.get("UserData")
-        # UserData can be specified via multiple services/api endpoints,
-        # so we make an assertion here that it's in the format we expect.
-        assert user_data is None or isinstance(user_data, Base64EncodedString)
-        return user_data
+        pass
 
 
 class LaunchTemplate(TaggedEC2Resource, CloudFormationModel):
@@ -93,7 +89,7 @@ class LaunchTemplate(TaggedEC2Resource, CloudFormationModel):
         return version
 
     def is_default(self, version: LaunchTemplateVersion) -> bool:
-        return self.default_version_number == version.number
+        pass
 
     def get_version(self, num: Any) -> LaunchTemplateVersion:
         if str(num).lower() == "$latest":
@@ -113,11 +109,11 @@ class LaunchTemplate(TaggedEC2Resource, CloudFormationModel):
 
     @property
     def latest_version_number(self) -> int:
-        return self.latest_version().number
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.id
+        pass
 
     def get_filter_value(
         self, filter_name: str, method_name: Optional[str] = None
@@ -249,19 +245,7 @@ class LaunchTemplateBackend:
         template_name: Optional[str] = None,
         template_id: Optional[str] = None,
     ) -> LaunchTemplate:
-        if template_name:
-            template_id = self.launch_template_name_to_ids.get(template_name)
-        if template_id is None:
-            raise MissingParameterError("launch template ID or launch template name")
-        if template_id not in self.launch_templates:
-            raise InvalidLaunchTemplateNameNotFoundError()
-        template = self.launch_templates[template_id]
-        if default_version not in [str(v.number) for v in template.versions]:
-            raise InvalidLaunchTemplateVersionNotFound(version=default_version)
-
-        template.default_version_number = int(default_version)
-        template = self.launch_templates[template_id]
-        return template
+        pass
 
     def get_launch_template(self, template_id: str) -> LaunchTemplate:
         if template_id not in self.launch_templates:
@@ -320,45 +304,7 @@ class LaunchTemplateBackend:
         """
         The Filters-parameter is not yet implemented
         """
-        wrong_param_msg = "To describe the launch template data for all your launch templates, for ‘--versions’ specify ‘$Latest’, ‘$Default’, or both, and omit ‘--launch-template-id’, ‘--launch-template-name’, and version numbers. To describe the launch template data for a specific launch template, specify ‘--launch-template-id’ or ‘--launch-template-name’, and for ‘--versions’ specify one or more of the following values: ‘$Latest’, ‘$Default’, or one or more version numbers."
-        if template_name:
-            template = self.get_launch_template_by_name(template_name)
-        elif template_id:
-            template = self.get_launch_template(template_id)
-        elif not versions:
-            raise MissingParameter(wrong_param_msg)
-        elif versions and ("$Latest" not in versions and "$Default" not in versions):
-            raise InvalidParameterValue(wrong_param_msg)
-        else:
-            template = None
-
-        ret_versions: list[tuple[LaunchTemplate, LaunchTemplateVersion]] = []
-        if versions and template:
-            for v in versions:
-                ret_versions.append((template, template.get_version(v)))
-        elif not template:
-            # Version has to have either $Latest and/or $Default at this point. This was already validated earlier, so here we can just iterate over both
-            for template in self.launch_templates.values():
-                if "$Latest" in versions:
-                    ret_versions.append((template, template.get_version("$Latest")))
-                if "$Default" in versions:
-                    ret_versions.append((template, template.get_version("$Default")))
-        elif min_version:
-            if max_version:
-                vMax = max_version
-            else:
-                vMax = min_version + max_results
-
-            vMin = min_version - 1
-            ret_versions = [(template, ver) for ver in template.versions[vMin:vMax]]
-        elif max_version:
-            vMax = max_version
-            ret_versions = [(template, ver) for ver in template.versions[:vMax]]
-        elif template is not None:
-            ret_versions = [(template, ver) for ver in template.versions]
-
-        ret_versions = ret_versions[:max_results]
-        return ret_versions
+        pass
 
     def get_launch_template_data(self, instance_id: str) -> Any:
-        return self.get_instance(instance_id)  # type: ignore[attr-defined]
+        pass

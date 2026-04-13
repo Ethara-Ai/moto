@@ -23,10 +23,7 @@ class CustomRegistry(responses.registries.FirstMatchRegistry):
 
     @property
     def registered(self) -> list[responses.BaseResponse]:
-        res = []
-        for resps in self._registered.values():
-            res += resps
-        return res
+        pass
 
     def add(self, response: responses.BaseResponse) -> responses.BaseResponse:
         self._registered[response.method].append(response)

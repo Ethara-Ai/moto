@@ -17,7 +17,7 @@ from moto.moto_server.werkzeug_app import (
 
 
 def signal_handler(signum: Any, frame: Any) -> None:
-    sys.exit(0)
+    pass
 
 
 def main(argv: Optional[list[str]] = None) -> None:

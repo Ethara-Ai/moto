@@ -14,113 +14,28 @@ class RekognitionResponse(BaseResponse):
 
     @property
     def rekognition_backend(self) -> RekognitionBackend:
-        return rekognition_backends[self.current_account][self.region]
+        pass
 
     def get_face_search(self) -> str:
-        (
-            job_status,
-            status_message,
-            video_metadata,
-            persons,
-            next_token,
-            text_model_version,
-        ) = self.rekognition_backend.get_face_search()
-
-        return json.dumps(
-            {
-                "JobStatus": job_status,
-                "StatusMessage": status_message,
-                "VideoMetadata": video_metadata,
-                "Persons": persons,
-                "NextToken": next_token,
-                "TextModelVersion": text_model_version,
-            }
-        )
+        pass
 
     def get_text_detection(self) -> str:
-        (
-            job_status,
-            status_message,
-            video_metadata,
-            text_detections,
-            next_token,
-            text_model_version,
-        ) = self.rekognition_backend.get_text_detection()
-
-        return json.dumps(
-            {
-                "JobStatus": job_status,
-                "StatusMessage": status_message,
-                "VideoMetadata": video_metadata,
-                "TextDetections": text_detections,
-                "NextToken": next_token,
-                "TextModelVersion": text_model_version,
-            }
-        )
+        pass
 
     def compare_faces(self) -> str:
-        (
-            face_matches,
-            source_image_orientation_correction,
-            target_image_orientation_correction,
-            unmatched_faces,
-            source_image_face,
-        ) = self.rekognition_backend.compare_faces()
-
-        return json.dumps(
-            {
-                "FaceMatches": face_matches,
-                "SourceImageOrientationCorrection": source_image_orientation_correction,
-                "TargetImageOrientationCorrection": target_image_orientation_correction,
-                "UnmatchedFaces": unmatched_faces,
-                "SourceImageFace": source_image_face,
-            }
-        )
+        pass
 
     def detect_labels(self) -> str:
-        (
-            labels,
-            image_properties,
-            label_model_version,
-        ) = self.rekognition_backend.detect_labels()
-        return json.dumps(
-            {
-                "Labels": labels,
-                "ImageProperties": image_properties,
-                "LabelModelVersion": label_model_version,
-            }
-        )
+        pass
 
     def detect_text(self) -> str:
-        (
-            text_detections,
-            text_model_version,
-        ) = self.rekognition_backend.detect_text()
-        return json.dumps(
-            {
-                "TextDetections": text_detections,
-                "TextModelVersion": text_model_version,
-            }
-        )
+        pass
 
     def detect_custom_labels(self) -> str:
-        (custom_labels,) = self.rekognition_backend.detect_custom_labels()
-        return json.dumps(
-            {
-                "CustomLabels": custom_labels,
-            }
-        )
+        pass
 
     def start_face_search(self) -> TYPE_RESPONSE:
-        headers = {"Content-Type": "application/x-amz-json-1.1"}
-        job_id = self.rekognition_backend.start_face_search()
-        response = ('{"JobId":"' + job_id + '"}').encode()
-
-        return 200, headers, response
+        pass
 
     def start_text_detection(self) -> TYPE_RESPONSE:
-        headers = {"Content-Type": "application/x-amz-json-1.1"}
-        job_id = self.rekognition_backend.start_text_detection()
-        response = ('{"JobId":"' + job_id + '"}').encode()
-
-        return 200, headers, response
+        pass

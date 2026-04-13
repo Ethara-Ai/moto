@@ -98,22 +98,7 @@ def daterange(
     :param step: step size as a timedelta
     :param inclusive: if True, last item returned will be as step closest to `end` (or `end` if no remainder).
     """
-
-    # inclusive=False to behave like range by default
-    total_step_secs = step.total_seconds()
-    assert total_step_secs != 0
-
-    if total_step_secs > 0:
-        while start < stop:
-            yield start
-            start = start + step
-    else:
-        while stop < start:
-            yield start
-            start = start + step
-
-    if inclusive and start == stop:
-        yield start
+    pass
 
 
 class Alarm(BaseModel):
@@ -183,35 +168,13 @@ class Alarm(BaseModel):
 
     def update_state(self, reason: str, reason_data: str, state_value: str) -> None:
         # History type, that then decides what the rest of the items are, can be one of ConfigurationUpdate | StateUpdate | Action
-        self.history.append(
-            (
-                "StateUpdate",
-                self.state_reason,
-                self.state_reason_data,
-                self.state_value,
-                self.state_updated_timestamp,
-            )
-        )
-
-        self.state_reason = reason
-        self.state_reason_data = reason_data
-        self.state_value = state_value
-        self.state_updated_timestamp = utcnow()
+        pass
 
 
 def are_dimensions_same(
     metric_dimensions: list[Dimension], dimensions: list[Dimension]
 ) -> bool:
-    if len(metric_dimensions) != len(dimensions):
-        return False
-    for dimension in metric_dimensions:
-        for new_dimension in dimensions:
-            if (
-                dimension.name != new_dimension.name
-                or dimension.value != new_dimension.value
-            ):
-                return False
-    return True
+    pass
 
 
 class MetricDatumBase(BaseModel):
@@ -242,28 +205,7 @@ class MetricDatumBase(BaseModel):
         dimensions: list[dict[str, str]],
         already_present_metrics: Optional[list["MetricDatumBase"]] = None,
     ) -> bool:
-        if namespace and namespace != self.namespace:
-            return False
-        if name and name != self.name:
-            return False
-
-        for metric in already_present_metrics or []:
-            if (
-                (
-                    self.dimensions
-                    and are_dimensions_same(metric.dimensions, self.dimensions)
-                )
-                and self.name == metric.name
-                and self.namespace == metric.namespace
-            ):  # should be considered as already present only when name, namespace and dimensions all three are same
-                return False
-
-        if dimensions and any(
-            Dimension(d["Name"], d.get("Value")) not in self.dimensions
-            for d in dimensions
-        ):
-            return False
-        return True
+        pass
 
 
 class MetricDatum(MetricDatumBase):
@@ -375,7 +317,7 @@ class Dashboard(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
 
 class Statistics:
@@ -412,77 +354,40 @@ class Statistics:
         """
         :return: list of all values for the MetricDatum instances of the metric_data list
         """
-        return [m.value for m in self.metric_data or [] if isinstance(m, MetricDatum)]
+        pass
 
     @property
     def metric_aggregated_list(self) -> list[MetricAggregatedDatum]:
         """
         :return: list of all MetricAggregatedDatum instances from the metric_data list
         """
-        return [
-            s for s in self.metric_data or [] if isinstance(s, MetricAggregatedDatum)
-        ]
+        pass
 
     @property
     def sample_count(self) -> Optional[SupportsFloat]:
-        if "SampleCount" not in self.stats:
-            return None
-
-        return self.calc_sample_count()
+        pass
 
     @property
     def sum(self) -> Optional[SupportsFloat]:
-        if "Sum" not in self.stats:
-            return None
-
-        return self.calc_sum()
+        pass
 
     @property
     def minimum(self) -> Optional[SupportsFloat]:
-        if "Minimum" not in self.stats:
-            return None
-        if not self.metric_single_values_list and not self.metric_aggregated_list:
-            return None
-
-        metrics = self.metric_single_values_list + [
-            s.min for s in self.metric_aggregated_list
-        ]
-        return min(metrics)
+        pass
 
     @property
     def maximum(self) -> Optional[SupportsFloat]:
-        if "Maximum" not in self.stats:
-            return None
-
-        if not self.metric_single_values_list and not self.metric_aggregated_list:
-            return None
-
-        metrics = self.metric_single_values_list + [
-            s.max for s in self.metric_aggregated_list
-        ]
-        return max(metrics)
+        pass
 
     @property
     def average(self) -> Optional[SupportsFloat]:
-        if "Average" not in self.stats:
-            return None
-
-        sample_count = self.calc_sample_count()
-
-        if not sample_count:
-            return None
-
-        return self.calc_sum() / sample_count
+        pass
 
     def calc_sample_count(self) -> float:
-        return len(self.metric_single_values_list) + sum(
-            [s.sample_count for s in self.metric_aggregated_list]
-        )
+        pass
 
     def calc_sum(self) -> float:
-        return sum(self.metric_single_values_list) + sum(
-            [s.sum for s in self.metric_aggregated_list]
-        )
+        pass
 
 
 class InsightRule(BaseModel):
@@ -518,15 +423,7 @@ class CloudWatchBackend(BaseBackend):
     # Retrieve a list of all OOTB metrics that are provided by metrics providers
     # Computed on the fly
     def aws_metric_data(self) -> list[MetricDatumBase]:
-        providers = CloudWatchMetricProvider.__subclasses__()
-        md = []
-        for provider in providers:
-            md.extend(
-                provider.get_cloudwatch_metrics(
-                    self.account_id, region=self.region_name
-                )
-            )
-        return md
+        pass
 
     def put_metric_alarm(
         self,
@@ -636,69 +533,12 @@ class CloudWatchBackend(BaseBackend):
         )
 
     def delete_alarms(self, alarm_names: list[str]) -> None:
-        for alarm_name in alarm_names:
-            self.alarms.pop(alarm_name, None)
+        pass
 
     def put_metric_data(
         self, namespace: str, metric_data: list[dict[str, Any]]
     ) -> None:
-        for i, metric in enumerate(metric_data):
-            self._validate_parameters_put_metric_data(metric, i + 1)
-
-        for metric_member in metric_data:
-            # Preserve "datetime" for get_metric_statistics comparisons
-            timestamp = metric_member.get("Timestamp")
-            metric_name = metric_member["MetricName"]
-            dimension = metric_member.get("Dimensions", _EMPTY_LIST)
-            unit = metric_member.get("Unit")
-
-            # put_metric_data can include "value" as single value or "values" as a list
-            if metric_member.get("Values"):
-                values = metric_member["Values"]
-                # value[i] should be added count[i] times (with default count 1)
-                counts = metric_member.get("Counts") or ["1"] * len(values)
-                for i in range(0, len(values)):
-                    value = values[i]
-                    timestamp = metric_member.get("Timestamp")
-                    # add the value count[i] times
-                    for _ in range(0, int(float(counts[i]))):
-                        self.metric_data.append(
-                            MetricDatum(
-                                namespace=namespace,
-                                name=metric_name,
-                                value=float(value),
-                                dimensions=dimension,
-                                timestamp=timestamp,
-                                unit=unit,
-                            )
-                        )
-            elif metric_member.get("StatisticValues"):
-                stats = metric_member["StatisticValues"]
-                self.metric_data.append(
-                    MetricAggregatedDatum(
-                        namespace=namespace,
-                        name=metric_name,
-                        sum_stat=float(stats["Sum"]),
-                        min_stat=float(stats["Minimum"]),
-                        max_stat=float(stats["Maximum"]),
-                        sample_count=float(stats["SampleCount"]),
-                        dimensions=dimension,
-                        timestamp=timestamp,
-                        unit=unit,
-                    )
-                )
-            else:
-                # there is only a single value
-                self.metric_data.append(
-                    MetricDatum(
-                        namespace,
-                        metric_name,
-                        float(metric_member.get("Value", 0)),
-                        dimension,
-                        timestamp,
-                        unit,
-                    )
-                )
+        pass
 
     def get_metric_data(
         self,
@@ -873,56 +713,7 @@ class CloudWatchBackend(BaseBackend):
         dimensions: list[dict[str, str]],
         unit: Optional[str] = None,
     ) -> list[Statistics]:
-        start_time = start_time.replace(microsecond=0)
-        end_time = end_time.replace(microsecond=0)
-
-        if start_time >= end_time:
-            raise InvalidParameterValue(
-                "The parameter StartTime must be less than the parameter EndTime."
-            )
-
-        period_delta = timedelta(seconds=period)
-        filtered_data = [
-            md
-            for md in self.get_all_metrics()
-            if md.namespace == namespace
-            and md.name == metric_name
-            and start_time <= md.timestamp < end_time
-        ]
-
-        if unit:
-            filtered_data = [md for md in filtered_data if md.unit == unit]
-        if dimensions:
-            filtered_data = [
-                md for md in filtered_data if md.filter(None, None, dimensions)
-            ]
-
-        # earliest to oldest
-        filtered_data = sorted(filtered_data, key=lambda x: x.timestamp)
-        if not filtered_data:
-            return []
-
-        idx = 0
-        data: list[Statistics] = []
-        for dt in daterange(
-            filtered_data[0].timestamp,
-            filtered_data[-1].timestamp + period_delta,
-            period_delta,
-        ):
-            s = Statistics(stats, dt)
-            while idx < len(filtered_data) and filtered_data[idx].timestamp < (
-                dt + period_delta
-            ):
-                s.metric_data.append(filtered_data[idx])
-                s.unit = filtered_data[idx].unit
-                idx += 1
-
-            if not s.metric_data:
-                continue
-
-            data.append(s)
-
-        return data
+        pass
 
     def get_all_metrics(self) -> list[MetricDatumBase]:
         return self.metric_data + self.aws_metric_data
@@ -932,9 +723,7 @@ class CloudWatchBackend(BaseBackend):
         return self.dashboards[name]
 
     def list_dashboards(self, prefix: str = "") -> Iterable[Dashboard]:
-        for key, value in self.dashboards.items():
-            if key.startswith(prefix):
-                yield value
+        pass
 
     def delete_dashboards(self, dashboards: list[str]) -> Optional[str]:
         to_delete = set(dashboards)
@@ -952,28 +741,12 @@ class CloudWatchBackend(BaseBackend):
         return None
 
     def get_dashboard(self, dashboard: str) -> Optional[Dashboard]:
-        return self.dashboards.get(dashboard)
+        pass
 
     def set_alarm_state(
         self, alarm_name: str, reason: str, reason_data: str, state_value: str
     ) -> None:
-        try:
-            if reason_data is not None:
-                json.loads(reason_data)
-        except ValueError:
-            raise InvalidFormat("Unknown")
-
-        if alarm_name not in self.alarms:
-            raise ResourceNotFound
-
-        if state_value not in ("OK", "ALARM", "INSUFFICIENT_DATA"):
-            raise ValidationError(
-                "1 validation error detected: "
-                f"Value '{state_value}' at 'stateValue' failed to satisfy constraint: "
-                "Member must satisfy enum value set: [INSUFFICIENT_DATA, ALARM, OK]"
-            )
-
-        self.alarms[alarm_name].update_state(reason, reason_data, state_value)
+        pass
 
     def list_metrics(
         self,
@@ -982,31 +755,12 @@ class CloudWatchBackend(BaseBackend):
         metric_name: str,
         dimensions: list[dict[str, str]],
     ) -> tuple[Optional[str], list[MetricDatumBase]]:
-        if next_token:
-            if next_token not in self.paged_metric_data:
-                raise InvalidParameterValue("Request parameter NextToken is invalid")
-            else:
-                metrics = self.paged_metric_data[next_token]
-                del self.paged_metric_data[next_token]  # Cant reuse same token twice
-                return self._get_paginated(metrics)
-        else:
-            metrics = self.get_filtered_metrics(metric_name, namespace, dimensions)
-            return self._get_paginated(metrics)
+        pass
 
     def get_filtered_metrics(
         self, metric_name: str, namespace: str, dimensions: list[dict[str, str]]
     ) -> list[MetricDatumBase]:
-        metrics = self.get_all_metrics()
-        new_metrics: list[MetricDatumBase] = []
-        for md in metrics:
-            if md.filter(
-                namespace=namespace,
-                name=metric_name,
-                dimensions=dimensions,
-                already_present_metrics=new_metrics,
-            ):
-                new_metrics.append(md)
-        return new_metrics
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(arn)
@@ -1021,20 +775,12 @@ class CloudWatchBackend(BaseBackend):
         self.tagger.tag_resource(arn, tags)
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        if arn not in self.tagger.tags.keys():
-            raise ResourceNotFoundException
-
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
     def _get_paginated(
         self, metrics: list[MetricDatumBase]
     ) -> tuple[Optional[str], list[MetricDatumBase]]:
-        if len(metrics) > 500:
-            next_token = str(mock_random.uuid4())
-            self.paged_metric_data[next_token] = metrics[500:]
-            return next_token, metrics[0:500]
-        else:
-            return None, metrics
+        pass
 
     def _validate_parameters_put_metric_data(
         self, metric: dict[str, Any], query_num: int
@@ -1047,42 +793,7 @@ class CloudWatchBackend(BaseBackend):
         :raises: InvalidParameterValue
         :raises: InvalidParameterCombination
         """
-        # basic validation of input
-        if math.isnan(metric.get("Value", 0.0)):
-            # single value
-            raise InvalidParameterValue(
-                f"The value NaN for parameter MetricData.member.{query_num}.Value is invalid."
-            )
-        if metric.get("Values"):
-            # list of values
-            if "Value" in metric:
-                raise InvalidParameterValue(
-                    f"The parameters MetricData.member.{query_num}.Value and MetricData.member.{query_num}.Values are mutually exclusive and you have specified both."
-                )
-            if metric.get("Counts"):
-                if len(metric["Counts"]) != len(metric["Values"]):
-                    raise InvalidParameterValue(
-                        f"The parameters MetricData.member.{query_num}.Values and MetricData.member.{query_num}.Counts must be of the same size."
-                    )
-            for value in metric["Values"]:
-                if math.isnan(value):
-                    raise InvalidParameterValue(
-                        f"The value {value} for parameter MetricData.member.{query_num}.Values is invalid."
-                    )
-        if metric.get("StatisticValues"):
-            if metric.get("Value"):
-                raise InvalidParameterCombination(
-                    f"The parameters MetricData.member.{query_num}.Value and MetricData.member.{query_num}.StatisticValues are mutually exclusive and you have specified both."
-                )
-
-            # aggregated (statistic) for values, must contain sum, maximum, minimum and sample count
-            statistic_values = metric["StatisticValues"]
-            expected = ["Sum", "Maximum", "Minimum", "SampleCount"]
-            for stat in expected:
-                if stat not in statistic_values:
-                    raise InvalidParameterValue(
-                        f'Missing required parameter in MetricData[{query_num}].StatisticValues: "{stat}"'
-                    )
+        pass
 
     def put_insight_rule(
         self,
@@ -1091,90 +802,23 @@ class CloudWatchBackend(BaseBackend):
         definition: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> InsightRule:
-        rule = InsightRule(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            definition=definition,
-            name=name,
-            state=state,
-            schema='{"Name" : "CloudWatchLogRule", "Version" : 1}',
-            managed_rule=False,
-        )
-        if tags:
-            self.tagger.tag_resource(rule.rule_arn, tags)
-
-        self.insight_rules[name] = rule
-
-        return rule
+        pass
 
     def describe_insight_rules(
         self,
         next_token: Optional[str] = "",
         max_results: Optional[int] = 500,
     ) -> list[InsightRule]:
-        rules = list(self.insight_rules.values())
-
-        if max_results is None or len(rules) <= max_results:
-            return rules
-
-        return rules[:max_results]
+        pass
 
     def delete_insight_rules(self, rule_names: list[str]) -> list[dict[str, Any]]:
-        failures = []
-        for rule_name in list(self.insight_rules.keys()):
-            if rule_name in rule_names:
-                rule = self.insight_rules.get(rule_name)
-                if rule and rule.managed_rule:
-                    failures.append(
-                        {
-                            "FailureResource": rule_name,
-                            "ExceptionType": "InvalidParameterValue",
-                            "FailureCode": 400,
-                            "FailureDescription": "The value of an input parameter is bad or out-of-range.",
-                        }
-                    )
-                else:
-                    del self.insight_rules[rule_name]
-
-        return failures
+        pass
 
     def disable_insight_rules(self, rule_names: list[str]) -> list[dict[str, Any]]:
-        failures = []
-        for rule_name in list(self.insight_rules.keys()):
-            if rule_name in rule_names:
-                rule = self.insight_rules.get(rule_name)
-                if rule and rule.managed_rule:
-                    failures.append(
-                        {
-                            "FailureResource": rule_name,
-                            "ExceptionType": "InvalidParameterValue",
-                            "FailureCode": 400,
-                            "FailureDescription": "The value of an input parameter is bad or out-of-range.",
-                        }
-                    )
-                else:
-                    self.insight_rules[rule_name].state = "DISABLED"
-
-        return failures
+        pass
 
     def enable_insight_rules(self, rule_names: list[str]) -> list[dict[str, Any]]:
-        failures = []
-        for rule_name in list(self.insight_rules.keys()):
-            if rule_name in rule_names:
-                rule = self.insight_rules.get(rule_name)
-                if rule and rule.managed_rule:
-                    failures.append(
-                        {
-                            "FailureResource": rule_name,
-                            "ExceptionType": "InvalidParameterValue",
-                            "FailureCode": 400,
-                            "FailureDescription": "The value of an input parameter is bad or out-of-range.",
-                        }
-                    )
-                else:
-                    self.insight_rules[rule_name].state = "ENABLED"
-
-        return failures
+        pass
 
 
 cloudwatch_backends = BackendDict(CloudWatchBackend, "cloudwatch")

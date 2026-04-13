@@ -61,12 +61,7 @@ class User(BaseModel):
 
     @property
     def authentication(self) -> dict[str, Union[str, int, None]]:
-        return {
-            "Type": "no-password"
-            if self.no_password_required
-            else self.authentication_type,
-            "PasswordCount": len(self.passwords) if self.passwords else None,
-        }
+        pass
 
 
 class CacheCluster(BaseModel):
@@ -416,10 +411,7 @@ class ReplicationGroup(BaseModel):
 
     @property
     def global_replication_group_info(self) -> dict[str, str]:
-        return {
-            "GlobalReplicationGroupId": self.global_replication_group_id,
-            "GlobalReplicationGroupMemberRole": self.global_replication_group_member_role,
-        }
+        pass
 
     def _get_log_delivery_configurations(
         self, log_delivery_configurations: list[dict[str, Any]]
@@ -672,25 +664,7 @@ class ElastiCacheBackend(BaseBackend):
         ref_id: Optional[str] = None,
         source: Optional[str] = None,
     ) -> list[Snapshot]:
-        source_map = {
-            "system": "automated",
-            "user": "manual",
-        }
-
-        snapshots = list(self.snapshots.values())
-
-        if ref_id:
-            snapshots = [
-                s
-                for s in snapshots
-                if s.cache_cluster_id == ref_id or s.replication_group_id == ref_id
-            ]
-
-        if source:
-            actual_source = source_map.get(source.lower(), source.lower())
-            snapshots = [s for s in snapshots if s.snapshot_source == actual_source]
-
-        return snapshots
+        pass
 
     def _get_vpc_id_from_cluster(self, cache_cluster_id: str) -> Optional[str]:
         if cache_cluster_id and cache_cluster_id in self.cache_clusters:
@@ -769,15 +743,7 @@ class ElastiCacheBackend(BaseBackend):
         Only the `user_id` parameter is currently supported.
         Pagination is not yet implemented.
         """
-        if user_id:
-            if user_id in self.users:
-                user = self.users[user_id]
-                if user.status == "deleting":
-                    self.users.pop(user_id)
-                return [user]
-            else:
-                raise UserNotFound(user_id)
-        return list(self.users.values())
+        pass
 
     def create_cache_cluster(
         self,
@@ -814,73 +780,15 @@ class ElastiCacheBackend(BaseBackend):
         cache_node_ids_to_remove: list[str],
         cache_node_ids_to_reboot: list[str],
     ) -> CacheCluster:
-        if cache_cluster_id in self.cache_clusters:
-            raise CacheClusterAlreadyExists(cache_cluster_id)
-        if cache_node_type is None or cache_node_type == "":
-            raise InvalidParameterValueException(
-                "The parameter CacheNodeType must be provided and must not be null."
-            )
-        cache_cluster = CacheCluster(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            cache_cluster_id=cache_cluster_id,
-            replication_group_id=replication_group_id,
-            az_mode=az_mode,
-            preferred_availability_zone=preferred_availability_zone,
-            preferred_availability_zones=preferred_availability_zones,
-            num_cache_nodes=num_cache_nodes,
-            cache_node_type=cache_node_type,
-            engine=engine,
-            engine_version=engine_version,
-            cache_parameter_group_name=cache_parameter_group_name,
-            cache_subnet_group_name=cache_subnet_group_name,
-            cache_security_group_names=cache_security_group_names,
-            security_group_ids=security_group_ids,
-            tags=tags,
-            snapshot_arns=snapshot_arns,
-            snapshot_name=snapshot_name,
-            preferred_maintenance_window=preferred_maintenance_window,
-            port=port,
-            notification_topic_arn=notification_topic_arn,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            snapshot_retention_limit=snapshot_retention_limit,
-            snapshot_window=snapshot_window,
-            auth_token=auth_token,
-            outpost_mode=outpost_mode,
-            preferred_outpost_arn=preferred_outpost_arn,
-            preferred_outpost_arns=preferred_outpost_arns,
-            log_delivery_configurations=log_delivery_configurations,
-            transit_encryption_enabled=transit_encryption_enabled,
-            network_type=network_type,
-            ip_discovery=ip_discovery,
-            cache_node_ids_to_remove=cache_node_ids_to_remove,
-            cache_node_ids_to_reboot=cache_node_ids_to_reboot,
-        )
-
-        if tags:
-            self.tagging_service.tag_resource(cache_cluster.arn, tags)
-
-        self.cache_clusters[cache_cluster_id] = cache_cluster
-        return cache_cluster
+        pass
 
     def describe_cache_clusters(
         self, cache_cluster_id: Optional[str] = None
     ) -> list[CacheCluster]:
-        if cache_cluster_id:
-            if cache_cluster_id in self.cache_clusters:
-                cache_cluster = self.cache_clusters[cache_cluster_id]
-                return [cache_cluster]
-            else:
-                raise CacheClusterNotFound(cache_cluster_id)
-        return list(self.cache_clusters.values())
+        pass
 
     def delete_cache_cluster(self, cache_cluster_id: str) -> CacheCluster:
-        if cache_cluster_id:
-            if cache_cluster_id in self.cache_clusters:
-                cache_cluster = self.cache_clusters[cache_cluster_id]
-                cache_cluster.cache_cluster_status = "deleting"
-                return cache_cluster
-        raise CacheClusterNotFound(cache_cluster_id)
+        pass
 
     def create_cache_subnet_group(
         self,
@@ -889,35 +797,13 @@ class ElastiCacheBackend(BaseBackend):
         subnet_ids: list[str],
         tags: Optional[list[dict[str, str]]],
     ) -> CacheSubnetGroup:
-        if cache_subnet_group_name in self.cache_subnet_groups:
-            raise CacheSubnetGroupAlreadyExists(cache_subnet_group_name)
-
-        cache_subnet_group = CacheSubnetGroup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            cache_subnet_group_name=cache_subnet_group_name,
-            cache_subnet_group_description=cache_subnet_group_description,
-            subnet_ids=subnet_ids,
-            tags=tags,
-        )
-
-        if tags:
-            self.tagging_service.tag_resource(cache_subnet_group.arn, tags)
-
-        self.cache_subnet_groups[cache_subnet_group_name] = cache_subnet_group
-        return cache_subnet_group
+        pass
 
     def describe_cache_subnet_groups(
         self,
         cache_subnet_group_name: Optional[str] = None,
     ) -> list[CacheSubnetGroup]:
-        if cache_subnet_group_name:
-            if cache_subnet_group_name in self.cache_subnet_groups:
-                cache_subnet_group = self.cache_subnet_groups[cache_subnet_group_name]
-                return [cache_subnet_group]
-            else:
-                raise CacheSubnetGroupNotFound(cache_subnet_group_name)
-        return list(self.cache_subnet_groups.values())
+        pass
 
     def list_tags_for_resource(self, arn: str) -> dict[str, list[dict[str, str]]]:
         if self.arn_regex.match(arn):
@@ -931,7 +817,7 @@ class ElastiCacheBackend(BaseBackend):
 
     def remove_tags_from_resource(self, arn: str, tags: list[str]) -> None:
         # Docs user "ResourceName" as input but the param is technically the ARN, will just use arn
-        self.tagging_service.untag_resource_using_names(arn, tags)
+        pass
 
     def create_replication_group(
         self,
@@ -975,85 +861,18 @@ class ElastiCacheBackend(BaseBackend):
         cluster_mode: str,
         serverless_cache_snapshot_name: str,
     ) -> ReplicationGroup:
-        if replication_group_id in self.replication_groups:
-            raise ReplicationGroupAlreadyExists(replication_group_id)
-        replication_group = ReplicationGroup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            replication_group_id=replication_group_id,
-            replication_group_description=replication_group_description,
-            global_replication_group_id=global_replication_group_id,
-            primary_cluster_id=primary_cluster_id,
-            automatic_failover_enabled=automatic_failover_enabled,
-            multi_az_enabled=multi_az_enabled,
-            num_cache_clusters=num_cache_clusters,
-            preferred_cache_cluster_azs=preferred_cache_cluster_azs,
-            num_node_groups=num_node_groups,
-            replicas_per_node_group=replicas_per_node_group,
-            node_group_configuration=node_group_configuration,
-            cache_node_type=cache_node_type,
-            engine=engine,
-            engine_version=engine_version,
-            cache_parameter_group_name=cache_parameter_group_name,
-            cache_subnet_group_name=cache_subnet_group_name,
-            cache_security_group_names=cache_security_group_names,
-            security_group_ids=security_group_ids,
-            tags=tags,
-            snapshot_arns=snapshot_arns,
-            snapshot_name=snapshot_name,
-            preferred_maintenance_window=preferred_maintenance_window,
-            port=port,
-            notification_topic_arn=notification_topic_arn,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            snapshot_retention_limit=snapshot_retention_limit,
-            snapshot_window=snapshot_window,
-            auth_token=auth_token,
-            transit_encryption_enabled=transit_encryption_enabled,
-            at_rest_encryption_enabled=at_rest_encryption_enabled,
-            kms_key_id=kms_key_id,
-            user_group_ids=user_group_ids,
-            log_delivery_configurations=log_delivery_configurations,
-            data_tiering_enabled=data_tiering_enabled,
-            network_type=network_type,
-            ip_discovery=ip_discovery,
-            transit_encryption_mode=transit_encryption_mode,
-            cluster_mode=cluster_mode,
-            serverless_cache_snapshot_name=serverless_cache_snapshot_name,
-        )
-
-        if tags:
-            self.tagging_service.tag_resource(replication_group.arn, tags)
-
-        self.replication_groups[replication_group_id] = replication_group
-        return replication_group
+        pass
 
     def describe_replication_groups(
         self,
         replication_group_id: Optional[str] = None,
     ) -> list[ReplicationGroup]:
-        if replication_group_id:
-            if replication_group_id in self.replication_groups:
-                replication_group = self.replication_groups[replication_group_id]
-                return [replication_group]
-            else:
-                raise ReplicationGroupNotFound(replication_group_id)
-        return list(self.replication_groups.values())
+        pass
 
     def delete_replication_group(
         self, replication_group_id: str, retain_primary_cluster: Optional[bool]
     ) -> ReplicationGroup:
-        if replication_group_id not in self.replication_groups:
-            raise ReplicationGroupNotFound(replication_group_id)
-
-        replication_group = self.replication_groups[replication_group_id]
-        replication_group.status = "deleting"
-        if not retain_primary_cluster:
-            replication_group = self.replication_groups[replication_group_id]
-            primary_id = replication_group.primary_cluster_id
-            if primary_id and primary_id in replication_group.member_clusters:
-                replication_group.member_clusters.remove(primary_id)
-            replication_group.primary_cluster_id = ""
-        return replication_group
+        pass
 
     def create_snapshot(
         self,
@@ -1147,39 +966,10 @@ class ElastiCacheBackend(BaseBackend):
         max_records: Optional[int] = None,
         show_node_group_config: Optional[bool] = None,
     ) -> list[Snapshot]:
-        if snapshot_name:
-            try:
-                return [self.snapshots[snapshot_name]]
-            except KeyError:
-                raise SnapshotNotFound(snapshot_name)
-
-        if replication_group_id and cache_cluster_id:
-            raise InvalidParameterCombinationException(
-                "Only one of CacheClusterId or ReplicationGroupId can be provided."
-            )
-
-        if replication_group_id and replication_group_id not in self.replication_groups:
-            raise ReplicationGroupNotFound(replication_group_id)
-
-        if cache_cluster_id and cache_cluster_id not in self.cache_clusters:
-            raise CacheClusterNotFound(cache_cluster_id)
-
-        ref_id = replication_group_id or cache_cluster_id
-
-        if snapshot_source or ref_id:
-            return self._get_snapshots_by_param(ref_id=ref_id, source=snapshot_source)
-
-        return list(self.snapshots.values())
+        pass
 
     def delete_snapshot(self, snapshot_name: str) -> Snapshot:
-        if snapshot_name in self.snapshots:
-            snapshot = self.snapshots[snapshot_name]
-            snapshot.snapshot_status = "deleting"
-
-            self.snapshots.pop(snapshot_name)
-
-            return snapshot
-        raise SnapshotNotFound(snapshot_name)
+        pass
 
 
 elasticache_backends = BackendDict(ElastiCacheBackend, "elasticache")

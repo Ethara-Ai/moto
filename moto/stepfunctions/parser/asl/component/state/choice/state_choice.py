@@ -27,16 +27,7 @@ class StateChoice(CommonStateField):
         self._next_state_name = None
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.choices_decl = state_props.get(ChoicesDecl)
-        self.default_state = state_props.get(DefaultDecl)
-
-        if state_props.get(Next) or state_props.get(End):
-            raise ValueError(
-                "Choice states don't support the End field. "
-                "In addition, they use Next only inside their Choices field. "
-                f"With state '{self}'."
-            )
+        pass
 
     def _set_next(self, env: Environment) -> None:
         pass

@@ -33,11 +33,7 @@ def get_partition(region: str) -> str:
 
 
 def str2bool(v: Any) -> Optional[bool]:
-    if v in ("yes", True, "true", "True", "TRUE", "t", "1"):
-        return True
-    elif v in ("no", False, "false", "False", "FALSE", "f", "0"):
-        return False
-    return None
+    pass
 
 
 def load_resource(package: str, resource: str) -> Any:
@@ -73,11 +69,7 @@ def merge_multiple_dicts(*args: Any) -> dict[str, Any]:
 
 
 def is_valid_uuid(uuid: str, version: int = 4) -> bool:
-    try:
-        UUID(uuid, version=version)
-        return True
-    except ValueError:
-        return False
+    pass
 
 
 RESOURCE_TYPE = TypeVar("RESOURCE_TYPE")

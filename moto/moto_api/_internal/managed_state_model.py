@@ -33,37 +33,14 @@ class ManagedState:
         """
         Transitions the status as appropriate before returning
         """
-        transition_config = state_manager.get_transition(self.model_name)
-        if transition_config["progression"] == "immediate":
-            self._status = self._get_last_status(previous=self._status)
-
-        if transition_config["progression"] == "manual":
-            if self._tick >= transition_config["times"]:
-                self._status = self._get_next_status(previous=self._status)
-                self._tick = 0
-
-        if transition_config["progression"] == "time":
-            next_transition_at = self._time_progressed + timedelta(
-                seconds=transition_config["seconds"]
-            )
-            if datetime.now() > next_transition_at:
-                self._status = self._get_next_status(previous=self._status)
-                self._time_progressed = datetime.now()
-
-        return self._status
+        pass
 
     @status.setter
     def status(self, value: str) -> None:
-        self._status = value
+        pass
 
     def _get_next_status(self, previous: Optional[str]) -> Optional[str]:
-        return next(
-            (nxt for prev, nxt in self._transitions if previous == prev), previous
-        )
+        pass
 
     def _get_last_status(self, previous: Optional[str]) -> Optional[str]:
-        next_state = self._get_next_status(previous)
-        while next_state != previous:
-            previous = next_state
-            next_state = self._get_next_status(previous)
-        return next_state
+        pass

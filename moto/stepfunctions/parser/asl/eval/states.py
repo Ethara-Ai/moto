@@ -95,10 +95,7 @@ class States:
         return copy.deepcopy(result)
 
     def extract(self, query: str) -> Any:
-        if not query.startswith(_STATES_PREFIX):
-            raise RuntimeError(f"No such variable {query} in $states")
-        jsonpath_states_query = "$." + query[1:]
-        return self._extract(jsonpath_states_query, self._states_data)
+        pass
 
     def get_input(self, query: Optional[str] = None) -> Any:
         return self._extract(query, self._states_data["input"])
@@ -110,12 +107,10 @@ class States:
         self._states_data["errorOutput"] = None
 
     def get_context(self, query: Optional[str] = None) -> Any:
-        return self._extract(query, self._states_data["context"])
+        pass
 
     def get_result(self, query: Optional[str] = None) -> Any:
-        if "result" not in self._states_data:
-            raise RuntimeError("Illegal access to $states.result")
-        return self._extract(query, self._states_data["result"])
+        pass
 
     def set_result(self, result: Any) -> Any:
         clone_result = copy.deepcopy(result)

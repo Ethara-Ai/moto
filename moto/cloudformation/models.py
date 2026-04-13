@@ -82,11 +82,11 @@ class StackSet(BaseModel):
 
     @property
     def template_body(self) -> str:
-        return self.template
+        pass
 
     @property
     def managed_execution(self) -> dict[str, Any]:
-        return {"Active": False}
+        pass
 
     def _create_operation(
         self,
@@ -113,15 +113,10 @@ class StackSet(BaseModel):
         return operation
 
     def get_operation(self, operation_id: str) -> dict[str, Any]:
-        for operation in self.operations:
-            if operation_id == operation["OperationId"]:
-                return operation
-        raise ValidationError(operation_id)
+        pass
 
     def update_operation(self, operation_id: str, status: str) -> str:
-        operation = self.get_operation(operation_id)
-        operation["Status"] = status
-        return operation_id
+        pass
 
     def delete(self) -> None:
         self.status = "DELETED"
@@ -164,50 +159,10 @@ class StackSet(BaseModel):
         deployment_targets: Optional[dict[str, Any]],
         parameters: list[dict[str, Any]],
     ) -> str:
-        if self.permission_model == "SERVICE_MANAGED":
-            if not deployment_targets:
-                raise ValidationError(
-                    message="StackSets with SERVICE_MANAGED permission model can only have OrganizationalUnit as target"
-                )
-            elif "OrganizationalUnitIds" not in deployment_targets:
-                raise ValidationError(message="OrganizationalUnitIds are required")
-        if self.permission_model == "SELF_MANAGED":
-            if deployment_targets and "OrganizationalUnitIds" in deployment_targets:
-                raise ValidationError(
-                    message="StackSets with SELF_MANAGED permission model can only have accounts as target"
-                )
-        operation_id = str(mock_random.uuid4())
-        if not parameters:
-            parameters = self.parameters  # type: ignore[assignment]
-
-        self.instances.create_instances(
-            accounts,
-            regions,
-            parameters,
-            deployment_targets or {},
-            permission_model=self.permission_model,
-        )
-        self._create_operation(
-            operation_id=operation_id,
-            action="CREATE",
-            status="SUCCEEDED",
-            accounts=accounts,
-            regions=regions,
-        )
-        return operation_id
+        pass
 
     def delete_stack_instances(self, accounts: list[str], regions: list[str]) -> None:
-        operation_id = str(mock_random.uuid4())
-
-        self.instances.delete(accounts, regions)
-
-        self._create_operation(
-            operation_id=operation_id,
-            action="DELETE",
-            status="SUCCEEDED",
-            accounts=accounts,
-            regions=regions,
-        )
+        pass
 
     def update_instances(
         self, accounts: list[str], regions: list[str], parameters: list[dict[str, Any]]
@@ -319,7 +274,7 @@ class StackInstances(BaseModel):
 
     @property
     def org_backend(self) -> OrganizationsBackend:
-        return organizations_backends[self.account_id][self.partition]
+        pass
 
     def create_instances(
         self,
@@ -329,35 +284,7 @@ class StackInstances(BaseModel):
         deployment_targets: dict[str, Any],
         permission_model: str,
     ) -> list[dict[str, Any]]:
-        targets: list[tuple[str, str]] = []
-        all_accounts = self.org_backend.accounts
-        requested_ous = deployment_targets.get("OrganizationalUnitIds", [])
-        child_ous = [
-            ou.id for ou in self.org_backend.ou if ou.parent_id in requested_ous
-        ]
-        for region in regions:
-            for account in accounts:
-                targets.append((region, account))
-            for ou_id in requested_ous + child_ous:
-                for acnt in all_accounts:
-                    if acnt.parent_id == ou_id:
-                        targets.append((region, acnt.id))
-
-        new_instances = []
-        for region, account in targets:
-            instance = StackInstance(
-                account_id=account,
-                region_name=region,
-                stackset_id=self.stackset_id,
-                stack_name=self.stack_name,
-                name=self.stackset_name,
-                template=self.template,
-                parameters=parameters,
-                permission_model=permission_model,
-            )
-            new_instances.append(instance)
-        self.stack_instances += new_instances
-        return [i.to_dict() for i in new_instances]
+        pass
 
     def update(
         self,
@@ -442,11 +369,10 @@ class Stack(CloudFormationModel):
         self.disable_rollback = False
 
     def has_template(self, other_template: str) -> bool:
-        self._parse_template()
-        return self.template_dict == self.parse_template(other_template)
+        pass
 
     def has_parameters(self, other_parameters: dict[str, Any]) -> bool:
-        return self.parameters == other_parameters
+        pass
 
     def _create_resource_map(self) -> ResourceMap:
         resource_map = ResourceMap(
@@ -498,58 +424,33 @@ class Stack(CloudFormationModel):
 
     @property
     def parameter_list(self) -> list[dict[str, Any]]:  # type: ignore[misc]
-        parameters = [
-            {
-                "ParameterKey": k,
-                "ParameterValue": v
-                if v not in self.resource_map.no_echo_parameter_keys
-                else "****",
-            }
-            for k, v in self.resource_map.resolved_parameters.items()
-        ]
-        return parameters
+        pass
 
     @property
     def stack_parameters(self) -> dict[str, Any]:  # type: ignore[misc]
-        return self.resource_map.resolved_parameters
+        pass
 
     @property
     def stack_resources(self) -> Iterable[type[CloudFormationModel]]:
-        return self.resource_map.values()
+        pass
 
     @property
     def outputs(self) -> Optional[list[dict[str, Any]]]:
-        def get_export_name(output_value: Any) -> Optional[str]:
-            for export in self.exports:
-                if output_value == export.value:
-                    return export.name
-            return None
-
-        outputs = [
-            {
-                "OutputKey": o.key,
-                "OutputValue": o.value,
-                "Description": o.description,
-                "ExportName": get_export_name(o.value),
-            }
-            for o in self.output_map.values()
-            if o
-        ]
-        return outputs if outputs else None
+        pass
 
     @property
     def exports(self) -> list[Export]:
-        return self.output_map.exports
+        pass
 
     @property
     def template_description(self) -> Optional[str]:
-        return self.template_dict.get("Description")
+        pass
 
     def add_custom_resource(self, custom_resource: CustomModel) -> None:
         self.custom_resources[custom_resource.logical_id] = custom_resource
 
     def get_custom_resource(self, custom_resource: str) -> CustomModel:
-        return self.custom_resources[custom_resource]
+        pass
 
     def create_resources(self) -> None:
         self.status = "CREATE_IN_PROGRESS"
@@ -560,8 +461,7 @@ class Stack(CloudFormationModel):
             self.mark_creation_complete()
 
     def verify_readiness(self) -> None:
-        if self.resource_map.creation_complete():
-            self.mark_creation_complete()
+        pass
 
     def mark_creation_complete(self) -> None:
         self.status = "CREATE_COMPLETE"
@@ -609,7 +509,7 @@ class Stack(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @classmethod
     def create_from_cloudformation_json(  # type: ignore[misc]
@@ -733,7 +633,7 @@ class ChangeSet(BaseModel):
         return changes
 
     def apply(self) -> None:
-        self.stack.resource_map.update(self.template_dict, self.parameters)
+        pass
 
 
 class Event(BaseModel):
@@ -784,13 +684,7 @@ ClientRequestToken='{self.client_request_token}'"""
 def filter_stacks(
     all_stacks: list[Stack], status_filter: Optional[list[str]]
 ) -> list[Stack]:
-    filtered_stacks = []
-    if not status_filter:
-        return all_stacks
-    for stack in all_stacks:
-        if stack.status in status_filter:
-            filtered_stacks.append(stack)
-    return filtered_stacks
+    pass
 
 
 class CloudFormationBackend(BaseBackend):
@@ -813,28 +707,14 @@ class CloudFormationBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint service."""
-        return BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "cloudformation", policy_supported=False
-        )
+        pass
 
     def _resolve_update_parameters(
         self,
         instance: Union[Stack, StackSet],
         incoming_params: list[dict[str, str]],
     ) -> dict[str, str]:
-        parameters = {
-            parameter["ParameterKey"]: parameter["ParameterValue"]
-            for parameter in incoming_params
-            if "ParameterValue" in parameter
-        }
-        previous = {
-            parameter["ParameterKey"]: instance.parameters[parameter["ParameterKey"]]
-            for parameter in incoming_params
-            if parameter.get("UsePreviousValue", False)
-        }
-        parameters.update(previous)
-
-        return parameters
+        pass
 
     def create_stack_set(
         self,
@@ -850,72 +730,32 @@ class CloudFormationBackend(BaseBackend):
         """
         The following parameters are not yet implemented: StackId, AdministrationRoleARN, AutoDeployment, ExecutionRoleName, CallAs, ClientRequestToken, ManagedExecution
         """
-        stackset_id = generate_stackset_id(name)
-        new_stackset = StackSet(
-            stackset_id=stackset_id,
-            account_id=self.account_id,
-            name=name,
-            region=self.region_name,
-            template=template,
-            parameters=parameters,
-            description=description,
-            tags=tags,
-            permission_model=permission_model,
-            admin_role=admin_role,
-            execution_role=exec_role,
-        )
-        self.stacksets[stackset_id] = new_stackset
-        return new_stackset
+        pass
 
     def describe_stack_set(self, name: str) -> StackSet:
-        stacksets = self.stacksets.keys()
-        if name in stacksets and self.stacksets[name].status != "DELETED":
-            return self.stacksets[name]
-        for stackset in stacksets:
-            if (
-                self.stacksets[stackset].name == name
-                and self.stacksets[stackset].status != "DELETED"
-            ):
-                return self.stacksets[stackset]
-        raise StackSetNotFoundException(name)
+        pass
 
     def delete_stack_set(self, name: str) -> None:
-        stackset_to_delete: Optional[StackSet] = None
-        if name in self.stacksets:
-            stackset_to_delete = self.stacksets[name]
-        for stackset in self.stacksets.values():
-            if stackset.name == name:
-                stackset_to_delete = stackset
-
-        if stackset_to_delete is not None:
-            if stackset_to_delete.stack_instances:
-                raise StackSetNotEmpty()
-            # We don't remove StackSets from the list - they still show up when calling list_stack_sets
-            stackset_to_delete.delete()
+        pass
 
     def list_stack_sets(self) -> Iterable[StackSet]:
-        return self.stacksets.values()
+        pass
 
     def list_stack_set_operations(self, stackset_name: str) -> list[dict[str, Any]]:
-        stackset = self.describe_stack_set(stackset_name)
-        return stackset.operations
+        pass
 
     def stop_stack_set_operation(self, stackset_name: str, operation_id: str) -> None:
-        stackset = self.describe_stack_set(stackset_name)
-        stackset.update_operation(operation_id, "STOPPED")
+        pass
 
     def describe_stack_set_operation(
         self, stackset_name: str, operation_id: str
     ) -> tuple[StackSet, dict[str, Any]]:
-        stackset = self.describe_stack_set(stackset_name)
-        operation = stackset.get_operation(operation_id)
-        return stackset, operation
+        pass
 
     def list_stack_set_operation_results(
         self, stackset_name: str, operation_id: str
     ) -> dict[str, Any]:
-        stackset = self.describe_stack_set(stackset_name)
-        return stackset.get_operation(operation_id)
+        pass
 
     def create_stack_instances(
         self,
@@ -928,15 +768,7 @@ class CloudFormationBackend(BaseBackend):
         """
         The following parameters are not yet implemented: DeploymentTargets.AccountFilterType, DeploymentTargets.AccountsUrl, OperationPreferences, CallAs
         """
-        stackset = self.describe_stack_set(stackset_name)
-
-        operation_id = stackset.create_stack_instances(
-            accounts=accounts,
-            regions=regions,
-            deployment_targets=deployment_targets,
-            parameters=parameters,
-        )
-        return operation_id
+        pass
 
     def update_stack_instances(
         self,
@@ -948,8 +780,7 @@ class CloudFormationBackend(BaseBackend):
         """
         Calling this will update the parameters, but the actual resources are not updated
         """
-        stack_set = self.describe_stack_set(stackset_name)
-        return stack_set.update_instances(accounts, regions, parameters)
+        pass
 
     def update_stack_set(
         self,
@@ -964,22 +795,7 @@ class CloudFormationBackend(BaseBackend):
         regions: list[str],
         operation_id: str,
     ) -> dict[str, Any]:
-        stackset = self.describe_stack_set(stackset_name)
-        resolved_parameters = self._resolve_update_parameters(
-            instance=stackset, incoming_params=parameters
-        )
-        update = stackset.update(
-            template=template,
-            description=description,
-            parameters=resolved_parameters,
-            tags=tags,
-            admin_role=admin_role,
-            execution_role=execution_role,
-            accounts=accounts,
-            regions=regions,
-            operation_id=operation_id,
-        )
-        return update
+        pass
 
     def delete_stack_instances(
         self, stackset_name: str, accounts: list[str], regions: list[str]
@@ -987,9 +803,7 @@ class CloudFormationBackend(BaseBackend):
         """
         The following parameters are not  yet implemented: DeploymentTargets, OperationPreferences, RetainStacks, OperationId, CallAs
         """
-        stackset = self.describe_stack_set(stackset_name)
-        stackset.delete_stack_instances(accounts, regions)
-        return stackset
+        pass
 
     def create_stack(
         self,
@@ -1046,156 +860,39 @@ class CloudFormationBackend(BaseBackend):
         tags: Optional[dict[str, str]] = None,
         role_arn: Optional[str] = None,
     ) -> tuple[str, str]:
-        validate_create_change_set(change_set_name)
-        if change_set_type == "UPDATE":
-            for stack in self.stacks.values():
-                if stack.name == stack_name:
-                    break
-            else:
-                raise ValidationError(stack_name)
-        else:
-            stack_id = generate_stack_id(stack_name, self.region_name, self.account_id)
-            stack = Stack(
-                stack_id=stack_id,
-                name=stack_name,
-                template={},
-                parameters=parameters,
-                account_id=self.account_id,
-                region_name=self.region_name,
-                notification_arns=notification_arns,
-                tags=tags,
-                role_arn=role_arn,
-            )
-            self.stacks[stack_id] = stack
-            stack.status = "REVIEW_IN_PROGRESS"
-            stack._add_stack_event(
-                "REVIEW_IN_PROGRESS", resource_status_reason="User Initiated"
-            )
-
-        change_set_id = generate_changeset_id(
-            change_set_name, self.region_name, self.account_id
-        )
-
-        new_change_set = ChangeSet(
-            change_set_type=change_set_type,
-            change_set_id=change_set_id,
-            change_set_name=change_set_name,
-            stack=stack,
-            template=template,
-            parameters=parameters,
-            description=description,
-            notification_arns=notification_arns,
-            tags=tags,
-            role_arn=role_arn,
-        )
-        if (
-            change_set_type == "UPDATE"
-            and stack.has_template(template)
-            and stack.has_parameters(parameters)
-        ):
-            # Nothing has changed - mark it as such
-            new_change_set.status = "FAILED"
-            new_change_set.execution_status = "UNAVAILABLE"
-            new_change_set.status_reason = "The submitted information didn't contain changes. Submit different information to create a change set."
-        else:
-            new_change_set.status = "CREATE_COMPLETE"
-            new_change_set.execution_status = "AVAILABLE"
-        self.change_sets[change_set_id] = new_change_set
-        return change_set_id, stack.stack_id
+        pass
 
     def delete_change_set(self, change_set_name: str) -> None:
-        if change_set_name in self.change_sets:
-            # This means arn was passed in
-            del self.change_sets[change_set_name]
-        else:
-            for cs in self.change_sets:
-                if self.change_sets[cs].change_set_name == change_set_name:
-                    to_delete = cs
-                    break
-            del self.change_sets[to_delete]
+        pass
 
     def describe_change_set(self, change_set_name: str) -> Optional[ChangeSet]:
-        change_set = None
-        if change_set_name in self.change_sets:
-            # This means arn was passed in
-            change_set = self.change_sets[change_set_name]
-        else:
-            for cs in self.change_sets:
-                if self.change_sets[cs].change_set_name == change_set_name:
-                    change_set = self.change_sets[cs]
-        if change_set is None:
-            raise ValidationError(change_set_name)
-        return change_set
+        pass
 
     def execute_change_set(
         self, change_set_name: str, stack_name: Optional[str] = None
     ) -> None:
-        if change_set_name in self.change_sets:
-            # This means arn was passed in
-            change_set = self.change_sets[change_set_name]
-        else:
-            for cs in self.change_sets:
-                if self.change_sets[cs].change_set_name == change_set_name:
-                    change_set = self.change_sets[cs]
-
-        if change_set is None:
-            raise ValidationError(stack_name)
-
-        stack = self.stacks[change_set.stack_id]
-        # TODO: handle execution errors and implement rollback
-        if change_set.change_set_type == "CREATE":
-            stack._add_stack_event(
-                "CREATE_IN_PROGRESS", resource_status_reason="User Initiated"
-            )
-            change_set.apply()
-            stack._add_stack_event("CREATE_COMPLETE")
-        else:
-            stack._add_stack_event("UPDATE_IN_PROGRESS")
-            change_set.apply()
-            stack._add_stack_event("UPDATE_COMPLETE")
-
-        # set the execution status of the changeset
-        change_set.execution_status = "EXECUTE_COMPLETE"
-
-        # set the status of the stack
-        stack.status = f"{change_set.change_set_type}_COMPLETE"
-        stack.template = change_set.template
+        pass
 
     def describe_stacks(self, name_or_stack_id: str) -> list[Stack]:
-        stacks = self.stacks.values()
-        if name_or_stack_id:
-            for stack in stacks:
-                if stack.name == name_or_stack_id or stack.stack_id == name_or_stack_id:
-                    return [stack]
-            if self.deleted_stacks:
-                deleted_stacks = self.deleted_stacks.values()
-                for stack in deleted_stacks:
-                    if stack.stack_id == name_or_stack_id:
-                        return [stack]
-            raise ValidationError(name_or_stack_id)
-        else:
-            return list(stacks)
+        pass
 
     def describe_stack_instance(
         self, stack_set_name: str, account_id: str, region: str
     ) -> dict[str, Any]:
-        stack_set = self.describe_stack_set(stack_set_name)
-        return stack_set.instances.get_instance(account_id, region).to_dict()
+        pass
 
     def list_stack_instances(self, stackset_name: str) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented.
         The parameters StackInstanceAccount/StackInstanceRegion are not yet implemented.
         """
-        stack_set = self.describe_stack_set(stackset_name)
-        return [i.to_dict() for i in stack_set.instances.stack_instances]
+        pass
 
     def list_change_sets(self) -> Iterable[ChangeSet]:
-        return self.change_sets.values()
+        pass
 
     def list_stacks(self, status_filter: Optional[list[str]] = None) -> list[Stack]:
-        total_stacks = list(self.stacks.values()) + list(self.deleted_stacks.values())
-        return filter_stacks(total_stacks, status_filter)
+        pass
 
     def get_stack(self, name_or_stack_id: str) -> Stack:
         all_stacks = dict(self.deleted_stacks, **self.stacks)
@@ -1217,62 +914,31 @@ class CloudFormationBackend(BaseBackend):
         parameters: list[dict[str, Any]],
         tags: Optional[dict[str, str]],
     ) -> Stack:
-        stack = self.get_stack(name)
-        resolved_parameters = self._resolve_update_parameters(
-            instance=stack, incoming_params=parameters
-        )
-        stack.update(template, role_arn, parameters=resolved_parameters, tags=tags)
-        return stack
+        pass
 
     def get_stack_policy(self, stack_name: str) -> str:
-        try:
-            stack = self.get_stack(stack_name)
-        except ValidationError:
-            raise ValidationError(message=f"Stack: {stack_name} does not exist")
-        return stack.policy
+        pass
 
     def set_stack_policy(self, stack_name: str, policy_body: str) -> None:
         """
         Note that Moto does no validation/parsing/enforcement of this policy - we simply persist it.
         """
-        try:
-            stack = self.get_stack(stack_name)
-        except ValidationError:
-            raise ValidationError(message=f"Stack: {stack_name} does not exist")
-        stack.policy = policy_body
+        pass
 
     def describe_stack_resource(
         self, stack_name: str, logical_resource_id: str
     ) -> tuple[Stack, type[CloudFormationModel]]:
-        stack = self.get_stack(stack_name)
-
-        for stack_resource in stack.stack_resources:
-            if stack_resource.logical_resource_id == logical_resource_id:  # type: ignore[attr-defined]
-                return stack, stack_resource
-
-        message = (
-            f"Resource {logical_resource_id} does not exist for stack {stack_name}"
-        )
-        raise ValidationError(stack_name, message)
+        pass
 
     def describe_stack_resources(
         self, stack_name: str, logical_resource_id: str
     ) -> tuple[Stack, Iterable[type[CloudFormationModel]]]:
-        stack = self.get_stack(stack_name)
-
-        if logical_resource_id is not None:
-            for res in stack.stack_resources:
-                if res.logical_resource_id == logical_resource_id:  # type: ignore[attr-defined]
-                    return stack, [res]
-            return stack, []
-
-        return stack, stack.stack_resources
+        pass
 
     def list_stack_resources(
         self, stack_name_or_id: str
     ) -> Iterable[type[CloudFormationModel]]:
-        stack = self.get_stack(stack_name_or_id)
-        return stack.stack_resources
+        pass
 
     def delete_stack(self, name_or_stack_id: str) -> None:
         if name_or_stack_id in self.stacks:
@@ -1293,24 +959,16 @@ class CloudFormationBackend(BaseBackend):
     def list_exports(
         self, tokenstr: Optional[str]
     ) -> tuple[list[Export], Optional[str]]:
-        all_exports = list(self.exports.values())
-        if tokenstr is None:
-            exports = all_exports[0:100]
-            next_token = "100" if len(all_exports) > 100 else None
-        else:
-            token = int(tokenstr)
-            exports = all_exports[token : token + 100]
-            next_token = str(token + 100) if len(all_exports) > token + 100 else None
-        return exports, next_token
+        pass
 
     def describe_stack_events(self, stack_name: str) -> list[Event]:
-        return self.get_stack(stack_name).events
+        pass
 
     def get_template(self, name_or_stack_id: str) -> Union[str, dict[str, Any]]:
         return self.get_stack(name_or_stack_id).template
 
     def validate_template(self, template: str) -> list[Any]:
-        return validate_template_cfn_lint(template)
+        pass
 
     def _validate_export_uniqueness(self, stack: Stack) -> None:
         new_stack_export_names = [x.name for x in stack.exports]

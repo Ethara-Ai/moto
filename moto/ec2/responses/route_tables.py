@@ -5,18 +5,7 @@ from ._base_response import EC2BaseResponse
 
 class RouteTables(EC2BaseResponse):
     def associate_route_table(self) -> ActionResult:
-        route_table_id = self._get_param("RouteTableId")
-        gateway_id = self._get_param("GatewayId")
-        subnet_id = self._get_param("SubnetId")
-        association_id = self.ec2_backend.associate_route_table(
-            route_table_id, gateway_id, subnet_id
-        )
-        return ActionResult(
-            {
-                "AssociationId": association_id,
-                "AssociationState": {"State": "associated"},
-            }
-        )
+        pass
 
     def create_route(self) -> ActionResult:
         route_table_id = self._get_param("RouteTableId")
@@ -60,17 +49,7 @@ class RouteTables(EC2BaseResponse):
         return ActionResult({"RouteTable": route_table})
 
     def delete_route(self) -> ActionResult:
-        route_table_id = self._get_param("RouteTableId")
-        destination_cidr_block = self._get_param("DestinationCidrBlock")
-        destination_ipv6_cidr_block = self._get_param("DestinationIpv6CidrBlock")
-        destination_prefix_list_id = self._get_param("DestinationPrefixListId")
-        self.ec2_backend.delete_route(
-            route_table_id,
-            destination_cidr_block,
-            destination_ipv6_cidr_block,
-            destination_prefix_list_id,
-        )
-        return EmptyResult()
+        pass
 
     def delete_route_table(self) -> ActionResult:
         route_table_id = self._get_param("RouteTableId")
@@ -84,48 +63,10 @@ class RouteTables(EC2BaseResponse):
         return ActionResult({"RouteTables": route_tables})
 
     def disassociate_route_table(self) -> ActionResult:
-        association_id = self._get_param("AssociationId")
-        self.ec2_backend.disassociate_route_table(association_id)
-        return EmptyResult()
+        pass
 
     def replace_route(self) -> ActionResult:
-        route_table_id = self._get_param("RouteTableId")
-        destination_cidr_block = self._get_param("DestinationCidrBlock")
-        destination_ipv6_cidr_block = self._get_param("DestinationIpv6CidrBlock")
-        destination_prefix_list_id = self._get_param("DestinationPrefixListId")
-        gateway_id = self._get_param("GatewayId")
-        instance_id = self._get_param("InstanceId")
-        interface_id = self._get_param("NetworkInterfaceId")
-        pcx_id = self._get_param("VpcPeeringConnectionId")
-        nat_gateway_id = self._get_param("NatGatewayId")
-        egress_only_igw_id = self._get_param("EgressOnlyInternetGatewayId")
-        transit_gateway_id = self._get_param("TransitGatewayId")
-
-        self.ec2_backend.replace_route(
-            route_table_id,
-            destination_cidr_block,
-            destination_ipv6_cidr_block,
-            destination_prefix_list_id,
-            nat_gateway_id,
-            egress_only_igw_id,
-            transit_gateway_id,
-            gateway_id=gateway_id,
-            instance_id=instance_id,
-            interface_id=interface_id,
-            vpc_peering_connection_id=pcx_id,
-        )
-
-        return EmptyResult()
+        pass
 
     def replace_route_table_association(self) -> ActionResult:
-        route_table_id = self._get_param("RouteTableId")
-        association_id = self._get_param("AssociationId")
-        new_association_id = self.ec2_backend.replace_route_table_association(
-            association_id, route_table_id
-        )
-        return ActionResult(
-            {
-                "NewAssociationId": new_association_id,
-                "AssociationState": {"State": "associated"},
-            }
-        )
+        pass

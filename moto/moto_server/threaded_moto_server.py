@@ -19,11 +19,7 @@ class ThreadedMotoServer:
         self._verbose = verbose
 
     def _server_entry(self) -> None:
-        app = DomainDispatcherApplication(create_backend_app)
-
-        self._server = make_server(self._ip_address, self._port, app, True)
-        self._server_ready_event.set()
-        self._server.serve_forever()
+        pass
 
     def start(self) -> None:
         if self._verbose:
@@ -35,9 +31,7 @@ class ThreadedMotoServer:
         self._server_ready_event.wait()
 
     def get_host_and_port(self) -> tuple[str, int]:
-        assert self._server is not None, "Make sure to call start() first"
-        host, port = self._server.server_address[:2]
-        return (str(host), port)
+        pass
 
     def stop(self) -> None:
         self._server_ready_event.clear()

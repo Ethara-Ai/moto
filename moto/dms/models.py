@@ -43,29 +43,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         The following parameters are not yet implemented:
         CDCStartTime, CDCStartPosition, CDCStopPosition, Tags, TaskData, ResourceIdentifier
         """
-        replication_task = FakeReplicationTask(
-            replication_task_identifier=replication_task_identifier,
-            source_endpoint_arn=source_endpoint_arn,
-            target_endpoint_arn=target_endpoint_arn,
-            replication_instance_arn=replication_instance_arn,
-            migration_type=migration_type,
-            table_mappings=table_mappings,
-            replication_task_settings=replication_task_settings,
-            account_id=self.account_id,
-            region_name=self.region_name,
-        )
-
-        if self.replication_tasks.get(replication_task.arn):
-            raise ResourceAlreadyExistsFault(
-                "The resource you are attempting to create already exists."
-            )
-
-        self.replication_tasks[replication_task.arn] = replication_task
-
-        if tags:
-            self.tagger.tag_resource(replication_task.arn, tags)
-
-        return replication_task
+        pass
 
     def start_replication_task(
         self, replication_task_arn: str
@@ -74,28 +52,15 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         The following parameters have not yet been implemented:
         StartReplicationTaskType, CDCStartTime, CDCStartPosition, CDCStopPosition
         """
-        if not self.replication_tasks.get(replication_task_arn):
-            raise ResourceNotFoundFault("Replication task could not be found.")
-
-        return self.replication_tasks[replication_task_arn].start()
+        pass
 
     def stop_replication_task(self, replication_task_arn: str) -> "FakeReplicationTask":
-        if not self.replication_tasks.get(replication_task_arn):
-            raise ResourceNotFoundFault("Replication task could not be found.")
-
-        return self.replication_tasks[replication_task_arn].stop()
+        pass
 
     def delete_replication_task(
         self, replication_task_arn: str
     ) -> "FakeReplicationTask":
-        if not self.replication_tasks.get(replication_task_arn):
-            raise ResourceNotFoundFault("Replication task could not be found.")
-
-        task = self.replication_tasks[replication_task_arn]
-        task.delete()
-        self.replication_tasks.pop(replication_task_arn)
-
-        return task
+        pass
 
     def describe_replication_tasks(
         self, filters: list[dict[str, Any]], max_records: int
@@ -103,12 +68,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         """
         The parameter WithoutSettings has not yet been implemented
         """
-        replication_tasks = filter_tasks(list(self.replication_tasks.values()), filters)
-
-        if max_records and max_records > 0:
-            replication_tasks = replication_tasks[:max_records]
-
-        return replication_tasks
+        pass
 
     def create_replication_instance(
         self,
@@ -130,38 +90,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         network_type: Optional[str] = None,
         kerberos_authentication_settings: Optional[dict[str, str]] = None,
     ) -> "FakeReplicationInstance":
-        replication_instance = FakeReplicationInstance(
-            replication_instance_identifier=replication_instance_identifier,
-            replication_instance_class=replication_instance_class,
-            allocated_storage=allocated_storage,
-            vpc_security_group_ids=vpc_security_group_ids or [],
-            availability_zone=availability_zone,
-            replication_subnet_group_identifier=replication_subnet_group_identifier,
-            preferred_maintenance_window=preferred_maintenance_window,
-            multi_az=multi_az,
-            engine_version=engine_version,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            tags=tags or [],
-            kms_key_id=kms_key_id,
-            publicly_accessible=publicly_accessible,
-            dns_name_servers=dns_name_servers,
-            resource_identifier=resource_identifier,
-            network_type=network_type,
-            kerberos_authentication_settings=kerberos_authentication_settings or {},
-            account_id=self.account_id,
-            region_name=self.region_name,
-        )
-
-        if self.replication_instances.get(replication_instance.arn):
-            raise ResourceAlreadyExistsFault(
-                "The resource you are attempting to create already exists."
-            )
-
-        self.replication_instances[replication_instance.arn] = replication_instance
-        if tags:
-            self.tagger.tag_resource(replication_instance.arn, tags)
-
-        return replication_instance
+        pass
 
     def describe_replication_instances(
         self,
@@ -170,63 +99,12 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         marker: Optional[str] = None,
     ) -> list["FakeReplicationInstance"]:
         """Get information about replication instances with optional filtering"""
-        ### TODO: Implement pagination
-
-        replication_instances = list(self.replication_instances.values())
-
-        if filters:
-            for filter_obj in filters:
-                filter_name = filter_obj.get("Name", "")
-                filter_values = filter_obj.get("Values", [])
-
-                if filter_name == "replication-instance-id":
-                    replication_instances = [
-                        instance
-                        for instance in replication_instances
-                        if instance.id in filter_values
-                    ]
-                elif filter_name == "replication-instance-arn":
-                    replication_instances = [
-                        instance
-                        for instance in replication_instances
-                        if instance.arn in filter_values
-                    ]
-                elif filter_name == "replication-instance-class":
-                    replication_instances = [
-                        instance
-                        for instance in replication_instances
-                        if instance.replication_instance_class in filter_values
-                    ]
-                elif filter_name == "engine-version":
-                    replication_instances = [
-                        instance
-                        for instance in replication_instances
-                        if instance.engine_version in filter_values
-                    ]
-        for replication_instance in replication_instances:
-            replication_instance.advance()
-        return replication_instances
+        pass
 
     def delete_replication_instance(
         self, replication_instance_arn: str
     ) -> "FakeReplicationInstance":
-        if not self.replication_instances.get(replication_instance_arn):
-            raise ResourceNotFoundFault("Replication instance could not be found.")
-
-        replication_instance = self.replication_instances[replication_instance_arn]
-        replication_instance.delete()
-        self.replication_instances.pop(replication_instance_arn)
-
-        # remove any connections we might have tested linked to this instance
-        connections = [
-            connection
-            for connection in self.connections
-            if connection.replication_instance_arn == replication_instance_arn
-        ]
-        for connection in connections:
-            self.connections.remove(connection)
-
-        return replication_instance
+        pass
 
     def create_endpoint(
         self,
@@ -324,27 +202,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         max_records: Optional[int],
         marker: Optional[str],
     ) -> list["Endpoint"]:
-        endpoints = list(self.endpoints.values())
-        filter_map = {
-            "endpoint-arn": "endpoint_arn",
-            "endpoint-type": "endpoint_type",
-            "endpoint-id": "endpoint_identifier",
-            "engine-name": "engine_name",
-        }
-
-        for filter in filters:
-            filter_name = filter.get("Name")
-            filter_values = filter.get("Values", [])
-            if filter_name not in filter_map:
-                raise ValueError(f"Invalid filter name: {filter_name}")
-
-            attribute = filter_map[filter_name]
-            endpoints = [
-                endpoint
-                for endpoint in endpoints
-                if getattr(endpoint, attribute) in filter_values
-            ]
-        return endpoints
+        pass
 
     def list_tags_for_resource(
         self, resource_arn_list: list[str]
@@ -386,23 +244,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         subnet_ids: list[str],
         tags: Optional[list[dict[str, str]]] = None,
     ) -> "FakeReplicationSubnetGroup":
-        replication_subnet_group = FakeReplicationSubnetGroup(
-            replication_subnet_group_identifier=replication_subnet_group_identifier,
-            replication_subnet_group_description=replication_subnet_group_description,
-        )
-        if tags:
-            self.tagger.tag_resource(
-                replication_subnet_group.replication_subnet_group_identifier, tags
-            )
-        if self.replication_subnet_groups.get(replication_subnet_group_identifier):
-            raise ResourceAlreadyExistsFault(
-                "The resource you are attempting to create already exists."
-            )
-
-        self.replication_subnet_groups[
-            replication_subnet_group.replication_subnet_group_identifier
-        ] = replication_subnet_group
-        return replication_subnet_group
+        pass
 
     # TODO implement pagination
     def describe_replication_subnet_groups(
@@ -411,73 +253,17 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         max_records: Optional[int],
         marker: Optional[str],
     ) -> list["FakeReplicationSubnetGroup"]:
-        subnet_groups = list(self.replication_subnet_groups.values())
-        filter_map = {
-            "replication-subnet-group-id": "replication_subnet_group_identifier"
-        }
-
-        for filter in filters:
-            filter_name = filter.get("Name")
-            filter_values = filter.get("Values", [])
-            if filter_name not in filter_map:
-                raise ValueError(f"Invalid filter name: {filter_name}")
-
-            attribute = filter_map[filter_name]
-            subnet_groups = [
-                subnet_group
-                for subnet_group in subnet_groups
-                if getattr(subnet_group, attribute) in filter_values
-            ]
-
-        return subnet_groups
+        pass
 
     def delete_replication_subnet_group(
         self, replication_subnet_group_identifier: str
     ) -> "FakeReplicationSubnetGroup":
-        if not self.replication_subnet_groups.get(replication_subnet_group_identifier):
-            raise ResourceNotFoundFault("Replication subnet group could not be found.")
-
-        replication_subnet_group = self.replication_subnet_groups[
-            replication_subnet_group_identifier
-        ]
-        self.replication_subnet_groups.pop(replication_subnet_group_identifier)
-        return replication_subnet_group
+        pass
 
     def test_connection(
         self, replication_instance_arn: str, endpoint_arn: str
     ) -> "FakeConnection":
-        if not self.replication_instances.get(replication_instance_arn):
-            raise ResourceNotFoundFault("Replication instance could not be found.")
-        replication_instance = self.replication_instances[replication_instance_arn]
-        endpoints = [
-            endpoint
-            for endpoint in list(self.endpoints.values())
-            if endpoint.endpoint_arn == endpoint_arn
-        ]
-
-        if len(endpoints) == 0:
-            raise ResourceNotFoundFault("Endpoint could not be found.")
-        endpoint = endpoints[0]
-        connections = self.connections
-        connections = [
-            connection
-            for connection in connections
-            if connection.replication_instance_arn == replication_instance_arn
-        ]
-        connections = [
-            connection
-            for connection in connections
-            if connection.endpoint_arn == endpoint_arn
-        ]
-        if len(connections) == 0:
-            connection = FakeConnection(
-                replication_instance_arn=replication_instance.arn,
-                endpoint_arn=endpoint.endpoint_arn,
-                replication_instance_identifier=replication_instance.id,
-                endpoint_identifier=endpoint.endpoint_identifier,
-            )
-            self.connections.append(connection)
-        return connection
+        pass
 
     # TODO implement pagination
     def describe_connections(
@@ -486,26 +272,7 @@ class DatabaseMigrationServiceBackend(BaseBackend):
         max_records: Optional[int],
         marker: Optional[str],
     ) -> list["FakeConnection"]:
-        filter_map = {
-            "endpoint-arn": "endpoint_arn",
-            "replication-instance-arn": "replication_instance_arn",
-        }
-        connections = self.connections
-        for filter in filters:
-            filter_name = filter.get("Name")
-            filter_values = filter.get("Values", [])
-            if filter_name not in filter_map:
-                raise ValueError(f"Invalid filter name: {filter_name}")
-
-            attribute = filter_map[filter_name]
-            connections = [
-                connection
-                for connection in self.connections
-                if getattr(connection, attribute) in filter_values
-            ]
-        for connection in connections:
-            connection.advance()
-        return connections
+        pass
 
 
 class Endpoint(BaseModel):
@@ -701,8 +468,7 @@ class FakeReplicationTask(BaseModel):
         }
 
     def ready(self) -> "FakeReplicationTask":
-        self.status = "ready"
-        return self
+        pass
 
     def start(self) -> "FakeReplicationTask":
         self.status = "starting"

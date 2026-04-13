@@ -45,14 +45,7 @@ class TagBackend:
         return True
 
     def delete_tags(self, resource_ids: list[str], tags: dict[str, str]) -> bool:
-        for resource_id in resource_ids:
-            for tag in tags:
-                if tag in self.tags[resource_id]:
-                    if tags[tag] is None:
-                        self.tags[resource_id].pop(tag)
-                    elif tags[tag] == self.tags[resource_id][tag]:
-                        self.tags[resource_id].pop(tag)
-        return True
+        pass
 
     def describe_tags(
         self, filters: Optional[dict[str, list[str]]] = None

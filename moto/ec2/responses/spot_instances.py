@@ -6,29 +6,13 @@ from ._base_response import EC2BaseResponse
 
 class SpotInstances(EC2BaseResponse):
     def cancel_spot_instance_requests(self) -> ActionResult:
-        request_ids = self._get_param("SpotInstanceRequestIds", [])
-
-        self.error_on_dryrun()
-
-        requests = self.ec2_backend.cancel_spot_instance_requests(request_ids)
-        cancelled = [
-            {"SpotInstanceRequestId": r.id, "State": "cancelled"} for r in requests
-        ]
-        return ActionResult({"CancelledSpotInstanceRequests": cancelled})
+        pass
 
     def create_spot_datafeed_subscription(self) -> None:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "SpotInstances.create_spot_datafeed_subscription is not yet implemented"
-        )
+        pass
 
     def delete_spot_datafeed_subscription(self) -> None:
-        self.error_on_dryrun()
-
-        raise NotImplementedError(
-            "SpotInstances.delete_spot_datafeed_subscription is not yet implemented"
-        )
+        pass
 
     def describe_spot_datafeed_subscription(self) -> None:
         raise NotImplementedError(
@@ -44,22 +28,7 @@ class SpotInstances(EC2BaseResponse):
         return ActionResult({"SpotInstanceRequests": requests})
 
     def describe_spot_price_history(self) -> ActionResult:
-        instance_types_filters = self._get_param("InstanceTypes", [])
-        filter_dict = self._filters_from_querystring()
-        prices = self.ec2_backend.describe_spot_price_history(
-            instance_types_filters, filter_dict
-        )
-        history = [
-            {
-                "InstanceType": p["InstanceType"],
-                "ProductDescription": "Linux/UNIX (Amazon VPC)",
-                "SpotPrice": "0.00001",
-                "AvailabilityZone": p["Location"],
-                "Timestamp": "2006-01-02T15:04:05.999999999Z",
-            }
-            for p in prices
-        ]
-        return ActionResult({"SpotPriceHistory": history})
+        pass
 
     def request_spot_instances(self) -> ActionResult:
         price = self._get_param("SpotPrice")

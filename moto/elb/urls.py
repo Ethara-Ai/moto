@@ -13,14 +13,7 @@ def api_version_elb_backend(*args: Any, **kwargs: Any) -> Any:
     has _got_ to be a better way to do this. Please help us think of
     one.
     """
-    request = normalize_request(args[0])
-    version = request.values.get("Version")
-    if "2012-06-01" == version:
-        return ELBResponse.dispatch(*args, **kwargs)
-    elif "2015-12-01" == version:
-        return ELBV2Response.dispatch(*args, **kwargs)
-    else:
-        raise Exception(f"Unknown ELB API version: {version}")
+    pass
 
 
 url_bases = [r"https?://elasticloadbalancing\.(.+)\.amazonaws.com"]

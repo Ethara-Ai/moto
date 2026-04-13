@@ -38,14 +38,10 @@ class Activity:
         self._tasks.append(task)
 
     def get_task(self) -> Optional[ActivityTask]:
-        return self._tasks.popleft()
+        pass
 
     def to_describe_activity_output(self) -> DescribeActivityOutput:
-        return DescribeActivityOutput(
-            activityArn=self.arn, name=self.name, creationDate=self.creation_date
-        )
+        pass
 
     def to_activity_list_item(self) -> ActivityListItem:
-        return ActivityListItem(
-            activityArn=self.arn, name=self.name, creationDate=self.creation_date
-        )
+        pass

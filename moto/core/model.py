@@ -44,15 +44,15 @@ class Shape(BotocoreShape):
 
     @property
     def is_flattened(self) -> bool:
-        return self.serialization.get("flattened", False)
+        pass
 
     @property
     def is_http_header_trait(self) -> bool:
-        return self.serialization.get("location") in ["header", "headers"]
+        pass
 
     @property
     def is_not_bound_to_body(self) -> bool:
-        return "location" in self.serialization
+        pass
 
 
 class StringShape(BotocoreStringShape, Shape):
@@ -70,15 +70,11 @@ class MapShape(BotocoreMapShape, Shape):
 class StructureShape(BotocoreStructureShape, Shape):
     @CachedProperty
     def members(self) -> dict[str, Shape]:  # type: ignore[override]
-        return cast(dict[str, Shape], super().members)
+        pass
 
     @CachedProperty
     def error_code_aliases(self) -> list[str]:
-        if not self.metadata.get("exception", False):
-            return []
-        error_metadata = self.metadata.get("error", {})
-        aliases = error_metadata.get("codeAliases", [])
-        return aliases
+        pass
 
 
 class ServiceModel(BotocoreServiceModel):
@@ -97,7 +93,7 @@ class ServiceModel(BotocoreServiceModel):
 
     @CachedProperty
     def is_query_compatible(self) -> bool:
-        return "awsQueryCompatible" in self.metadata
+        pass
 
 
 class OperationModel(BotocoreOperationModel):
@@ -106,7 +102,7 @@ class OperationModel(BotocoreOperationModel):
 
     @property
     def service_model(self) -> ServiceModel:
-        return self._service_model
+        pass
 
 
 class ShapeResolver(BotocoreShapeResolver):
@@ -120,11 +116,4 @@ class ShapeResolver(BotocoreShapeResolver):
     def get_shape_by_name(
         self, shape_name: str, member_traits: Mapping[str, Any] | None = None
     ) -> Shape:
-        shape = super().get_shape_by_name(shape_name, member_traits)
-        # The SHAPE_CLASSES dict only allows us to override Shape subclasses,
-        # but Botocore will return its own Shape base class for unknown types.
-        # If the returned shape is not a part of our hierarchy, we need to
-        # convert it to our Shape base class here.
-        if not isinstance(shape, Shape):
-            shape = Shape(shape_name, getattr(shape, "_shape_model", {}), self)
-        return shape
+        pass

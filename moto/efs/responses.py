@@ -14,7 +14,7 @@ class EFSResponse(BaseResponse):
 
     @property
     def efs_backend(self) -> EFSBackend:
-        return efs_backends[self.current_account][self.region]
+        pass
 
     def create_file_system(self) -> TYPE_RESPONSE:
         creation_token = self._get_param("CreationToken")
@@ -81,26 +81,7 @@ class EFSResponse(BaseResponse):
         )
 
     def describe_mount_targets(self) -> TYPE_RESPONSE:
-        max_items = self._get_int_param("MaxItems", 10)
-        marker = self._get_param("Marker")
-        file_system_id = self._get_param("FileSystemId")
-        mount_target_id = self._get_param("MountTargetId")
-        access_point_id = self._get_param("AccessPointId")
-        next_marker, mount_targets = self.efs_backend.describe_mount_targets(
-            max_items=max_items,
-            file_system_id=file_system_id,
-            mount_target_id=mount_target_id,
-            access_point_id=access_point_id,
-            marker=marker,
-        )
-        resp_json: dict[str, Any] = {
-            "MountTargets": [mt.info_json() for mt in mount_targets]
-        }
-        if marker:
-            resp_json["Marker"] = marker
-        if next_marker:
-            resp_json["NextMarker"] = next_marker
-        return json.dumps(resp_json), {"Content-Type": "application/json"}
+        pass
 
     def delete_file_system(self) -> TYPE_RESPONSE:
         file_system_id = self._get_param("FileSystemId")
@@ -113,10 +94,7 @@ class EFSResponse(BaseResponse):
         return json.dumps({}), {"status": 204, "Content-Type": "application/json"}
 
     def describe_backup_policy(self) -> TYPE_RESPONSE:
-        file_system_id = self._get_param("FileSystemId")
-        backup_policy = self.efs_backend.describe_backup_policy(file_system_id)
-        resp = {"BackupPolicy": backup_policy}
-        return json.dumps(resp), {"Content-Type": "application/json"}
+        pass
 
     def put_lifecycle_configuration(self) -> TYPE_RESPONSE:
         file_system_id = self._get_param("FileSystemId")
@@ -127,28 +105,13 @@ class EFSResponse(BaseResponse):
         }
 
     def describe_lifecycle_configuration(self) -> TYPE_RESPONSE:
-        file_system_id = self._get_param("FileSystemId")
-        policies = self.efs_backend.describe_lifecycle_configuration(file_system_id)
-        return json.dumps({"LifecyclePolicies": policies}), {
-            "Content-Type": "application/json"
-        }
+        pass
 
     def describe_mount_target_security_groups(self) -> TYPE_RESPONSE:
-        mount_target_id = self._get_param("MountTargetId")
-        security_groups = self.efs_backend.describe_mount_target_security_groups(
-            mount_target_id
-        )
-        return json.dumps({"SecurityGroups": security_groups}), {
-            "Content-Type": "application/json"
-        }
+        pass
 
     def modify_mount_target_security_groups(self) -> TYPE_RESPONSE:
-        mount_target_id = self._get_param("MountTargetId")
-        security_groups = self._get_param("SecurityGroups")
-        self.efs_backend.modify_mount_target_security_groups(
-            mount_target_id, security_groups
-        )
-        return "{}", {"Content-Type": "application/json"}
+        pass
 
     def create_access_point(self) -> TYPE_RESPONSE:
         client_token = self._get_param("ClientToken")
@@ -168,13 +131,7 @@ class EFSResponse(BaseResponse):
         }
 
     def describe_access_points(self) -> TYPE_RESPONSE:
-        access_point_id = self._get_param("AccessPointId")
-        file_system_id = self._get_param("FileSystemId")
-        access_points = self.efs_backend.describe_access_points(
-            access_point_id, file_system_id
-        )
-        resp = [ap.info_json() for ap in access_points]
-        return json.dumps({"AccessPoints": resp}), {"Content-Type": "application/json"}
+        pass
 
     def delete_access_point(self) -> TYPE_RESPONSE:
         access_point_id = self._get_param("AccessPointId")
@@ -193,33 +150,10 @@ class EFSResponse(BaseResponse):
         return "{}", {"Content-Type": "application/json"}
 
     def untag_resource(self) -> TYPE_RESPONSE:
-        resource_id = self._get_param("ResourceId")
-        tag_keys = self.querystring.get("tagKeys", [])
-        self.efs_backend.untag_resource(resource_id, tag_keys)
-        return "{}", {"Content-Type": "application/json"}
+        pass
 
     def describe_file_system_policy(self) -> TYPE_RESPONSE:
-        file_system_id = self._get_param("FileSystemId")
-        policy = self.efs_backend.describe_file_system_policy(
-            file_system_id=file_system_id,
-        )
-        return (
-            json.dumps({"FileSystemId": file_system_id, "Policy": policy}),
-            {"Content-Type": "application/json"},
-        )
+        pass
 
     def put_file_system_policy(self) -> TYPE_RESPONSE:
-        file_system_id = self._get_param("FileSystemId")
-        policy = self._get_param("Policy")
-        bypass_policy_lockout_safety_check = (
-            self._get_param("BypassPolicyLockoutSafetyCheck") or False
-        )
-        self.efs_backend.put_file_system_policy(
-            file_system_id=file_system_id,
-            policy=policy,
-            bypass_policy_lockout_safety_check=bypass_policy_lockout_safety_check,
-        )
-        return (
-            json.dumps({"FileSystemId": file_system_id, "Policy": policy}),
-            {"Content-Type": "application/json"},
-        )
+        pass

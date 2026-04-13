@@ -113,17 +113,6 @@ class StateTaskServiceEcs(StateTaskServiceCallback):
         cluster_arn: str = submission_output["Tasks"][0]["ClusterArn"]
 
         def _sync_resolver() -> Optional[dict]:
-            describe_tasks_output = ecs_client.describe_tasks(
-                cluster=cluster_arn, tasks=[task_arn]
-            )
-            last_status: str = describe_tasks_output["tasks"][0]["lastStatus"]
-
-            if last_status == "STOPPED":
-                self._normalise_response(
-                    response=describe_tasks_output, service_action_name="describe_tasks"
-                )
-                return describe_tasks_output["Tasks"][0]  # noqa
-
-            return None
+            pass
 
         return _sync_resolver

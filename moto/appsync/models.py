@@ -119,7 +119,7 @@ class GraphqlSchema(BaseModel):
                 }
 
     def get_status(self) -> tuple[str, Optional[str]]:
-        return self.status, self.parse_error
+        pass
 
     def _parse_graphql_definition(self) -> None:
         try:
@@ -137,25 +137,7 @@ class GraphqlSchema(BaseModel):
             self.parse_error = str(e)
 
     def get_introspection_schema(self, format_: str, include_directives: bool) -> str:
-        from graphql import (
-            build_client_schema,
-            build_schema,
-            introspection_from_schema,
-            print_schema,
-        )
-
-        schema = build_schema(self.definition + AWS_CUSTOM_GRAPHQL)
-        introspection_data = introspection_from_schema(schema, descriptions=False)
-
-        if not include_directives:
-            introspection_data["__schema"]["directives"] = []
-
-        if format_ == "SDL":
-            return print_schema(build_client_schema(introspection_data))
-        elif format_ == "JSON":
-            return json.dumps(introspection_data)
-        else:
-            raise BadRequestException(message=f"Invalid format {format_} given")
+        pass
 
 
 class GraphqlAPIKey(BaseModel):
@@ -254,30 +236,24 @@ class GraphqlAPI(BaseModel):
             self.xray_enabled = xray_enabled
 
     def create_api_key(self, description: str, expires: Optional[int]) -> GraphqlAPIKey:
-        api_key = GraphqlAPIKey(description, expires)
-        self.api_keys[api_key.key_id] = api_key
-        return api_key
+        pass
 
     def list_api_keys(self) -> Iterable[GraphqlAPIKey]:
-        return self.api_keys.values()
+        pass
 
     def delete_api_key(self, api_key_id: str) -> None:
-        self.api_keys.pop(api_key_id)
+        pass
 
     def update_api_key(
         self, api_key_id: str, description: str, expires: Optional[int]
     ) -> GraphqlAPIKey:
-        api_key = self.api_keys[api_key_id]
-        api_key.update(description, expires)
-        return api_key
+        pass
 
     def start_schema_creation(self, definition: str) -> None:
-        graphql_definition = base64.b64decode(definition).decode("utf-8")
-
-        self.graphql_schema = GraphqlSchema(graphql_definition, region_name=self.region)
+        pass
 
     def get_schema_status(self) -> Any:
-        return self.graphql_schema.get_status()  # type: ignore[union-attr]
+        pass
 
     def get_type(self, type_name: str, type_format: str) -> Any:
         graphql_type = self.graphql_schema.get_type(type_name)  # type: ignore[union-attr]
@@ -293,15 +269,7 @@ class GraphqlAPI(BaseModel):
         at_rest_encryption_enabled: Optional[bool] = None,
         health_metrics_config: Optional[str] = None,
     ) -> APICache:
-        self.api_cache = APICache(
-            ttl,
-            api_caching_behavior,
-            type,
-            transit_encryption_enabled,
-            at_rest_encryption_enabled,
-            health_metrics_config,
-        )
-        return self.api_cache
+        pass
 
     def update_api_cache(
         self,
@@ -310,11 +278,10 @@ class GraphqlAPI(BaseModel):
         type: str,
         health_metrics_config: Optional[str] = None,
     ) -> APICache:
-        self.api_cache.update(ttl, api_caching_behavior, type, health_metrics_config)  # type: ignore[union-attr]
-        return self.api_cache  # type: ignore[return-value]
+        pass
 
     def delete_api_cache(self) -> None:
-        self.api_cache = None
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -466,22 +433,18 @@ class EventsAPI(BaseModel):
         return response
 
     def create_api_key(self, description: str, expires: Optional[int]) -> EventsAPIKey:
-        api_key = EventsAPIKey(description, expires)
-        self.api_keys[api_key.key_id] = api_key
-        return api_key
+        pass
 
     def list_api_keys(self) -> Iterable[EventsAPIKey]:
-        return self.api_keys.values()
+        pass
 
     def delete_api_key(self, api_key_id: str) -> None:
-        self.api_keys.pop(api_key_id)
+        pass
 
     def update_api_key(
         self, api_key_id: str, description: str, expires: Optional[int]
     ) -> EventsAPIKey:
-        api_key = self.api_keys[api_key_id]
-        api_key.update(description, expires)
-        return api_key
+        pass
 
 
 # endregion
@@ -510,25 +473,7 @@ class AppSyncBackend(BaseBackend):
         tags: dict[str, str],
         visibility: str,
     ) -> GraphqlAPI:
-        graphql_api = GraphqlAPI(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            authentication_type=authentication_type,
-            additional_authentication_providers=additional_authentication_providers,
-            log_config=log_config,
-            xray_enabled=xray_enabled,
-            user_pool_config=user_pool_config,
-            open_id_connect_config=open_id_connect_config,
-            lambda_authorizer_config=lambda_authorizer_config,
-            visibility=visibility,
-            backend=self,
-        )
-        self.graphql_apis[graphql_api.api_id] = graphql_api
-        self.tagger.tag_resource(
-            graphql_api.arn, TaggingService.convert_dict_to_tags_input(tags)
-        )
-        return graphql_api
+        pass
 
     def update_graphql_api(
         self,
@@ -542,55 +487,30 @@ class AppSyncBackend(BaseBackend):
         xray_enabled: str,
         lambda_authorizer_config: str,
     ) -> GraphqlAPI:
-        graphql_api = self.graphql_apis[api_id]
-        graphql_api.update(
-            name,
-            additional_authentication_providers,
-            authentication_type,
-            lambda_authorizer_config,
-            log_config,
-            open_id_connect_config,
-            user_pool_config,
-            xray_enabled,
-        )
-        return graphql_api
+        pass
 
     def get_graphql_api(self, api_id: str) -> GraphqlAPI:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        return self.graphql_apis[api_id]
+        pass
 
     def get_graphql_schema(self, api_id: str) -> GraphqlSchema:
-        graphql_api = self.get_graphql_api(api_id)
-        if not graphql_api.graphql_schema:
-            # When calling get_introspetion_schema without a graphql schema
-            # the response GraphQLSchemaException exception includes InvalidSyntaxError
-            # in the message. This might not be the case for other methods.
-            raise GraphQLSchemaException(message="InvalidSyntaxError")
-        return graphql_api.graphql_schema
+        pass
 
     def delete_graphql_api(self, api_id: str) -> None:
-        self.graphql_apis.pop(api_id)
+        pass
 
     def list_graphql_apis(self) -> Iterable[GraphqlAPI]:
         """
         Pagination or the maxResults-parameter have not yet been implemented.
         """
-        return self.graphql_apis.values()
+        pass
 
     def create_api_key(
         self, api_id: str, description: str, expires: Optional[int]
     ) -> Union[GraphqlAPIKey, EventsAPIKey]:
-        if api_id in self.graphql_apis:
-            return self.graphql_apis[api_id].create_api_key(description, expires)
-        else:
-            return self.events_apis[api_id].create_api_key(description, expires)
+        pass
 
     def delete_api_key(self, api_id: str, api_key_id: str) -> None:
-        if api_id in self.graphql_apis:
-            self.graphql_apis[api_id].delete_api_key(api_key_id)
-        else:
-            self.events_apis[api_id].delete_api_key(api_key_id)
+        pass
 
     def list_api_keys(
         self, api_id: str
@@ -598,12 +518,7 @@ class AppSyncBackend(BaseBackend):
         """
         Pagination or the maxResults-parameter have not yet been implemented.
         """
-        if api_id in self.graphql_apis:
-            return self.graphql_apis[api_id].list_api_keys()
-        elif api_id in self.events_apis:
-            return self.events_apis[api_id].list_api_keys()
-        else:
-            return []
+        pass
 
     def update_api_key(
         self,
@@ -612,21 +527,13 @@ class AppSyncBackend(BaseBackend):
         description: str,
         expires: Optional[int],
     ) -> Union[GraphqlAPIKey, EventsAPIKey]:
-        if api_id in self.graphql_apis:
-            return self.graphql_apis[api_id].update_api_key(
-                api_key_id, description, expires
-            )
-        else:
-            return self.events_apis[api_id].update_api_key(
-                api_key_id, description, expires
-            )
+        pass
 
     def start_schema_creation(self, api_id: str, definition: str) -> str:
-        self.graphql_apis[api_id].start_schema_creation(definition)
-        return "PROCESSING"
+        pass
 
     def get_schema_creation_status(self, api_id: str) -> Any:
-        return self.graphql_apis[api_id].get_schema_status()
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(
@@ -634,7 +541,7 @@ class AppSyncBackend(BaseBackend):
         )
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -643,20 +550,10 @@ class AppSyncBackend(BaseBackend):
         return self.graphql_apis[api_id].get_type(type_name, type_format)
 
     def get_api_cache(self, api_id: str) -> APICache:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        api_cache = self.graphql_apis[api_id].api_cache
-        if api_cache is None:
-            raise GraphqlAPICacheNotFound("get")
-        return api_cache
+        pass
 
     def delete_api_cache(self, api_id: str) -> None:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        if self.graphql_apis[api_id].api_cache is None:
-            raise GraphqlAPICacheNotFound("delete")
-        self.graphql_apis[api_id].delete_api_cache()
-        return
+        pass
 
     def create_api_cache(
         self,
@@ -668,20 +565,7 @@ class AppSyncBackend(BaseBackend):
         at_rest_encryption_enabled: Optional[bool] = None,
         health_metrics_config: Optional[str] = None,
     ) -> APICache:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        graphql_api = self.graphql_apis[api_id]
-        if graphql_api.api_cache is not None:
-            raise BadRequestException(message="The API has already enabled caching.")
-        api_cache = graphql_api.create_api_cache(
-            ttl,
-            api_caching_behavior,
-            type,
-            transit_encryption_enabled,
-            at_rest_encryption_enabled,
-            health_metrics_config,
-        )
-        return api_cache
+        pass
 
     def update_api_cache(
         self,
@@ -691,22 +575,10 @@ class AppSyncBackend(BaseBackend):
         type: str,
         health_metrics_config: Optional[str] = None,
     ) -> APICache:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        graphql_api = self.graphql_apis[api_id]
-        if graphql_api.api_cache is None:
-            raise GraphqlAPICacheNotFound("update")
-        api_cache = graphql_api.update_api_cache(
-            ttl, api_caching_behavior, type, health_metrics_config
-        )
-        return api_cache
+        pass
 
     def flush_api_cache(self, api_id: str) -> None:
-        if api_id not in self.graphql_apis:
-            raise GraphqlAPINotFound(api_id)
-        if self.graphql_apis[api_id].api_cache is None:
-            raise GraphqlAPICacheNotFound("flush")
-        return
+        pass
 
     def create_api(
         self,
@@ -715,31 +587,16 @@ class AppSyncBackend(BaseBackend):
         tags: Optional[dict[str, str]],
         event_config: Optional[dict[str, Any]],
     ) -> EventsAPI:
-        events_api = EventsAPI(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            owner_contact=owner_contact,
-            event_config=event_config,
-            backend=self,
-        )
-
-        self.events_apis[events_api.api_id] = events_api
-
-        self.tagger.tag_resource(
-            events_api.api_arn, TaggingService.convert_dict_to_tags_input(tags)
-        )
-
-        return events_api
+        pass
 
     def list_apis(self) -> Iterable[EventsAPI]:
         """
         Pagination or the maxResults-parameter have not yet been implemented.
         """
-        return self.events_apis.values()
+        pass
 
     def delete_api(self, api_id: str) -> None:
-        self.events_apis.pop(api_id)
+        pass
 
     def create_channel_namespace(
         self,
@@ -752,45 +609,13 @@ class AppSyncBackend(BaseBackend):
         handler_configs: Optional[dict[str, Any]] = None,
     ) -> ChannelNamespace:
         # Check if API exists
-        if api_id not in self.events_apis:
-            raise EventsAPINotFound(api_id)
-
-        channel_namespace = ChannelNamespace(
-            api_id=api_id,
-            name=name,
-            subscribe_auth_modes=subscribe_auth_modes,
-            publish_auth_modes=publish_auth_modes,
-            code_handlers=code_handlers,
-            handler_configs=handler_configs,
-            account_id=self.account_id,
-            region=self.region_name,
-            backend=self,
-        )
-
-        for api in self.events_apis.values():
-            if api.api_id == api_id:
-                api.channel_namespaces.append(channel_namespace)
-
-        if tags:
-            self.tagger.tag_resource(
-                channel_namespace.channel_namespace_arn,
-                TaggingService.convert_dict_to_tags_input(tags),
-            )
-
-        return channel_namespace
+        pass
 
     def list_channel_namespaces(self, api_id: str) -> Iterable[ChannelNamespace]:
-        if api_id not in self.events_apis:
-            raise EventsAPINotFound(api_id)
-        return self.events_apis[api_id].channel_namespaces
+        pass
 
     def delete_channel_namespace(self, api_id: str, name: str) -> None:
-        if api_id not in self.events_apis:
-            raise EventsAPINotFound(api_id)
-        for channel_namespace in self.events_apis[api_id].channel_namespaces:
-            if channel_namespace.name == name:
-                self.events_apis[api_id].channel_namespaces.remove(channel_namespace)
-                return
+        pass
 
     def get_api(self, api_id: str) -> EventsAPI:
         if api_id not in self.events_apis:

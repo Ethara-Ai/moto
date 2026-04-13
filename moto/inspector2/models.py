@@ -56,14 +56,7 @@ class AccountStatus(BaseModel):
         self.lambda_code = "DISABLED"
 
     def toggle(self, resource_types: list[str], enable: bool) -> None:
-        if "EC2" in resource_types:
-            self.ec2 = "ENABLED" if enable else "DISABLED"
-        if "ECR" in resource_types:
-            self.ecr = "ENABLED" if enable else "DISABLED"
-        if "LAMBDA" in resource_types:
-            self._lambda = "ENABLED" if enable else "DISABLED"
-        if "LAMBDA_CODE" in resource_types or "LAMBDACODE" in resource_types:
-            self.lambda_code = "ENABLED" if enable else "DISABLED"
+        pass
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -85,16 +78,7 @@ class AccountStatus(BaseModel):
         )
 
     def to_batch_json(self) -> dict[str, Any]:
-        return {
-            "accountId": self.account_id,
-            "resourceState": {
-                "ec2": {"status": self.ec2},
-                "ecr": {"status": self.ecr},
-                "lambda": {"status": self._lambda},
-                "lambdaCode": {"status": self.lambda_code},
-            },
-            "state": {"status": self._status()},
-        }
+        pass
 
 
 class Member(BaseModel):
@@ -139,34 +123,16 @@ class Inspector2Backend(BaseBackend):
         reason: str,
         tags: dict[str, str],
     ) -> str:
-        _filter = FilterResource(
-            region=self.region_name,
-            account_id=self.account_id,
-            action=action,
-            description=description,
-            filter_criteria=filter_criteria,
-            name=name,
-            reason=reason,
-            backend=self,
-        )
-        self.filters[_filter.arn] = _filter
-        self.tag_resource(_filter.arn, tags)
-        return _filter.arn
+        pass
 
     def delete_filter(self, arn: str) -> None:
-        self.filters.pop(arn, None)
+        pass
 
     def list_filters(self, action: str, arns: list[str]) -> Iterable[FilterResource]:
         """
         Pagination is not yet implemented
         """
-        return [
-            f
-            for f in self.filters.values()
-            if (arns and f.arn in arns)
-            or (action and f.action == action)
-            or (not arns and not action)
-        ]
+        pass
 
     def list_findings(
         self,
@@ -206,80 +172,49 @@ class Inspector2Backend(BaseBackend):
             findings = inspector2.list_findings()["findings"]
 
         """
-        key = f"{json.dumps(filter_criteria)}--{max_results}--{next_token}--{sort_criteria}"
-        if key not in self.findings and self.findings_queue:
-            self.findings[key] = self.findings_queue.pop(0)
-        if key in self.findings:
-            return self.findings[key]
-        else:
-            return []
+        pass
 
     def list_delegated_admin_accounts(self) -> dict[str, str]:
-        return self.admin_accounts
+        pass
 
     def enable_delegated_admin_account(self, account_id: str) -> None:
-        self.admin_accounts[account_id] = "ENABLED"
+        pass
 
     def disable_delegated_admin_account(self, account_id: str) -> None:
-        self.admin_accounts[account_id] = "DISABLED"
+        pass
 
     def describe_organization_configuration(self) -> dict[str, Any]:
-        return {"autoEnable": self.org_config, "maxAccountLimitReached": False}
+        pass
 
     def update_organization_configuration(
         self, auto_enable: dict[str, bool]
     ) -> dict[str, Any]:
-        self.org_config.update(auto_enable)
-        return {"autoEnable": self.org_config}
+        pass
 
     def disable(
         self, account_ids: list[str], resource_types: list[str]
     ) -> list[dict[str, Any]]:
-        for acct in account_ids:
-            if acct not in self.account_status:
-                self.account_status[acct] = AccountStatus(acct)
-            self.account_status[acct].toggle(resource_types, enable=False)
-
-        return [
-            status.to_json()
-            for a_id, status in self.account_status.items()
-            if a_id in account_ids
-        ]
+        pass
 
     def enable(
         self, account_ids: list[str], resource_types: list[str]
     ) -> list[dict[str, Any]]:
-        for acct in account_ids:
-            if acct not in self.account_status:
-                self.account_status[acct] = AccountStatus(acct)
-            self.account_status[acct].toggle(resource_types, enable=True)
-
-        return [
-            status.to_json()
-            for a_id, status in self.account_status.items()
-            if a_id in account_ids
-        ]
+        pass
 
     def batch_get_account_status(self, account_ids: list[str]) -> list[dict[str, Any]]:
-        return [
-            status.to_batch_json()
-            for a_id, status in self.account_status.items()
-            if a_id in account_ids
-        ]
+        pass
 
     def list_members(self) -> Iterable[Member]:
-        return self.members.values()
+        pass
 
     def associate_member(self, account_id: str) -> None:
-        self.members[account_id] = Member(
-            account_id=account_id, admin_account_id=self.account_id
-        )
+        pass
 
     def disassociate_member(self, account_id: str) -> None:
-        self.members[account_id].status = "DISABLED"
+        pass
 
     def get_member(self, account_id: str) -> Member:
-        return self.members[account_id]
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(
@@ -290,7 +225,7 @@ class Inspector2Backend(BaseBackend):
         return self.tagger.get_tag_dict_for_resource(resource_arn)
 
     def untag_resource(self, arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(arn, tag_keys)
+        pass
 
 
 inspector2_backends = BackendDict(Inspector2Backend, "inspector2")

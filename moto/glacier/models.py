@@ -130,59 +130,28 @@ class Vault(BaseModel):
         return self.archives[archive_id]
 
     def get_archive_body(self, archive_id: str) -> str:
-        return self.archives[archive_id]["body"]
+        pass
 
     def get_archive_list(self) -> list[dict[str, Any]]:
-        archive_list = []
-        for a in self.archives:
-            archive = self.archives[a]
-            aobj = {
-                "ArchiveId": a,
-                "ArchiveDescription": archive["description"],
-                "CreationDate": archive["creation_date"],
-                "Size": archive["size"],
-                "SHA256TreeHash": archive["sha256"],
-            }
-            archive_list.append(aobj)
-        return archive_list
+        pass
 
     def delete_archive(self, archive_id: str) -> dict[str, Any]:
-        return self.archives.pop(archive_id)
+        pass
 
     def initiate_job(self, job_type: str, tier: str, archive_id: Optional[str]) -> str:
-        job_id = get_job_id()
-
-        if job_type == "inventory-retrieval":
-            self.jobs[job_id] = InventoryJob(job_id, tier, self.arn)
-        elif job_type == "archive-retrieval":
-            self.jobs[job_id] = ArchiveJob(job_id, tier, self.arn, archive_id)
-
-        return job_id
+        pass
 
     def list_jobs(self) -> list[Job]:
-        return list(self.jobs.values())
+        pass
 
     def describe_job(self, job_id: str) -> Optional[Job]:
-        return self.jobs.get(job_id)
+        pass
 
     def job_ready(self, job_id: str) -> str:
-        job = self.describe_job(job_id)
-        jobj = job.to_dict()  # type: ignore
-        return jobj["Completed"]
+        pass
 
     def get_job_output(self, job_id: str) -> Union[str, dict[str, Any]]:
-        job = self.describe_job(job_id)
-        jobj = job.to_dict()  # type: ignore
-        if jobj["Action"] == "InventoryRetrieval":
-            archives = self.get_archive_list()
-            return {
-                "VaultARN": self.arn,
-                "InventoryDate": jobj["CompletionDate"],
-                "ArchiveList": archives,
-            }
-        else:
-            archive_body = self.get_archive_body(job.archive_id)  # type: ignore
-            return archive_body
+        pass
 
 
 class GlacierBackend(BaseBackend):
@@ -191,52 +160,40 @@ class GlacierBackend(BaseBackend):
         self.vaults: dict[str, Vault] = {}
 
     def describe_vault(self, vault_name: str) -> Vault:
-        if vault_name not in self.vaults:
-            raise JsonRESTError(error_type="VaultNotFound", message="Vault not found")
-        return self.vaults[vault_name]
+        pass
 
     def create_vault(self, vault_name: str) -> None:
-        self.vaults[vault_name] = Vault(vault_name, self.account_id, self.region_name)
+        pass
 
     def list_vaults(self) -> list[Vault]:
-        return list(self.vaults.values())
+        pass
 
     def delete_vault(self, vault_name: str) -> None:
-        self.vaults.pop(vault_name)
+        pass
 
     def initiate_job(
         self, vault_name: str, job_type: str, tier: str, archive_id: Optional[str]
     ) -> str:
-        vault = self.describe_vault(vault_name)
-        job_id = vault.initiate_job(job_type, tier, archive_id)
-        return job_id
+        pass
 
     def describe_job(self, vault_name: str, archive_id: str) -> Optional[Job]:
-        vault = self.describe_vault(vault_name)
-        return vault.describe_job(archive_id)
+        pass
 
     def list_jobs(self, vault_name: str) -> list[Job]:
-        vault = self.describe_vault(vault_name)
-        return vault.list_jobs()
+        pass
 
     def get_job_output(
         self, vault_name: str, job_id: str
     ) -> Union[str, dict[str, Any], None]:
-        vault = self.describe_vault(vault_name)
-        if vault.job_ready(job_id):
-            return vault.get_job_output(job_id)
-        else:
-            return None
+        pass
 
     def delete_archive(self, vault_name: str, archive_id: str) -> None:
-        vault = self.describe_vault(vault_name)
-        vault.delete_archive(archive_id)
+        pass
 
     def upload_archive(
         self, vault_name: str, body: bytes, description: str
     ) -> dict[str, Any]:
-        vault = self.describe_vault(vault_name)
-        return vault.create_archive(body, description)
+        pass
 
 
 glacier_backends = BackendDict(GlacierBackend, "glacier")

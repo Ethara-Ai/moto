@@ -166,16 +166,7 @@ class SSOAdminBackend(BaseBackend):
         principal_type: str,
         principal_id: str,
     ) -> dict[str, Any]:
-        assignment = AccountAssignment(
-            instance_arn,
-            target_id,
-            target_type,
-            permission_set_arn,
-            principal_type,
-            principal_id,
-        )
-        self.account_assignments.append(assignment)
-        return assignment.to_json(include_creation_date=True, include_request_id=True)
+        pass
 
     def delete_account_assignment(
         self,
@@ -186,17 +177,7 @@ class SSOAdminBackend(BaseBackend):
         principal_type: str,
         principal_id: str,
     ) -> dict[str, Any]:
-        account = self._find_account(
-            instance_arn,
-            target_id,
-            target_type,
-            permission_set_arn,
-            principal_type,
-            principal_id,
-        )
-        self.deleted_account_assignments.append(account)
-        self.account_assignments.remove(account)
-        return account.to_json(include_creation_date=True, include_request_id=True)
+        pass
 
     def _find_account(
         self,
@@ -207,65 +188,20 @@ class SSOAdminBackend(BaseBackend):
         principal_type: str,
         principal_id: str,
     ) -> AccountAssignment:
-        for account in self.account_assignments:
-            instance_arn_match = account.instance_arn == instance_arn
-            target_id_match = account.target_id == target_id
-            target_type_match = account.target_type == target_type
-            permission_set_match = account.permission_set_arn == permission_set_arn
-            principal_type_match = account.principal_type == principal_type
-            principal_id_match = account.principal_id == principal_id
-            if (
-                instance_arn_match
-                and target_id_match
-                and target_type_match
-                and permission_set_match
-                and principal_type_match
-                and principal_id_match
-            ):
-                return account
-        raise ResourceNotFoundException
+        pass
 
     def _find_managed_policy(self, managed_policy_arn: str) -> ManagedPolicy:
         """
         Checks to make sure the managed policy exists.
         This pulls from moto/iam/aws_managed_policies.py
         """
-        # Lazy loading of aws managed policies file
-        if self.aws_managed_policies is None:
-            self.aws_managed_policies = json.loads(aws_managed_policies_data)
-
-        policy_name = managed_policy_arn.split("/")[-1]
-        managed_policy = self.aws_managed_policies.get(policy_name, None)
-        if managed_policy is not None:
-            path = managed_policy.get("path", "/")
-            expected_arn = f"arn:{self.partition}:iam::aws:policy{path}{policy_name}"
-
-            if managed_policy_arn == expected_arn:
-                return ManagedPolicy(managed_policy_arn, policy_name)
-        raise ResourceNotFoundException(
-            f"Policy does not exist with ARN: {managed_policy_arn}"
-        )
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_account_assignments(
         self, instance_arn: str, account_id: str, permission_set_arn: str
     ) -> list[dict[str, str]]:
-        account_assignments = []
-        for assignment in self.account_assignments:
-            if (
-                assignment.instance_arn == instance_arn
-                and assignment.target_id == account_id
-                and assignment.permission_set_arn == permission_set_arn
-            ):
-                account_assignments.append(
-                    {
-                        "AccountId": assignment.target_id,
-                        "PermissionSetArn": assignment.permission_set_arn,
-                        "PrincipalType": assignment.principal_type,
-                        "PrincipalId": assignment.principal_id,
-                    }
-                )
-        return account_assignments
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_account_assignments_for_principal(
@@ -275,24 +211,7 @@ class SSOAdminBackend(BaseBackend):
         principal_id: str,
         principal_type: str,
     ) -> list[dict[str, str]]:
-        return [
-            {
-                "AccountId": account_assignment.target_id,
-                "PermissionSetArn": account_assignment.permission_set_arn,
-                "PrincipalId": account_assignment.principal_id,
-                "PrincipalType": account_assignment.principal_type,
-            }
-            for account_assignment in self.account_assignments
-            if all(
-                [
-                    filter_.get("AccountId", account_assignment.target_id)
-                    == account_assignment.target_id,
-                    principal_id == account_assignment.principal_id,
-                    principal_type == account_assignment.principal_type,
-                    instance_arn == account_assignment.instance_arn,
-                ]
-            )
-        ]
+        pass
 
     def create_permission_set(
         self,
@@ -303,16 +222,7 @@ class SSOAdminBackend(BaseBackend):
         relay_state: str,
         tags: list[dict[str, str]],
     ) -> dict[str, Any]:
-        permission_set = PermissionSet(
-            name,
-            description,
-            instance_arn,
-            session_duration,
-            relay_state,
-            tags,
-        )
-        self.permission_sets.append(permission_set)
-        return permission_set.to_json(True)
+        pass
 
     def update_permission_set(
         self,
@@ -322,119 +232,46 @@ class SSOAdminBackend(BaseBackend):
         session_duration: str,
         relay_state: str,
     ) -> dict[str, Any]:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        self.permission_sets.remove(permission_set)
-        permission_set.description = description
-        permission_set.session_duration = session_duration
-        permission_set.relay_state = relay_state
-        self.permission_sets.append(permission_set)
-        return permission_set.to_json(True)
+        pass
 
     def describe_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> dict[str, Any]:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        return permission_set.to_json(True)
+        pass
 
     def delete_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> dict[str, Any]:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        self.permission_sets.remove(permission_set)
-
-        for instance in self.instances:
-            try:
-                instance.provisioned_permission_sets.remove(permission_set)
-            except ValueError:
-                pass
-
-        return permission_set.to_json(include_creation_date=True)
+        pass
 
     def _find_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> PermissionSet:
-        for permission_set in self.permission_sets:
-            instance_arn_match = permission_set.instance_arn == instance_arn
-            permission_set_match = (
-                permission_set.permission_set_arn == permission_set_arn
-            )
-            if instance_arn_match and permission_set_match:
-                return permission_set
-        ps_id = permission_set_arn.split("/")[-1]
-        raise ResourceNotFoundException(
-            message=f"Could not find PermissionSet with id {ps_id}"
-        )
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_permission_sets(self, instance_arn: str) -> list[PermissionSet]:
-        permission_sets = []
-        for permission_set in self.permission_sets:
-            if permission_set.instance_arn == instance_arn:
-                permission_sets.append(permission_set)
-        return permission_sets
+        pass
 
     def put_inline_policy_to_permission_set(
         self, instance_arn: str, permission_set_arn: str, inline_policy: str
     ) -> None:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        permission_set.inline_policy = inline_policy
+        pass
 
     def get_inline_policy_for_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> str:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        return permission_set.inline_policy
+        pass
 
     def delete_inline_policy_from_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> None:
-        permission_set = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        permission_set.inline_policy = ""
+        pass
 
     def attach_managed_policy_to_permission_set(
         self, instance_arn: str, permission_set_arn: str, managed_policy_arn: str
     ) -> None:
-        permissionset = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        managed_policy = self._find_managed_policy(managed_policy_arn)
-
-        permissionset_id = permission_set_arn.split("/")[-1]
-        if managed_policy in permissionset.managed_policies:
-            raise ConflictException(
-                f"Permission set with id {permissionset_id} already has a typed link attachment to a manged policy with {managed_policy_arn}"
-            )
-
-        if (
-            permissionset.total_managed_policies_attached
-            >= MAX_MANAGED_POLICIES_PER_PERMISSION_SET
-        ):
-            permissionset_id = permission_set_arn.split("/")[-1]
-            raise ServiceQuotaExceededException(
-                f"You have exceeded AWS SSO limits. Cannot create ManagedPolicy more than {MAX_MANAGED_POLICIES_PER_PERMISSION_SET} for id {permissionset_id}. Please refer to https://docs.aws.amazon.com/singlesignon/latest/userguide/limits.html"
-            )
-
-        permissionset.managed_policies.append(managed_policy)
-        permissionset.total_managed_policies_attached += 1
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_managed_policies_in_permission_set(
@@ -442,37 +279,18 @@ class SSOAdminBackend(BaseBackend):
         instance_arn: str,
         permission_set_arn: str,
     ) -> list[ManagedPolicy]:
-        permissionset = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-        return permissionset.managed_policies
+        pass
 
     def _detach_managed_policy(
         self, instance_arn: str, permission_set_arn: str, managed_policy_arn: str
     ) -> None:
         # ensure permission_set exists
-        permissionset = self._find_permission_set(
-            instance_arn,
-            permission_set_arn,
-        )
-
-        for managed_policy in permissionset.managed_policies:
-            if managed_policy.arn == managed_policy_arn:
-                permissionset.managed_policies.remove(managed_policy)
-                permissionset.total_managed_policies_attached -= 1
-                return
-
-        raise ResourceNotFoundException(
-            f"Could not find ManagedPolicy with arn {managed_policy_arn}"
-        )
+        pass
 
     def detach_managed_policy_from_permission_set(
         self, instance_arn: str, permission_set_arn: str, managed_policy_arn: str
     ) -> None:
-        self._detach_managed_policy(
-            instance_arn, permission_set_arn, managed_policy_arn
-        )
+        pass
 
     def attach_customer_managed_policy_reference_to_permission_set(
         self,
@@ -480,38 +298,13 @@ class SSOAdminBackend(BaseBackend):
         permission_set_arn: str,
         customer_managed_policy_reference: dict[str, str],
     ) -> None:
-        permissionset = self._find_permission_set(
-            permission_set_arn=permission_set_arn, instance_arn=instance_arn
-        )
-
-        name = customer_managed_policy_reference["Name"]
-        path = customer_managed_policy_reference.get("Path", "/")  # default path is "/"
-        customer_managed_policy = CustomerManagedPolicy(name=name, path=path)
-
-        if customer_managed_policy in permissionset.customer_managed_policies:
-            raise ConflictException(
-                f"Given customer managed policy with name: {name}  and path {path} already attached"
-            )
-
-        if (
-            permissionset.total_managed_policies_attached
-            >= MAX_MANAGED_POLICIES_PER_PERMISSION_SET
-        ):
-            raise ServiceQuotaExceededException(
-                f"Cannot attach managed policy: number of attached managed policies is already at maximum {MAX_MANAGED_POLICIES_PER_PERMISSION_SET}"
-            )
-
-        permissionset.customer_managed_policies.append(customer_managed_policy)
-        permissionset.total_managed_policies_attached += 1
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_customer_managed_policy_references_in_permission_set(
         self, instance_arn: str, permission_set_arn: str
     ) -> list[CustomerManagedPolicy]:
-        permissionset = self._find_permission_set(
-            permission_set_arn=permission_set_arn, instance_arn=instance_arn
-        )
-        return permissionset.customer_managed_policies
+        pass
 
     def _detach_customer_managed_policy_from_permissionset(
         self,
@@ -519,24 +312,7 @@ class SSOAdminBackend(BaseBackend):
         permission_set_arn: str,
         customer_managed_policy_reference: dict[str, str],
     ) -> None:
-        permissionset = self._find_permission_set(
-            permission_set_arn=permission_set_arn, instance_arn=instance_arn
-        )
-        path: str = customer_managed_policy_reference.get("Path", "/")
-        name: str = customer_managed_policy_reference["Name"]
-
-        for customer_managed_policy in permissionset.customer_managed_policies:
-            if (
-                customer_managed_policy.name == name
-                and customer_managed_policy.path == path
-            ):
-                permissionset.customer_managed_policies.remove(customer_managed_policy)
-                permissionset.total_managed_policies_attached -= 1
-                return
-
-        raise ResourceNotFoundException(
-            f"Given managed policy with name: {name}  and path {path} does not exist on PermissionSet"
-        )
+        pass
 
     def detach_customer_managed_policy_reference_from_permission_set(
         self,
@@ -544,41 +320,23 @@ class SSOAdminBackend(BaseBackend):
         permission_set_arn: str,
         customer_managed_policy_reference: dict[str, str],
     ) -> None:
-        self._detach_customer_managed_policy_from_permissionset(
-            instance_arn=instance_arn,
-            permission_set_arn=permission_set_arn,
-            customer_managed_policy_reference=customer_managed_policy_reference,
-        )
+        pass
 
     def describe_account_assignment_creation_status(
         self, account_assignment_creation_request_id: str, instance_arn: str
     ) -> dict[str, Any]:
-        for account in self.account_assignments:
-            if account.request_id == account_assignment_creation_request_id:
-                return account.to_json(
-                    include_creation_date=True, include_request_id=True
-                )
-
-        raise ResourceNotFoundException
+        pass
 
     def describe_account_assignment_deletion_status(
         self, account_assignment_deletion_request_id: str, instance_arn: str
     ) -> dict[str, Any]:
-        for account in self.deleted_account_assignments:
-            if account.request_id == account_assignment_deletion_request_id:
-                return account.to_json(
-                    include_creation_date=True, include_request_id=True
-                )
-
-        raise ResourceNotFoundException
+        pass
 
     def list_instances(self) -> list[Instance]:
         return self.instances
 
     def update_instance(self, instance_arn: str, name: str) -> None:
-        for instance in self.instances:
-            if instance.instance_arn == instance_arn:
-                instance.name = name
+        pass
 
     def provision_permission_set(
         self, instance_arn: str, permission_set_arn: str
@@ -586,9 +344,7 @@ class SSOAdminBackend(BaseBackend):
         """
         The TargetType/TargetId parameters are currently ignored - PermissionSets are simply provisioned to the caller's account
         """
-        permission_set = self._find_permission_set(instance_arn, permission_set_arn)
-        instance = [i for i in self.instances if i.instance_arn == instance_arn][0]
-        instance.provisioned_permission_sets.append(permission_set)
+        pass
 
     def list_permission_sets_provisioned_to_account(
         self, instance_arn: str
@@ -596,10 +352,7 @@ class SSOAdminBackend(BaseBackend):
         """
         The following parameters are not yet implemented: AccountId, ProvisioningStatus, MaxResults, NextToken
         """
-        for instance in self.instances:
-            if instance.instance_arn == instance_arn:
-                return instance.provisioned_permission_sets
-        return []
+        pass
 
     def list_accounts_for_provisioned_permission_set(
         self, instance_arn: str, permission_set_arn: str
@@ -607,12 +360,7 @@ class SSOAdminBackend(BaseBackend):
         """
         The following parameters are not yet implemented: MaxResults, NextToken, ProvisioningStatus
         """
-        for instance in self.instances:
-            if instance.instance_arn == instance_arn:
-                for ps in instance.provisioned_permission_sets:
-                    if ps.permission_set_arn == permission_set_arn:
-                        return [self.account_id]
-        return []
+        pass
 
 
 ssoadmin_backends = BackendDict(SSOAdminBackend, "sso-admin")

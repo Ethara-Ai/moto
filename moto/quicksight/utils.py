@@ -99,11 +99,7 @@ class QuicksightGroupSearchFilter(QuicksightBaseSearchFilter):
 
     @classmethod
     def parse_filter(cls, filter: dict[str, str]) -> QuicksightBaseSearchFilter:
-        return QuicksightGroupSearchFilter(
-            operator=filter.get("Operator", ""),
-            name=filter.get("Name", ""),
-            value=filter.get("Value", ""),
-        )
+        pass
 
 
 class QuicksightSearchFilterList:
@@ -123,31 +119,4 @@ class QuicksightSearchFilterFactory:
     def validate_and_create_filter(
         cls, model_type: type[BaseModel], input: Union[list[dict[str, str]], None]
     ) -> QuicksightSearchFilterList:
-        if issubclass(model_type, QuicksightGroup):
-            if input is None:
-                # Should never happen as there are other validations before but just in case.
-                raise ParamValidationError(
-                    'Missing required parameter in input: "Filters"'
-                )
-            from jsonschema import validate
-            from jsonschema.exceptions import SchemaError, ValidationError
-
-            try:
-                validate(instance=input, schema=QuicksightGroupSearchFilter.schema)
-                return QuicksightSearchFilterList(
-                    filters=[
-                        QuicksightGroupSearchFilter.parse_filter(filter)
-                        for filter in input
-                    ]
-                )
-            except ValidationError as err:
-                raise ValidationException(err.message)
-
-            except SchemaError as err:
-                # This exception can happen only, when the schema defined in moto is wrong.
-                # The schema is not presented by the user.
-                raise SchemaException(f"Schema definition wrong in moto: {err.message}")
-
-        raise NotImplementedError(
-            f"Filter for '{model_type.__name__}' not implemented."
-        )
+        pass

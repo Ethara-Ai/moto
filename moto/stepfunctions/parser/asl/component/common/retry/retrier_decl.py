@@ -62,20 +62,7 @@ class RetrierDecl(EvalComponent):
 
     @classmethod
     def from_retrier_props(cls, props: RetrierProps) -> RetrierDecl:
-        return cls(
-            error_equals=props.get(
-                typ=ErrorEqualsDecl,
-                raise_on_missing=ValueError(
-                    f"Missing ErrorEquals declaration for Retrier declaration, in props '{props}'."
-                ),
-            ),
-            interval_seconds=props.get(IntervalSecondsDecl),
-            max_attempts=props.get(MaxAttemptsDecl),
-            backoff_rate=props.get(BackoffRateDecl),
-            max_delay_seconds=props.get(MaxDelaySecondsDecl),
-            jitter_strategy=props.get(JitterStrategyDecl),
-            comment=props.get(Comment),
-        )
+        pass
 
     def _eval_body(self, env: Environment) -> None:
         # When a state reports an error, the interpreter scans through the Retriers and, when the Error Name appears

@@ -25,7 +25,7 @@ class StepFunctionResponse(BaseResponse):
 
     @property
     def stepfunction_backend(self) -> StepFunctionBackend:
-        return get_backend(self.current_account, self.region)
+        pass
 
     def create_state_machine(self) -> ActionResult:
         name = self._get_param("name")
@@ -63,77 +63,20 @@ class StepFunctionResponse(BaseResponse):
         return ActionResult(response)
 
     def create_state_machine_alias(self) -> ActionResult:
-        name = self._get_param("name")
-        routing_configuration = self._get_param("routingConfiguration")
-        description = self._get_param("description")
-
-        # Validate routing configuration
-        self._validate_routing_configuration(routing_configuration)
-
-        alias = self.stepfunction_backend.create_state_machine_alias(
-            name, routing_configuration, description
-        )
-        response = {
-            "creationDate": alias.creation_date,
-            "stateMachineAliasArn": alias.arn,
-        }
-        return ActionResult(response)
+        pass
 
     def list_state_machines(self) -> ActionResult:
-        max_results = self._get_int_param("maxResults")
-        next_token = self._get_param("nextToken")
-        results, next_token = self.stepfunction_backend.list_state_machines(
-            max_results=max_results, next_token=next_token
-        )
-        state_machines = [
-            {
-                "creationDate": sm.creation_date,
-                "name": sm.name,
-                "stateMachineArn": sm.arn,
-            }
-            for sm in results
-        ]
-        response = {"stateMachines": state_machines, "nextToken": next_token}
-        return ActionResult(response)
+        pass
 
     def list_state_machine_aliases(self) -> ActionResult:
-        state_machine_arn = self._get_param("stateMachineArn")
-        max_results = self._get_int_param("maxResults")
-        next_token = self._get_param("nextToken")
-        results, next_token = self.stepfunction_backend.list_state_machine_aliases(
-            arn=state_machine_arn, max_results=max_results, next_token=next_token
-        )
-        state_machine_aliases = [
-            {
-                "creationDate": sm_alias.creation_date,
-                "stateMachineAliasArn": sm_alias.arn,
-            }
-            for sm_alias in results
-        ]
-
-        response = {
-            "stateMachineAliases": state_machine_aliases,
-            "nextToken": next_token,
-        }
-        return ActionResult(response)
+        pass
 
     def describe_state_machine(self) -> ActionResult:
         arn = self._get_param("stateMachineArn")
         return self._describe_state_machine(arn)
 
     def describe_state_machine_alias(self) -> ActionResult:
-        arn = self._get_param("stateMachineAliasArn")
-        alias = self.stepfunction_backend.describe_state_machine_alias(arn)
-        response = {
-            "stateMachineAliasArn": alias.arn,
-            "name": alias.name,
-            "routingConfiguration": alias.routing_configuration,
-            "creationDate": alias.creation_date,
-            "updateDate": alias.update_date,
-        }
-        if alias.description:
-            response["description"] = alias.description
-        return ActionResult(response)
+        pass
 
     def _describe_state_machine(self, state_machine_arn: str) -> ActionResult:
         state_machine = self.stepfunction_backend.describe_state_machine(
@@ -161,9 +104,7 @@ class StepFunctionResponse(BaseResponse):
         return EmptyResult()
 
     def delete_state_machine_alias(self) -> ActionResult:
-        arn = self._get_param("stateMachineAliasArn")
-        self.stepfunction_backend.delete_state_machine_alias(arn)
-        return EmptyResult()
+        pass
 
     def update_state_machine(self) -> ActionResult:
         arn = self._get_param("stateMachineArn")
@@ -196,27 +137,7 @@ class StepFunctionResponse(BaseResponse):
         return ActionResult(response)
 
     def update_state_machine_alias(self) -> ActionResult:
-        arn = self._get_param("stateMachineAliasArn")
-        description = self._get_param("description")
-        routing_configuration = self._get_param("routingConfiguration")
-
-        if description is None and routing_configuration is None:
-            raise ValidationException(
-                "You must provide at least one of routingConfiguration or description"
-            )
-
-        if routing_configuration:
-            self._validate_routing_configuration(routing_configuration)
-
-        state_machine_alias = self.stepfunction_backend.update_state_machine_alias(
-            arn=arn,
-            description=description,
-            routing_configuration=routing_configuration,
-        )
-
-        response = {"updateDate": state_machine_alias.update_date}
-
-        return ActionResult(response)
+        pass
 
     def list_tags_for_resource(self) -> ActionResult:
         arn = self._get_param("resourceArn")
@@ -226,32 +147,7 @@ class StepFunctionResponse(BaseResponse):
     def _validate_routing_configuration(
         self, routing_configuration: list[dict[str, Any]]
     ) -> None:
-        if len(routing_configuration) not in (1, 2):
-            raise ValidationException(
-                "Routing configuration must contain 1 or 2 state machine versions."
-            )
-
-        if len(routing_configuration) == 1:
-            if routing_configuration[0]["weight"] != 100:
-                raise ValidationException(
-                    "The sum of the weights in the routing configuration must be equal to 100."
-                )
-
-        if len(routing_configuration) == 2:
-            if (
-                routing_configuration[0]["weight"] + routing_configuration[1]["weight"]
-            ) != 100:
-                raise ValidationException(
-                    "The sum of the weights in the routing configuration must be equal to 100."
-                )
-
-            if (
-                routing_configuration[0]["stateMachineVersionArn"].rsplit(":", 1)[0]
-                != routing_configuration[1]["stateMachineVersionArn"].rsplit(":", 1)[0]
-            ):
-                raise ValidationException(
-                    "Both stateMachineVersionArn values must belong to the same state machine."
-                )
+        pass
 
     def tag_resource(self) -> ActionResult:
         arn = self._get_param("resourceArn")
@@ -260,54 +156,13 @@ class StepFunctionResponse(BaseResponse):
         return EmptyResult()
 
     def untag_resource(self) -> ActionResult:
-        arn = self._get_param("resourceArn")
-        tag_keys = self._get_param("tagKeys", [])
-        self.stepfunction_backend.untag_resource(arn, tag_keys)
-        return EmptyResult()
+        pass
 
     def start_execution(self) -> ActionResult:
-        arn = self._get_param("stateMachineArn")
-        name = self._get_param("name")
-        execution_input = self._get_param("input", if_none="{}")
-        execution = self.stepfunction_backend.start_execution(
-            arn, name, execution_input
-        )
-        response = {
-            "executionArn": execution.execution_arn,
-            "startDate": execution.start_date,
-        }
-        return ActionResult(response)
+        pass
 
     def list_executions(self) -> ActionResult:
-        max_results = self._get_int_param("maxResults")
-        next_token = self._get_param("nextToken")
-        arn = self._get_param("stateMachineArn")
-        status_filter = self._get_param("statusFilter")
-        state_machine = self.stepfunction_backend.describe_state_machine(arn)
-        results, next_token = self.stepfunction_backend.list_executions(
-            arn,
-            status_filter=status_filter,
-            max_results=max_results,
-            next_token=next_token,
-        )
-        executions = []
-        for execution in results:
-            result = {
-                "executionArn": execution.execution_arn,
-                "name": execution.name,
-                "startDate": execution.start_date,
-                "stateMachineArn": state_machine.arn,
-                "status": execution.status,
-            }
-            if execution.status in [
-                ExecutionStatus.SUCCEEDED,
-                ExecutionStatus.FAILED,
-                ExecutionStatus.ABORTED,
-            ]:
-                result["stopDate"] = execution.stop_date
-            executions.append(result)
-        response = {"executions": executions, "nextToken": next_token}
-        return ActionResult(response)
+        pass
 
     def describe_execution(self) -> ActionResult:
         arn = self._get_param("executionArn")
@@ -342,62 +197,31 @@ class StepFunctionResponse(BaseResponse):
         return ActionResult(response)
 
     def describe_state_machine_for_execution(self) -> ActionResult:
-        arn = self._get_param("executionArn")
-        sm = self.stepfunction_backend.describe_state_machine_for_execution(arn)
-        return self._describe_state_machine(sm.arn)
+        pass
 
     def stop_execution(self) -> ActionResult:
-        arn = self._get_param("executionArn")
-        execution = self.stepfunction_backend.stop_execution(arn)
-        response = {"stopDate": execution.stop_date}
-        return ActionResult(response)
+        pass
 
     def get_execution_history(self) -> ActionResult:
-        execution_arn = self._get_param("executionArn")
-        execution_history = self.stepfunction_backend.get_execution_history(
-            execution_arn
-        )
-        return ActionResult(execution_history)
+        pass
 
     def send_task_failure(self) -> ActionResult:
-        task_token = self._get_param("taskToken")
-        error = self._get_param("error")
-        self.stepfunction_backend.send_task_failure(task_token, error=error)
-        return EmptyResult()
+        pass
 
     def send_task_heartbeat(self) -> ActionResult:
-        task_token = self._get_param("taskToken")
-        self.stepfunction_backend.send_task_heartbeat(task_token)
-        return EmptyResult()
+        pass
 
     def send_task_success(self) -> ActionResult:
-        task_token = self._get_param("taskToken")
-        output = self._get_param("output")
-        self.stepfunction_backend.send_task_success(task_token, output)
-        return EmptyResult()
+        pass
 
     def list_map_runs(self) -> ActionResult:
-        execution_arn = self._get_param("executionArn")
-        runs = self.stepfunction_backend.list_map_runs(execution_arn)
-        return ActionResult(runs)
+        pass
 
     def describe_map_run(self) -> ActionResult:
-        map_run_arn = self._get_param("mapRunArn")
-        run = self.stepfunction_backend.describe_map_run(map_run_arn)
-        return ActionResult(run)
+        pass
 
     def update_map_run(self) -> ActionResult:
-        map_run_arn = self._get_param("mapRunArn")
-        max_concurrency = self._get_param("maxConcurrency")
-        tolerated_failure_count = self._get_param("toleratedFailureCount")
-        tolerated_failure_percentage = self._get_param("toleratedFailurePercentage")
-        self.stepfunction_backend.update_map_run(
-            map_run_arn,
-            max_concurrency,
-            tolerated_failure_count=tolerated_failure_count,
-            tolerated_failure_percentage=tolerated_failure_percentage,
-        )
-        return EmptyResult()
+        pass
 
     def create_activity(self) -> ActionResult:
         name = self._get_param("name")
@@ -413,16 +237,7 @@ class StepFunctionResponse(BaseResponse):
         return ActionResult(response)
 
     def describe_activity(self) -> ActionResult:
-        activity_arn = self._get_param("activityArn")
-        activity = self.stepfunction_backend.describe_activity(activity_arn)
-
-        response = {
-            "activityArn": activity.arn,
-            "name": activity.name,
-            "creationDate": activity.creation_date,
-            "encryptionConfiguration": activity.encryption_configuration,
-        }
-        return ActionResult(response)
+        pass
 
     def delete_activity(self) -> ActionResult:
         activity_arn = self._get_param("activityArn")
@@ -430,19 +245,4 @@ class StepFunctionResponse(BaseResponse):
         return EmptyResult()
 
     def list_activities(self) -> ActionResult:
-        max_results = self._get_param("maxResults")
-        next_token = self._get_param("nextToken")
-        results, next_token = self.stepfunction_backend.list_activities(
-            max_results=max_results, next_token=next_token
-        )
-
-        activities = [
-            {
-                "activityArn": activity.arn,
-                "name": activity.name,
-                "creationDate": activity.creation_date,
-            }
-            for activity in results
-        ]
-        response = {"activities": activities, "nextToken": next_token}
-        return ActionResult(response)
+        pass

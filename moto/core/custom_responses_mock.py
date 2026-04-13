@@ -28,49 +28,7 @@ class CallbackResponse(responses.CallbackResponse):
         """
         Need to override this so we can pass decode_content=False
         """
-        if not isinstance(request, Request):
-            url = urlparse(request.url)
-            if request.body is None:
-                body = None
-            elif isinstance(request.body, str):
-                body = request.body.encode("UTF-8")
-            elif hasattr(request.body, "read"):
-                body = request.body.read()
-            else:
-                body = request.body
-            req = Request.from_values(
-                path="?".join([url.path, url.query]),
-                input_stream=BytesIO(body) if body else None,
-                content_length=request.headers.get("Content-Length"),
-                content_type=request.headers.get("Content-Type"),
-                method=request.method,
-                base_url=f"{url.scheme}://{url.netloc}",
-                headers=[(k, v) for k, v in request.headers.items()],
-            )
-            request = req
-        headers = self.get_headers()
-
-        from moto.moto_api import recorder
-
-        recorder._record_request(request, body)
-
-        result = self.callback(request)
-        if isinstance(result, Exception):
-            raise result
-
-        status, r_headers, body = result
-        body_io = responses._handle_body(body)
-        headers.update(r_headers)
-
-        return responses.HTTPResponse(
-            status=status,
-            reason=http_responses.get(status),
-            body=body_io,
-            headers=headers,
-            preload_content=False,
-            # Need to not decode_content to mimic requests
-            decode_content=False,
-        )
+        pass
 
     def matches(self, request: "responses.PreparedRequest") -> tuple[bool, str]:
         if request.method != self.method:
@@ -107,11 +65,7 @@ class CallbackResponse(responses.CallbackResponse):
 
 
 def not_implemented_callback(request: Any) -> TYPE_RESPONSE:
-    status = 400
-    headers: dict[str, str] = {}
-    response = "The method is not implemented"
-
-    return status, headers, response
+    pass
 
 
 # Modify behaviour of the matcher to only/always return the first match
@@ -125,29 +79,7 @@ def not_implemented_callback(request: Any) -> TYPE_RESPONSE:
 def _find_first_match(
     self: Any, request: Any
 ) -> tuple[Optional[responses.BaseResponse], list[str]]:
-    matches = []
-    match_failed_reasons = []
-    all_possibles = self._matches + responses._default_mock._matches  # type: ignore[attr-defined]
-    for match in all_possibles:
-        match_result, reason = match.matches(request)
-        if match_result:
-            matches.append(match)
-        else:
-            match_failed_reasons.append(reason)
-
-    # Look for implemented callbacks first
-    implemented_matches = [
-        m
-        for m in matches
-        if type(m) is not CallbackResponse or m.callback != not_implemented_callback
-    ]
-    if implemented_matches:
-        return implemented_matches[0], []
-    elif matches:
-        # We had matches, but all were of type not_implemented_callback
-        return matches[0], match_failed_reasons
-
-    return None, match_failed_reasons
+    pass
 
 
 def get_response_mock() -> responses.RequestsMock:

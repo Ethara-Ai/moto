@@ -18,9 +18,7 @@ def random_session_token() -> str:
 
 
 def random_assumed_role_id() -> str:
-    return (
-        ACCOUNT_SPECIFIC_ASSUMED_ROLE_ID_PREFIX + _random_uppercase_or_digit_sequence(9)
-    )
+    pass
 
 
 def _random_uppercase_or_digit_sequence(length: int) -> str:

@@ -65,68 +65,19 @@ class Subnets(EC2BaseResponse):
         return ActionResult(result)
 
     def modify_subnet_attribute(self) -> ActionResult:
-        subnet_id = self._get_param("SubnetId")
-
-        for attribute in (
-            "MapPublicIpOnLaunch",
-            "AssignIpv6AddressOnCreation",
-            "EnableResourceNameDnsARecordOnLaunch",
-        ):
-            if self._get_param(f"{attribute}.Value") is not None:
-                attr_name = camelcase_to_underscores(attribute)
-                attr_value = self._get_param(f"{attribute}.Value")
-                self.ec2_backend.modify_subnet_attribute(
-                    subnet_id, attr_name, attr_value
-                )
-        return EmptyResult()
+        pass
 
     def associate_subnet_cidr_block(self) -> ActionResult:
-        ipv6_cidr_block = self._get_param("Ipv6CidrBlock")
-        subnet_id = self._get_param("SubnetId")
-        association = self.ec2_backend.associate_subnet_cidr_block(
-            subnet_id, ipv6_cidr_block
-        )
-        result = {"Ipv6CidrBlockAssociation": association, "SubnetId": subnet_id}
-        return ActionResult(result)
+        pass
 
     def disassociate_subnet_cidr_block(self) -> ActionResult:
-        association_id = self._get_param("AssociationId")
-        subnet_id, association = self.ec2_backend.disassociate_subnet_cidr_block(
-            association_id
-        )
-        result = {"Ipv6CidrBlockAssociation": association, "SubnetId": subnet_id}
-        return ActionResult(result)
+        pass
 
     def create_subnet_cidr_reservation(self) -> ActionResult:
-        self.error_on_dryrun()
-        subnet_id = self._get_param("SubnetId")
-        reservation_type = self._get_param("ReservationType")
-        cidr = self._get_param("Cidr")
-        tag_specifications = self._get_param("TagSpecifications", [])
-
-        reservation = self.ec2_backend.create_subnet_cidr_reservation(
-            subnet_id, reservation_type, cidr, tag_specifications
-        )
-
-        return ActionResult({"SubnetCidrReservation": reservation})
+        pass
 
     def get_subnet_cidr_reservations(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        subnet_id = self._get_param("SubnetId")
-        filters = self._filters_from_querystring()
-        cidr_reservations = self.ec2_backend.get_subnet_cidr_reservations(
-            subnet_id, filters
-        )
-        return ActionResult(cidr_reservations)
+        pass
 
     def delete_subnet_cidr_reservation(self) -> ActionResult:
-        self.error_on_dryrun()
-
-        reservation_id = self._get_param("SubnetCidrReservationId")
-
-        deleted_reservation = self.ec2_backend.delete_subnet_cidr_reservation(
-            reservation_id
-        )
-
-        return ActionResult({"DeletedSubnetCidrReservation": deleted_reservation})
+        pass

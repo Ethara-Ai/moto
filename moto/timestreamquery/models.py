@@ -82,33 +82,16 @@ class TimestreamQueryBackend(BaseBackend):
         kms_key_id: Optional[str],
         error_report_configuration: dict[str, dict[str, str]],
     ) -> ScheduledQuery:
-        query = ScheduledQuery(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            name=name,
-            query_string=query_string,
-            schedule_configuration=schedule_configuration,
-            notification_configuration=notification_configuration,
-            target_configuration=target_configuration,
-            scheduled_query_execution_role_arn=scheduled_query_execution_role_arn,
-            tags=tags,
-            kms_key_id=kms_key_id,
-            error_report_configuration=error_report_configuration,
-        )
-        self.scheduled_queries[query.arn] = query
-        return query
+        pass
 
     def delete_scheduled_query(self, scheduled_query_arn: str) -> None:
-        self.scheduled_queries.pop(scheduled_query_arn, None)
+        pass
 
     def describe_scheduled_query(self, scheduled_query_arn: str) -> ScheduledQuery:
-        if scheduled_query_arn not in self.scheduled_queries:
-            raise ResourceNotFound(scheduled_query_arn)
-        return self.scheduled_queries[scheduled_query_arn]
+        pass
 
     def update_scheduled_query(self, scheduled_query_arn: str, state: str) -> None:
-        query = self.scheduled_queries[scheduled_query_arn]
-        query.state = state
+        pass
 
     def query(self, query_string: str) -> dict[str, Any]:
         """
@@ -156,14 +139,7 @@ class TimestreamQueryBackend(BaseBackend):
         Results for unknown queries are cached, so calling `SELECT something FROM unknown` will return the same result.
 
         """
-        if self.query_result_queue.get(query_string):
-            return self.query_result_queue[query_string].pop(0)
-        if result := self.query_results.get(query_string):
-            return result
-        if self.query_result_queue.get(None):
-            self.query_results[query_string] = self.query_result_queue[None].pop(0)
-            return self.query_results[query_string]
-        return {"QueryId": str(uuid4()), "Rows": [], "ColumnInfo": []}
+        pass
 
     def describe_endpoints(self) -> list[dict[str, Union[str, int]]]:
         # https://docs.aws.amazon.com/timestream/latest/developerguide/Using-API.endpoint-discovery.how-it-works.html
@@ -171,12 +147,7 @@ class TimestreamQueryBackend(BaseBackend):
         # query-cell1.timestream.us-east-1.amazonaws.com
         # Where 'cell1' can be any number, 'cell2', 'cell3', etc - whichever endpoint happens to be available for that particular account
         # We don't implement a cellular architecture in Moto though, so let's keep it simple
-        return [
-            {
-                "Address": f"query.timestream.{self.region_name}.amazonaws.com",
-                "CachePeriodInMinutes": 1440,
-            }
-        ]
+        pass
 
 
 timestreamquery_backends = BackendDict(

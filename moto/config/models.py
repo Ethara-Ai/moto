@@ -923,164 +923,26 @@ class ConfigBackend(BaseBackend):
         self.config_rules: dict[str, ConfigRule] = {}
 
     def _validate_resource_types(self, resource_list: list[str]) -> None:
-        shape = self.config_schema.shape_for("ResourceType")
-        valid_resource_types = getattr(shape, "enum", [])
-        # Verify that each entry exists in the supported list:
-        bad_list = []
-        for resource in resource_list:
-            if resource not in valid_resource_types:
-                bad_list.append(resource)
-        if bad_list:
-            raise InvalidResourceTypeException(bad_list, valid_resource_types)
+        pass
 
     def _validate_delivery_snapshot_properties(
         self, properties: dict[str, Any]
     ) -> None:
-        shape = self.config_schema.shape_for("MaximumExecutionFrequency")
-        valid_delivery_frequencies = getattr(shape, "enum", [])
-        # Verify that the deliveryFrequency is set to an acceptable value:
-        delivery_frequency = properties.get("deliveryFrequency", None)
-        if delivery_frequency not in valid_delivery_frequencies:
-            raise InvalidDeliveryFrequency(
-                delivery_frequency, valid_delivery_frequencies
-            )
+        pass
 
     def put_configuration_aggregator(
         self, config_aggregator: dict[str, Any]
     ) -> dict[str, Any]:
         # Validate the name:
-        config_aggr_name = config_aggregator["ConfigurationAggregatorName"]
-        if len(config_aggr_name) > 256:
-            raise NameTooLongException(config_aggr_name, "configurationAggregatorName")
-
-        account_sources: Optional[list[AccountAggregatorSource]] = None
-        org_source: Optional[OrganizationAggregationSource] = None
-
-        # Tag validation:
-        tags = validate_tags(config_aggregator.get("Tags", []))
-
-        # Exception if both AccountAggregationSources and
-        # OrganizationAggregationSource are supplied:
-        if config_aggregator.get("AccountAggregationSources") and config_aggregator.get(
-            "OrganizationAggregationSource"
-        ):
-            raise InvalidParameterValueException(
-                "The configuration aggregator cannot be created because your "
-                "request contains both the AccountAggregationSource and the "
-                "OrganizationAggregationSource. Include only one aggregation "
-                "source and try again."
-            )
-
-        # If neither are supplied:
-        if not config_aggregator.get(
-            "AccountAggregationSources"
-        ) and not config_aggregator.get("OrganizationAggregationSource"):
-            raise InvalidParameterValueException(
-                "The configuration aggregator cannot be created because your "
-                "request is missing either the AccountAggregationSource or "
-                "the OrganizationAggregationSource. Include the "
-                "appropriate aggregation source and try again."
-            )
-
-        if config_aggregator.get("AccountAggregationSources"):
-            # Currently, only 1 account aggregation source can be set:
-            if len(config_aggregator["AccountAggregationSources"]) > 1:
-                raise TooManyAccountSources(
-                    len(config_aggregator["AccountAggregationSources"])
-                )
-
-            account_sources = []
-            for source in config_aggregator["AccountAggregationSources"]:
-                account_sources.append(
-                    AccountAggregatorSource(
-                        source["AccountIds"],
-                        aws_regions=source.get("AwsRegions"),
-                        all_aws_regions=source.get("AllAwsRegions"),
-                    )
-                )
-
-        else:
-            org_source = OrganizationAggregationSource(
-                config_aggregator["OrganizationAggregationSource"]["RoleArn"],
-                aws_regions=config_aggregator["OrganizationAggregationSource"].get(
-                    "AwsRegions"
-                ),
-                all_aws_regions=config_aggregator["OrganizationAggregationSource"].get(
-                    "AllAwsRegions"
-                ),
-            )
-
-        # Grab the existing one if it exists and update it:
-        if not self.config_aggregators.get(config_aggr_name):
-            aggregator = ConfigAggregator(
-                config_aggr_name,
-                account_id=self.account_id,
-                region=self.region_name,
-                account_sources=account_sources,
-                org_source=org_source,
-                tags=tags,
-            )
-            self.config_aggregators[config_aggr_name] = aggregator
-
-        else:
-            aggregator = self.config_aggregators[config_aggr_name]
-            aggregator.tags = tags
-            aggregator.account_aggregation_sources = account_sources
-            aggregator.organization_aggregation_source = org_source
-            aggregator.last_updated_time = datetime2int(utcnow())
-
-        return aggregator.to_dict()
+        pass
 
     def describe_configuration_aggregators(
         self, names: list[str], token: str, limit: Optional[int]
     ) -> dict[str, Any]:
-        limit = DEFAULT_PAGE_SIZE if not limit or limit < 0 else limit
-        agg_list = []
-        result: dict[str, Any] = {"ConfigurationAggregators": []}
-
-        if names:
-            for name in names:
-                if not self.config_aggregators.get(name):
-                    raise NoSuchConfigurationAggregatorException(number=len(names))
-
-                agg_list.append(name)
-
-        else:
-            agg_list = list(self.config_aggregators.keys())
-
-        # Empty?
-        if not agg_list:
-            return result
-
-        # Sort by name:
-        sorted_aggregators = sorted(agg_list)
-
-        # Get the start:
-        if not token:
-            start = 0
-        else:
-            # Tokens for this moto feature are just the next names of the items in the list:
-            if not self.config_aggregators.get(token):
-                raise InvalidNextTokenException()
-
-            start = sorted_aggregators.index(token)
-
-        # Get the list of items to collect:
-        agg_list = sorted_aggregators[start : (start + limit)]
-        result["ConfigurationAggregators"] = [
-            self.config_aggregators[agg].to_dict() for agg in agg_list
-        ]
-
-        if len(sorted_aggregators) > (start + limit):
-            result["NextToken"] = sorted_aggregators[start + limit]
-
-        return result
+        pass
 
     def delete_configuration_aggregator(self, config_aggregator: str) -> None:
-        if not self.config_aggregators.get(config_aggregator):
-            raise NoSuchConfigurationAggregatorException()
-
-        del self.config_aggregators[config_aggregator]
+        pass
 
     def put_aggregation_authorization(
         self,
@@ -1089,355 +951,54 @@ class ConfigBackend(BaseBackend):
         tags: list[dict[str, str]],
     ) -> dict[str, Any]:
         # Tag validation:
-        tag_dict = validate_tags(tags or [])
-
-        # Does this already exist?
-        key = f"{authorized_account}/{authorized_region}"
-        agg_auth = self.aggregation_authorizations.get(key)
-        if not agg_auth:
-            agg_auth = ConfigAggregationAuthorization(
-                self.account_id,
-                self.region_name,
-                authorized_account,
-                authorized_region,
-                tags=tag_dict,
-            )
-            self.aggregation_authorizations[key] = agg_auth
-        else:
-            # Only update the tags:
-            agg_auth.tags = tag_dict
-
-        return agg_auth.to_dict()
+        pass
 
     def describe_aggregation_authorizations(
         self, token: Optional[str], limit: Optional[int]
     ) -> dict[str, Any]:
-        limit = DEFAULT_PAGE_SIZE if not limit or limit < 0 else limit
-        result: dict[str, Any] = {"AggregationAuthorizations": []}
-
-        if not self.aggregation_authorizations:
-            return result
-
-        # Sort by name:
-        sorted_authorizations = sorted(self.aggregation_authorizations.keys())
-
-        # Get the start:
-        if not token:
-            start = 0
-        else:
-            # Tokens for this moto feature are just the next names of the items in the list:
-            if not self.aggregation_authorizations.get(token):
-                raise InvalidNextTokenException()
-
-            start = sorted_authorizations.index(token)
-
-        # Get the list of items to collect:
-        auth_list = sorted_authorizations[start : (start + limit)]
-        result["AggregationAuthorizations"] = [
-            self.aggregation_authorizations[auth].to_dict() for auth in auth_list
-        ]
-
-        if len(sorted_authorizations) > (start + limit):
-            result["NextToken"] = sorted_authorizations[start + limit]
-
-        return result
+        pass
 
     def delete_aggregation_authorization(
         self, authorized_account: str, authorized_region: str
     ) -> None:
         # This will always return a 200 -- regardless if there is or isn't an existing
         # aggregation authorization.
-        key = f"{authorized_account}/{authorized_region}"
-        self.aggregation_authorizations.pop(key, None)
+        pass
 
     def put_configuration_recorder(self, config_recorder: dict[str, Any]) -> None:
         # Validate the name:
-        if not config_recorder.get("name"):
-            raise InvalidConfigurationRecorderNameException(config_recorder.get("name"))
-        if len(config_recorder["name"]) > 256:
-            raise NameTooLongException(
-                config_recorder["name"], "configurationRecorder.name"
-            )
-
-        # We're going to assume that the passed in Role ARN is correct.
-
-        # Config currently only allows 1 configuration recorder for an account:
-        if len(self.recorders) == 1 and not self.recorders.get(config_recorder["name"]):
-            raise MaxNumberOfConfigurationRecordersExceededException(
-                config_recorder["name"]
-            )
-
-        # Is this updating an existing one?
-        recorder_status = None
-        if self.recorders.get(config_recorder["name"]):
-            recorder_status = self.recorders[config_recorder["name"]].status
-
-        # Validate the Recording Group:
-        if config_recorder.get("recordingGroup") is None:
-            recording_group = RecordingGroup(
-                all_supported=True,
-                include_global_resource_types=False,
-                resource_types=[],
-                exclusion_by_resource_types={"resourceTypes": []},
-                recording_strategy={"useOnly": "ALL_SUPPORTED_RESOURCE_TYPES"},
-            )
-        else:
-            rgroup = config_recorder["recordingGroup"]
-
-            # If an empty dict is passed in, then bad:
-            if not rgroup:
-                raise InvalidRecordingGroupException()
-
-            # Recording strategy must be one of the allowed enums:
-            recording_strategy = rgroup.get("recordingStrategy", {}).get(
-                "useOnly", None
-            )
-            if recording_strategy not in {
-                None,
-                "ALL_SUPPORTED_RESOURCE_TYPES",
-                "INCLUSION_BY_RESOURCE_TYPES",
-                "EXCLUSION_BY_RESOURCE_TYPES",
-            }:
-                raise ValidationException(
-                    f"1 validation error detected: Value '{recording_strategy}' at 'configurationRecorder.recordingGroup.recordingStrategy.useOnly' failed to satisfy constraint:"
-                    f" Member must satisfy enum value set: [INCLUSION_BY_RESOURCE_TYPES, ALL_SUPPORTED_RESOURCE_TYPES, EXCLUSION_BY_RESOURCE_TYPES]"
-                )
-
-            # Validate the allSupported:
-            if rgroup.get("allSupported", False):
-                if (
-                    rgroup.get("resourceTypes", [])
-                    or (
-                        rgroup.get("exclusionByResourceTypes", {"resourceTypes": []})
-                        != {"resourceTypes": []}
-                    )
-                    or recording_strategy not in {None, "ALL_SUPPORTED_RESOURCE_TYPES"}
-                ):
-                    raise InvalidRecordingGroupException()
-
-                recording_group = RecordingGroup(
-                    all_supported=True,
-                    include_global_resource_types=rgroup.get(
-                        "includeGlobalResourceTypes", False
-                    ),
-                    resource_types=[],
-                    exclusion_by_resource_types={"resourceTypes": []},
-                    recording_strategy={"useOnly": "ALL_SUPPORTED_RESOURCE_TYPES"},
-                )
-
-            # Validate the specifically passed in resource types:
-            elif rgroup.get("resourceTypes", []):
-                if (
-                    rgroup.get("includeGlobalResourceTypes", False)
-                    or (
-                        rgroup.get("exclusionByResourceTypes", {"resourceTypes": []})
-                        != {"resourceTypes": []}
-                    )
-                    or recording_strategy not in {None, "INCLUSION_BY_RESOURCE_TYPES"}
-                ):
-                    raise InvalidRecordingGroupException()
-
-                # Validate that the resource list provided is correct:
-                self._validate_resource_types(rgroup["resourceTypes"])
-
-                recording_group = RecordingGroup(
-                    all_supported=False,
-                    include_global_resource_types=False,
-                    resource_types=rgroup["resourceTypes"],
-                    exclusion_by_resource_types={"resourceTypes": []},
-                    recording_strategy={"useOnly": "INCLUSION_BY_RESOURCE_TYPES"},
-                )
-
-            # Validate the excluded resource types:
-            elif rgroup.get("exclusionByResourceTypes", {}):
-                if not rgroup["exclusionByResourceTypes"].get("resourceTypes", []):
-                    raise InvalidRecordingGroupException()
-
-                # The recording strategy must be provided for exclusions.
-                if (
-                    rgroup.get("includeGlobalResourceTypes", False)
-                    or recording_strategy != "EXCLUSION_BY_RESOURCE_TYPES"
-                ):
-                    raise InvalidRecordingGroupException()
-
-                # Validate that the resource list provided is correct:
-                self._validate_resource_types(
-                    rgroup["exclusionByResourceTypes"]["resourceTypes"]
-                )
-
-                recording_group = RecordingGroup(
-                    all_supported=False,
-                    include_global_resource_types=False,
-                    resource_types=[],
-                    exclusion_by_resource_types=rgroup["exclusionByResourceTypes"],
-                    recording_strategy={"useOnly": "EXCLUSION_BY_RESOURCE_TYPES"},
-                )
-
-            # If the resourceTypes is an empty list, this will be reached:
-            else:
-                raise InvalidRecordingGroupException()
-
-        self.recorders[config_recorder["name"]] = ConfigRecorder(
-            config_recorder["roleARN"],
-            recording_group,
-            name=config_recorder["name"],
-            status=recorder_status,
-        )
+        pass
 
     def describe_configuration_recorders(
         self, recorder_names: Optional[list[str]]
     ) -> list[dict[str, Any]]:
-        recorders: list[dict[str, Any]] = []
-
-        if recorder_names:
-            for rname in recorder_names:
-                if not self.recorders.get(rname):
-                    raise NoSuchConfigurationRecorderException(rname)
-
-                # Format the recorder:
-                recorders.append(self.recorders[rname].to_dict())
-
-        else:
-            for recorder in self.recorders.values():
-                recorders.append(recorder.to_dict())
-
-        return recorders
+        pass
 
     def describe_configuration_recorder_status(
         self, recorder_names: list[str]
     ) -> list[dict[str, Any]]:
-        recorders: list[dict[str, Any]] = []
-
-        if recorder_names:
-            for rname in recorder_names:
-                if not self.recorders.get(rname):
-                    raise NoSuchConfigurationRecorderException(rname)
-
-                # Format the recorder:
-                recorders.append(self.recorders[rname].status.to_dict())
-
-        else:
-            for recorder in self.recorders.values():
-                recorders.append(recorder.status.to_dict())
-
-        return recorders
+        pass
 
     def put_delivery_channel(self, delivery_channel: dict[str, Any]) -> None:
         # Must have a configuration recorder:
-        if not self.recorders:
-            raise NoAvailableConfigurationRecorderException()
-
-        # Validate the name:
-        if not delivery_channel.get("name"):
-            raise InvalidDeliveryChannelNameException(delivery_channel.get("name"))
-        if len(delivery_channel["name"]) > 256:
-            raise NameTooLongException(delivery_channel["name"], "deliveryChannel.name")
-
-        # We are going to assume that the bucket exists -- but will verify if
-        # the bucket provided is blank:
-        if not delivery_channel.get("s3BucketName"):
-            raise NoSuchBucketException()
-
-        # We are going to assume that the bucket has the correct policy
-        # attached to it. We are only going to verify
-        # if the prefix provided is not an empty string:
-        if delivery_channel.get("s3KeyPrefix", None) == "":
-            raise InvalidS3KeyPrefixException()
-
-        # Ditto for SNS -- Only going to assume that the ARN provided is not
-        # an empty string:
-        # NOTE: SNS "ARN" is all caps, but KMS "Arn" is UpperCamelCase!
-        if delivery_channel.get("snsTopicARN", None) == "":
-            raise InvalidSNSTopicARNException()
-
-        # Ditto for S3 KMS Key ARN -- Only going to assume that the ARN provided is not
-        # an empty string:
-        if delivery_channel.get("s3KmsKeyArn", None) == "":
-            raise InvalidS3KmsKeyArnException()
-
-        # Config currently only allows 1 delivery channel for an account:
-        if len(self.delivery_channels) == 1 and not self.delivery_channels.get(
-            delivery_channel["name"]
-        ):
-            raise MaxNumberOfDeliveryChannelsExceededException(delivery_channel["name"])
-
-        if not delivery_channel.get("configSnapshotDeliveryProperties"):
-            dprop = None
-
-        else:
-            # Validate the config snapshot delivery properties:
-            self._validate_delivery_snapshot_properties(
-                delivery_channel["configSnapshotDeliveryProperties"]
-            )
-
-            dprop = ConfigDeliverySnapshotProperties(
-                delivery_channel["configSnapshotDeliveryProperties"][
-                    "deliveryFrequency"
-                ]
-            )
-
-        self.delivery_channels[delivery_channel["name"]] = ConfigDeliveryChannel(
-            delivery_channel["name"],
-            delivery_channel["s3BucketName"],
-            prefix=delivery_channel.get("s3KeyPrefix", None),
-            s3_kms_key_arn=delivery_channel.get("s3KmsKeyArn", None),
-            sns_arn=delivery_channel.get("snsTopicARN", None),
-            snapshot_properties=dprop,
-        )
+        pass
 
     def describe_delivery_channels(
         self, channel_names: list[str]
     ) -> list[dict[str, Any]]:
-        channels: list[dict[str, Any]] = []
-
-        if channel_names:
-            for cname in channel_names:
-                if not self.delivery_channels.get(cname):
-                    raise NoSuchDeliveryChannelException(cname)
-
-                # Format the delivery channel:
-                channels.append(self.delivery_channels[cname].to_dict())
-
-        else:
-            for channel in self.delivery_channels.values():
-                channels.append(channel.to_dict())
-
-        return channels
+        pass
 
     def start_configuration_recorder(self, recorder_name: str) -> None:
-        if not self.recorders.get(recorder_name):
-            raise NoSuchConfigurationRecorderException(recorder_name)
-
-        # Must have a delivery channel available as well:
-        if not self.delivery_channels:
-            raise NoAvailableDeliveryChannelException()
-
-        # Start recording:
-        self.recorders[recorder_name].status.start()
+        pass
 
     def stop_configuration_recorder(self, recorder_name: str) -> None:
-        if not self.recorders.get(recorder_name):
-            raise NoSuchConfigurationRecorderException(recorder_name)
-
-        # Stop recording:
-        self.recorders[recorder_name].status.stop()
+        pass
 
     def delete_configuration_recorder(self, recorder_name: str) -> None:
-        if not self.recorders.get(recorder_name):
-            raise NoSuchConfigurationRecorderException(recorder_name)
-
-        del self.recorders[recorder_name]
+        pass
 
     def delete_delivery_channel(self, channel_name: str) -> None:
-        if not self.delivery_channels.get(channel_name):
-            raise NoSuchDeliveryChannelException(channel_name)
-
-        # Check if a channel is recording -- if so, bad -- (there can only be 1 recorder):
-        for recorder in self.recorders.values():
-            if recorder.status.recording:
-                raise LastDeliveryChannelDeleteFailedException(channel_name)
-
-        del self.delivery_channels[channel_name]
+        pass
 
     def list_discovered_resources(
         self,
@@ -1459,73 +1020,7 @@ class ConfigBackend(BaseBackend):
         :param next_token:
         :return:
         """
-        identifiers: list[dict[str, Any]] = []
-        new_token = None
-
-        limit = limit or DEFAULT_PAGE_SIZE
-        if limit > DEFAULT_PAGE_SIZE:
-            raise InvalidLimitException(limit)
-
-        if resource_ids and resource_name:
-            raise InvalidResourceParameters()
-
-        # Only 20 maximum Resource IDs:
-        if resource_ids and len(resource_ids) > 20:
-            raise TooManyResourceIds()
-
-        # If resource type exists and the backend region is implemented in
-        # moto, then call upon the resource type's Config Query class to
-        # retrieve the list of resources that match the criteria:
-        if RESOURCE_MAP.get(resource_type, {}):
-            # Always provide the backend this request arrived from.
-            backend_query_region = self.region_name
-            # Is this a global resource type? -- if so, use the partition
-            if (
-                RESOURCE_MAP[resource_type]
-                .backends[self.account_id]
-                .get(self.partition)
-            ):
-                backend_region = self.partition
-            else:
-                backend_region = self.region_name
-
-            # For non-aggregated queries, we only care about the
-            # backend_region. Need to verify that moto has implemented
-            # the region for the given backend:
-            if (
-                RESOURCE_MAP[resource_type]
-                .backends[self.account_id]
-                .get(backend_region)
-            ):
-                # Fetch the resources for the backend's region:
-                identifiers, new_token = RESOURCE_MAP[
-                    resource_type
-                ].list_config_service_resources(
-                    self.account_id,
-                    partition=self.partition,
-                    resource_ids=resource_ids,
-                    resource_name=resource_name,
-                    limit=limit,
-                    next_token=next_token,
-                    backend_region=backend_query_region,
-                )
-
-        resource_identifiers = []
-        for identifier in identifiers:
-            item = {"resourceType": identifier["type"], "resourceId": identifier["id"]}
-
-            # Some resource types lack names:
-            if identifier.get("name"):
-                item["resourceName"] = identifier["name"]
-
-            resource_identifiers.append(item)
-
-        result: dict[str, Any] = {"resourceIdentifiers": resource_identifiers}
-
-        if new_token:
-            result["nextToken"] = new_token
-
-        return result
+        pass
 
     def list_aggregate_discovered_resources(
         self,
@@ -1549,58 +1044,7 @@ class ConfigBackend(BaseBackend):
         :param next_token:
         :return:
         """
-        if not self.config_aggregators.get(aggregator_name):
-            raise NoSuchConfigurationAggregatorException()
-
-        identifiers: list[dict[str, Any]] = []
-        new_token = None
-        filters = filters or {}
-
-        limit = limit or DEFAULT_PAGE_SIZE
-        if limit > DEFAULT_PAGE_SIZE:
-            raise InvalidLimitException(limit)
-
-        # If the resource type exists and the backend region is implemented
-        # in moto, then call upon the resource type's Config Query class to
-        # retrieve the list of resources that match the criteria:
-        if RESOURCE_MAP.get(resource_type, {}):
-            # We only care about a filter's Region, Resource Name, and Resource ID:
-            resource_region = filters.get("Region")
-            resource_id = [filters["ResourceId"]] if filters.get("ResourceId") else None
-            resource_name = filters.get("ResourceName")
-
-            identifiers, new_token = RESOURCE_MAP[
-                resource_type
-            ].list_config_service_resources(
-                self.account_id,
-                partition=self.partition,
-                resource_ids=resource_id,
-                resource_name=resource_name,
-                limit=limit,
-                next_token=next_token,
-                resource_region=resource_region,
-                aggregator=self.config_aggregators.get(aggregator_name).__dict__,
-            )
-
-        resource_identifiers = []
-        for identifier in identifiers:
-            item = {
-                "SourceAccountId": self.account_id,
-                "SourceRegion": identifier["region"],
-                "ResourceType": identifier["type"],
-                "ResourceId": identifier["id"],
-            }
-            if identifier.get("name"):
-                item["ResourceName"] = identifier["name"]
-
-            resource_identifiers.append(item)
-
-        result: dict[str, Any] = {"ResourceIdentifiers": resource_identifiers}
-
-        if new_token:
-            result["NextToken"] = new_token
-
-        return result
+        pass
 
     def get_resource_config_history(
         self, resource_type: str, resource_id: str, backend_region: str
@@ -1616,38 +1060,7 @@ class ConfigBackend(BaseBackend):
         ignored as this will only return 1 item. (If no items, it raises an
         exception).
         """
-        # If the type isn't implemented then we won't find the item:
-        if resource_type not in RESOURCE_MAP:
-            raise ResourceNotDiscoveredException(resource_type, resource_id)
-
-        # Always provide the backend this request arrived from.
-        backend_query_region = backend_region
-        # Is the resource type global?
-        partition = get_partition(backend_region)
-        if RESOURCE_MAP[resource_type].backends[self.account_id].get(partition):
-            backend_region = partition
-
-        # If the backend region isn't implemented then we won't find the item:
-        if (
-            not RESOURCE_MAP[resource_type]
-            .backends[self.account_id]
-            .get(backend_region)
-        ):
-            raise ResourceNotDiscoveredException(resource_type, resource_id)
-
-        # Get the item:
-        item = RESOURCE_MAP[resource_type].get_config_resource(
-            account_id=self.account_id,
-            partition=self.partition,
-            resource_id=resource_id,
-            backend_region=backend_query_region,
-        )
-        if not item:
-            raise ResourceNotDiscoveredException(resource_type, resource_id)
-
-        item["accountId"] = self.account_id
-
-        return {"configurationItems": [item]}
+        pass
 
     def batch_get_resource_config(
         self, resource_keys: list[dict[str, str]], backend_region: str
@@ -1659,57 +1072,7 @@ class ConfigBackend(BaseBackend):
         :param resource_keys:
         :param backend_region:
         """
-        # Can't have more than 100 items
-        if len(resource_keys) > 100:
-            raise TooManyResourceKeys(
-                ["com.amazonaws.starling.dove.ResourceKey@12345"] * len(resource_keys)
-            )
-
-        results = []
-        for resource in resource_keys:
-            # Does the resource type exist?
-            if not RESOURCE_MAP.get(resource["resourceType"]):
-                # Not found so skip.
-                continue
-
-            config_backend_region = backend_region
-            # Always provide the backend this request arrived from.
-            backend_query_region = backend_region
-            # Is the resource type global?
-            partition = get_partition(backend_region)
-            if (
-                RESOURCE_MAP[resource["resourceType"]]
-                .backends[self.account_id]
-                .get(partition)
-            ):
-                config_backend_region = partition
-
-            # If the backend region isn't implemented then we won't find the item:
-            if (
-                not RESOURCE_MAP[resource["resourceType"]]
-                .backends[self.account_id]
-                .get(config_backend_region)
-            ):
-                continue
-
-            # Get the item:
-            item = RESOURCE_MAP[resource["resourceType"]].get_config_resource(
-                self.account_id,
-                partition=self.partition,
-                resource_id=resource["resourceId"],
-                backend_region=backend_query_region,
-            )
-            if not item:
-                continue
-
-            item["accountId"] = self.account_id
-
-            results.append(item)
-
-        return {
-            "baseConfigurationItems": results,
-            "unprocessedResourceKeys": [],
-        }  # At this time, moto is not adding unprocessed items.
+        pass
 
     def batch_get_aggregate_resource_config(
         self, aggregator_name: str, resource_identifiers: list[dict[str, str]]
@@ -1725,52 +1088,7 @@ class ConfigBackend(BaseBackend):
 
         Note: moto will IGNORE the resource account ID in the search query.
         """
-        if not self.config_aggregators.get(aggregator_name):
-            raise NoSuchConfigurationAggregatorException()
-
-        # Can't have more than 100 items
-        if len(resource_identifiers) > 100:
-            raise TooManyResourceKeys(
-                ["com.amazonaws.starling.dove.AggregateResourceIdentifier@12345"]
-                * len(resource_identifiers)
-            )
-
-        found = []
-        not_found = []
-        for identifier in resource_identifiers:
-            resource_type = identifier["ResourceType"]
-            resource_region = identifier["SourceRegion"]
-            resource_id = identifier["ResourceId"]
-            resource_name = identifier.get("ResourceName", None)
-
-            # Does the resource type exist?
-            if not RESOURCE_MAP.get(resource_type):
-                not_found.append(identifier)
-                continue
-
-            # Get the item:
-            item = RESOURCE_MAP[resource_type].get_config_resource(
-                self.account_id,
-                partition=self.partition,
-                resource_id=resource_id,
-                resource_name=resource_name,
-                resource_region=resource_region,
-            )
-            if not item:
-                not_found.append(identifier)
-                continue
-
-            item["accountId"] = self.account_id
-
-            # The 'tags' field is not included in aggregate results for some reason...
-            item.pop("tags", None)
-
-            found.append(item)
-
-        return {
-            "BaseConfigurationItems": found,
-            "UnprocessedResourceIdentifiers": not_found,
-        }
+        pass
 
     def put_evaluations(
         self,
@@ -1778,25 +1096,7 @@ class ConfigBackend(BaseBackend):
         result_token: Optional[str] = None,
         test_mode: Optional[bool] = False,
     ) -> dict[str, list[Any]]:
-        if not evaluations:
-            raise InvalidParameterValueException(
-                "The Evaluations object in your request cannot be null."
-                "Add the required parameters and try again."
-            )
-
-        if not result_token:
-            raise InvalidResultTokenException()
-
-        # Moto only supports PutEvaluations with test mode currently
-        # (missing rule and token support).
-        if not test_mode:
-            raise NotImplementedError(
-                "PutEvaluations without TestMode is not yet implemented"
-            )
-
-        return {
-            "FailedEvaluations": [],
-        }  # At this time, moto is not adding failed evaluations.
+        pass
 
     def put_organization_conformance_pack(
         self,
@@ -1809,127 +1109,25 @@ class ConfigBackend(BaseBackend):
         excluded_accounts: list[str],
     ) -> dict[str, Any]:
         # a real validation of the content of the template is missing at the moment
-        if not template_s3_uri and not template_body:
-            raise ValidationException("Template body is invalid")
-
-        if not re.match(r"s3://.*", template_s3_uri):
-            raise ValidationException(
-                "1 validation error detected: "
-                f"Value '{template_s3_uri}' at 'templateS3Uri' failed to satisfy constraint: "
-                "Member must satisfy regular expression pattern: "
-                "s3://.*"
-            )
-
-        pack = self.organization_conformance_packs.get(name)
-
-        if pack:
-            pack.update(
-                delivery_s3_bucket=delivery_s3_bucket,
-                delivery_s3_key_prefix=delivery_s3_key_prefix,
-                input_parameters=input_parameters,
-                excluded_accounts=excluded_accounts,
-            )
-        else:
-            pack = OrganizationConformancePack(
-                account_id=self.account_id,
-                region=self.region_name,
-                name=name,
-                delivery_s3_bucket=delivery_s3_bucket,
-                delivery_s3_key_prefix=delivery_s3_key_prefix,
-                input_parameters=input_parameters,
-                excluded_accounts=excluded_accounts,
-            )
-
-        self.organization_conformance_packs[name] = pack
-
-        return {
-            "OrganizationConformancePackArn": pack.organization_conformance_pack_arn
-        }
+        pass
 
     def describe_organization_conformance_packs(
         self, names: list[str]
     ) -> dict[str, Any]:
-        packs = []
-
-        for name in names:
-            pack = self.organization_conformance_packs.get(name)
-
-            if not pack:
-                raise NoSuchOrganizationConformancePackException(
-                    "One or more organization conformance packs with "
-                    "specified names are not present. Ensure your names are "
-                    "correct and try your request again later."
-                )
-
-            packs.append(pack.to_dict())
-
-        return {"OrganizationConformancePacks": packs}
+        pass
 
     def describe_organization_conformance_pack_statuses(
         self, names: list[str]
     ) -> dict[str, Any]:
-        packs = []
-        statuses = []
-
-        if names:
-            for name in names:
-                pack = self.organization_conformance_packs.get(name)
-
-                if not pack:
-                    raise NoSuchOrganizationConformancePackException(
-                        "One or more organization conformance packs with "
-                        "specified names are not present. Ensure your names "
-                        "are correct and try your request again later."
-                    )
-
-                packs.append(pack)
-        else:
-            packs = list(self.organization_conformance_packs.values())
-
-        for pack in packs:
-            statuses.append(
-                {
-                    "OrganizationConformancePackName": pack.organization_conformance_pack_name,
-                    "Status": pack._status,
-                    "LastUpdateTime": pack.last_update_time,
-                }
-            )
-
-        return {"OrganizationConformancePackStatuses": statuses}
+        pass
 
     def get_organization_conformance_pack_detailed_status(
         self, name: str
     ) -> dict[str, Any]:
-        pack = self.organization_conformance_packs.get(name)
-
-        if not pack:
-            raise NoSuchOrganizationConformancePackException(
-                "One or more organization conformance packs with specified names are not present. "
-                "Ensure your names are correct and try your request again later."
-            )
-
-        # actually here would be a list of all accounts in the organization
-        statuses = [
-            {
-                "AccountId": self.account_id,
-                "ConformancePackName": f"OrgConformsPack-{pack._unique_pack_name}",
-                "Status": pack._status,
-                "LastUpdateTime": datetime2int(utcnow()),
-            }
-        ]
-
-        return {"OrganizationConformancePackDetailedStatuses": statuses}
+        pass
 
     def delete_organization_conformance_pack(self, name: str) -> None:
-        pack = self.organization_conformance_packs.get(name)
-
-        if not pack:
-            raise NoSuchOrganizationConformancePackException(
-                "Could not find an OrganizationConformancePack for given "
-                f"request with resourceName {name}"
-            )
-
-        self.organization_conformance_packs.pop(name)
+        pass
 
     def _match_arn(
         self, resource_arn: str
@@ -1973,14 +1171,7 @@ class ConfigBackend(BaseBackend):
         If the tags in the tag_keys don't match any keys for that
         ARN, they're just ignored.
         """
-        if len(tag_keys) > MAX_TAGS_IN_ARG:
-            raise TooManyTags(tag_keys)
-
-        # Find config with a matching ARN.
-        matched_config = self._match_arn(resource_arn)
-
-        for tag_key in tag_keys:
-            matched_config.tags.pop(tag_key, None)
+        pass
 
     def list_tags_for_resource(
         self, resource_arn: str, limit: int
@@ -2010,124 +1201,23 @@ class ConfigBackend(BaseBackend):
         moment.  No events are created or triggered.  There is no
         interaction with the config recorder.
         """
-        # If there is no rule_name, use the ARN or ID to get the
-        # rule_name.
-        rule_name = config_rule.get("ConfigRuleName")
-        if rule_name:
-            if len(rule_name) > 128:
-                raise NameTooLongException(rule_name, "configRule.configRuleName", 128)
-        else:
-            # Can we find the rule using the ARN or ID?
-            rule_arn = config_rule.get("ConfigRuleArn")
-            rule_id = config_rule.get("ConfigRuleId")
-            if not rule_arn and not rule_id:
-                raise InvalidParameterValueException(
-                    "One or more identifiers needs to be provided. Provide "
-                    "Name or Id or Arn"
-                )
-            for config_rule_obj in self.config_rules.values():
-                if rule_id and config_rule_obj.config_rule_id == rule_id:
-                    rule_name = config_rule_obj.config_rule_name
-                    break
-                if rule_arn and config_rule_obj.config_rule_arn == rule_arn:
-                    rule_name = config_rule_obj.config_rule_name
-                    break
-            if not rule_name:
-                raise InvalidParameterValueException(
-                    "One or more identifiers needs to be provided. Provide "
-                    "Name or Id or Arn"
-                )
-
-        tag_dict = validate_tags(tags or [])
-
-        # With the rule_name, determine whether it's for an existing rule
-        # or whether a new rule should be created.
-        rule = self.config_rules.get(rule_name)
-        if rule:
-            # Rule exists.  Make sure it isn't in use for another activity.
-            rule_state = rule.config_rule_state
-            if rule_state != "ACTIVE":
-                activity = "deleted" if rule_state.startswith("DELET") else "evaluated"
-                raise ResourceInUseException(
-                    f"The rule {rule_name} is currently being {activity}.  "
-                    f"Please retry after some time"
-                )
-
-            # Update the current rule.
-            rule.modify_fields(self.region_name, config_rule, tag_dict)
-        else:
-            # Create a new ConfigRule if the limit hasn't been reached.
-            if len(self.config_rules) == ConfigRule.MAX_RULES:
-                raise MaxNumberOfConfigRulesExceededException(
-                    rule_name, ConfigRule.MAX_RULES
-                )
-            rule = ConfigRule(self.account_id, self.region_name, config_rule, tag_dict)
-            self.config_rules[rule_name] = rule
-        return ""
+        pass
 
     def describe_config_rules(
         self, config_rule_names: Optional[list[str]], next_token: Optional[str]
     ) -> dict[str, Any]:
         """Return details for the given ConfigRule names or for all rules."""
-        result: dict[str, Any] = {"ConfigRules": []}
-        if not self.config_rules:
-            return result
-
-        rule_list = []
-        if config_rule_names:
-            for name in config_rule_names:
-                if not self.config_rules.get(name):
-                    raise NoSuchConfigRuleException(name)
-                rule_list.append(name)
-        else:
-            rule_list = list(self.config_rules.keys())
-
-        # The rules are not sorted alphanumerically.
-        sorted_rules = sorted(rule_list)
-        start = 0
-        if next_token:
-            if not self.config_rules.get(next_token):
-                raise InvalidNextTokenException()
-            start = sorted_rules.index(next_token)
-
-        rule_list = sorted_rules[start : start + CONFIG_RULE_PAGE_SIZE]
-        result["ConfigRules"] = [self.config_rules[x].to_dict() for x in rule_list]
-
-        if len(sorted_rules) > (start + CONFIG_RULE_PAGE_SIZE):
-            result["NextToken"] = sorted_rules[start + CONFIG_RULE_PAGE_SIZE]
-        return result
+        pass
 
     def delete_config_rule(self, rule_name: str) -> None:
         """Delete config rule used for evaluating resource compliance."""
-        rule = self.config_rules.get(rule_name)
-        if not rule:
-            raise NoSuchConfigRuleException(rule_name)
-
-        # The following logic is not applicable for moto as far as I can tell.
-        # if rule.config_rule_state == "DELETING":
-        #     raise ResourceInUseException(
-        #         f"The rule {rule_name} is currently being deleted.  Please "
-        #         f"retry after some time"
-        #     )
-        rule.config_rule_state = "DELETING"
-        self.config_rules.pop(rule_name)
+        pass
 
     def put_retention_configuration(
         self, retention_period_in_days: int
     ) -> dict[str, Any]:
         """Creates a Retention Configuration."""
-        if retention_period_in_days < 30:
-            raise ValidationException(
-                f"Value '{retention_period_in_days}' at 'retentionPeriodInDays' failed to satisfy constraint: Member must have value greater than or equal to 30"
-            )
-
-        if retention_period_in_days > 2557:
-            raise ValidationException(
-                f"Value '{retention_period_in_days}' at 'retentionPeriodInDays' failed to satisfy constraint: Member must have value less than or equal to 2557"
-            )
-
-        self.retention_configuration = RetentionConfiguration(retention_period_in_days)
-        return {"RetentionConfiguration": self.retention_configuration.to_dict()}
+        pass
 
     def describe_retention_configurations(
         self, retention_configuration_names: Optional[list[str]]
@@ -2137,41 +1227,11 @@ class ConfigBackend(BaseBackend):
 
         This should only receive at most 1 name in. It will raise a ValidationException if more than 1 is supplied.
         """
-        # Handle the cases where we get a retention name to search for:
-        if retention_configuration_names:
-            if len(retention_configuration_names) > 1:
-                raise ValidationException(
-                    f"Value '{retention_configuration_names}' at 'retentionConfigurationNames' failed to satisfy constraint: Member must have length less than or equal to 1"
-                )
-
-            # If we get a retention name to search for, and we don't have it, then we need to raise an exception:
-            if (
-                not self.retention_configuration
-                or not self.retention_configuration.name
-                == retention_configuration_names[0]
-            ):
-                raise NoSuchRetentionConfigurationException(
-                    retention_configuration_names[0]
-                )
-
-            # If we found it, then return it:
-            return [self.retention_configuration.to_dict()]
-
-        # If no name was supplied:
-        if self.retention_configuration:
-            return [self.retention_configuration.to_dict()]
-
-        return []
+        pass
 
     def delete_retention_configuration(self, retention_configuration_name: str) -> None:
         """This will delete the retention configuration if one is present with the provided name."""
-        if (
-            not self.retention_configuration
-            or not self.retention_configuration.name == retention_configuration_name
-        ):
-            raise NoSuchRetentionConfigurationException(retention_configuration_name)
-
-        self.retention_configuration = None
+        pass
 
     def select_resource_config(
         self,
@@ -2184,25 +1244,7 @@ class ConfigBackend(BaseBackend):
         that can be configured through the moto API. Modeled after AWS Athena's approach.
         Also need to implement pagination.
         """
-
-        query_id = str(random.uuid4())
-
-        if expression in self._expression_results:
-            self.query_results[query_id] = self._expression_results[expression]
-        elif query_id not in self.query_results and self.query_results_queue:
-            self.query_results[query_id] = self.query_results_queue.pop(0)
-
-        if query_id in self.query_results:
-            results = self.query_results[query_id]
-
-            columns = []
-            if results and isinstance(results[0], dict):
-                columns = [{"Name": key} for key in results[0].keys()]
-
-            query_info = {"SelectFields": columns}
-            return results, query_info, None
-        else:
-            return [], {"SelectFields": []}, None
+        pass
 
     def put_resource_config(
         self,
@@ -2213,37 +1255,10 @@ class ConfigBackend(BaseBackend):
         configuration: str,
         tags: Optional[dict[str, str]],
     ) -> None:
-        if resource_type.split("::")[0].lower() in [
-            "amzn",
-            "amazon",
-            "alexa",
-            "custom",
-        ]:
-            raise InvalidResourceType(
-                resource_type=resource_type,
-                message=f"You cannot use the organization name '{resource_type.split('::')[0]}' with custom resource types.",
-            )
-
-        resource_key = f"{resource_type}:{resource_id}"
-
-        self._custom_resources[resource_key] = {
-            "ResourceType": resource_type,
-            "SchemaVersionId": schema_version_id,
-            "ResourceId": resource_id,
-            "ResourceName": resource_name,
-            "Configuration": configuration,
-            "Tags": tags or {},
-        }
-
-        return
+        pass
 
     def delete_resource_config(self, resource_type: str, resource_id: str) -> None:
-        resource_key = f"{resource_type}:{resource_id}"
-
-        if resource_key in self._custom_resources:
-            del self._custom_resources[resource_key]
-
-        return
+        pass
 
 
 config_backends = BackendDict(ConfigBackend, "config")

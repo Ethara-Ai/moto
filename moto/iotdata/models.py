@@ -48,37 +48,7 @@ class FakeShadow(BaseModel):
         """
         set None to payload when you want to delete shadow
         """
-        version, previous_payload = (
-            (previous_shadow.version + 1, previous_shadow.to_dict(include_delta=False))
-            if previous_shadow
-            else (1, {})
-        )
-
-        if payload is None:
-            # if given payload is None, delete existing payload
-            # this means the request was delete_thing_shadow
-            shadow = FakeShadow(None, None, None, version, deleted=True)
-            return shadow
-
-        if "state" in payload and payload["state"] is None:
-            return FakeShadow(None, None, payload, version)
-
-        desired_payload = payload.get("state", {}).get("desired")
-        reported_payload = payload.get("state", {}).get("reported")
-
-        state_document = previous_payload.copy()
-
-        desired = state_document.get("state", {}).get("desired", {})
-        reported = state_document.get("state", {}).get("reported", {})
-
-        # Updates affect only the fields specified in the request state document.
-        # Any field with a value of None is removed from the device's shadow.
-        if desired_payload:
-            merge_dicts(desired, desired_payload, remove_nulls=True)
-        if reported_payload:
-            merge_dicts(reported, reported_payload, remove_nulls=True)
-
-        return FakeShadow(desired or None, reported or None, payload, version)
+        pass
 
     @classmethod
     def parse_payload(cls, desired: Any, reported: Any) -> Any:  # type: ignore[misc]
@@ -135,32 +105,7 @@ class FakeShadow(BaseModel):
         return _f(state, ts)
 
     def to_response_dict(self) -> dict[str, Any]:
-        metadata = {}
-
-        if self.requested_payload["state"] is None:  # type: ignore
-            payload = None
-            metadata["timestamp"] = self.timestamp
-        else:
-            payload = {}
-            desired = self.requested_payload["state"].get("desired", None)  # type: ignore
-            reported = self.requested_payload["state"].get("reported", None)  # type: ignore
-            if desired is not None:
-                payload["desired"] = desired
-                metadata["desired"] = self._create_metadata_from_state(
-                    desired, self.timestamp
-                )
-            if reported is not None:
-                payload["reported"] = reported
-                metadata["reported"] = self._create_metadata_from_state(
-                    reported, self.timestamp
-                )
-
-        return {
-            "state": payload,
-            "metadata": metadata,
-            "timestamp": self.timestamp,
-            "version": self.version,
-        }
+        pass
 
     def to_dict(self, include_delta: bool = True) -> dict[str, Any]:
         """returning nothing except for just top-level keys for now."""
@@ -196,7 +141,7 @@ class IoTDataPlaneBackend(BaseBackend):
 
     @property
     def iot_backend(self) -> IoTBackend:
-        return iot_backends[self.account_id][self.region_name]
+        pass
 
     def update_thing_shadow(
         self, thing_name: str, payload: str, shadow_name: Optional[str]
@@ -207,57 +152,23 @@ class IoTDataPlaneBackend(BaseBackend):
           - state node must be an Object
           - State contains an invalid node: 'foo'
         """
-        thing = self.iot_backend.describe_thing(thing_name)
-
-        # validate
-        try:
-            _payload = json.loads(payload)
-        except ValueError:
-            raise InvalidRequestException("invalid json")
-        if "state" not in _payload:
-            raise InvalidRequestException("need node `state`")
-        if _payload["state"] is not None:
-            if not isinstance(_payload["state"], dict):
-                raise InvalidRequestException("state node must be an Object")
-            acceptable = ["reported", "desired"]
-            if any(v not in acceptable for v in _payload["state"].keys()):
-                raise InvalidRequestException("State contains an invalid node")
-
-        thing_shadow = thing.thing_shadows.get(shadow_name)
-        if "version" in _payload and thing_shadow.version != _payload["version"]:  # type: ignore
-            raise ConflictException("Version conflict")
-        new_shadow = FakeShadow.create_from_previous_version(thing_shadow, _payload)
-        thing.thing_shadows[shadow_name] = new_shadow
-        return new_shadow
+        pass
 
     def get_thing_shadow(
         self, thing_name: str, shadow_name: Optional[str]
     ) -> FakeShadow:
-        thing = self.iot_backend.describe_thing(thing_name)
-        thing_shadow = thing.thing_shadows.get(shadow_name)
-
-        if thing_shadow is None or thing_shadow.deleted:
-            raise ResourceNotFoundException()
-        return thing_shadow
+        pass
 
     def delete_thing_shadow(
         self, thing_name: str, shadow_name: Optional[str]
     ) -> FakeShadow:
-        thing = self.iot_backend.describe_thing(thing_name)
-        thing_shadow = thing.thing_shadows.get(shadow_name)
-        if thing_shadow is None:
-            raise ResourceNotFoundException()
-        payload = None
-        new_shadow = FakeShadow.create_from_previous_version(thing_shadow, payload)
-        thing.thing_shadows[shadow_name] = new_shadow
-        return new_shadow
+        pass
 
     def publish(self, topic: str, payload: bytes) -> None:
         self.published_payloads.append((topic, payload))
 
     def list_named_shadows_for_thing(self, thing_name: str) -> list[str]:
-        thing = self.iot_backend.describe_thing(thing_name)
-        return [name for name in thing.thing_shadows.keys() if name is not None]
+        pass
 
 
 iotdata_backends = BackendDict(IoTDataPlaneBackend, "iot-data")

@@ -13,76 +13,19 @@ class CostExplorerResponse(BaseResponse):
     @property
     def ce_backend(self) -> CostExplorerBackend:
         """Return backend instance specific for this region."""
-        return ce_backends[self.current_account][self.partition]
+        pass
 
     def create_cost_category_definition(self) -> str:
-        params = json.loads(self.body)
-        name = params.get("Name")
-        rule_version = params.get("RuleVersion")
-        rules = params.get("Rules")
-        default_value = params.get("DefaultValue")
-        split_charge_rules = params.get("SplitChargeRules")
-        effective_start = params.get("EffectiveStart")
-        tags = params.get("ResourceTags")
-        (
-            cost_category_arn,
-            effective_start,
-        ) = self.ce_backend.create_cost_category_definition(
-            name=name,
-            effective_start=effective_start,
-            rule_version=rule_version,
-            rules=rules,
-            default_value=default_value,
-            split_charge_rules=split_charge_rules,
-            tags=tags,
-        )
-        return json.dumps(
-            {"CostCategoryArn": cost_category_arn, "EffectiveStart": effective_start}
-        )
+        pass
 
     def describe_cost_category_definition(self) -> str:
-        params = json.loads(self.body)
-        cost_category_arn = params.get("CostCategoryArn")
-        cost_category = self.ce_backend.describe_cost_category_definition(
-            cost_category_arn=cost_category_arn
-        )
-        return json.dumps({"CostCategory": cost_category.to_json()})
+        pass
 
     def delete_cost_category_definition(self) -> str:
-        params = json.loads(self.body)
-        cost_category_arn = params.get("CostCategoryArn")
-        (
-            cost_category_arn,
-            effective_end,
-        ) = self.ce_backend.delete_cost_category_definition(
-            cost_category_arn=cost_category_arn,
-        )
-        return json.dumps(
-            {"CostCategoryArn": cost_category_arn, "EffectiveEnd": effective_end}
-        )
+        pass
 
     def update_cost_category_definition(self) -> str:
-        params = json.loads(self.body)
-        cost_category_arn = params.get("CostCategoryArn")
-        effective_start = params.get("EffectiveStart")
-        rule_version = params.get("RuleVersion")
-        rules = params.get("Rules")
-        default_value = params.get("DefaultValue")
-        split_charge_rules = params.get("SplitChargeRules")
-        (
-            cost_category_arn,
-            effective_start,
-        ) = self.ce_backend.update_cost_category_definition(
-            cost_category_arn=cost_category_arn,
-            effective_start=effective_start,
-            rule_version=rule_version,
-            rules=rules,
-            default_value=default_value,
-            split_charge_rules=split_charge_rules,
-        )
-        return json.dumps(
-            {"CostCategoryArn": cost_category_arn, "EffectiveStart": effective_start}
-        )
+        pass
 
     def list_tags_for_resource(self) -> str:
         params = json.loads(self.body)
@@ -98,12 +41,7 @@ class CostExplorerResponse(BaseResponse):
         return json.dumps({})
 
     def untag_resource(self) -> str:
-        params = json.loads(self.body)
-        resource_arn = params.get("ResourceArn")
-        tag_names = params.get("ResourceTagKeys")
-        self.ce_backend.untag_resource(resource_arn, tag_names)
-        return json.dumps({})
+        pass
 
     def get_cost_and_usage(self) -> str:
-        resp = self.ce_backend.get_cost_and_usage(self.body)
-        return json.dumps(resp)
+        pass

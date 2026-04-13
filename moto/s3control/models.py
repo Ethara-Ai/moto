@@ -78,10 +78,10 @@ class AccessPoint(BaseModel):
         self.policy = None
 
     def set_policy(self, policy: str) -> None:
-        self.policy = policy
+        pass
 
     def has_policy(self) -> bool:
-        return self.policy is not None
+        pass
 
 
 class MultiRegionAccessPoint(BaseModel):
@@ -105,10 +105,10 @@ class MultiRegionAccessPoint(BaseModel):
         self.policy: Optional[str] = None
 
     def set_policy(self, policy: str) -> None:
-        self.policy = policy
+        pass
 
     def has_policy(self) -> bool:
-        return self.policy is not None
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -215,35 +215,15 @@ class S3ControlBackend(BaseBackend):
         self.tagger = TaggingService()
 
     def get_public_access_block(self, account_id: str) -> PublicAccessBlock:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-
-        if not self.public_access_block:
-            raise NoSuchPublicAccessBlockConfiguration()
-
-        return self.public_access_block
+        pass
 
     def delete_public_access_block(self, account_id: str) -> None:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-
-        self.public_access_block = None
+        pass
 
     def put_public_access_block(
         self, account_id: str, pub_block_config: dict[str, Any]
     ) -> None:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-
-        if not pub_block_config:
-            raise InvalidPublicAccessBlockConfiguration()
-
-        self.public_access_block = PublicAccessBlock(
-            pub_block_config.get("BlockPublicAcls"),
-            pub_block_config.get("IgnorePublicAcls"),
-            pub_block_config.get("BlockPublicPolicy"),
-            pub_block_config.get("RestrictPublicBuckets"),
-        )
+        pass
 
     def create_access_point(
         self,
@@ -268,27 +248,19 @@ class S3ControlBackend(BaseBackend):
         self.access_points[account_id].pop(name, None)
 
     def get_access_point(self, account_id: str, name: str) -> AccessPoint:
-        if name not in self.access_points[account_id]:
-            raise AccessPointNotFound(name)
-        return self.access_points[account_id][name]
+        pass
 
     def put_access_point_policy(self, account_id: str, name: str, policy: str) -> None:
-        access_point = self.get_access_point(account_id, name)
-        access_point.set_policy(policy)
+        pass
 
     def get_access_point_policy(self, account_id: str, name: str) -> str:
-        access_point = self.get_access_point(account_id, name)
-        if access_point.has_policy():
-            return access_point.policy  # type: ignore[return-value]
-        raise AccessPointPolicyNotFound(name)
+        pass
 
     def delete_access_point_policy(self, account_id: str, name: str) -> None:
-        access_point = self.get_access_point(account_id, name)
-        access_point.delete_policy()
+        pass
 
     def get_access_point_policy_status(self, account_id: str, name: str) -> bool:
-        self.get_access_point_policy(account_id, name)
-        return True
+        pass
 
     def create_multi_region_access_point(
         self,
@@ -298,51 +270,7 @@ class S3ControlBackend(BaseBackend):
         regions: list[dict[str, str]],
         region_name: str,
     ) -> MultiRegionAccessPointOperation:
-        if name in self.multi_region_access_points[account_id]:
-            raise InvalidRequestException(
-                f"Multi-Region Access Point {name} already exists"
-            )
-
-        processed_regions: list[dict[str, str]] = []
-        for region_item in regions:
-            bucket_name = region_item.get("Bucket", "")
-            found_region = "us-east-1"
-
-            found = False
-            for account_id_key in s3_backends:
-                if found:
-                    break
-                for region_key, backend in s3_backends[account_id_key].items():
-                    if region_key == "aws":
-                        continue
-
-                    if bucket_name in backend.buckets:
-                        found_region = region_key
-                        found = True
-                        break
-
-            processed_regions.append({"Bucket": bucket_name, "Region": found_region})
-
-        mrap = MultiRegionAccessPoint(
-            name=name,
-            public_access_block=public_access_block,
-            regions=processed_regions,
-        )
-        self.multi_region_access_points[account_id][name] = mrap
-
-        operation = MultiRegionAccessPointOperation(
-            account_id=account_id,
-            operation="CreateMultiRegionAccessPoint",
-            region_name=region_name,
-            name=name,
-            details={
-                "Regions": processed_regions,
-                "PublicAccessBlock": public_access_block,
-            },
-        )
-        self.mrap_operations[account_id][operation.request_token_arn] = operation
-
-        return operation
+        pass
 
     def delete_multi_region_access_point(
         self,
@@ -350,76 +278,40 @@ class S3ControlBackend(BaseBackend):
         name: str,
         region_name: str,
     ) -> MultiRegionAccessPointOperation:
-        if name not in self.multi_region_access_points[account_id]:
-            raise MultiRegionAccessPointNotFound(name)
-
-        del self.multi_region_access_points[account_id][name]
-
-        operation = MultiRegionAccessPointOperation(
-            account_id=account_id,
-            operation="DeleteMultiRegionAccessPoint",
-            region_name=region_name,
-            name=name,
-        )
-        self.mrap_operations[account_id][operation.request_token_arn] = operation
-
-        return operation
+        pass
 
     def describe_multi_region_access_point_operation(
         self,
         account_id: str,
         request_token_arn: str,
     ) -> MultiRegionAccessPointOperation:
-        if request_token_arn not in self.mrap_operations[account_id]:
-            raise MultiRegionAccessPointOperationNotFound(request_token_arn)
-
-        return self.mrap_operations[account_id][request_token_arn]
+        pass
 
     def get_multi_region_access_point(
         self,
         account_id: str,
         name: str,
     ) -> MultiRegionAccessPoint:
-        if name not in self.multi_region_access_points[account_id]:
-            raise MultiRegionAccessPointNotFound(name)
-
-        return self.multi_region_access_points[account_id][name]
+        pass
 
     def get_multi_region_access_point_policy(
         self,
         account_id: str,
         name: str,
     ) -> str:
-        mrap = self.get_multi_region_access_point(account_id, name)
-        if not mrap.has_policy():
-            raise MultiRegionAccessPointPolicyNotFound(name)
-        return mrap.policy  # type: ignore[return-value]
+        pass
 
     def _is_policy_public(
         self, policy: str, public_access_block: dict[str, Any]
     ) -> bool:
-        block_public = public_access_block.get("BlockPublicPolicy")
-        if block_public is True or block_public == "true":
-            return False
-
-        policy_no_spaces = policy.replace(" ", "")
-        if '"Principal":"*"' in policy_no_spaces:
-            return True
-        if '"Principal":{"AWS":"*"}' in policy_no_spaces:
-            return True
-
-        return False
+        pass
 
     def get_multi_region_access_point_policy_status(
         self,
         account_id: str,
         name: str,
     ) -> dict[str, Any]:
-        mrap = self.get_multi_region_access_point(account_id, name)
-        if not mrap.has_policy():
-            raise MultiRegionAccessPointPolicyNotFound(name)
-        is_public = self._is_policy_public(mrap.policy, mrap.public_access_block)  # type: ignore[arg-type]
-        return {"IsPublic": is_public}
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_multi_region_access_points(
@@ -428,7 +320,7 @@ class S3ControlBackend(BaseBackend):
         max_results: Optional[int] = None,
         next_token: Optional[str] = None,
     ) -> list[MultiRegionAccessPoint]:
-        return list(self.multi_region_access_points[account_id].values())
+        pass
 
     def put_multi_region_access_point_policy(
         self,
@@ -437,19 +329,7 @@ class S3ControlBackend(BaseBackend):
         policy: str,
         region_name: str,
     ) -> MultiRegionAccessPointOperation:
-        mrap = self.get_multi_region_access_point(account_id, name)
-        mrap.set_policy(policy)
-
-        operation = MultiRegionAccessPointOperation(
-            account_id=account_id,
-            operation="PutMultiRegionAccessPointPolicy",
-            region_name=region_name,
-            name=name,
-            details={"Policy": policy},
-        )
-        self.mrap_operations[account_id][operation.request_token_arn] = operation
-
-        return operation
+        pass
 
     def put_storage_lens_configuration(
         self,
@@ -458,40 +338,23 @@ class S3ControlBackend(BaseBackend):
         storage_lens_configuration: dict[str, Any],
         tags: Optional[dict[str, str]] = None,
     ) -> None:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-
-        storage_lens = StorageLensConfiguration(
-            account_id=account_id,
-            config_id=config_id,
-            storage_lens_configuration=storage_lens_configuration,
-            tags=tags,
-        )
-        self.storage_lens_configs[config_id] = storage_lens
+        pass
 
     def get_storage_lens_configuration(
         self, config_id: str, account_id: str
     ) -> StorageLensConfiguration:
-        if config_id not in self.storage_lens_configs:
-            raise StorageLensConfigurationNotFound(config_id)
-        storage_lens_configuration = self.storage_lens_configs[config_id]
-        return storage_lens_configuration
+        pass
 
     def delete_storage_lens_configuration(
         self, config_id: str, account_id: str
     ) -> None:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-        if config_id not in self.storage_lens_configs:
-            raise StorageLensConfigurationNotFound(config_id)
-        del self.storage_lens_configs[config_id]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_storage_lens_configurations(
         self, account_id: str
     ) -> list[StorageLensConfiguration]:
-        storage_lens_configuration_list = list(self.storage_lens_configs.values())
-        return storage_lens_configuration_list
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_access_points(
@@ -501,33 +364,17 @@ class S3ControlBackend(BaseBackend):
         max_results: Optional[int] = None,
         next_token: Optional[str] = None,
     ) -> list[AccessPoint]:
-        account_access_points = self.access_points.get(account_id, {})
-        all_access_points = list(account_access_points.values())
-
-        if bucket:
-            return [ap for ap in all_access_points if ap.bucket == bucket]
-        return all_access_points
+        pass
 
     def put_storage_lens_configuration_tagging(
         self, config_id: str, account_id: str, tags: dict[str, str]
     ) -> None:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-
-        if config_id not in self.storage_lens_configs:
-            raise AccessPointNotFound(config_id)
-
-        self.storage_lens_configs[config_id].tags = tags
+        pass
 
     def get_storage_lens_configuration_tagging(
         self, config_id: str, account_id: str
     ) -> dict[str, str]:
-        if account_id != self.account_id:
-            raise WrongPublicAccessBlockAccountIdError()
-        if config_id not in self.storage_lens_configs:
-            raise AccessPointNotFound(config_id)
-
-        return self.storage_lens_configs[config_id].tags
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
         backend: S3Backend = s3_backends[self.account_id][self.partition]
@@ -538,8 +385,7 @@ class S3ControlBackend(BaseBackend):
         backend.tagger.tag_resource(resource_arn, tags=tags)
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        backend: S3Backend = s3_backends[self.account_id][self.partition]
-        backend.tagger.untag_resource_using_names(resource_arn, tag_names=tag_keys)
+        pass
 
 
 s3control_backends = BackendDict(

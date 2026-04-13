@@ -593,10 +593,10 @@ class ASLIntrinsicParser(Parser):
             )
 
         def EOF(self):
-            return self.getToken(ASLIntrinsicParser.EOF, 0)
+            pass
 
         def getRuleIndex(self):
-            return ASLIntrinsicParser.RULE_func_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_decl"):
@@ -607,10 +607,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_decl"):
-                return visitor.visitFunc_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def func_decl(self):
         localctx = ASLIntrinsicParser.Func_declContext(self, self._ctx, self.state)
@@ -642,7 +639,7 @@ class ASLIntrinsicParser(Parser):
             return self.getToken(ASLIntrinsicParser.States, 0)
 
         def DOT(self):
-            return self.getToken(ASLIntrinsicParser.DOT, 0)
+            pass
 
         def state_fun_name(self):
             return self.getTypedRuleContext(ASLIntrinsicParser.State_fun_nameContext, 0)
@@ -651,7 +648,7 @@ class ASLIntrinsicParser(Parser):
             return self.getTypedRuleContext(ASLIntrinsicParser.Func_arg_listContext, 0)
 
         def getRuleIndex(self):
-            return ASLIntrinsicParser.RULE_states_func_decl
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterStates_func_decl"):
@@ -662,10 +659,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitStates_func_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitStates_func_decl"):
-                return visitor.visitStates_func_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def states_func_decl(self):
         localctx = ASLIntrinsicParser.States_func_declContext(
@@ -700,61 +694,61 @@ class ASLIntrinsicParser(Parser):
             self.parser = parser
 
         def Format(self):
-            return self.getToken(ASLIntrinsicParser.Format, 0)
+            pass
 
         def StringToJson(self):
-            return self.getToken(ASLIntrinsicParser.StringToJson, 0)
+            pass
 
         def JsonToString(self):
-            return self.getToken(ASLIntrinsicParser.JsonToString, 0)
+            pass
 
         def Array(self):
-            return self.getToken(ASLIntrinsicParser.Array, 0)
+            pass
 
         def ArrayPartition(self):
-            return self.getToken(ASLIntrinsicParser.ArrayPartition, 0)
+            pass
 
         def ArrayContains(self):
-            return self.getToken(ASLIntrinsicParser.ArrayContains, 0)
+            pass
 
         def ArrayRange(self):
-            return self.getToken(ASLIntrinsicParser.ArrayRange, 0)
+            pass
 
         def ArrayGetItem(self):
-            return self.getToken(ASLIntrinsicParser.ArrayGetItem, 0)
+            pass
 
         def ArrayLength(self):
-            return self.getToken(ASLIntrinsicParser.ArrayLength, 0)
+            pass
 
         def ArrayUnique(self):
-            return self.getToken(ASLIntrinsicParser.ArrayUnique, 0)
+            pass
 
         def Base64Encode(self):
-            return self.getToken(ASLIntrinsicParser.Base64Encode, 0)
+            pass
 
         def Base64Decode(self):
-            return self.getToken(ASLIntrinsicParser.Base64Decode, 0)
+            pass
 
         def Hash(self):
-            return self.getToken(ASLIntrinsicParser.Hash, 0)
+            pass
 
         def JsonMerge(self):
-            return self.getToken(ASLIntrinsicParser.JsonMerge, 0)
+            pass
 
         def MathRandom(self):
-            return self.getToken(ASLIntrinsicParser.MathRandom, 0)
+            pass
 
         def MathAdd(self):
-            return self.getToken(ASLIntrinsicParser.MathAdd, 0)
+            pass
 
         def StringSplit(self):
-            return self.getToken(ASLIntrinsicParser.StringSplit, 0)
+            pass
 
         def UUID(self):
             return self.getToken(ASLIntrinsicParser.UUID, 0)
 
         def getRuleIndex(self):
-            return ASLIntrinsicParser.RULE_state_fun_name
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterState_fun_name"):
@@ -765,10 +759,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitState_fun_name(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitState_fun_name"):
-                return visitor.visitState_fun_name(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def state_fun_name(self):
         localctx = ASLIntrinsicParser.State_fun_nameContext(self, self._ctx, self.state)
@@ -801,7 +792,7 @@ class ASLIntrinsicParser(Parser):
             self.parser = parser
 
         def LPAREN(self):
-            return self.getToken(ASLIntrinsicParser.LPAREN, 0)
+            pass
 
         def func_arg(self, i: int = None):
             if i is None:
@@ -810,16 +801,13 @@ class ASLIntrinsicParser(Parser):
                 return self.getTypedRuleContext(ASLIntrinsicParser.Func_argContext, i)
 
         def RPAREN(self):
-            return self.getToken(ASLIntrinsicParser.RPAREN, 0)
+            pass
 
         def COMMA(self, i: int = None):
-            if i is None:
-                return self.getTokens(ASLIntrinsicParser.COMMA)
-            else:
-                return self.getToken(ASLIntrinsicParser.COMMA, i)
+            pass
 
         def getRuleIndex(self):
-            return ASLIntrinsicParser.RULE_func_arg_list
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_list"):
@@ -830,10 +818,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_list(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_list"):
-                return visitor.visitFunc_arg_list(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def func_arg_list(self):
         localctx = ASLIntrinsicParser.Func_arg_listContext(self, self._ctx, self.state)
@@ -891,7 +876,7 @@ class ASLIntrinsicParser(Parser):
             self.parser = parser
 
         def getRuleIndex(self):
-            return ASLIntrinsicParser.RULE_func_arg
+            pass
 
         def copyFrom(self, ctx: ParserRuleContext):
             super().copyFrom(ctx)
@@ -904,7 +889,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def CONTEXT_PATH_STRING(self):
-            return self.getToken(ASLIntrinsicParser.CONTEXT_PATH_STRING, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_context_path"):
@@ -915,10 +900,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_context_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_context_path"):
-                return visitor.visitFunc_arg_context_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_floatContext(Func_argContext):
         def __init__(
@@ -928,7 +910,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def NUMBER(self):
-            return self.getToken(ASLIntrinsicParser.NUMBER, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_float"):
@@ -939,10 +921,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_float(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_float"):
-                return visitor.visitFunc_arg_float(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_varContext(Func_argContext):
         def __init__(
@@ -952,7 +931,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def STRING_VARIABLE(self):
-            return self.getToken(ASLIntrinsicParser.STRING_VARIABLE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_var"):
@@ -963,10 +942,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_var(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_var"):
-                return visitor.visitFunc_arg_var(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_func_declContext(Func_argContext):
         def __init__(
@@ -989,10 +965,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_func_decl(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_func_decl"):
-                return visitor.visitFunc_arg_func_decl(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_intContext(Func_argContext):
         def __init__(
@@ -1002,7 +975,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def INT(self):
-            return self.getToken(ASLIntrinsicParser.INT, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_int"):
@@ -1013,10 +986,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_int(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_int"):
-                return visitor.visitFunc_arg_int(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_boolContext(Func_argContext):
         def __init__(
@@ -1026,10 +996,10 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def TRUE(self):
-            return self.getToken(ASLIntrinsicParser.TRUE, 0)
+            pass
 
         def FALSE(self):
-            return self.getToken(ASLIntrinsicParser.FALSE, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_bool"):
@@ -1040,10 +1010,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_bool(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_bool"):
-                return visitor.visitFunc_arg_bool(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_stringContext(Func_argContext):
         def __init__(
@@ -1053,7 +1020,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def STRING(self):
-            return self.getToken(ASLIntrinsicParser.STRING, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_string"):
@@ -1064,10 +1031,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_string(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_string"):
-                return visitor.visitFunc_arg_string(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     class Func_arg_json_pathContext(Func_argContext):
         def __init__(
@@ -1077,7 +1041,7 @@ class ASLIntrinsicParser(Parser):
             self.copyFrom(ctx)
 
         def JSON_PATH_STRING(self):
-            return self.getToken(ASLIntrinsicParser.JSON_PATH_STRING, 0)
+            pass
 
         def enterRule(self, listener: ParseTreeListener):
             if hasattr(listener, "enterFunc_arg_json_path"):
@@ -1088,10 +1052,7 @@ class ASLIntrinsicParser(Parser):
                 listener.exitFunc_arg_json_path(self)
 
         def accept(self, visitor: ParseTreeVisitor):
-            if hasattr(visitor, "visitFunc_arg_json_path"):
-                return visitor.visitFunc_arg_json_path(self)
-            else:
-                return visitor.visitChildren(self)
+            pass
 
     def func_arg(self):
         localctx = ASLIntrinsicParser.Func_argContext(self, self._ctx, self.state)

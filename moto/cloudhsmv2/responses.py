@@ -11,10 +11,7 @@ from .models import CloudHSMV2Backend, cloudhsmv2_backends
 
 class DateTimeEncoder(json.JSONEncoder):
     def default(self, o: Any) -> Any:
-        if isinstance(o, datetime):
-            return o.isoformat()
-
-        return super().default(o)
+        pass
 
 
 class CloudHSMV2Response(BaseResponse):
@@ -26,7 +23,7 @@ class CloudHSMV2Response(BaseResponse):
     @property
     def cloudhsmv2_backend(self) -> CloudHSMV2Backend:
         """Return backend instance specific for this region."""
-        return cloudhsmv2_backends[self.current_account][self.region]
+        pass
 
     def list_tags(self) -> str:
         params = json.loads(self.body)
@@ -56,15 +53,7 @@ class CloudHSMV2Response(BaseResponse):
         return json.dumps({})
 
     def untag_resource(self) -> str:
-        params = json.loads(self.body)
-
-        resource_id = params.get("ResourceId")
-        tag_key_list = params.get("TagKeyList")
-        self.cloudhsmv2_backend.untag_resource(
-            resource_id=resource_id,
-            tag_key_list=tag_key_list,
-        )
-        return json.dumps({})
+        pass
 
     def create_cluster(self) -> str:
         backup_retention_policy = self._get_param("BackupRetentionPolicy", {})
@@ -120,28 +109,7 @@ class CloudHSMV2Response(BaseResponse):
         return json.dumps({"Policy": policy})
 
     def describe_backups(self) -> str:
-        params = json.loads(self.body)
-
-        next_token = params.get("NextToken")
-        max_results = params.get("MaxResults")
-        filters_raw = params.get("Filters", {})
-        filters = (
-            json.loads(filters_raw) if isinstance(filters_raw, str) else filters_raw
-        )
-        shared = params.get("Shared")
-        sort_ascending = params.get("SortAscending")
-
-        backups, next_token = self.cloudhsmv2_backend.describe_backups(
-            next_token=next_token,
-            max_results=max_results,
-            filters=filters,
-            shared=shared,
-            sort_ascending=sort_ascending,
-        )
-
-        response = {"Backups": [b.to_dict() for b in backups], "NextToken": next_token}
-
-        return json.dumps(response, cls=DateTimeEncoder)
+        pass
 
     def put_resource_policy(self) -> str:
         params = json.loads(self.body)

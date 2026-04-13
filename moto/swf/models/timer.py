@@ -15,4 +15,4 @@ class Timer(BaseModel):
         return self.background_timer.is_alive()
 
     def cancel(self) -> None:
-        return self.background_timer.cancel()
+        pass

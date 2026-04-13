@@ -143,13 +143,11 @@ class Device(BaseObject):
 
     @property
     def device_aggregated_status(self) -> str:
-        self.__device_aggregated_status_manager.advance()
-        return self.__device_aggregated_status_manager.status  # type: ignore[return-value]
+        pass
 
     @property
     def provisioning_status(self) -> str:
-        self.__device_provisioning_status_manager.advance()
-        return self.__device_provisioning_status_manager.status  # type: ignore[return-value]
+        pass
 
     def response_object(self) -> dict[str, Any]:
         response_object = super().gen_response_object()
@@ -187,50 +185,19 @@ class Device(BaseObject):
         }
 
     def response_listed(self) -> dict[str, Any]:
-        response_object = super().gen_response_object()
-        response_object = deep_convert_datetime_to_isoformat(response_object)
-        static_response_fields = [
-            "Brand",
-            "CreatedTime",
-            "CurrentSoftware",
-            "Description",
-            "DeviceId",
-            "LastUpdatedTime",
-            "LatestDeviceJob",
-            "LeaseExpirationTime",
-            "Name",
-            "Tags",
-            "Type",
-        ]
-        return {
-            **{
-                k: v
-                for k, v in response_object.items()
-                if v is not None and k in static_response_fields
-            },
-            **{
-                "DeviceAggregatedStatus": self.device_aggregated_status,
-                "ProvisioningStatus": self.provisioning_status,
-            },
-        }
+        pass
 
     @property
     def response_provision(self) -> dict[str, Union[str, bytes]]:
-        return {
-            "Arn": self.arn,
-            "Certificates": self.certificates,
-            "DeviceId": self.device_id,
-            "IotThingName": self.iot_thing_name,
-            "Status": self.provisioning_status,
-        }
+        pass
 
     @property
     def response_updated(self) -> dict[str, str]:
-        return {"DeviceId": self.device_id}
+        pass
 
     @property
     def response_deleted(self) -> dict[str, str]:
-        return {"DeviceId": self.device_id}
+        pass
 
 
 class Package(BaseObject):
@@ -266,8 +233,7 @@ class Package(BaseObject):
         return response_object
 
     def response_listed(self) -> dict[str, Any]:
-        package_response = self.response_object()
-        return package_response
+        pass
 
 
 class ApplicationInstance(BaseObject):
@@ -318,15 +284,7 @@ class ApplicationInstance(BaseObject):
     def add_new_runtime_context_states(
         self, desired_state: str, device_reported_status: str
     ) -> None:
-        now = datetime.now(timezone.utc)
-        self.runtime_context_states.append(
-            {
-                "DesiredState": desired_state,
-                "DeviceReportedStatus": device_reported_status,
-                "DeviceReportedTime": now,
-                "RuntimeContextName": "string",
-            }
-        )
+        pass
 
     def response_object(self) -> dict[str, Any]:
         response_object = super().gen_response_object()
@@ -334,15 +292,13 @@ class ApplicationInstance(BaseObject):
         return response_object
 
     def response_listed(self) -> dict[str, Any]:
-        package_response = self.response_object()
-        return package_response
+        pass
 
     def response_created(self) -> dict[str, str]:
-        return {"ApplicationInstanceId": self.application_instance_id}
+        pass
 
     def response_describe(self) -> dict[str, str]:
-        response_object = self.response_object()
-        return response_object
+        pass
 
 
 class Node(BaseObject):
@@ -376,10 +332,10 @@ class Node(BaseObject):
         return response_object
 
     def response_created(self) -> dict[str, str]:
-        return {"JobId": self.job_id}
+        pass
 
     def response_described(self) -> dict[str, Any]:
-        return self.response_object()
+        pass
 
     @staticmethod
     def protect_secrets(template_parameters: dict[str, str]) -> dict[str, str]:
@@ -406,23 +362,10 @@ class PanoramaBackend(BaseBackend):
         networking_configuration: Optional[dict[str, Any]],
         tags: Optional[dict[str, str]],
     ) -> Device:
-        device_obj = Device(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            description=description,
-            name=name,
-            network_configuration=networking_configuration,
-            tags=tags,
-        )
-
-        self.devices_memory[device_obj.device_id] = device_obj
-        return device_obj
+        pass
 
     def describe_device(self, device_id: str) -> Device:
-        device = self.devices_memory.get(device_id)
-        if device is None:
-            raise ValidationError(f"Device {device_id} not found")
-        return device
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_devices(
@@ -432,35 +375,13 @@ class PanoramaBackend(BaseBackend):
         sort_by: str,  # "DEVICE_ID", "CREATED_TIME", "NAME", "DEVICE_AGGREGATED_STATUS"
         sort_order: str,  # "ASCENDING", "DESCENDING"
     ) -> list[Device]:
-        devices_list = list(
-            filter(
-                lambda x: (name_filter is None or x.name.startswith(name_filter))
-                and (
-                    device_aggregated_status_filter is None
-                    or x.device_aggregated_status == device_aggregated_status_filter
-                ),
-                self.devices_memory.values(),
-            )
-        )
-        devices_list = sorted(
-            devices_list,
-            key={
-                "DEVICE_ID": lambda x: x.device_id,
-                "CREATED_TIME": lambda x: x.created_time,
-                "NAME": lambda x: x.name,
-                "DEVICE_AGGREGATED_STATUS": lambda x: x.device_aggregated_status,
-                None: lambda x: x.created_time,
-            }[sort_by],
-            reverse=sort_order == "DESCENDING",
-        )
-        return devices_list
+        pass
 
     def update_device_metadata(self, device_id: str, description: str) -> Device:
-        self.devices_memory[device_id].description = description
-        return self.devices_memory[device_id]
+        pass
 
     def delete_device(self, device_id: str) -> Device:
-        return self.devices_memory.pop(device_id)
+        pass
 
     def create_node_from_template_job(
         self,
@@ -472,43 +393,14 @@ class PanoramaBackend(BaseBackend):
         template_parameters: dict[str, str],
         template_type: str,
     ) -> Node:
-        job_id = str(uuid.uuid4()).lower()
-        self.node_from_template_memory[job_id] = Node(
-            job_id=job_id,
-            job_tags=job_tags,
-            node_description=node_description,
-            node_name=node_name,
-            output_package_name=output_package_name,
-            output_package_version=output_package_version,
-            template_parameters=template_parameters,
-            template_type=template_type,
-        )
-        if template_type == "RTSP_CAMERA_STREAM":
-            package = Package(
-                category="MEDIA_SOURCE",
-                description=node_description,
-                name=node_name,
-                account_id=self.account_id,
-                region_name=self.region_name,
-                package_name=output_package_name,
-                package_version=output_package_version,
-            )
-            self.nodes_memory[package.package_id] = package
-
-        return self.node_from_template_memory[job_id]
+        pass
 
     def describe_node_from_template_job(self, job_id: str) -> Node:
-        return self.node_from_template_memory[job_id]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_nodes(self, category: str) -> list[Package]:
-        category_nodes = list(
-            filter(
-                lambda x: x.category == category,
-                self.nodes_memory.values(),
-            )
-        )
-        return category_nodes
+        pass
 
     def create_application_instance(
         self,
@@ -521,45 +413,12 @@ class PanoramaBackend(BaseBackend):
         runtime_role_arn: str,
         tags: dict[str, str],
     ) -> ApplicationInstance:
-        device = self.devices_memory.get(default_runtime_context_device)
-        if device is None:
-            raise ValidationError(f"Device {default_runtime_context_device} not found")
-        if (
-            application_instance_id_to_replace
-            and application_instance_id_to_replace in self.application_instances_memory
-        ):
-            removed_application_instance = self.application_instances_memory[
-                application_instance_id_to_replace
-            ]
-            removed_application_instance.status = "REMOVAL_SUCCEEDED"
-            removed_application_instance.add_new_runtime_context_states(
-                desired_state="REMOVED", device_reported_status="REMOVAL_IN_PROGRESS"
-            )
-
-        application_instance = ApplicationInstance(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            default_runtime_context_device=default_runtime_context_device,
-            default_runtime_context_device_name=device.name,
-            description=description,
-            manifest_overrides_payload=manifest_overrides_payload,
-            manifest_payload=manifest_payload,
-            name=name,
-            runtime_role_arn=runtime_role_arn,
-            tags=tags,
-        )
-        self.application_instances_memory[
-            application_instance.application_instance_id
-        ] = application_instance
-        return application_instance
+        pass
 
     def describe_application_instance(
         self, application_instance_id: str
     ) -> ApplicationInstance:
-        application_instance = self.application_instances_memory[
-            application_instance_id
-        ]
-        return application_instance
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_application_instances(
@@ -567,16 +426,7 @@ class PanoramaBackend(BaseBackend):
         device_id: Optional[str],
         status_filter: Optional[str],
     ) -> list[ApplicationInstance]:
-        filtered_application_instances = filter(
-            lambda x: x.status == status_filter if status_filter else True,
-            filter(
-                lambda x: x.default_runtime_context_device == device_id
-                if device_id
-                else True,
-                self.application_instances_memory.values(),
-            ),
-        )
-        return list(filtered_application_instances)
+        pass
 
 
 panorama_backends = BackendDict(

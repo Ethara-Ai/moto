@@ -51,23 +51,7 @@ LOGGING_SERVICE_PRINCIPAL = "logging.s3.amazonaws.com"
 
 
 def bucket_name_from_url(url: str) -> Optional[str]:  # type: ignore
-    if S3_IGNORE_SUBDOMAIN_BUCKETNAME:
-        return None
-    domain = urlparse(url).netloc
-
-    if domain.startswith("www."):
-        domain = domain[4:]
-
-    if "amazonaws.com" in domain:
-        bucket_result = bucket_name_regex.search(domain)
-        if bucket_result:
-            return bucket_result.groups()[0]
-    else:
-        if "." in domain:
-            return domain.split(".")[0]
-        else:
-            # No subdomain found.
-            return None
+    pass
 
 
 # 'owi-common-cf', 'snippets/test.json' = bucket_and_name_from_url('s3://owi-common-cf/snippets/test.json')
@@ -88,12 +72,7 @@ REGION_URL_REGEX = re.compile(
 
 
 def parse_region_from_url(url: str, use_default_region: bool = True) -> str:
-    match = REGION_URL_REGEX.search(url)
-    if match:
-        region = match.group("region1") or match.group("region2")
-    else:
-        region = "us-east-1" if use_default_region else None
-    return region
+    pass
 
 
 def metadata_from_headers(headers: dict[str, Any]) -> CaseInsensitiveDict:  # type: ignore
@@ -172,27 +151,21 @@ class _VersionedKeyStore(dict):  # type: ignore
         super().__setitem__(key, list_)
 
     def _iteritems(self) -> Iterator[tuple[str, Any]]:
-        for key in self._self_iterable():
-            yield key, self[key]
+        pass
 
     def _itervalues(self) -> Iterator[Any]:
-        for key in self._self_iterable():
-            yield self[key]
+        pass
 
     def _iterlists(self) -> Iterator[tuple[str, list[Any]]]:
-        for key in self._self_iterable():
-            yield key, self.getlist(key)
+        pass
 
     def item_size(self) -> int:
-        size = 0
-        for val in self._self_iterable().values():
-            size += sys.getsizeof(val)
-        return size
+        pass
 
     def _self_iterable(self) -> dict[str, Any]:
         # to enable concurrency, return a copy, to avoid "dictionary changed size during iteration"
         # TODO: look into replacing with a locking mechanism, potentially
-        return dict(self)
+        pass
 
     items = iteritems = _iteritems  # type: ignore
     lists = iterlists = _iterlists

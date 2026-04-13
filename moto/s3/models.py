@@ -107,11 +107,11 @@ class FakeDeleteMarker(BaseModel):
 
     @property
     def last_modified_ISO8601(self) -> str:
-        return iso_8601_datetime_without_milliseconds_s3(self.last_modified)  # type: ignore
+        pass
 
     @property
     def version_id(self) -> str:
-        return self._version_id
+        pass
 
 
 class FakeKey(BaseModel, ManagedState):
@@ -192,15 +192,11 @@ class FakeKey(BaseModel, ManagedState):
 
     @property
     def version_id(self) -> str:
-        return self._version_id or "null"
+        pass
 
     @property
     def value(self) -> bytes:
-        with self.lock:
-            self._value_buffer.seek(0)
-            r = self._value_buffer.read()
-            r = copy.copy(r)
-            return r
+        pass
 
     @property
     def arn(self) -> str:
@@ -209,34 +205,15 @@ class FakeKey(BaseModel, ManagedState):
 
     @value.setter  # type: ignore
     def value(self, new_value: bytes) -> None:  # type: ignore[misc]
-        self._value_buffer.seek(0)
-        self._value_buffer.truncate()
-
-        # Hack for working around moto's own unit tests; this probably won't
-        # actually get hit in normal use.
-        if isinstance(new_value, str):
-            new_value = new_value.encode(DEFAULT_TEXT_ENCODING)
-        self._value_buffer.write(new_value)
-        self.contentsize = len(new_value)
+        pass
 
     @property
     def status(self) -> Optional[str]:
-        previous = self._status
-        new_status = super().status
-        if previous != "RESTORED" and new_status == "RESTORED":
-            s3_backend = s3_backends[self.account_id][self.partition]
-            bucket = s3_backend.get_bucket(self.bucket_name)  # type: ignore
-            notifications.send_event(
-                self.account_id,
-                notifications.S3NotificationEvent.OBJECT_RESTORE_COMPLETED_EVENT,
-                bucket,
-                key=self,
-            )
-        return new_status
+        pass
 
     @status.setter
     def status(self, value: str) -> None:
-        self._status = value
+        pass
 
     def set_metadata(self, metadata: Any, replace: bool = False) -> None:
         if replace:
@@ -252,106 +229,38 @@ class FakeKey(BaseModel, ManagedState):
         self._metadata.update(metadata)
 
     def set_storage_class(self, storage: Optional[str]) -> None:
-        if storage is not None and storage not in STORAGE_CLASS:
-            raise InvalidStorageClass(storage=storage)
-        self._storage_class = storage
+        pass
 
     def set_expiry(self, expiry: Optional[datetime.datetime]) -> None:
-        self._expiry = expiry
+        pass
 
     def set_acl(self, acl: Optional["FakeAcl"]) -> None:
         self.acl = acl
 
     def restore(self, days: int) -> None:
-        self._expiry = utcnow() + datetime.timedelta(days)
-        s3_backend = s3_backends[self.account_id][self.partition]
-        bucket = s3_backend.get_bucket(self.bucket_name)  # type: ignore
-        notifications.send_event(
-            self.account_id,
-            notifications.S3NotificationEvent.OBJECT_RESTORE_POST_EVENT,
-            bucket,
-            key=self,
-        )
+        pass
 
     @property
     def etag(self) -> str:
-        if self._etag is None:
-            value_md5 = md5_hash()
-            self._value_buffer.seek(0)
-            while True:
-                block = self._value_buffer.read(16 * 1024 * 1024)  # read in 16MB chunks
-                if not block:
-                    break
-                value_md5.update(block)
-
-            self._etag = value_md5.hexdigest()
-        return f'"{self._etag}"'
+        pass
 
     @property
     def last_modified_ISO8601(self) -> str:
-        return iso_8601_datetime_without_milliseconds_s3(self.last_modified)  # type: ignore
+        pass
 
     @property
     def last_modified_RFC1123(self) -> str:
         # Different datetime formats depending on how the key is obtained
         # https://github.com/boto/boto/issues/466
-        return rfc_1123_datetime(self.last_modified)
+        pass
 
     @property
     def metadata(self) -> LowercaseDict:
-        return self._metadata
+        pass
 
     @property
     def response_dict(self) -> dict[str, Any]:  # type: ignore[misc]
-        res: dict[str, Any] = {
-            "ETag": self.etag,
-            "last-modified": self.last_modified_RFC1123,
-            "content-length": str(self.size),
-        }
-        if self.encryption is not None:
-            res["x-amz-server-side-encryption"] = self.encryption
-            if self.encryption == "aws:kms" and self.kms_key_id is not None:
-                res["x-amz-server-side-encryption-aws-kms-key-id"] = self.kms_key_id
-        if self.encryption == "aws:kms" and self.bucket_key_enabled is not None:
-            res["x-amz-server-side-encryption-bucket-key-enabled"] = str(
-                self.bucket_key_enabled
-            ).lower()
-        if self._storage_class != "STANDARD":
-            res["x-amz-storage-class"] = self._storage_class
-        if self._expiry is not None:
-            if self.status == "IN_PROGRESS":
-                header = 'ongoing-request="true"'
-            else:
-                header = f'ongoing-request="false", expiry-date="{self.expiry_date}"'
-            res["x-amz-restore"] = header
-
-        if self._is_versioned:
-            res["x-amz-version-id"] = str(self.version_id)
-
-        if self.checksum_algorithm is not None:
-            res["x-amz-sdk-checksum-algorithm"] = self.checksum_algorithm
-        if self.website_redirect_location:
-            res["x-amz-website-redirect-location"] = self.website_redirect_location
-        if self.lock_legal_status:
-            res["x-amz-object-lock-legal-hold"] = self.lock_legal_status
-        if self.lock_until:
-            res["x-amz-object-lock-retain-until-date"] = self.lock_until
-        if self.lock_mode:
-            res["x-amz-object-lock-mode"] = self.lock_mode
-
-        if self.lock_legal_status:
-            res["x-amz-object-lock-legal-hold"] = self.lock_legal_status
-        if self.lock_until:
-            res["x-amz-object-lock-retain-until-date"] = self.lock_until
-        if self.lock_mode:
-            res["x-amz-object-lock-mode"] = self.lock_mode
-
-        backend = s3_backends[self.account_id][self.partition]
-        tags = backend.tagger.get_tag_dict_for_resource(self.arn)
-        if tags:
-            res["x-amz-tagging-count"] = str(len(tags.keys()))
-
-        return res
+        pass
 
     @property
     def size(self) -> int:
@@ -359,13 +268,11 @@ class FakeKey(BaseModel, ManagedState):
 
     @property
     def storage_class(self) -> Optional[str]:
-        return self._storage_class
+        pass
 
     @property
     def expiry_date(self) -> Optional[str]:
-        if self._expiry is not None:
-            return self._expiry.strftime("%a, %d %b %Y %H:%M:%S GMT")
-        return None
+        pass
 
     # Keys need to be pickleable due to some implementation details of boto3.
     # Since file objects aren't pickleable, we need to override the default
@@ -468,63 +375,13 @@ class FakeMultipart(BaseModel):
     def complete(
         self, body: Iterator[tuple[int, str]]
     ) -> tuple[bytearray, str, Optional[tuple[str, str, int]]]:
-        checksum_algo: Optional[str] = self.metadata.get("x-amz-checksum-algorithm")
-        checksum_type: Optional[str] = self.metadata.get("x-amz-checksum-type")
-        decode_hex = codecs.getdecoder("hex_codec")
-        total = bytearray()
-        md5s = bytearray()
-
-        checksum_builder = MultipartChecksumBuilder(checksum_algo, checksum_type)
-
-        last = None
-        count = 0
-        for pn, etag in body:
-            part = self.parts.get(pn)
-            part_etag = None
-            if part is not None:
-                part_etag = part.etag.replace('"', "")
-                etag = etag.replace('"', "")
-            if part is None or part_etag != etag:
-                raise InvalidPart()
-            if last is not None and last.contentsize < S3_UPLOAD_PART_MIN_SIZE:
-                raise EntityTooSmall()
-            md5s.extend(decode_hex(part_etag)[0])  # type: ignore
-            total.extend(part.value)
-            checksum_builder.addPart(part.value)
-            last = part
-            count += 1
-
-        if count == 0:
-            raise MalformedXML
-
-        full_etag = md5_hash()
-        full_etag.update(bytes(md5s))
-        return total, f"{full_etag.hexdigest()}-{count}", checksum_builder.build()
+        pass
 
     def set_part(self, part_id: int, value: bytes) -> FakeKey:
-        if part_id < 1:
-            raise NoSuchUpload(upload_id=part_id)
-
-        key = FakeKey(
-            part_id,  # type: ignore
-            value,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            encryption=self.sse_encryption,
-            kms_key_id=self.kms_key_id,
-        )
-        if part_id in self.parts:
-            # We're overwriting the current part - dispose of it first
-            self.parts[part_id].dispose()
-        self.parts[part_id] = key
-        if part_id not in self.partlist:
-            insort(self.partlist, part_id)
-        return key
+        pass
 
     def list_parts(self, part_number_marker: int, max_parts: int) -> Iterator[FakeKey]:
-        max_marker = part_number_marker + max_parts
-        for part_id in self.partlist[part_number_marker:max_marker]:
-            yield self.parts[part_id]
+        pass
 
     def dispose(self) -> None:
         for part in self.parts.values():
@@ -549,32 +406,10 @@ class MultipartChecksumBuilder:
             )
 
     def addPart(self, part: bytes) -> None:
-        if self.checksum_type == "COMPOSITE":
-            self.checksum.extend(
-                compute_checksum(part, self.checksum_algorithm, encode_base64=False)
-            )
-        else:
-            self.complete_object.extend(part)
-
-        self.part_count += 1
+        pass
 
     def build(self) -> Optional[tuple[str, str, int]]:
-        if self.checksum_type == "COMPOSITE":
-            return (
-                self.checksum_type,
-                compute_checksum(self.checksum, self.checksum_algorithm).decode(
-                    "utf-8"
-                ),
-                self.part_count,
-            )
-
-        return (
-            self.checksum_type,
-            compute_checksum(self.complete_object, self.checksum_algorithm).decode(
-                "utf-8"
-            ),
-            1,
-        )
+        pass
 
 
 class FakeGrantee(BaseModel):
@@ -594,7 +429,7 @@ class FakeGrantee(BaseModel):
 
     @property
     def type(self) -> str:
-        return "Group" if self.uri else "CanonicalUser"
+        pass
 
     def __repr__(self) -> str:
         return f"FakeGrantee(display_name: '{self.display_name}', id: '{self.id}', uri: '{self.uri}')"
@@ -636,60 +471,14 @@ class FakeAcl(BaseModel):
 
     @property
     def public_read(self) -> bool:
-        for grant in self.grants:
-            if ALL_USERS_GRANTEE in grant.grantees:
-                if PERMISSION_READ in grant.permissions:
-                    return True
-                if PERMISSION_FULL_CONTROL in grant.permissions:
-                    return True
-        return False
+        pass
 
     def __repr__(self) -> str:
         return f"FakeAcl(grants: {self.grants})"
 
     def to_config_dict(self) -> dict[str, Any]:
         """Returns the object into the format expected by AWS Config"""
-        data: dict[str, Any] = {
-            "grantSet": None,  # Always setting this to None. Feel free to change.
-            "owner": {"displayName": None, "id": OWNER},
-        }
-
-        # Add details for each Grant:
-        grant_list = []
-        for grant in self.grants:
-            permissions = (
-                grant.permissions
-                if isinstance(grant.permissions, list)
-                else [grant.permissions]  # type: ignore
-            )
-            for permission in permissions:
-                for grantee in grant.grantees:
-                    if grantee.uri:
-                        grant_list.append(
-                            {
-                                "grantee": grantee.uri.split(
-                                    "http://acs.amazonaws.com/groups/s3/"
-                                )[1],
-                                "permission": CAMEL_CASED_PERMISSIONS[permission],
-                            }
-                        )
-                    else:
-                        grant_list.append(
-                            {
-                                "grantee": {  # type: ignore
-                                    "id": grantee.id,
-                                    "displayName": None
-                                    if not grantee.display_name
-                                    else grantee.display_name,
-                                },
-                                "permission": CAMEL_CASED_PERMISSIONS[permission],
-                            }
-                        )
-
-        if grant_list:
-            data["grantList"] = grant_list
-
-        return data
+        pass
 
 
 def get_canned_acl(acl: str) -> FakeAcl:
@@ -735,26 +524,7 @@ class LifecycleFilter(BaseModel):
         self.and_filter = and_filter
 
     def to_config_dict(self) -> dict[str, Any]:
-        if self.prefix is not None:
-            return {
-                "predicate": {"type": "LifecyclePrefixPredicate", "prefix": self.prefix}
-            }
-
-        elif self.tag_key:
-            return {
-                "predicate": {
-                    "type": "LifecycleTagPredicate",
-                    "tag": {"key": self.tag_key, "value": self.tag_value},
-                }
-            }
-
-        else:
-            return {
-                "predicate": {
-                    "type": "LifecycleAndOperator",
-                    "operands": self.and_filter.to_config_dict(),  # type: ignore
-                }
-            }
+        pass
 
 
 class LifecycleAndFilter(BaseModel):
@@ -765,17 +535,7 @@ class LifecycleAndFilter(BaseModel):
         self.tags = tags or {}
 
     def to_config_dict(self) -> list[dict[str, Any]]:
-        data: list[dict[str, Any]] = []
-
-        if self.prefix is not None:
-            data.append({"type": "LifecyclePrefixPredicate", "prefix": self.prefix})
-
-        for key, value in self.tags.items():
-            data.append(
-                {"type": "LifecycleTagPredicate", "tag": {"key": key, "value": value}}
-            )
-
-        return data
+        pass
 
 
 class LifecycleTransition(BaseModel):
@@ -790,14 +550,7 @@ class LifecycleTransition(BaseModel):
         self.storage_class = storage_class
 
     def to_config_dict(self) -> dict[str, Any]:
-        config: dict[str, Any] = {}
-        if self.date is not None:
-            config["date"] = self.date
-        if self.days is not None:
-            config["days"] = self.days
-        if self.storage_class is not None:
-            config["storageClass"] = self.storage_class
-        return config
+        pass
 
 
 class LifeCycleNoncurrentVersionTransition(BaseModel):
@@ -809,14 +562,7 @@ class LifeCycleNoncurrentVersionTransition(BaseModel):
         self.storage_class = storage_class
 
     def to_config_dict(self) -> dict[str, Any]:
-        config: dict[str, Any] = {}
-        if self.newer_versions is not None:
-            config["newerNoncurrentVersions"] = self.newer_versions
-        if self.days is not None:
-            config["noncurrentDays"] = self.days
-        if self.storage_class is not None:
-            config["storageClass"] = self.storage_class
-        return config
+        pass
 
 
 class LifecycleRule(BaseModel):
@@ -854,50 +600,7 @@ class LifecycleRule(BaseModel):
         :param kwargs:
         :return:
         """
-
-        lifecycle_dict: dict[str, Any] = {
-            "id": self.id,
-            "prefix": self.prefix,
-            "status": self.status,
-            "expirationInDays": int(self.expiration_days)
-            if self.expiration_days
-            else None,
-            "expiredObjectDeleteMarker": self.expired_object_delete_marker,
-            "noncurrentVersionExpirationInDays": -1 or int(self.nve_noncurrent_days),  # type: ignore
-            "expirationDate": self.expiration_date,
-        }
-
-        if self.transitions:
-            lifecycle_dict["transitions"] = [
-                t.to_config_dict() for t in self.transitions
-            ]
-        else:
-            lifecycle_dict["transitions"] = None
-
-        if self.noncurrent_version_transitions:
-            lifecycle_dict["noncurrentVersionTransitions"] = [
-                t.to_config_dict() for t in self.noncurrent_version_transitions
-            ]
-        else:
-            lifecycle_dict["noncurrentVersionTransitions"] = None
-
-        if self.aimu_days:
-            lifecycle_dict["abortIncompleteMultipartUpload"] = {
-                "daysAfterInitiation": self.aimu_days
-            }
-        else:
-            lifecycle_dict["abortIncompleteMultipartUpload"] = None
-
-        # Format the filter:
-        if self.prefix is None and self.filter is None:
-            lifecycle_dict["filter"] = {"predicate": None}
-
-        elif self.prefix:
-            lifecycle_dict["filter"] = None
-        else:
-            lifecycle_dict["filter"] = self.filter.to_config_dict()  # type: ignore
-
-        return lifecycle_dict
+        pass
 
 
 class CorsRule(BaseModel):
@@ -973,24 +676,7 @@ class Notification(BaseModel):
 
     def to_config_dict(self) -> dict[str, Any]:
         # Type and ARN will be filled in by NotificationConfiguration's to_config_dict:
-        data: dict[str, Any] = {"events": list(self.events)}
-
-        if self.filters:
-            data["filter"] = {
-                "s3KeyFilter": {
-                    "filterRules": [
-                        {"name": fr["Name"], "value": fr["Value"]}
-                        for fr in self.filters["S3Key"]["FilterRule"]
-                    ]
-                }
-            }
-        else:
-            data["filter"] = None
-
-        # Not sure why this is a thing since AWS just seems to return this as filters ¯\_(ツ)_/¯
-        data["objectPrefixes"] = []
-
-        return data
+        pass
 
 
 class NotificationConfiguration(BaseModel):
@@ -1043,29 +729,7 @@ class NotificationConfiguration(BaseModel):
         self.event_bridge = event_bridge
 
     def to_config_dict(self) -> dict[str, Any]:
-        data: dict[str, Any] = {"configurations": {}}
-
-        for topic in self.topic:
-            topic_config = topic.to_config_dict()
-            topic_config["topicARN"] = topic.arn
-            topic_config["type"] = "TopicConfiguration"
-            data["configurations"][topic.id] = topic_config
-
-        for queue in self.queue:
-            queue_config = queue.to_config_dict()
-            queue_config["queueARN"] = queue.arn
-            queue_config["type"] = "QueueConfiguration"
-            data["configurations"][queue.id] = queue_config
-
-        for cloud_function in self.cloud_function:
-            cf_config = cloud_function.to_config_dict()
-            cf_config["queueARN"] = cloud_function.arn
-            cf_config["type"] = "LambdaConfiguration"
-            data["configurations"][cloud_function.id] = cf_config
-
-        if self.event_bridge is not None:
-            data["configurations"]["EventBridgeConfiguration"] = self.event_bridge
-        return data
+        pass
 
 
 class PublicAccessBlock(BaseModel):
@@ -1082,12 +746,7 @@ class PublicAccessBlock(BaseModel):
         self.restrict_public_buckets = ensure_boolean(restrict_public_buckets)
 
     def to_config_dict(self) -> dict[str, bool]:
-        return {
-            "blockPublicAcls": self.block_public_acls,
-            "ignorePublicAcls": self.ignore_public_acls,
-            "blockPublicPolicy": self.block_public_policy,
-            "restrictPublicBuckets": self.restrict_public_buckets,
-        }
+        pass
 
 
 class MultipartDict(dict[str, FakeMultipart]):
@@ -1135,338 +794,53 @@ class FakeBucket(CloudFormationModel):
 
     @property
     def location(self) -> str:
-        return self.region_name
+        pass
 
     @property
     def creation_date_ISO8601(self) -> str:
-        return iso_8601_datetime_without_milliseconds_s3(self.creation_date)  # type: ignore
+        pass
 
     @property
     def is_versioned(self) -> bool:
-        return self.versioning_status == "Enabled"
+        pass
 
     def get_permission(self, action: str, resource: str) -> Any:
-        from moto.iam.access_control import IAMPolicy, PermissionResult
-
-        if self.policy is None:
-            return PermissionResult.NEUTRAL
-
-        iam_policy = IAMPolicy(self.policy.decode())
-        return iam_policy.is_action_permitted(action, resource)
+        pass
 
     def set_lifecycle(self, rules: list[dict[str, Any]]) -> None:
-        self.rules = []
-        for rule in rules:
-            # Extract and validate actions from Lifecycle rule
-            expiration = rule.get("Expiration")
-
-            transitions_input = rule.get("Transition", [])
-            if transitions_input and not isinstance(transitions_input, list):
-                transitions_input = [rule.get("Transition")]
-
-            transitions = [
-                LifecycleTransition(
-                    date=transition.get("Date"),
-                    days=transition.get("Days"),
-                    storage_class=transition.get("StorageClass"),
-                )
-                for transition in transitions_input
-            ]
-
-            try:
-                top_level_prefix = (
-                    rule["Prefix"] or ""
-                )  # If it's `None` the set to the empty string
-            except KeyError:
-                top_level_prefix = None
-
-            nve_noncurrent_days = None
-            if rule.get("NoncurrentVersionExpiration") is not None:
-                if rule["NoncurrentVersionExpiration"].get("NoncurrentDays") is None:
-                    raise MalformedXML()
-                nve_noncurrent_days = rule["NoncurrentVersionExpiration"][
-                    "NoncurrentDays"
-                ]
-
-            nv_transitions_input = rule.get("NoncurrentVersionTransition", [])
-            if nv_transitions_input and not isinstance(nv_transitions_input, list):
-                nv_transitions_input = [rule.get("NoncurrentVersionTransition")]
-
-            noncurrent_version_transitions = []
-            for nvt in nv_transitions_input:
-                if nvt.get("NoncurrentDays") is None or nvt.get("StorageClass") is None:
-                    raise MalformedXML()
-
-                transition = LifeCycleNoncurrentVersionTransition(
-                    newer_versions=nvt.get("NewerNoncurrentVersions"),
-                    days=nvt.get("NoncurrentDays"),
-                    storage_class=nvt.get("StorageClass"),
-                )
-                noncurrent_version_transitions.append(transition)
-
-            aimu_days = None
-            if rule.get("AbortIncompleteMultipartUpload") is not None:
-                if (
-                    rule["AbortIncompleteMultipartUpload"].get("DaysAfterInitiation")
-                    is None
-                ):
-                    raise MalformedXML()
-                aimu_days = rule["AbortIncompleteMultipartUpload"][
-                    "DaysAfterInitiation"
-                ]
-
-            eodm = None
-            if expiration and expiration.get("ExpiredObjectDeleteMarker") is not None:
-                # This cannot be set if Date or Days is set:
-                if expiration.get("Days") or expiration.get("Date"):
-                    raise MalformedXML()
-                eodm = expiration["ExpiredObjectDeleteMarker"]
-
-            # Pull out the filter:
-            lc_filter = None
-            if rule.get("Filter"):
-                # Can't have both `Filter` and `Prefix` (need to check for the presence of the key):
-                try:
-                    # 'Prefix' cannot be outside of a Filter:
-                    if rule["Prefix"] or not rule["Prefix"]:
-                        raise MalformedXML()
-                except KeyError:
-                    pass
-
-                filters = 0
-                try:
-                    prefix_filter = (
-                        rule["Filter"]["Prefix"] or ""
-                    )  # If it's `None` the set to the empty string
-                    filters += 1
-                except KeyError:
-                    prefix_filter = None
-
-                and_filter = None
-                if rule["Filter"].get("And"):
-                    filters += 1
-                    and_tags = {}
-                    if rule["Filter"]["And"].get("Tag"):
-                        if not isinstance(rule["Filter"]["And"]["Tag"], list):
-                            rule["Filter"]["And"]["Tag"] = [
-                                rule["Filter"]["And"]["Tag"]
-                            ]
-
-                        for t in rule["Filter"]["And"]["Tag"]:
-                            and_tags[t["Key"]] = t.get("Value", "")
-
-                    try:
-                        and_prefix = (
-                            rule["Filter"]["And"]["Prefix"] or ""
-                        )  # If it's `None` then set to the empty string
-                    except KeyError:
-                        and_prefix = None
-
-                    and_filter = LifecycleAndFilter(prefix=and_prefix, tags=and_tags)
-
-                filter_tag = None
-                if rule["Filter"].get("Tag"):
-                    filters += 1
-                    filter_tag = (
-                        rule["Filter"]["Tag"]["Key"],
-                        rule["Filter"]["Tag"].get("Value", ""),
-                    )
-
-                # Can't have more than 1 filter:
-                if filters > 1:
-                    raise MalformedXML()
-
-                lc_filter = LifecycleFilter(
-                    prefix=prefix_filter, tag=filter_tag, and_filter=and_filter
-                )
-
-            # If no top level prefix and no filter is present, then this is invalid:
-            if top_level_prefix is None:
-                try:
-                    rule["Filter"]
-                except KeyError:
-                    raise MalformedXML()
-
-            self.rules.append(
-                LifecycleRule(
-                    rule_id=rule.get("ID"),
-                    prefix=top_level_prefix,
-                    lc_filter=lc_filter,
-                    status=rule["Status"],
-                    expiration_days=expiration.get("Days") if expiration else None,
-                    expiration_date=expiration.get("Date") if expiration else None,
-                    transitions=transitions,
-                    expired_object_delete_marker=eodm,
-                    nve_noncurrent_days=nve_noncurrent_days,
-                    noncurrent_version_transitions=noncurrent_version_transitions,
-                    aimu_days=aimu_days,
-                )
-            )
+        pass
 
     def delete_lifecycle(self) -> None:
-        self.rules = []
+        pass
 
     def set_cors(self, rules: list[dict[str, Any]]) -> None:
-        self.cors = []
-
-        if len(rules) > 100:
-            raise MalformedXML()
-
-        for rule in rules:
-            assert isinstance(rule["AllowedMethod"], list) or isinstance(
-                rule["AllowedMethod"], str
-            )
-            assert isinstance(rule["AllowedOrigin"], list) or isinstance(
-                rule["AllowedOrigin"], str
-            )
-            assert isinstance(rule.get("AllowedHeader", []), list) or isinstance(
-                rule.get("AllowedHeader", ""), str
-            )
-            assert isinstance(rule.get("ExposeHeader", []), list) or isinstance(
-                rule.get("ExposeHeader", ""), str
-            )
-            assert isinstance(rule.get("MaxAgeSeconds", "0"), str)
-            assert isinstance(rule.get("ID", ""), str)
-
-            if isinstance(rule["AllowedMethod"], str):
-                methods = [rule["AllowedMethod"]]
-            else:
-                methods = rule["AllowedMethod"]
-
-            for method in methods:
-                if method not in ["GET", "PUT", "HEAD", "POST", "DELETE"]:
-                    raise InvalidRequest(method)
-
-            self.cors.append(
-                CorsRule(
-                    rule["AllowedMethod"],
-                    rule["AllowedOrigin"],
-                    rule.get("AllowedHeader"),
-                    rule.get("ExposeHeader"),
-                    rule.get("MaxAgeSeconds"),
-                    rule.get("ID"),
-                )
-            )
+        pass
 
     def delete_cors(self) -> None:
-        self.cors = []
+        pass
 
     @staticmethod
     def _log_permissions_enabled_policy(
         target_bucket: "FakeBucket", target_prefix: Optional[str]
     ) -> bool:
-        target_bucket_policy = target_bucket.policy
-        if target_bucket_policy:
-            target_bucket_policy_json = json.loads(target_bucket_policy.decode())
-            for stmt in target_bucket_policy_json["Statement"]:
-                if (
-                    stmt.get("Principal", {}).get("Service")
-                    != LOGGING_SERVICE_PRINCIPAL
-                ):
-                    continue
-                if stmt.get("Effect", "") != "Allow":
-                    continue
-                if "s3:PutObject" not in stmt.get("Action", []):
-                    continue
-                if (
-                    stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}/{target_prefix if target_prefix else ''}*"
-                    and stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}/*"
-                    and stmt.get("Resource")
-                    != f"arn:{target_bucket.partition}:s3:::{target_bucket.name}"
-                ):
-                    continue
-                return True
-
-        return False
+        pass
 
     @staticmethod
     def _log_permissions_enabled_acl(target_bucket: "FakeBucket") -> bool:
-        write = read_acp = False
-        for grant in target_bucket.acl.grants:  # type: ignore
-            # Must be granted to: http://acs.amazonaws.com/groups/s3/LogDelivery
-            for grantee in grant.grantees:
-                if grantee.uri == "http://acs.amazonaws.com/groups/s3/LogDelivery":
-                    if (
-                        "WRITE" in grant.permissions
-                        or "FULL_CONTROL" in grant.permissions
-                    ):
-                        write = True
-
-                    if (
-                        "READ_ACP" in grant.permissions
-                        or "FULL_CONTROL" in grant.permissions
-                    ):
-                        read_acp = True
-                    break
-
-        return write and read_acp
+        pass
 
     def set_logging(
         self, logging_config: Optional[dict[str, Any]], bucket_backend: "S3Backend"
     ) -> None:
-        if not logging_config:
-            self.logging = {}
-            return
-
-        # Target bucket must exist in the same account (assuming all moto buckets are in the same account):
-        target_bucket = bucket_backend.buckets.get(logging_config["TargetBucket"])
-        if not target_bucket:
-            raise InvalidTargetBucketForLogging(
-                "The target bucket for logging does not exist."
-            )
-
-        target_prefix = logging_config.get("TargetPrefix", None)
-        has_policy_permissions = self._log_permissions_enabled_policy(
-            target_bucket=target_bucket, target_prefix=target_prefix
-        )
-        has_acl_permissions = self._log_permissions_enabled_acl(
-            target_bucket=target_bucket
-        )
-        if not (has_policy_permissions or has_acl_permissions):
-            raise InvalidTargetBucketForLogging(
-                "You must either provide the necessary permissions to the logging service using a bucket "
-                "policy or give the log-delivery group WRITE and READ_ACP permissions to the target bucket"
-            )
-
-        # Buckets must also exist within the same region:
-        if target_bucket.region_name != self.region_name:
-            raise CrossLocationLoggingProhibited()
-
-        # Checks pass -- set the logging config:
-        self.logging = logging_config
+        pass
 
     def set_notification_configuration(
         self, notification_config: Optional[dict[str, Any]]
     ) -> None:
-        if not notification_config:
-            self.notification_configuration = None
-            return
-
-        self.notification_configuration = NotificationConfiguration(
-            topic=notification_config.get("TopicConfiguration"),
-            queue=notification_config.get("QueueConfiguration"),
-            cloud_function=notification_config.get("CloudFunctionConfiguration"),
-            event_bridge=notification_config.get("EventBridgeConfiguration"),
-        )
-
-        # Validate that the region is correct:
-        for thing in ["topic", "queue", "cloud_function"]:
-            for t in getattr(self.notification_configuration, thing):
-                region = t.arn.split(":")[3]
-                if region != self.region_name:
-                    raise InvalidNotificationDestination()
-
-        # Send test events so the user can verify these notifications were set correctly
-        notifications.send_test_event(account_id=self.account_id, bucket=self)
+        pass
 
     def set_accelerate_configuration(self, accelerate_config: str) -> None:
-        if self.accelerate_configuration is None and accelerate_config == "Suspended":
-            # Cannot "suspend" a not active acceleration. Leaves it undefined
-            return
-
-        self.accelerate_configuration = accelerate_config
+        pass
 
     @classmethod
     def has_cfn_attr(cls, attr: str) -> bool:
@@ -1502,23 +876,23 @@ class FakeBucket(CloudFormationModel):
 
     @property
     def domain_name(self) -> str:
-        return f"{self.name}.s3.amazonaws.com"
+        pass
 
     @property
     def dual_stack_domain_name(self) -> str:
-        return f"{self.name}.s3.dualstack.{self.region_name}.amazonaws.com"
+        pass
 
     @property
     def regional_domain_name(self) -> str:
-        return f"{self.name}.s3.{self.region_name}.amazonaws.com"
+        pass
 
     @property
     def website_url(self) -> str:
-        return f"http://{self.name}.s3-website.{self.region_name}.amazonaws.com"
+        pass
 
     @property
     def physical_resource_id(self) -> str:
-        return self.name
+        pass
 
     @staticmethod
     def cloudformation_name_type() -> str:
@@ -1621,88 +995,11 @@ class FakeBucket(CloudFormationModel):
         Note: The following features are not implemented and will need to be if you care about them:
         - Bucket Accelerate Configuration
         """
-        backend = s3_backends[self.account_id][get_partition(self.region_name)]
-        config_dict: dict[str, Any] = {
-            "version": "1.3",
-            "configurationItemCaptureTime": str(self.creation_date),
-            "configurationItemStatus": "ResourceDiscovered",
-            "configurationStateId": str(int(unix_time())),
-            "configurationItemMD5Hash": "",
-            "arn": self.arn,
-            "resourceType": "AWS::S3::Bucket",
-            "resourceId": self.name,
-            "resourceName": self.name,
-            "awsRegion": self.region_name,
-            "availabilityZone": "Regional",
-            "resourceCreationTime": str(self.creation_date),
-            "relatedEvents": [],
-            "relationships": [],
-            "tags": backend.tagger.get_tag_dict_for_resource(self.arn),
-            "configuration": {
-                "name": self.name,
-                "owner": {"id": OWNER},
-                "creationDate": self.creation_date.isoformat(),
-            },
-        }
-
-        # Make the supplementary configuration:
-        # This is a dobule-wrapped JSON for some reason...
-        s_config: dict[str, Any] = {
-            "AccessControlList": json.dumps(json.dumps(self.acl.to_config_dict()))  # type: ignore
-        }
-
-        if self.public_access_block:
-            s_config["PublicAccessBlockConfiguration"] = json.dumps(
-                self.public_access_block.to_config_dict()
-            )
-
-        # Tagging is special:
-        if config_dict["tags"]:
-            s_config["BucketTaggingConfiguration"] = json.dumps(
-                {"tagSets": [{"tags": config_dict["tags"]}]}
-            )
-
-        # TODO implement Accelerate Configuration:
-        s_config["BucketAccelerateConfiguration"] = {"status": None}
-
-        if self.rules:
-            s_config["BucketLifecycleConfiguration"] = {
-                "rules": [rule.to_config_dict() for rule in self.rules]
-            }
-
-        s_config["BucketLoggingConfiguration"] = {
-            "destinationBucketName": self.logging.get("TargetBucket", None),
-            "logFilePrefix": self.logging.get("TargetPrefix", None),
-        }
-
-        s_config["BucketPolicy"] = {
-            "policyText": self.policy.decode("utf-8") if self.policy else None
-        }
-
-        s_config["IsRequesterPaysEnabled"] = (
-            "false" if self.payer == "BucketOwner" else "true"
-        )
-
-        if self.notification_configuration:
-            s_config["BucketNotificationConfiguration"] = (
-                self.notification_configuration.to_config_dict()
-            )
-        else:
-            s_config["BucketNotificationConfiguration"] = {"configurations": {}}
-
-        config_dict["supplementaryConfiguration"] = s_config
-
-        return config_dict
+        pass
 
     @property
     def has_default_lock(self) -> bool:
-        if not self.object_lock_enabled:
-            return False
-
-        if self.default_lock_mode:
-            return True
-
-        return False
+        pass
 
     def default_retention(self) -> str:
         now = utcnow()
@@ -1830,112 +1127,24 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         Process incoming requests
         If the request is made to a bucket with logging enabled, logs will be persisted in the appropriate bucket
         """
-        try:
-            bucket = self.get_bucket(bucket_name)
-            target_bucket = bucket.logging["TargetBucket"]
-            prefix = bucket.logging.get("TargetPrefix", "")
-
-            now = datetime.datetime.now()
-            file_name = now.strftime(
-                f"%Y-%m-%d-%H-%M-%S-{random.get_random_hex(16).upper()}"
-            )
-            date = now.strftime("%d/%b/%Y:%H:%M:%S +0000")
-            source_ip = "0.0.0.0"
-            source_iam = "-"  # Can be the user ARN, or empty
-            unknown_hex = random.get_random_hex(16)
-            source = f"REST.{request.method}.BUCKET"  # REST/CLI/CONSOLE
-            key_name = "-"
-            path = urllib.parse.urlparse(request.url).path or "-"
-            http_line = f"{request.method} {path} HTTP/1.1"
-            response = '200 - - 1 2 "-"'
-            user_agent = f"{request.headers.get('User-Agent')} prompt/off command/s3api.put-object"
-            content = f"{random.get_random_hex(64)} originbucket [{date}] {source_ip} {source_iam} {unknown_hex} {source} {key_name} {http_line} {response} {user_agent} - c29tZSB1bmtub3duIGRhdGE= SigV4 ECDHE-RSA-AES128-GCM-SHA256 AuthHeader {request.url.split('amazonaws.com')[0]}amazonaws.com TLSv1.2 - -"
-            self.put_object(target_bucket, prefix + file_name, value=content)  # type: ignore
-        except:  # noqa: E722 Do not use bare except
-            # log delivery is not guaranteed in AWS, so if anything goes wrong, it's 'safe' to just ignore it
-            # Realistically, we should only get here when the bucket does not exist, or logging is not enabled
-            pass
+        pass
 
     @property
     def _url_module(self) -> Any:  # type: ignore
         # The urls-property can be different depending on env variables
         # Force a reload, to retrieve the correct set of URLs
-        import moto.s3.urls as backend_urls_module
-
-        reload(backend_urls_module)
-        return backend_urls_module
+        pass
 
     @staticmethod
     def default_vpc_endpoint_service(
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """List of dicts representing default VPC endpoints for this service."""
-        accesspoint = {
-            "AcceptanceRequired": False,
-            "AvailabilityZones": zones,
-            "BaseEndpointDnsNames": [
-                f"accesspoint.s3-global.{service_region}.vpce.amazonaws.com",
-            ],
-            "ManagesVpcEndpoints": False,
-            "Owner": "amazon",
-            "PrivateDnsName": "*.accesspoint.s3-global.amazonaws.com",
-            "PrivateDnsNameVerificationState": "verified",
-            "PrivateDnsNames": [
-                {"PrivateDnsName": "*.accesspoint.s3-global.amazonaws.com"}
-            ],
-            "ServiceId": f"vpce-svc-{BaseBackend.vpce_random_number()}",
-            "ServiceName": "com.amazonaws.s3-global.accesspoint",
-            "ServiceType": [{"ServiceType": "Interface"}],
-            "Tags": [],
-            "VpcEndpointPolicySupported": True,
-        }
-        return (
-            BaseBackend.default_vpc_endpoint_service_factory(
-                service_region, zones, "s3", "Interface"
-            )
-            + BaseBackend.default_vpc_endpoint_service_factory(
-                service_region, zones, "s3", "Gateway"
-            )
-            + [accesspoint]
-        )
+        pass
 
     @classmethod
     def get_cloudwatch_metrics(cls, account_id: str, region: str) -> list[MetricDatum]:
-        metrics = []
-        for name, bucket in s3_backends[account_id][
-            get_partition(region)
-        ].buckets.items():
-            metrics.append(
-                MetricDatum(
-                    namespace="AWS/S3",
-                    name="BucketSizeBytes",
-                    value=bucket.keys.item_size(),
-                    dimensions=[
-                        {"Name": "StorageType", "Value": "StandardStorage"},
-                        {"Name": "BucketName", "Value": name},
-                    ],
-                    timestamp=utcnow().replace(
-                        hour=0, minute=0, second=0, microsecond=0
-                    ),
-                    unit="Bytes",
-                )
-            )
-            metrics.append(
-                MetricDatum(
-                    namespace="AWS/S3",
-                    name="NumberOfObjects",
-                    value=len(bucket.keys),
-                    dimensions=[
-                        {"Name": "StorageType", "Value": "AllStorageTypes"},
-                        {"Name": "BucketName", "Value": name},
-                    ],
-                    timestamp=utcnow().replace(
-                        hour=0, minute=0, second=0, microsecond=0
-                    ),
-                    unit="Count",
-                )
-            )
-        return metrics
+        pass
 
     def create_bucket(
         self,
@@ -1989,23 +1198,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         bucket_region: Optional[str],
         max_buckets: Optional[str],
     ) -> list[FakeBucket]:
-        buckets = self.buckets
-        if prefix:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if name.startswith(prefix)
-            }
-        if bucket_region:
-            buckets = {
-                name: bucket
-                for name, bucket in buckets.items()
-                if bucket.region_name == bucket_region
-            }
-        filtered_buckets = list(buckets.values())
-        if max_buckets:
-            return filtered_buckets[: int(max_buckets)]
-        return filtered_buckets
+        pass
 
     def get_bucket(self, bucket_name: str) -> FakeBucket:
         if bucket_name in self.buckets:
@@ -2023,7 +1216,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         raise MissingBucket(bucket=bucket_name)
 
     def head_bucket(self, bucket_name: str) -> FakeBucket:
-        return self.get_bucket(bucket_name)
+        pass
 
     def delete_bucket(self, bucket_name: str) -> Optional[FakeBucket]:
         bucket = self.get_bucket(bucket_name)
@@ -2048,17 +1241,16 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         return self.table_buckets.pop(bucket_name)
 
     def get_bucket_accelerate_configuration(self, bucket_name: str) -> Optional[str]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.accelerate_configuration
+        pass
 
     def put_bucket_versioning(self, bucket_name: str, status: str) -> None:
-        self.get_bucket(bucket_name).versioning_status = status
+        pass
 
     def get_bucket_versioning(self, bucket_name: str) -> Optional[str]:
-        return self.get_bucket(bucket_name).versioning_status
+        pass
 
     def get_bucket_encryption(self, bucket_name: str) -> Optional[dict[str, Any]]:
-        return self.get_bucket(bucket_name).encryption
+        pass
 
     def list_object_versions(
         self,
@@ -2183,7 +1375,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         )
 
     def get_bucket_policy(self, bucket_name: str) -> Optional[bytes]:
-        return self.get_bucket(bucket_name).policy
+        pass
 
     def put_bucket_policy(self, bucket_name: str, policy: bytes) -> None:
         """
@@ -2193,11 +1385,10 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
          - Only statements with principal=* are taken into account
          - Conditions are not taken into account
         """
-        self.get_bucket(bucket_name).policy = policy
+        pass
 
     def delete_bucket_policy(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.policy = None
+        pass
 
     def put_bucket_encryption(
         self, bucket_name: str, encryption: dict[str, Any]
@@ -2205,82 +1396,59 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         self.get_bucket(bucket_name).encryption = encryption
 
     def delete_bucket_encryption(self, bucket_name: str) -> None:
-        self.get_bucket(bucket_name).encryption = None
+        pass
 
     def get_bucket_ownership_controls(
         self, bucket_name: str
     ) -> Optional[dict[str, Any]]:
-        return self.get_bucket(bucket_name).ownership_rule
+        pass
 
     def put_bucket_ownership_controls(
         self, bucket_name: str, ownership: dict[str, Any]
     ) -> None:
-        self.get_bucket(bucket_name).ownership_rule = ownership
+        pass
 
     def delete_bucket_ownership_controls(self, bucket_name: str) -> None:
-        self.get_bucket(bucket_name).ownership_rule = None
+        pass
 
     def get_bucket_replication(self, bucket_name: str) -> Optional[dict[str, Any]]:
-        bucket = self.get_bucket(bucket_name)
-        return getattr(bucket, "replication", None)
+        pass
 
     def put_bucket_replication(
         self, bucket_name: str, replication: dict[str, Any]
     ) -> None:
-        if isinstance(replication["Rule"], dict):
-            replication["Rule"] = [replication["Rule"]]
-        for rule in replication["Rule"]:
-            if "Priority" not in rule:
-                rule["Priority"] = 1
-            if "ID" not in rule:
-                rule["ID"] = "".join(
-                    random.choice(string.ascii_letters + string.digits)
-                    for _ in range(30)
-                )
-        bucket = self.get_bucket(bucket_name)
-        bucket.replication = replication  # type: ignore
+        pass
 
     def delete_bucket_replication(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.replication = None  # type: ignore
+        pass
 
     def put_bucket_lifecycle(
         self, bucket_name: str, rules: list[dict[str, Any]]
     ) -> None:
         # Equivalent operation, just a different name. Holdover from the boto2->boto3 switch
-        return self.put_bucket_lifecycle_configuration(bucket_name, rules)
+        pass
 
     def put_bucket_lifecycle_configuration(
         self, bucket_name: str, rules: list[dict[str, Any]]
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.set_lifecycle(rules)
+        pass
 
     def delete_bucket_lifecycle(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.delete_lifecycle()
+        pass
 
     def put_bucket_website(
         self, bucket_name: str, website_configuration: bytes
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.website_configuration = website_configuration
+        pass
 
     def get_bucket_website_configuration(self, bucket_name: str) -> Optional[bytes]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.website_configuration
+        pass
 
     def delete_bucket_website(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.website_configuration = None
+        pass
 
     def get_public_access_block(self, bucket_name: str) -> PublicAccessBlock:
-        bucket = self.get_bucket(bucket_name)
-
-        if not bucket.public_access_block:
-            raise NoSuchPublicAccessBlockConfiguration()
-
-        return bucket.public_access_block
+        pass
 
     def put_object(
         self,
@@ -2375,22 +1543,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         acl: Optional[FakeAcl],
         disable_notification: Optional[bool] = False,
     ) -> None:
-        key = self.get_object(bucket_name, key_name)
-        # TODO: Support the XML-based ACL format
-        if key is not None:
-            key.set_acl(acl)
-            bucket = self.get_bucket(key.bucket_name)  # type: ignore
-
-            notify_event_name = (
-                notifications.S3NotificationEvent.OBJECT_ACL_UPDATE_EVENT
-            )
-
-            if not disable_notification:
-                notifications.send_event(
-                    self.account_id, notify_event_name, bucket, key
-                )
-        else:
-            raise MissingKey(key=key_name)
+        pass
 
     def put_object_legal_hold(
         self,
@@ -2399,8 +1552,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         version_id: Optional[str],
         legal_hold_status: dict[str, Any],
     ) -> None:
-        key = self.get_object(bucket_name, key_name, version_id=version_id)
-        key.lock_legal_status = legal_hold_status  # type: ignore
+        pass
 
     def put_object_retention(
         self,
@@ -2409,9 +1561,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         version_id: Optional[str],
         retention: tuple[Optional[str], Optional[str]],
     ) -> None:
-        key = self.get_object(bucket_name, key_name, version_id=version_id)
-        key.lock_mode = retention[0]  # type: ignore
-        key.lock_until = retention[1]  # type: ignore
+        pass
 
     def get_object_attributes(
         self,
@@ -2421,23 +1571,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         """
         The following attributes are not yet returned: DeleteMarker, RequestCharged, ObjectParts
         """
-        response_keys: dict[str, Any] = {
-            "etag": None,
-            "checksum": None,
-            "size": None,
-            "storage_class": None,
-        }
-        if "ETag" in attributes_to_get:
-            response_keys["etag"] = key.etag.replace('"', "")
-        if "Checksum" in attributes_to_get and key.checksum_value is not None:
-            response_keys["checksum"] = {key.checksum_algorithm: key.checksum_value}
-            if key.checksum_type:
-                response_keys["checksum"]["type"] = key.checksum_type
-        if "ObjectSize" in attributes_to_get:
-            response_keys["size"] = key.size
-        if "StorageClass" in attributes_to_get:
-            response_keys["storage_class"] = key.storage_class
-        return response_keys
+        pass
 
     def get_object(
         self,
@@ -2479,18 +1613,13 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         version_id: Optional[str] = None,
         part_number: Optional[str] = None,
     ) -> Optional[FakeKey]:
-        obj = self.get_object(
-            bucket_name, key_name, version_id, part_number, return_delete_marker=True
-        )
-        if isinstance(obj, FakeDeleteMarker):
-            raise HeadOnDeleteMarker(obj)
-        return obj
+        pass
 
     def get_object_acl(self, key: FakeKey) -> Optional[FakeAcl]:
-        return key.acl
+        pass
 
     def get_object_legal_hold(self, key: FakeKey) -> Optional[str]:
-        return key.lock_legal_status
+        pass
 
     def get_object_lock_configuration(
         self, bucket_name: str
@@ -2506,7 +1635,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         )
 
     def get_object_tagging(self, key: FakeKey) -> dict[str, list[dict[str, str]]]:
-        return self.tagger.list_tags_for_resource(key.arn)
+        pass
 
     def put_object_tagging(
         self,
@@ -2539,8 +1668,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         return key
 
     def get_bucket_tagging(self, bucket_name: str) -> dict[str, list[dict[str, str]]]:
-        bucket = self.get_bucket(bucket_name)
-        return self.tagger.list_tags_for_resource(bucket.arn)
+        pass
 
     def put_bucket_tagging(self, bucket_name: str, tags: dict[str, str]) -> None:
         bucket = self.get_bucket(bucket_name)
@@ -2557,26 +1685,10 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         days: Optional[int] = None,
         years: Optional[int] = None,
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-        if not bucket.is_versioned:
-            raise InvalidBucketState(
-                "Versioning must be 'Enabled' on the bucket to apply a Object Lock configuration"
-            )
-
-        if bucket.keys.item_size() > 0:
-            raise BucketNeedsToBeNew
-
-        if lock_enabled:
-            bucket.object_lock_enabled = True
-            bucket.versioning_status = "Enabled"
-
-        bucket.default_lock_mode = mode
-        bucket.default_lock_days = days
-        bucket.default_lock_years = years
+        pass
 
     def delete_bucket_tagging(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        self.tagger.delete_all_tags_for_resource(bucket.arn)
+        pass
 
     def put_bucket_cors(
         self, bucket_name: str, cors_rules: list[dict[str, Any]]
@@ -2586,22 +1698,18 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
 
         MOTO_DISABLE_GLOBAL_CORS=true
         """
-        bucket = self.get_bucket(bucket_name)
-        bucket.set_cors(cors_rules)
+        pass
 
     def put_bucket_logging(
         self, bucket_name: str, logging_config: dict[str, Any]
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.set_logging(logging_config, self)
+        pass
 
     def delete_bucket_cors(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.delete_cors()
+        pass
 
     def delete_public_access_block(self, bucket_name: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.public_access_block = None
+        pass
 
     def put_bucket_notification_configuration(
         self, bucket_name: str, notification_config: dict[str, Any]
@@ -2622,41 +1730,20 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
          - 's3:ObjectDeleted'
          - 's3:ObjectRestore:Post'
         """
-        bucket = self.get_bucket(bucket_name)
-        bucket.set_notification_configuration(notification_config)
+        pass
 
     def put_bucket_accelerate_configuration(
         self, bucket_name: str, accelerate_configuration: str
     ) -> None:
-        if accelerate_configuration not in ["Enabled", "Suspended"]:
-            raise MalformedXML()
-
-        bucket = self.get_bucket(bucket_name)
-        if bucket.name.find(".") != -1:
-            raise InvalidRequest("PutBucketAccelerateConfiguration")
-        bucket.set_accelerate_configuration(accelerate_configuration)
+        pass
 
     def put_public_access_block(
         self, bucket_name: str, pub_block_config: Optional[dict[str, Any]]
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-
-        if not pub_block_config:
-            raise InvalidPublicAccessBlockConfiguration()
-
-        bucket.public_access_block = PublicAccessBlock(
-            pub_block_config.get("BlockPublicAcls"),
-            pub_block_config.get("IgnorePublicAcls"),
-            pub_block_config.get("BlockPublicPolicy"),
-            pub_block_config.get("RestrictPublicBuckets"),
-        )
+        pass
 
     def abort_multipart_upload(self, bucket_name: str, multipart_id: str) -> None:
-        bucket = self.get_bucket(bucket_name)
-        multipart_data = bucket.multiparts.get(multipart_id, None)
-        if not multipart_data:
-            raise NoSuchUpload(upload_id=multipart_id)
-        del bucket.multiparts[multipart_id]
+        pass
 
     def list_parts(
         self,
@@ -2665,18 +1752,12 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         part_number_marker: int = 0,
         max_parts: int = 1000,
     ) -> list[FakeKey]:
-        bucket = self.get_bucket(bucket_name)
-        if multipart_id not in bucket.multiparts:
-            raise NoSuchUpload(upload_id=multipart_id)
-        return list(
-            bucket.multiparts[multipart_id].list_parts(part_number_marker, max_parts)
-        )
+        pass
 
     def is_truncated(
         self, bucket_name: str, multipart_id: str, next_part_number_marker: int
     ) -> bool:
-        bucket = self.get_bucket(bucket_name)
-        return len(bucket.multiparts[multipart_id].parts) > next_part_number_marker
+        pass
 
     def create_multipart_upload(
         self,
@@ -2689,81 +1770,23 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         sse_encryption: str,
         kms_key_id: str,
     ) -> FakeMultipart:
-        multipart = FakeMultipart(
-            key_name,
-            metadata,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            storage=storage_type,
-            tags=tags,
-            acl=acl,
-            sse_encryption=sse_encryption,
-            kms_key_id=kms_key_id,
-        )
-
-        bucket = self.get_bucket(bucket_name)
-        bucket.multiparts[multipart.id] = multipart
-        return multipart
+        pass
 
     def complete_multipart_upload(
         self, bucket_name: str, multipart_id: str, body: Iterator[tuple[int, str]]
     ) -> Optional[FakeKey]:
-        bucket = self.get_bucket(bucket_name)
-        multipart = bucket.multiparts[multipart_id]
-        value, etag, checksum_details = multipart.complete(body)
-        if value is not None:
-            del bucket.multiparts[multipart_id]
-
-        if value is None:
-            return None
-
-        key = self.put_object(
-            bucket_name,
-            multipart.key_name,
-            value,
-            storage=multipart.storage,
-            etag=etag,
-            multipart=multipart,
-            encryption=multipart.sse_encryption,
-            kms_key_id=multipart.kms_key_id,
-        )
-        key.set_metadata(multipart.metadata)
-
-        if checksum_details:
-            key.checksum_algorithm = multipart.metadata.get("x-amz-checksum-algorithm")
-            key.checksum_type = checksum_details[0]
-            key.checksum_value = checksum_details[1]
-            key.checksum_parts = checksum_details[2]
-
-        self.put_object_tagging(key, multipart.tags)
-        self.put_object_acl(
-            bucket_name=bucket_name,
-            key_name=key.name,
-            acl=multipart.acl,
-            disable_notification=True,  # avoid sending ObjectAcl:Put events here
-        )
-
-        notifications.send_event(
-            self.account_id,
-            notifications.S3NotificationEvent.OBJECT_CREATED_COMPLETE_MULTIPART_UPLOAD_EVENT,
-            bucket,
-            bucket.keys.get(multipart.key_name),
-        )
-        return key
+        pass
 
     def list_multipart_uploads(self, bucket_name: str) -> dict[str, FakeMultipart]:
         """
         The delimiter and max-uploads parameters have not yet been implemented.
         """
-        bucket = self.get_bucket(bucket_name)
-        return bucket.multiparts
+        pass
 
     def upload_part(
         self, bucket_name: str, multipart_id: str, part_id: int, value: bytes
     ) -> FakeKey:
-        bucket = self.get_bucket(bucket_name)
-        multipart = bucket.multiparts[multipart_id]
-        return multipart.set_part(part_id, value)
+        pass
 
     def upload_part_copy(
         self,
@@ -2776,15 +1799,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         start_byte: int,
         end_byte: int,
     ) -> FakeKey:
-        dest_bucket = self.get_bucket(dest_bucket_name)
-        multipart = dest_bucket.multiparts[multipart_id]
-
-        src_value = self.get_object(  # type: ignore
-            src_bucket_name, src_key_name, version_id=src_version_id
-        ).value
-        if start_byte is not None:
-            src_value = src_value[start_byte : end_byte + 1]
-        return multipart.set_part(part_id, src_value)
+        pass
 
     def list_objects(
         self,
@@ -2857,28 +1872,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
 
         MOTO_S3_DEFAULT_MAX_KEYS=5
         """
-        if isinstance(bucket, FakeTableStorageBucket):
-            raise MethodNotAllowed()
-        result_keys, result_folders, _, _ = self.list_objects(
-            bucket, prefix, delimiter, marker=None, max_keys=None
-        )
-        # sort the combination of folders and keys into lexicographical order
-        all_keys = result_keys + result_folders  # type: ignore
-        all_keys.sort(key=self._get_name)
-
-        if continuation_token or start_after:
-            limit = (
-                self._pagination_tokens.get(continuation_token)
-                if continuation_token
-                else start_after
-            )
-            all_keys = self._get_results_from_token(all_keys, limit)
-
-        truncated_keys, is_truncated, next_continuation_token = self._truncate_result(
-            all_keys, max_keys
-        )
-
-        return truncated_keys, is_truncated, next_continuation_token
+        pass
 
     def _get_results_from_token(self, result_keys: Any, token: Any) -> Any:
         continuation_index = 0
@@ -2907,10 +1901,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
 
     @staticmethod
     def _get_name(key: Union[str, FakeKey]) -> str:
-        if isinstance(key, FakeKey):
-            return key.name
-        else:
-            return key
+        pass
 
     def _set_delete_marker(self, bucket_name: str, key_name: str) -> FakeDeleteMarker:
         bucket = self.get_bucket(bucket_name)
@@ -2921,17 +1912,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
     def delete_object_tagging(
         self, bucket_name: str, key_name: str, version_id: Optional[str] = None
     ) -> None:
-        key = self.get_object(bucket_name, key_name, version_id=version_id)
-        bucket = self.get_bucket(bucket_name)
-
-        self.tagger.delete_all_tags_for_resource(key.arn)  # type: ignore
-
-        notifications.send_event(
-            self.account_id,
-            notifications.S3NotificationEvent.OBJECT_TAGGING_DELETE_EVENT,
-            bucket,
-            key,
-        )
+        pass
 
     def delete_object(
         self,
@@ -3013,31 +1994,7 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         objects: list[dict[str, Any]],
         bypass_retention: bool = False,
     ) -> tuple[list[tuple[str, Optional[str], Optional[str]]], list[str]]:
-        deleted = []
-        errors = []
-        for object_ in objects:
-            key_name = object_["Key"]
-            version_id = object_.get("VersionId", None)
-
-            try:
-                success, headers = self.delete_object(
-                    bucket_name,
-                    key_name,
-                    version_id=version_id,
-                    bypass=bypass_retention,
-                )
-                deleted.append(
-                    (
-                        key_name,
-                        version_id,
-                        headers.get("version-id")
-                        if headers and not version_id
-                        else None,
-                    )
-                )
-            except AccessDeniedByLock:
-                errors.append(key_name)
-        return deleted, errors
+        pass
 
     def copy_object(
         self,
@@ -3056,101 +2013,36 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
         lock_until: Optional[str] = None,
         provided_version_id: Optional[str] = None,
     ) -> None:
-        bucket = self.get_bucket(dest_bucket_name)
-        if src_key.name == dest_key_name and src_key.bucket_name == dest_bucket_name:
-            if src_key.encryption and src_key.encryption != "AES256" and not encryption:
-                # this a special case, as now S3 default to AES256 when not provided
-                # if the source key had encryption, and we did not specify it for the destination, S3 will accept a
-                # copy in place even without any required attributes
-                encryption = "AES256"
-
-            if not any(
-                (
-                    storage,
-                    encryption,
-                    mdirective == "REPLACE",
-                    website_redirect_location,
-                    bucket.encryption,
-                )
-            ):
-                if not bucket.is_versioned or not provided_version_id:
-                    raise CopyObjectMustChangeSomething
-
-        new_key = self.put_object(
-            bucket_name=dest_bucket_name,
-            key_name=dest_key_name,
-            value=src_key.value,
-            storage=storage,
-            multipart=src_key.multipart,
-            encryption=encryption,
-            kms_key_id=kms_key_id,  # TODO: use aws managed key if not provided
-            bucket_key_enabled=bucket_key_enabled,
-            lock_mode=lock_mode,
-            lock_legal_status=lock_legal_status,
-            lock_until=lock_until,
-            disable_notification=True,  # avoid sending PutObject events here
-        )
-        self.tagger.copy_tags(src_key.arn, new_key.arn)
-        if mdirective != "REPLACE":
-            new_key.set_metadata(src_key.metadata)
-        else:
-            new_key.set_metadata(metadata)
-
-        if website_redirect_location:
-            new_key.website_redirect_location = website_redirect_location
-
-        if src_key.storage_class in ARCHIVE_STORAGE_CLASSES:
-            # Object copied from Glacier object should not have expiry
-            new_key.set_expiry(None)
-
-        if src_key.checksum_value:
-            new_key.checksum_value = src_key.checksum_value
-            new_key.checksum_algorithm = src_key.checksum_algorithm
-
-        # Send notifications that an object was copied
-        notifications.send_event(
-            self.account_id,
-            notifications.S3NotificationEvent.OBJECT_CREATED_COPY_EVENT,
-            bucket,
-            new_key,
-        )
+        pass
 
     def put_bucket_acl(self, bucket_name: str, acl: Optional[FakeAcl]) -> None:
-        bucket = self.get_bucket(bucket_name)
-        bucket.set_acl(acl)
+        pass
 
     def get_bucket_acl(self, bucket_name: str) -> Optional[FakeAcl]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.acl
+        pass
 
     def get_bucket_cors(self, bucket_name: str) -> list[CorsRule]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.cors
+        pass
 
     def get_bucket_lifecycle(self, bucket_name: str) -> list[LifecycleRule]:
         # Equivalent operation, just a different name. Holdover from the boto2->boto3 switch
-        return self.get_bucket_lifecycle_configuration(bucket_name)
+        pass
 
     def get_bucket_lifecycle_configuration(
         self, bucket_name: str
     ) -> list[LifecycleRule]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.rules
+        pass
 
     def get_bucket_location(self, bucket_name: str) -> str:
-        bucket = self.get_bucket(bucket_name)
-
-        return bucket.location
+        pass
 
     def get_bucket_logging(self, bucket_name: str) -> dict[str, Any]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.logging
+        pass
 
     def get_bucket_notification_configuration(
         self, bucket_name: str
     ) -> Optional[NotificationConfiguration]:
-        bucket = self.get_bucket(bucket_name)
-        return bucket.notification_configuration
+        pass
 
     def select_object_content(
         self,
@@ -3169,69 +2061,12 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
          - Result is always in JSON
          - FieldDelimiters are ignored
         """
-        self.get_bucket(bucket_name)
-        key = self.get_object(bucket_name, key_name)
-        if key is None:
-            raise MissingKey(key=key_name)
-        if input_details.get("CompressionType") == "GZIP":
-            with gzip.open(BytesIO(key.value), "rt") as f:
-                query_input = f.read()
-        elif input_details.get("CompressionType") == "BZIP2":
-            query_input = bz2.decompress(key.value).decode("utf-8")
-        else:
-            query_input = key.value.decode("utf-8")
-        if "CSV" in input_details:
-            # input is in CSV - we need to convert it to JSON before parsing
-            from py_partiql_parser import csv_to_json
-
-            use_headers = (input_details.get("CSV") or {}).get(
-                "FileHeaderInfo", ""
-            ) == "USE"
-            query_input = csv_to_json(query_input, use_headers)
-        query_result, bytes_scanned = parse_query(query_input, select_query)  # type: ignore
-
-        record_delimiter = "\n"
-        if "JSON" in output_details:
-            record_delimiter = (output_details.get("JSON") or {}).get(
-                "RecordDelimiter"
-            ) or "\n"
-        elif "CSV" in output_details:
-            record_delimiter = (output_details.get("CSV") or {}).get(
-                "RecordDelimiter"
-            ) or "\n"
-
-        if "CSV" in output_details:
-            field_delim = (output_details.get("CSV") or {}).get("FieldDelimiter") or ","
-
-            from py_partiql_parser import json_to_csv
-
-            query_result = json_to_csv(query_result, field_delim, record_delimiter)
-            return [query_result.encode("utf-8")], bytes_scanned  # type: ignore
-
-        else:
-            from py_partiql_parser import SelectEncoder
-
-            return [
-                (
-                    json.dumps(x, indent=None, separators=(",", ":"), cls=SelectEncoder)
-                    + record_delimiter
-                ).encode("utf-8")
-                for x in query_result
-            ], bytes_scanned
+        pass
 
     def restore_object(
         self, bucket_name: str, key_name: str, days: Optional[str], type_: Optional[str]
     ) -> bool:
-        key = self.get_object(bucket_name, key_name)
-        if not key:
-            raise MissingKey
-
-        if key.storage_class not in ARCHIVE_STORAGE_CLASSES:
-            raise InvalidObjectState(storage_class=key.storage_class)
-        had_expiry_date = key.expiry_date is not None
-        if days:
-            key.restore(int(days))
-        return had_expiry_date
+        pass
 
     def upload_file(self) -> None:
         # Listed for the implementation coverage
@@ -3246,34 +2081,17 @@ class S3Backend(BaseBackend, CloudWatchMetricProvider):
     def put_bucket_inventory_configuration(
         self, bucket_name: str, inventory_configuration: dict[str, Any]
     ) -> None:
-        bucket = self.get_bucket(bucket_name)
-        inv_config = FakeBucketInventoryConfiguration(
-            id=inventory_configuration["Id"],
-            destination=inventory_configuration["Destination"],
-            is_enabled=inventory_configuration["IsEnabled"],
-            schedule=inventory_configuration["Schedule"],
-            filters=inventory_configuration.get("Filter"),
-            optional_fields=inventory_configuration.get("OptionalFields"),
-        )
-
-        bucket.inventory_configs[inv_config.id] = inv_config
-        return
+        pass
 
     def get_bucket_inventory_configuration(
         self, bucket_name: str, id: str, expected_bucket_owner: Optional[str] = None
     ) -> FakeBucketInventoryConfiguration:
-        bucket = self.get_bucket(bucket_name)
-
-        if id in bucket.inventory_configs:
-            return bucket.inventory_configs[id]
-
-        raise MissingInventoryConfig()
+        pass
 
     def list_bucket_inventory_configurations(
         self, bucket_name: str
     ) -> list[FakeBucketInventoryConfiguration]:
-        bucket = self.get_bucket(bucket_name)
-        return list(bucket.inventory_configs.values())
+        pass
 
 
 class S3BackendDict(BackendDict[S3Backend]):

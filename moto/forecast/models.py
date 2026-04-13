@@ -113,60 +113,21 @@ class ForecastBackend(BaseBackend):
         dataset_arns: list[str],
         tags: list[dict[str, str]],
     ) -> DatasetGroup:
-        dataset_group = DatasetGroup(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            dataset_group_name=dataset_group_name,
-            domain=domain,
-            dataset_arns=dataset_arns,
-            tags=tags,
-        )
-
-        if dataset_arns:
-            for dataset_arn in dataset_arns:
-                if dataset_arn not in self.datasets:
-                    raise InvalidInputException(
-                        "Dataset arns: [" + dataset_arn + "] are not found"
-                    )
-
-        if self.dataset_groups.get(dataset_group.arn):
-            raise ResourceAlreadyExistsException(
-                "A dataset group already exists with the arn: " + dataset_group.arn
-            )
-
-        self.dataset_groups[dataset_group.arn] = dataset_group
-        return dataset_group
+        pass
 
     def describe_dataset_group(self, dataset_group_arn: str) -> DatasetGroup:
-        try:
-            return self.dataset_groups[dataset_group_arn]
-        except KeyError:
-            raise ResourceNotFoundException("No resource found " + dataset_group_arn)
+        pass
 
     def delete_dataset_group(self, dataset_group_arn: str) -> None:
-        try:
-            del self.dataset_groups[dataset_group_arn]
-        except KeyError:
-            raise ResourceNotFoundException("No resource found " + dataset_group_arn)
+        pass
 
     def update_dataset_group(
         self, dataset_group_arn: str, dataset_arns: list[str]
     ) -> None:
-        try:
-            dsg = self.dataset_groups[dataset_group_arn]
-        except KeyError:
-            raise ResourceNotFoundException("No resource found " + dataset_group_arn)
-
-        for dataset_arn in dataset_arns:
-            if dataset_arn not in dsg.dataset_arns:
-                raise InvalidInputException(
-                    "Dataset arns: [" + dataset_arn + "] are not found"
-                )
-
-        dsg.update(dataset_arns)
+        pass
 
     def list_dataset_groups(self) -> list[DatasetGroup]:
-        return [v for (_, v) in self.dataset_groups.items()]
+        pass
 
 
 forecast_backends = BackendDict(ForecastBackend, "forecast")

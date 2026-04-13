@@ -47,7 +47,7 @@ class TaggableResourceMixin:
 
     @property
     def resource_id(self) -> str:
-        return ""
+        pass
 
     @property
     def arn(self) -> str:
@@ -60,8 +60,7 @@ class TaggableResourceMixin:
         return self.tags
 
     def delete_tags(self, tag_keys: list[str]) -> list[dict[str, str]]:
-        self.tags = [tag_set for tag_set in self.tags if tag_set["Key"] not in tag_keys]
-        return self.tags
+        pass
 
 
 class Cluster(TaggableResourceMixin, CloudFormationModel):
@@ -237,105 +236,61 @@ class Cluster(TaggableResourceMixin, CloudFormationModel):
 
     @property
     def address(self) -> str:
-        return f"{self.cluster_identifier}.{self.unique_cluster_id}.{self.region}.redshift.amazonaws.com"
+        pass
 
     @property
     def security_groups(self) -> list[SecurityGroup]:
-        return [
-            security_group
-            for security_group in self.redshift_backend.describe_cluster_security_groups()
-            if security_group.cluster_security_group_name
-            in self.cluster_security_groups
-        ]
+        pass
 
     @property
     def vpc_security_groups(self) -> list[EC2SecurityGroup]:
-        return [
-            security_group
-            for security_group in self.redshift_backend.ec2_backend.describe_security_groups()
-            if security_group.id in self.vpc_security_group_ids
-        ]
+        pass
 
     @property
     def parameter_groups(self) -> list[ParameterGroup]:
-        return [
-            parameter_group
-            for parameter_group in self.redshift_backend.describe_cluster_parameter_groups()
-            if parameter_group.name in self.cluster_parameter_group_name
-        ]
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.cluster_identifier
+        pass
 
     def pause(self) -> None:
-        self.status = "paused"
+        pass
 
     def resume(self) -> None:
-        self.status = "available"
+        pass
 
     @property
     def vpc_security_group_membership_list(self) -> list[dict[str, str]]:
-        return [
-            {"VpcSecurityGroupId": group.id, "Status": "active"}
-            for group in self.vpc_security_groups
-        ]
+        pass
 
     @property
     def cluster_parameter_group_status_list(self) -> list[dict[str, str]]:
-        return [
-            {
-                "ParameterGroupName": group.name,
-                "ParameterApplyStatus": "in-sync",
-            }
-            for group in self.parameter_groups
-        ]
+        pass
 
     @property
     def cluster_security_group_membership_list(self) -> list[dict[str, str]]:
-        return [
-            {
-                "ClusterSecurityGroupName": group.cluster_security_group_name,
-                "Status": "active",
-            }
-            for group in self.security_groups
-        ]
+        pass
 
     @property
     def endpoint(self) -> dict[str, str | int]:
-        return {
-            "Address": self.address,
-            "Port": self.port,
-        }
+        pass
 
     @property
     def pending_modified_values(self) -> list[str]:
-        return []
+        pass
 
     @property
     def iam_roles(self) -> list[dict[str, str]]:
-        return [
-            {"ApplyStatus": "in-sync", "IamRoleArn": iam_role_arn}
-            for iam_role_arn in self.iam_roles_arn
-        ]
+        pass
 
     @property
     def total_storage_capacity_in_mega_bytes(self) -> int:
-        return self.total_storage_capacity
+        pass
 
     @property
     def restore_status(self) -> Optional[dict[str, Any]]:
-        if not self.restored_from_snapshot:
-            return None
-        status = {
-            "Status": "completed",
-            "CurrentRestoreRateInMegaBytesPerSecond": 123.0,
-            "SnapshotSizeInMegaBytes": 123,
-            "ProgressInMegaBytes": 123,
-            "ElapsedTimeInSeconds": 123,
-            "EstimatedTimeToCompletionInSeconds": 123,
-        }
-        return status
+        pass
 
 
 class SnapshotCopyGrant(TaggableResourceMixin, BaseModel):
@@ -402,22 +357,15 @@ class SubnetGroup(TaggableResourceMixin, CloudFormationModel):
 
     @property
     def vpc_id(self) -> str:
-        return self.subnets[0].vpc_id
+        pass
 
     @property
     def resource_id(self) -> str:
-        return self.cluster_subnet_group_name
+        pass
 
     @property
     def subnet_list(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "SubnetStatus": "Active",
-                "SubnetIdentifier": subnet.id,
-                "SubnetAvailabilityZone": {"Name": subnet.availability_zone},
-            }
-            for subnet in self.subnets
-        ]
+        pass
 
 
 class SecurityGroup(TaggableResourceMixin, BaseModel):
@@ -440,7 +388,7 @@ class SecurityGroup(TaggableResourceMixin, BaseModel):
 
     @property
     def resource_id(self) -> str:
-        return self.cluster_security_group_name
+        pass
 
 
 class ParameterGroup(TaggableResourceMixin, CloudFormationModel):
@@ -491,7 +439,7 @@ class ParameterGroup(TaggableResourceMixin, CloudFormationModel):
 
     @property
     def resource_id(self) -> str:
-        return self.name
+        pass
 
 
 class Snapshot(TaggableResourceMixin, BaseModel):
@@ -527,14 +475,11 @@ class Snapshot(TaggableResourceMixin, BaseModel):
 
     @property
     def resource_id(self) -> str:
-        return f"{self.cluster_identifier}/{self.snapshot_identifier}"
+        pass
 
     @property
     def iam_roles(self) -> list[dict[str, str]]:
-        return [
-            {"ApplyStatus": "in-sync", "IamRoleArn": iam_role_arn}
-            for iam_role_arn in self.iam_roles_arn
-        ]
+        pass
 
 
 class RedshiftBackend(BaseBackend):
@@ -581,43 +526,15 @@ class RedshiftBackend(BaseBackend):
         }
 
     def enable_snapshot_copy(self, **kwargs: Any) -> Cluster:
-        cluster_identifier = kwargs["cluster_identifier"]
-        cluster = self.clusters[cluster_identifier]
-        if cluster.cluster_snapshot_copy_status is None:
-            if cluster.encrypted and kwargs["snapshot_copy_grant_name"] is None:
-                raise InvalidParameterValueError(
-                    "SnapshotCopyGrantName is required for Snapshot Copy on KMS encrypted clusters."
-                )
-            if kwargs["destination_region"] == self.region_name:
-                raise UnknownSnapshotCopyRegionFaultError(
-                    f"Invalid region {self.region_name}"
-                )
-            status = {
-                "DestinationRegion": kwargs["destination_region"],
-                "RetentionPeriod": kwargs["retention_period"],
-                "SnapshotCopyGrantName": kwargs["snapshot_copy_grant_name"],
-            }
-            cluster.cluster_snapshot_copy_status = status
-            return cluster
-        raise SnapshotCopyAlreadyEnabledFaultError(cluster_identifier)
+        pass
 
     def disable_snapshot_copy(self, **kwargs: Any) -> Cluster:
-        cluster_identifier = kwargs["cluster_identifier"]
-        cluster = self.clusters[cluster_identifier]
-        if cluster.cluster_snapshot_copy_status is not None:
-            cluster.cluster_snapshot_copy_status = None
-            return cluster
-        raise SnapshotCopyAlreadyDisabledFaultError(cluster_identifier)
+        pass
 
     def modify_snapshot_copy_retention_period(
         self, cluster_identifier: str, retention_period: str
     ) -> Cluster:
-        cluster = self.clusters[cluster_identifier]
-        if cluster.cluster_snapshot_copy_status is not None:
-            cluster.cluster_snapshot_copy_status["RetentionPeriod"] = retention_period
-            return cluster
-        else:
-            raise SnapshotCopyDisabledFaultError(cluster_identifier)
+        pass
 
     def create_cluster(self, **cluster_kwargs: Any) -> Cluster:
         cluster_identifier = cluster_kwargs["cluster_identifier"]
@@ -637,16 +554,10 @@ class RedshiftBackend(BaseBackend):
         return cluster
 
     def pause_cluster(self, cluster_id: str) -> Cluster:
-        if cluster_id not in self.clusters:
-            raise ClusterNotFoundError(cluster_identifier=cluster_id)
-        self.clusters[cluster_id].pause()
-        return self.clusters[cluster_id]
+        pass
 
     def resume_cluster(self, cluster_id: str) -> Cluster:
-        if cluster_id not in self.clusters:
-            raise ClusterNotFoundError(cluster_identifier=cluster_id)
-        self.clusters[cluster_id].resume()
-        return self.clusters[cluster_id]
+        pass
 
     def describe_clusters(
         self,
@@ -666,39 +577,7 @@ class RedshiftBackend(BaseBackend):
         return list(self.clusters.values())
 
     def modify_cluster(self, **cluster_kwargs: Any) -> Cluster:
-        cluster_identifier = cluster_kwargs.pop("cluster_identifier")
-        new_cluster_identifier = cluster_kwargs.pop("new_cluster_identifier", None)
-
-        cluster_type = cluster_kwargs.get("cluster_type")
-        if cluster_type and cluster_type not in ["multi-node", "single-node"]:
-            raise InvalidParameterValueError(
-                "Invalid cluster type. Cluster type can be one of multi-node or single-node"
-            )
-        if cluster_type == "single-node":
-            # AWS will always silently override this value for single-node clusters.
-            cluster_kwargs["number_of_nodes"] = 1
-        elif cluster_type == "multi-node":
-            if cluster_kwargs.get("number_of_nodes", 0) < 2:
-                raise InvalidParameterCombinationError(
-                    "Number of nodes for cluster type multi-node must be greater than or equal to 2"
-                )
-
-        cluster = self.describe_clusters(cluster_identifier)[0]
-
-        for key, value in cluster_kwargs.items():
-            setattr(cluster, key, value)
-
-        if new_cluster_identifier:
-            dic = {
-                "cluster_identifier": cluster_identifier,
-                "skip_final_snapshot": True,
-                "final_cluster_snapshot_identifier": None,
-            }
-            self.delete_cluster(**dic)
-            cluster.cluster_identifier = new_cluster_identifier
-            self.clusters[new_cluster_identifier] = cluster
-
-        return cluster
+        pass
 
     def delete_automated_snapshots(self, cluster_identifier: str) -> None:
         snapshots = self.describe_cluster_snapshots(
@@ -761,16 +640,10 @@ class RedshiftBackend(BaseBackend):
     def describe_cluster_subnet_groups(
         self, subnet_identifier: Optional[str] = None
     ) -> list[SubnetGroup]:
-        if subnet_identifier:
-            if subnet_identifier in self.subnet_groups:
-                return [self.subnet_groups[subnet_identifier]]
-            raise ClusterSubnetGroupNotFoundError(subnet_identifier)
-        return list(self.subnet_groups.values())
+        pass
 
     def delete_cluster_subnet_group(self, subnet_identifier: str) -> SubnetGroup:
-        if subnet_identifier in self.subnet_groups:
-            return self.subnet_groups.pop(subnet_identifier)
-        raise ClusterSubnetGroupNotFoundError(subnet_identifier)
+        pass
 
     def create_cluster_security_group(
         self,
@@ -778,43 +651,22 @@ class RedshiftBackend(BaseBackend):
         description: str,
         tags: Optional[list[dict[str, str]]] = None,
     ) -> SecurityGroup:
-        security_group = SecurityGroup(
-            cluster_security_group_name,
-            description,
-            self.account_id,
-            self.region_name,
-            tags,
-        )
-        self.security_groups[cluster_security_group_name] = security_group
-        return security_group
+        pass
 
     def describe_cluster_security_groups(
         self, security_group_name: Optional[str] = None
     ) -> list[SecurityGroup]:
-        if security_group_name:
-            if security_group_name in self.security_groups:
-                return [self.security_groups[security_group_name]]
-            raise ClusterSecurityGroupNotFoundError(security_group_name)
-        return list(self.security_groups.values())
+        pass
 
     def delete_cluster_security_group(
         self, security_group_identifier: str
     ) -> SecurityGroup:
-        if security_group_identifier in self.security_groups:
-            return self.security_groups.pop(security_group_identifier)
-        raise ClusterSecurityGroupNotFoundError(security_group_identifier)
+        pass
 
     def authorize_cluster_security_group_ingress(
         self, security_group_name: str, cidr_ip: str
     ) -> SecurityGroup:
-        security_group = self.security_groups.get(security_group_name)
-        if not security_group:
-            raise ClusterSecurityGroupNotFoundError()
-
-        # just adding the cidr_ip as ingress rule for now as there is no security rule
-        security_group.ingress_rules.append(cidr_ip)
-
-        return security_group
+        pass
 
     def create_cluster_parameter_group(
         self,
@@ -839,39 +691,20 @@ class RedshiftBackend(BaseBackend):
     def describe_cluster_parameter_groups(
         self, parameter_group_name: Optional[str] = None
     ) -> list[ParameterGroup]:
-        if parameter_group_name:
-            if parameter_group_name in self.parameter_groups:
-                return [self.parameter_groups[parameter_group_name]]
-            raise ClusterParameterGroupNotFoundError(parameter_group_name)
-        return list(self.parameter_groups.values())
+        pass
 
     def delete_cluster_parameter_group(
         self, parameter_group_name: str
     ) -> ParameterGroup:
-        if parameter_group_name in self.parameter_groups:
-            return self.parameter_groups.pop(parameter_group_name)
-        raise ClusterParameterGroupNotFoundError(parameter_group_name)
+        pass
 
     def describe_default_cluster_parameters(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "ParameterName": key,
-                "ParameterValue": value,
-                "Description": "mock parameter",
-                "Source": "engine-default",
-                "DataType": "type",
-                "ApplyType": "static",
-                "IsModifiable": "true",
-            }
-            for key, value in self.default_params.items()
-        ]
+        pass
 
     def describe_cluster_parameters(
         self, parameter_group_name: str
     ) -> list[dict[str, Any]]:
-        if parameter_group_name not in self.parameter_groups:
-            raise ClusterParameterGroupNotFoundError(parameter_group_name)
-        return self.describe_default_cluster_parameters()
+        pass
 
     def create_cluster_snapshot(
         self,
@@ -924,68 +757,19 @@ class RedshiftBackend(BaseBackend):
         return list(self.snapshots.values())
 
     def delete_cluster_snapshot(self, snapshot_identifier: str) -> Snapshot:
-        if snapshot_identifier not in self.snapshots:
-            raise ClusterSnapshotNotFoundError(snapshot_identifier)
-
-        snapshot = self.describe_cluster_snapshots(
-            snapshot_identifier=snapshot_identifier
-        )[0]
-        if snapshot.snapshot_type == "automated":
-            raise InvalidClusterSnapshotStateFaultError(snapshot_identifier)
-        deleted_snapshot = self.snapshots.pop(snapshot_identifier)
-        deleted_snapshot.status = "deleted"
-        return deleted_snapshot
+        pass
 
     def restore_from_cluster_snapshot(self, **kwargs: Any) -> Cluster:
-        snapshot_identifier = kwargs.pop("snapshot_identifier")
-        snapshot = self.describe_cluster_snapshots(
-            snapshot_identifier=snapshot_identifier
-        )[0]
-        create_kwargs = {
-            "node_type": snapshot.node_type,
-            "master_username": snapshot.master_username,
-            "master_user_password": snapshot.master_user_password,
-            "db_name": snapshot.db_name,
-            "cluster_type": "multi-node"
-            if snapshot.number_of_nodes > 1
-            else "single-node",
-            "availability_zone": snapshot.availability_zone,
-            "port": snapshot.port,
-            "cluster_version": snapshot.cluster_version,
-            "number_of_nodes": snapshot.number_of_nodes,
-            "encrypted": snapshot.encrypted,
-            "tags": snapshot.tags,
-            "restored_from_snapshot": True,
-            "enhanced_vpc_routing": snapshot.enhanced_vpc_routing,
-        }
-        create_kwargs.update(kwargs)
-        return self.create_cluster(**create_kwargs)
+        pass
 
     def create_snapshot_copy_grant(self, **kwargs: Any) -> SnapshotCopyGrant:
-        snapshot_copy_grant_name = kwargs["snapshot_copy_grant_name"]
-        kms_key_id = kwargs["kms_key_id"]
-        if snapshot_copy_grant_name not in self.snapshot_copy_grants:
-            snapshot_copy_grant = SnapshotCopyGrant(
-                snapshot_copy_grant_name, kms_key_id
-            )
-            self.snapshot_copy_grants[snapshot_copy_grant_name] = snapshot_copy_grant
-            return snapshot_copy_grant
-        raise SnapshotCopyGrantAlreadyExistsFaultError(snapshot_copy_grant_name)
+        pass
 
     def delete_snapshot_copy_grant(self, **kwargs: Any) -> SnapshotCopyGrant:
-        snapshot_copy_grant_name = kwargs["snapshot_copy_grant_name"]
-        if snapshot_copy_grant_name in self.snapshot_copy_grants:
-            return self.snapshot_copy_grants.pop(snapshot_copy_grant_name)
-        raise SnapshotCopyGrantNotFoundFaultError(snapshot_copy_grant_name)
+        pass
 
     def describe_snapshot_copy_grants(self, **kwargs: Any) -> list[SnapshotCopyGrant]:
-        copy_grants = list(self.snapshot_copy_grants.values())
-        snapshot_copy_grant_name = kwargs["snapshot_copy_grant_name"]
-        if snapshot_copy_grant_name:
-            if snapshot_copy_grant_name in self.snapshot_copy_grants:
-                return [self.snapshot_copy_grants[snapshot_copy_grant_name]]
-            raise SnapshotCopyGrantNotFoundFaultError(snapshot_copy_grant_name)
-        return copy_grants
+        pass
 
     def _get_resource_from_arn(self, arn: str) -> TaggableResourceMixin:
         try:
@@ -1067,8 +851,7 @@ class RedshiftBackend(BaseBackend):
         return tagged_resources
 
     def delete_tags(self, resource_name: str, tag_keys: list[str]) -> None:
-        resource = self._get_resource_from_arn(resource_name)
-        resource.delete_tags(tag_keys)
+        pass
 
     def get_cluster_credentials(
         self,
@@ -1077,20 +860,7 @@ class RedshiftBackend(BaseBackend):
         auto_create: bool,
         duration_seconds: int,
     ) -> dict[str, Any]:
-        if duration_seconds < 900 or duration_seconds > 3600:
-            raise InvalidParameterValueError(
-                "Token duration must be between 900 and 3600 seconds"
-            )
-        expiration = datetime.now(timezone.utc) + timedelta(seconds=duration_seconds)
-        if cluster_identifier in self.clusters:
-            user_prefix = "IAM:" if auto_create is False else "IAMA:"
-            db_user = user_prefix + db_user
-            return {
-                "DbUser": db_user,
-                "DbPassword": mock_random.get_random_string(32),
-                "Expiration": expiration,
-            }
-        raise ClusterNotFoundError(cluster_identifier)
+        pass
 
     def enable_logging(
         self,
@@ -1100,28 +870,13 @@ class RedshiftBackend(BaseBackend):
         log_destination_type: str,
         log_exports: list[str],
     ) -> dict[str, Any]:
-        if cluster_identifier not in self.clusters:
-            raise ClusterNotFoundError(cluster_identifier)
-        cluster = self.clusters[cluster_identifier]
-        cluster.logging_details["LoggingEnabled"] = "true"
-        cluster.logging_details["BucketName"] = bucket_name
-        cluster.logging_details["S3KeyPrefix"] = s3_key_prefix
-        cluster.logging_details["LogDestinationType"] = log_destination_type
-        cluster.logging_details["LogExports"] = log_exports
-        return cluster.logging_details
+        pass
 
     def disable_logging(self, cluster_identifier: str) -> dict[str, Any]:
-        if cluster_identifier not in self.clusters:
-            raise ClusterNotFoundError(cluster_identifier)
-        cluster = self.clusters[cluster_identifier]
-        cluster.logging_details["LoggingEnabled"] = "false"
-        return cluster.logging_details
+        pass
 
     def describe_logging_status(self, cluster_identifier: str) -> dict[str, Any]:
-        if cluster_identifier not in self.clusters:
-            raise ClusterNotFoundError(cluster_identifier)
-        cluster = self.clusters[cluster_identifier]
-        return cluster.logging_details
+        pass
 
 
 redshift_backends = BackendDict(RedshiftBackend, "redshift")

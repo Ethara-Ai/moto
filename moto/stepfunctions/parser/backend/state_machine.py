@@ -153,9 +153,7 @@ class TagManager:
             self._tags[tag_key] = tag_value
 
     def remove_all(self, keys: TagKeyList):
-        for key in keys:
-            self._validate_key_value(key=key)
-            self._tags.pop(key, None)
+        pass
 
     def to_tag_list(self) -> TagList:
         tag_list = []
@@ -249,20 +247,10 @@ class StateMachineRevision(StateMachineInstance):
         return None
 
     def delete_version(self, state_machine_version_arn: Arn) -> None:
-        source_revision_id = None
-        for revision_id, version_arn in self.versions.items():
-            if version_arn == state_machine_version_arn:
-                source_revision_id = revision_id
-                break
-        self.versions.pop(source_revision_id, None)
+        pass
 
     def itemise(self) -> StateMachineListItem:
-        return StateMachineListItem(
-            stateMachineArn=self.arn,
-            name=self.name,
-            type=self.sm_type,
-            creationDate=self.create_date,
-        )
+        pass
 
 
 class StateMachineVersion(StateMachineInstance):
@@ -301,6 +289,4 @@ class StateMachineVersion(StateMachineInstance):
         return describe_output
 
     def itemise(self) -> StateMachineVersionListItem:
-        return StateMachineVersionListItem(
-            stateMachineVersionArn=self.arn, creationDate=self.create_date
-        )
+        pass

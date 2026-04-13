@@ -12,4 +12,4 @@ class Timeout(BaseModel):
 
     @property
     def reached(self) -> bool:
-        return unix_time() >= self.timestamp
+        pass

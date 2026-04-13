@@ -10,22 +10,16 @@ class SimpleDBResponse(BaseResponse):
 
     @property
     def sdb_backend(self) -> SimpleDBBackend:
-        return sdb_backends[self.current_account][self.region]
+        pass
 
     def create_domain(self) -> ActionResult:
-        domain_name = self._get_param("DomainName")
-        self.sdb_backend.create_domain(domain_name=domain_name)
-        return EmptyResult()
+        pass
 
     def delete_domain(self) -> ActionResult:
-        domain_name = self._get_param("DomainName")
-        self.sdb_backend.delete_domain(domain_name=domain_name)
-        return EmptyResult()
+        pass
 
     def list_domains(self) -> ActionResult:
-        domain_names = self.sdb_backend.list_domains()
-        result = {"DomainNames": domain_names}
-        return ActionResult(result)
+        pass
 
     def get_attributes(self) -> ActionResult:
         domain_name = self._get_param("DomainName")
@@ -40,10 +34,4 @@ class SimpleDBResponse(BaseResponse):
         return ActionResult(result)
 
     def put_attributes(self) -> ActionResult:
-        domain_name = self._get_param("DomainName")
-        item_name = self._get_param("ItemName")
-        attributes = self._get_param("Attributes")
-        self.sdb_backend.put_attributes(
-            domain_name=domain_name, item_name=item_name, attributes=attributes
-        )
-        return EmptyResult()
+        pass

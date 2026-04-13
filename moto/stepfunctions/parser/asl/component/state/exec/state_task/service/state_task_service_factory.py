@@ -60,28 +60,4 @@ _UNSUPPORTED_SERVICE_NAMES: Final[set[str]] = {
 
 # TODO: improve on factory constructor (don't use SubtypeManager: cannot reuse state task instances).
 def state_task_service_for(service_name: str) -> StateTaskService:
-    if service_name == "aws-sdk":
-        return StateTaskServiceAwsSdk()
-    if service_name == "lambda":
-        return StateTaskServiceLambda()
-    if service_name == "sqs":
-        return StateTaskServiceSqs()
-    if service_name == "states":
-        return StateTaskServiceSfn()
-    if service_name == "dynamodb":
-        return StateTaskServiceDynamoDB()
-    if service_name == "apigateway":
-        return StateTaskServiceApiGateway()
-    if service_name == "sns":
-        return StateTaskServiceSns()
-    if service_name == "events":
-        return StateTaskServiceEvents()
-    if service_name == "ecs":
-        return StateTaskServiceEcs()
-    if service_name == "glue":
-        return StateTaskServiceGlue()
-    if service_name == "batch":
-        return StateTaskServiceBatch()
-    if service_name in _UNSUPPORTED_SERVICE_NAMES:
-        return StateTaskServiceUnsupported()
-    raise RecognitionException(f"Unknown service '{service_name}'")
+    pass

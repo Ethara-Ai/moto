@@ -55,7 +55,7 @@ class ConfigurationRevision(BaseModel):
 
     @property
     def revision(self) -> str:
-        return self.revision_id
+        pass
 
 
 class Configuration(BaseModel):
@@ -104,12 +104,11 @@ class Configuration(BaseModel):
         )
 
     def get_revision(self, revision_id: str) -> ConfigurationRevision:
-        return self.revisions[revision_id]
+        pass
 
     @property
     def latest_revision(self) -> ConfigurationRevision:
-        _, latest_revision = sorted(self.revisions.items())[-1]
-        return latest_revision
+        pass
 
 
 class User(BaseModel):
@@ -287,8 +286,7 @@ class Broker(BaseModel):
     def update_user(
         self, username: str, console_access: bool, groups: list[str]
     ) -> None:
-        user = self.get_user(username)
-        user.update(console_access, groups)
+        pass
 
     def get_user(self, username: str) -> User:
         if username not in self._users:
@@ -303,7 +301,7 @@ class Broker(BaseModel):
 
     @property
     def users(self) -> Iterable[User]:
-        return self._users.values()
+        pass
 
 
 class MQBackend(BaseBackend):
@@ -338,42 +336,10 @@ class MQBackend(BaseBackend):
         tags: dict[str, str],
         users: list[dict[str, Any]],
     ) -> tuple[str, str]:
-        if configuration is None:
-            # create default configuration
-            default_config = self.create_configuration(
-                name=f"{broker_name}-configuration",
-                engine_type=engine_type,
-                engine_version=engine_version,
-                tags={},
-            )
-            configuration = {"id": default_config.id, "revision": 1}
-        broker = Broker(
-            name=broker_name,
-            account_id=self.account_id,
-            region=self.region_name,
-            authentication_strategy=authentication_strategy,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            configuration=configuration,
-            deployment_mode=deployment_mode,
-            encryption_options=encryption_options,
-            engine_type=engine_type,
-            engine_version=engine_version,
-            host_instance_type=host_instance_type,
-            ldap_server_metadata=ldap_server_metadata,
-            logs=logs,
-            maintenance_window_start_time=maintenance_window_start_time,
-            publicly_accessible=publicly_accessible,
-            security_groups=security_groups,
-            storage_type=storage_type,
-            subnet_ids=subnet_ids,
-            users=users,
-        )
-        self.brokers[broker.id] = broker
-        self.create_tags(broker.arn, tags)
-        return broker.arn, broker.id
+        pass
 
     def delete_broker(self, broker_id: str) -> None:
-        del self.brokers[broker_id]
+        pass
 
     def describe_broker(self, broker_id: str) -> Broker:
         if broker_id not in self.brokers:
@@ -381,13 +347,13 @@ class MQBackend(BaseBackend):
         return self.brokers[broker_id]
 
     def reboot_broker(self, broker_id: str) -> None:
-        self.brokers[broker_id].reboot()
+        pass
 
     def list_brokers(self) -> Iterable[Broker]:
         """
         Pagination is not yet implemented
         """
-        return self.brokers.values()
+        pass
 
     def create_user(
         self, broker_id: str, username: str, console_access: bool, groups: list[str]
@@ -398,12 +364,10 @@ class MQBackend(BaseBackend):
     def update_user(
         self, broker_id: str, console_access: bool, groups: list[str], username: str
     ) -> None:
-        broker = self.describe_broker(broker_id)
-        broker.update_user(username, console_access, groups)
+        pass
 
     def describe_user(self, broker_id: str, username: str) -> User:
-        broker = self.describe_broker(broker_id)
-        return broker.get_user(username)
+        pass
 
     def delete_user(self, broker_id: str, username: str) -> None:
         broker = self.describe_broker(broker_id)
@@ -416,20 +380,7 @@ class MQBackend(BaseBackend):
     def create_configuration(
         self, name: str, engine_type: str, engine_version: str, tags: dict[str, str]
     ) -> Configuration:
-        if engine_type.upper() not in ["ACTIVEMQ", "RABBITMQ"]:
-            raise UnknownEngineType(engine_type)
-        config = Configuration(
-            account_id=self.account_id,
-            region=self.region_name,
-            name=name,
-            engine_type=engine_type,
-            engine_version=engine_version,
-        )
-        self.configs[config.id] = config
-        self.tagger.tag_resource(
-            config.arn, self.tagger.convert_dict_to_tags_input(tags)
-        )
-        return config
+        pass
 
     def update_configuration(
         self, config_id: str, data: str, description: str
@@ -442,21 +393,18 @@ class MQBackend(BaseBackend):
         return config
 
     def describe_configuration(self, config_id: str) -> Configuration:
-        if config_id not in self.configs:
-            raise UnknownConfiguration(config_id)
-        return self.configs[config_id]
+        pass
 
     def describe_configuration_revision(
         self, config_id: str, revision_id: str
     ) -> ConfigurationRevision:
-        config = self.configs[config_id]
-        return config.get_revision(revision_id)
+        pass
 
     def list_configurations(self) -> Iterable[Configuration]:
         """
         Pagination has not yet been implemented.
         """
-        return self.configs.values()
+        pass
 
     def create_tags(self, resource_arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(
@@ -467,9 +415,7 @@ class MQBackend(BaseBackend):
         return self.tagger.get_tag_dict_for_resource(arn)
 
     def delete_tags(self, resource_arn: str, tag_keys: list[str]) -> None:
-        if not isinstance(tag_keys, list):
-            tag_keys = [tag_keys]
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def update_broker(
         self,
@@ -484,18 +430,7 @@ class MQBackend(BaseBackend):
         maintenance_window_start_time: dict[str, str],
         security_groups: list[str],
     ) -> None:
-        broker = self.describe_broker(broker_id)
-        broker.update(
-            authentication_strategy=authentication_strategy,
-            auto_minor_version_upgrade=auto_minor_version_upgrade,
-            configuration=configuration,
-            engine_version=engine_version,
-            host_instance_type=host_instance_type,
-            ldap_server_metadata=ldap_server_metadata,
-            logs=logs,
-            maintenance_window_start_time=maintenance_window_start_time,
-            security_groups=security_groups,
-        )
+        pass
 
 
 mq_backends = BackendDict(MQBackend, "mq")

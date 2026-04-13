@@ -72,14 +72,7 @@ class RDSDataServiceBackend(BaseBackend):
             resp = rdsdata.execute_statement(resourceArn="not applicable", secretArn="not applicable", sql="SELECT some FROM thing")
 
         """
-
-        if (resource_arn, sql) in self.sql_results:
-            return self.sql_results[(resource_arn, sql)]
-        elif self.results_queue:
-            self.sql_results[(resource_arn, sql)] = self.results_queue.pop()
-            return self.sql_results[(resource_arn, sql)]
-        else:
-            return QueryResults(records=[])
+        pass
 
 
 rdsdata_backends = BackendDict(RDSDataServiceBackend, "rds-data")

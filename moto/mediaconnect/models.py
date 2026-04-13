@@ -60,13 +60,7 @@ class Flow(BaseModel):
         return data
 
     def resolve_transient_states(self) -> None:
-        if self.status in ["STARTING"]:
-            self.status = "ACTIVE"
-        if self.status in ["STOPPING"]:
-            self.status = "STANDBY"
-        if self.status in ["UPDATING"]:
-            self.status = self._previous_status
-            self._previous_status = None
+        pass
 
 
 class MediaConnectBackend(BaseBackend):
@@ -81,41 +75,15 @@ class MediaConnectBackend(BaseBackend):
         flow_id: str,
         ingest_ip: str = "127.0.0.1",
     ) -> None:
-        if source:
-            source["sourceArn"] = (
-                f"arn:{get_partition(self.region_name)}:mediaconnect:{self.region_name}:{self.account_id}:source"
-                f":{flow_id}:{source['name']}"
-            )
-            if not source.get("entitlementArn"):
-                source["ingestIp"] = ingest_ip
+        pass
 
     def _add_entitlement_details(
         self, entitlement: Optional[dict[str, Any]], entitlement_id: str
     ) -> None:
-        if entitlement:
-            entitlement["entitlementArn"] = (
-                f"arn:{get_partition(self.region_name)}:mediaconnect:{self.region_name}"
-                f":{self.account_id}:entitlement:{entitlement_id}"
-                f":{entitlement['name']}"
-            )
+        pass
 
     def _create_flow_add_details(self, flow: Flow) -> None:
-        for index, _source in enumerate(flow.sources):
-            self._add_source_details(_source, flow.id, f"127.0.0.{index}")
-
-        for index, output in enumerate(flow.outputs or []):
-            if output.get("protocol") in ["srt-listener", "zixi-pull"]:
-                output["listenerAddress"] = f"{index}.0.0.0"
-            output_id = random.uuid4().hex
-            arn = (
-                f"arn:{get_partition(self.region_name)}:mediaconnect:{self.region_name}"
-                f":{self.account_id}:output:{output_id}:{output['name']}"
-            )
-            output["outputArn"] = arn
-
-        for _, entitlement in enumerate(flow.entitlements):
-            entitlement_id = random.uuid4().hex
-            self._add_entitlement_details(entitlement, entitlement_id)
+        pass
 
     def create_flow(
         self,
@@ -129,69 +97,25 @@ class MediaConnectBackend(BaseBackend):
         vpc_interfaces: list[dict[str, Any]],
         maintenance: Optional[list[dict[str, Any]]] = None,
     ) -> Flow:
-        flow = Flow(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            availability_zone=availability_zone,
-            entitlements=entitlements,
-            name=name,
-            outputs=outputs,
-            source=source,
-            source_failover_config=source_failover_config,
-            sources=sources,
-            vpc_interfaces=vpc_interfaces,
-            maintenance=maintenance,
-        )
-        self._create_flow_add_details(flow)
-        self._flows[flow.flow_arn] = flow
-        return flow
+        pass
 
     def list_flows(self, max_results: Optional[int]) -> list[dict[str, Any]]:
         """
         Pagination is not yet implemented
         """
-        flows = list(self._flows.values())
-        if max_results is not None:
-            flows = flows[:max_results]
-        return [
-            fl.to_dict(
-                include=[
-                    "availabilityZone",
-                    "description",
-                    "flowArn",
-                    "name",
-                    "sourceType",
-                    "status",
-                ]
-            )
-            for fl in flows
-        ]
+        pass
 
     def describe_flow(self, flow_arn: str) -> Flow:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.resolve_transient_states()
-            return flow
-        raise NotFoundException(message="Flow not found.")
+        pass
 
     def delete_flow(self, flow_arn: str) -> Flow:
-        if flow_arn in self._flows:
-            return self._flows.pop(flow_arn)
-        raise NotFoundException(message="Flow not found.")
+        pass
 
     def start_flow(self, flow_arn: str) -> Flow:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.status = "STARTING"
-            return flow
-        raise NotFoundException(message="Flow not found.")
+        pass
 
     def stop_flow(self, flow_arn: str) -> Flow:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.status = "STOPPING"
-            return flow
-        raise NotFoundException(message="Flow not found.")
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, Any]) -> None:
         tag_list = TaggingService.convert_dict_to_tags_input(tags)
@@ -205,40 +129,16 @@ class MediaConnectBackend(BaseBackend):
     def add_flow_vpc_interfaces(
         self, flow_arn: str, vpc_interfaces: list[dict[str, Any]]
     ) -> Flow:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.vpc_interfaces = vpc_interfaces
-            return flow
-        raise NotFoundException(message=f"flow with arn={flow_arn} not found")
+        pass
 
     def add_flow_outputs(self, flow_arn: str, outputs: list[dict[str, Any]]) -> Flow:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.outputs = outputs
-            return flow
-        raise NotFoundException(message=f"flow with arn={flow_arn} not found")
+        pass
 
     def remove_flow_vpc_interface(self, flow_arn: str, vpc_interface_name: str) -> None:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.vpc_interfaces = [
-                vpc_interface
-                for vpc_interface in self._flows[flow_arn].vpc_interfaces
-                if vpc_interface["name"] != vpc_interface_name
-            ]
-        else:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
+        pass
 
     def remove_flow_output(self, flow_arn: str, output_name: str) -> None:
-        if flow_arn in self._flows:
-            flow = self._flows[flow_arn]
-            flow.outputs = [
-                output
-                for output in self._flows[flow_arn].outputs
-                if output["name"] != output_name
-            ]
-        else:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
+        pass
 
     def update_flow_output(
         self,
@@ -260,44 +160,12 @@ class MediaConnectBackend(BaseBackend):
         stream_id: str,
         vpc_interface_attachment: dict[str, str],
     ) -> dict[str, Any]:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        for output in flow.outputs:
-            if output["outputArn"] == output_arn:
-                output["cidrAllowList"] = cidr_allow_list
-                output["description"] = description
-                output["destination"] = destination
-                output["encryption"] = encryption
-                output["maxLatency"] = max_latency
-                output["mediaStreamOutputConfiguration"] = (
-                    media_stream_output_configuration
-                )
-                output["minLatency"] = min_latency
-                output["port"] = port
-                output["protocol"] = protocol
-                output["remoteId"] = remote_id
-                output["senderControlPort"] = sender_control_port
-                output["senderIpAddress"] = sender_ip_address
-                output["smoothingLatency"] = smoothing_latency
-                output["streamId"] = stream_id
-                output["vpcInterfaceAttachment"] = vpc_interface_attachment
-                return output
-        raise NotFoundException(message=f"output with arn={output_arn} not found")
+        pass
 
     def add_flow_sources(
         self, flow_arn: str, sources: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        for source in sources:
-            source_id = random.uuid4().hex
-            name = source["name"]
-            arn = f"arn:{get_partition(self.region_name)}:mediaconnect:{self.region_name}:{self.account_id}:source:{source_id}:{name}"
-            source["sourceArn"] = arn
-        flow.sources = sources
-        return sources
+        pass
 
     def update_flow_source(
         self,
@@ -319,63 +187,17 @@ class MediaConnectBackend(BaseBackend):
         vpc_interface_name: str,
         whitelist_cidr: str,
     ) -> Optional[dict[str, Any]]:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        source: Optional[dict[str, Any]] = next(
-            iter(
-                [source for source in flow.sources if source["sourceArn"] == source_arn]
-            ),
-            {},
-        )
-        if source:
-            source["decryption"] = decryption
-            source["description"] = description
-            source["entitlementArn"] = entitlement_arn
-            source["ingestPort"] = ingest_port
-            source["maxBitrate"] = max_bitrate
-            source["maxLatency"] = max_latency
-            source["maxSyncBuffer"] = max_sync_buffer
-            source["mediaStreamSourceConfigurations"] = (
-                media_stream_source_configurations
-            )
-            source["minLatency"] = min_latency
-            source["protocol"] = protocol
-            source["senderControlPort"] = sender_control_port
-            source["senderIpAddress"] = sender_ip_address
-            source["streamId"] = stream_id
-            source["vpcInterfaceName"] = vpc_interface_name
-            source["whitelistCidr"] = whitelist_cidr
-        return source
+        pass
 
     def grant_flow_entitlements(
         self,
         flow_arn: str,
         entitlements: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        for entitlement in entitlements:
-            entitlement_id = random.uuid4().hex
-            name = entitlement["name"]
-            arn = f"arn:{get_partition(self.region_name)}:mediaconnect:{self.region_name}:{self.account_id}:entitlement:{entitlement_id}:{name}"
-            entitlement["entitlementArn"] = arn
-
-        flow.entitlements += entitlements
-        return entitlements
+        pass
 
     def revoke_flow_entitlement(self, flow_arn: str, entitlement_arn: str) -> None:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        for entitlement in flow.entitlements:
-            if entitlement_arn == entitlement["entitlementArn"]:
-                flow.entitlements.remove(entitlement)
-                return
-        raise NotFoundException(
-            message=f"entitlement with arn={entitlement_arn} not found"
-        )
+        pass
 
     def update_flow_entitlement(
         self,
@@ -387,20 +209,7 @@ class MediaConnectBackend(BaseBackend):
         name: str,
         subscribers: list[str],
     ) -> dict[str, Any]:
-        if flow_arn not in self._flows:
-            raise NotFoundException(message=f"flow with arn={flow_arn} not found")
-        flow = self._flows[flow_arn]
-        for entitlement in flow.entitlements:
-            if entitlement_arn == entitlement["entitlementArn"]:
-                entitlement["description"] = description
-                entitlement["encryption"] = encryption
-                entitlement["entitlementStatus"] = entitlement_status
-                entitlement["name"] = name
-                entitlement["subscribers"] = subscribers
-                return entitlement
-        raise NotFoundException(
-            message=f"entitlement with arn={entitlement_arn} not found"
-        )
+        pass
 
 
 mediaconnect_backends = BackendDict(MediaConnectBackend, "mediaconnect")

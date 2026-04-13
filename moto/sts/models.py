@@ -53,12 +53,7 @@ class AssumedRole(BaseModel):
 
     @property
     def user_id(self) -> str:
-        iam_backend = iam_backends[self.account_id][self.partition]
-        try:
-            role_id = iam_backend.get_role_by_arn(arn=self.role_arn).id
-        except Exception:
-            role_id = "AROA" + random_assumed_role_id()
-        return role_id + ":" + self.session_name
+        pass
 
     @property
     def arn(self) -> str:
@@ -72,10 +67,10 @@ class STSBackend(BaseBackend):
         self.assumed_roles: list[AssumedRole] = []
 
     def get_session_token(self, duration: int) -> Token:
-        return Token(duration=duration)
+        pass
 
     def get_federation_token(self, name: Optional[str], duration: int) -> Token:
-        return Token(duration=duration, name=name)
+        pass
 
     def assume_role(
         self,
@@ -89,21 +84,7 @@ class STSBackend(BaseBackend):
         """
         Assume an IAM Role. Note that the role does not need to exist. The ARN can point to another account, providing an opportunity to switch accounts.
         """
-        account_id, access_key = self._create_access_key(role=role_arn)
-        role = AssumedRole(
-            account_id=account_id,
-            region_name=region_name,
-            access_key=access_key,
-            role_session_name=role_session_name,
-            role_arn=role_arn,
-            policy=policy,
-            duration=duration,
-            external_id=external_id,
-        )
-        access_key.role_arn = role_arn
-        account_backend = sts_backends[account_id][get_partition(region_name)]
-        account_backend.assumed_roles.append(role)
-        return role
+        pass
 
     def get_assumed_role_from_access_key(
         self, access_key_id: str
@@ -114,56 +95,10 @@ class STSBackend(BaseBackend):
         return None
 
     def assume_role_with_web_identity(self, **kwargs: Any) -> AssumedRole:
-        return self.assume_role(**kwargs)
+        pass
 
     def assume_role_with_saml(self, **kwargs: Any) -> AssumedRole:
-        del kwargs["principal_arn"]
-        saml_assertion_encoded = kwargs.pop("saml_assertion")
-        saml_assertion_decoded = b64decode(saml_assertion_encoded)
-
-        namespaces = {
-            "urn:oasis:names:tc:SAML:2.0:protocol": "samlp",
-            "urn:oasis:names:tc:SAML:2.0:assertion": "saml",
-        }
-        saml_assertion = xmltodict.parse(
-            saml_assertion_decoded.decode("utf-8"),
-            force_cdata=True,
-            process_namespaces=True,
-            namespaces=namespaces,
-            namespace_separator="|",
-        )
-
-        target_role = None
-        saml_assertion_attributes = saml_assertion["samlp|Response"]["saml|Assertion"][
-            "saml|AttributeStatement"
-        ]["saml|Attribute"]
-        for attribute in saml_assertion_attributes:
-            if (
-                attribute["@Name"]
-                == "https://aws.amazon.com/SAML/Attributes/RoleSessionName"
-            ):
-                kwargs["role_session_name"] = attribute["saml|AttributeValue"]["#text"]
-            if (
-                attribute["@Name"]
-                == "https://aws.amazon.com/SAML/Attributes/SessionDuration"
-            ):
-                kwargs["duration"] = int(attribute["saml|AttributeValue"]["#text"])
-            if attribute["@Name"] == "https://aws.amazon.com/SAML/Attributes/Role":
-                target_role = attribute["saml|AttributeValue"]["#text"].split(",")[0]
-
-        if "duration" not in kwargs:
-            kwargs["duration"] = DEFAULT_STS_SESSION_DURATION
-
-        account_id, access_key = self._create_access_key(role=target_role)  # type: ignore
-        kwargs["account_id"] = account_id
-        kwargs["region_name"] = self.region_name
-        kwargs["access_key"] = access_key
-
-        kwargs["external_id"] = None
-        kwargs["policy"] = None
-        role = AssumedRole(**kwargs)
-        self.assumed_roles.append(role)
-        return role
+        pass
 
     def get_caller_identity(
         self, access_key_id: str, region: str
@@ -190,24 +125,10 @@ class STSBackend(BaseBackend):
         IAM users/access keys across known accounts; if nothing matches,
         we return the current account.
         """
-        # Try to find the key in IAM backends
-        for account_id in iam_backends:
-            for partition in iam_backends[account_id]:
-                iam_backend = iam_backends[account_id][partition]
-                user = iam_backend.get_user_from_access_key_id(access_key_id)
-                if user:
-                    return {"Account": user.account_id}
-        # Default: return the calling account
-        return {"Account": self.account_id}
+        pass
 
     def _create_access_key(self, role: str) -> tuple[str, AccessKey]:
-        account_id_match = re.search(ARN_PARTITION_REGEX + r":iam::([0-9]+).+", role)
-        if account_id_match:
-            account_id = account_id_match.group(2)
-        else:
-            account_id = self.account_id
-        iam_backend = iam_backends[account_id][self.partition]
-        return account_id, iam_backend.create_temp_access_key()
+        pass
 
 
 sts_backends = BackendDict(

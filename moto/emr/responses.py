@@ -27,11 +27,7 @@ class ElasticMapReduceResponse(BaseResponse):
         self.automated_parameter_parsing = True
 
     def get_region_from_url(self, request: Any, full_url: str) -> str:
-        for regex in ElasticMapReduceResponse.emr_region_regex:
-            match = regex.search(self.parsed_url.netloc)
-            if match:
-                return match.group(1)
-        return self.default_region
+        pass
 
     @property
     def backend(self) -> ElasticMapReduceBackend:
@@ -45,12 +41,7 @@ class ElasticMapReduceResponse(BaseResponse):
         return ActionResult(result)
 
     def add_job_flow_steps(self) -> ActionResult:
-        job_flow_id = self._get_param("JobFlowId")
-        steps = self.backend.add_job_flow_steps(
-            job_flow_id, self._get_param("Steps", [])
-        )
-        result = {"StepIds": [step.id for step in steps]}
-        return ActionResult(result)
+        pass
 
     def add_tags(self) -> ActionResult:
         cluster_id = self._get_param("ResourceId")
@@ -68,9 +59,7 @@ class ElasticMapReduceResponse(BaseResponse):
         return ActionResult(security_configuration)
 
     def describe_security_configuration(self) -> ActionResult:
-        name = self._get_param("Name")
-        security_configuration = self.backend.get_security_configuration(name=name)
-        return ActionResult(security_configuration)
+        pass
 
     def delete_security_configuration(self) -> ActionResult:
         name = self._get_param("Name")
@@ -84,44 +73,19 @@ class ElasticMapReduceResponse(BaseResponse):
         return ActionResult(result)
 
     def describe_job_flows(self) -> ActionResult:
-        created_after = self._get_param("CreatedAfter")
-        created_before = self._get_param("CreatedBefore")
-        job_flow_ids = self._get_param("JobFlowIds", [])
-        job_flow_states = self._get_param("JobFlowStates", [])
-        clusters = self.backend.describe_job_flows(
-            job_flow_ids, job_flow_states, created_after, created_before
-        )
-        result = {"JobFlows": clusters}
-        return ActionResult(result)
+        pass
 
     def describe_step(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        step_id = self._get_param("StepId")
-        step = self.backend.describe_step(cluster_id, step_id)
-        result = {"Step": step}
-        return ActionResult(result)
+        pass
 
     def list_bootstrap_actions(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        bootstrap_actions = self.backend.list_bootstrap_actions(cluster_id)
-        result = {"BootstrapActions": bootstrap_actions}
-        return PaginatedResult(result)
+        pass
 
     def list_clusters(self) -> ActionResult:
-        cluster_states = self._get_param("ClusterStates", [])
-        created_after = self._get_param("CreatedAfter")
-        created_before = self._get_param("CreatedBefore")
-        clusters = self.backend.list_clusters(
-            cluster_states, created_after, created_before
-        )
-        result = {"Clusters": clusters}
-        return PaginatedResult(result)
+        pass
 
     def list_instance_groups(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        instance_groups = self.backend.list_instance_groups(cluster_id)
-        result = {"InstanceGroups": instance_groups}
-        return PaginatedResult(result)
+        pass
 
     def list_instances(self) -> ActionResult:
         cluster_id = self._get_param("ClusterId")
@@ -136,32 +100,16 @@ class ElasticMapReduceResponse(BaseResponse):
         return PaginatedResult(result)
 
     def list_steps(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        step_ids = self._get_param("StepIds", [])
-        step_states = self._get_param("StepStates", [])
-        steps = self.backend.list_steps(
-            cluster_id, step_ids=step_ids, step_states=step_states
-        )
-        result = {"Steps": steps}
-        return PaginatedResult(result)
+        pass
 
     def modify_cluster(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        step_concurrency_level = self._get_param("StepConcurrencyLevel")
-        cluster = self.backend.modify_cluster(cluster_id, step_concurrency_level)
-        result = {"StepConcurrencyLevel": cluster.step_concurrency_level}
-        return ActionResult(result)
+        pass
 
     def modify_instance_groups(self) -> ActionResult:
-        instance_groups = self._get_param("InstanceGroups", [])
-        self.backend.modify_instance_groups(instance_groups)
-        return EmptyResult()
+        pass
 
     def remove_tags(self) -> ActionResult:
-        cluster_id = self._get_param("ResourceId")
-        tag_keys = self._get_param("TagKeys", [])
-        self.backend.remove_tags(cluster_id, tag_keys)
-        return EmptyResult()
+        pass
 
     def run_job_flow(self) -> ActionResult:
         instance_attrs = {
@@ -291,16 +239,10 @@ class ElasticMapReduceResponse(BaseResponse):
         return ActionResult(result)
 
     def set_termination_protection(self) -> ActionResult:
-        termination_protection = self._get_bool_param("TerminationProtected")
-        job_ids = self._get_param("JobFlowIds", [])
-        self.backend.set_termination_protection(job_ids, termination_protection)
-        return EmptyResult()
+        pass
 
     def set_visible_to_all_users(self) -> ActionResult:
-        visible_to_all_users = self._get_bool_param("VisibleToAllUsers", False)
-        job_ids = self._get_param("JobFlowIds", [])
-        self.backend.set_visible_to_all_users(job_ids, visible_to_all_users)
-        return EmptyResult()
+        pass
 
     def terminate_job_flows(self) -> ActionResult:
         job_ids = self._get_param("JobFlowIds")
@@ -308,58 +250,19 @@ class ElasticMapReduceResponse(BaseResponse):
         return EmptyResult()
 
     def put_auto_scaling_policy(self) -> ActionResult:
-        cluster_id = self._get_param("ClusterId")
-        cluster = self.backend.describe_cluster(cluster_id)
-        instance_group_id = self._get_param("InstanceGroupId")
-        auto_scaling_policy = self._get_param("AutoScalingPolicy")
-        instance_group = self.backend.put_auto_scaling_policy(
-            instance_group_id, auto_scaling_policy
-        )
-        assert instance_group is not None
-        result = {
-            "ClusterId": cluster.id,
-            "InstanceGroupId": instance_group.id,
-            "AutoScalingPolicy": instance_group.auto_scaling_policy,
-            "ClusterArn": cluster.arn,
-        }
-        return ActionResult(result)
+        pass
 
     def remove_auto_scaling_policy(self) -> ActionResult:
-        instance_group_id = self._get_param("InstanceGroupId")
-        self.backend.remove_auto_scaling_policy(instance_group_id)
-        return EmptyResult()
+        pass
 
     def get_block_public_access_configuration(self) -> ActionResult:
-        configuration = self.backend.get_block_public_access_configuration()
-        config = configuration.get("block_public_access_configuration") or {}
-        metadata = configuration.get("block_public_access_configuration_metadata") or {}
-        result = {
-            "BlockPublicAccessConfiguration": config,
-            "BlockPublicAccessConfigurationMetadata": metadata,
-        }
-        return ActionResult(result)
+        pass
 
     def put_block_public_access_configuration(self) -> ActionResult:
-        params = self._get_params()
-        block_public_access_configuration = (
-            params.get("BlockPublicAccessConfiguration") or {}
-        )
-        self.backend.put_block_public_access_configuration(
-            block_public_security_group_rules=block_public_access_configuration.get(
-                "BlockPublicSecurityGroupRules"
-            )
-            or True,
-            rule_ranges=block_public_access_configuration.get(
-                "PermittedPublicSecurityGroupRuleRanges"
-            ),
-        )
-        return EmptyResult()
+        pass
 
     def list_release_labels(self) -> ActionResult:
-        release_labels = self.backend.list_release_labels()
-        return ActionResult({"ReleaseLabels": release_labels})
+        pass
 
     def list_supported_instance_types(self) -> ActionResult:
-        release_label = self._get_param("ReleaseLabel")
-        instance_types = self.backend.list_supported_instance_types(release_label)
-        return ActionResult({"SupportedInstanceTypes": instance_types})
+        pass

@@ -16,13 +16,7 @@ class SageMakerMetricsResponse(BaseResponse):
     @property
     def sagemakermetrics_backend(self) -> SageMakerMetricsBackend:
         """Return backend instance specific for this region."""
-        return sagemakermetrics_backends[self.current_account][self.region]
+        pass
 
     def batch_put_metrics(self) -> str:
-        trial_component_name = self._get_param("TrialComponentName")
-        metric_data = self._get_param("MetricData")
-        errors = self.sagemakermetrics_backend.batch_put_metrics(
-            trial_component_name=trial_component_name,
-            metric_data=metric_data,
-        )
-        return json.dumps(errors)
+        pass

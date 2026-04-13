@@ -228,32 +228,14 @@ class ResilienceHubBackend(BaseBackend):
         """
         The ClientToken-parameter is not yet implemented
         """
-        pol = Policy(
-            backend=self,
-            data_location_constraint=data_location_constraint,
-            policy=policy,
-            policy_description=policy_description,
-            policy_name=policy_name,
-            tier=tier,
-        )
-        self.policies[pol.arn] = pol
-        self.tag_resource(pol.arn, tags)
-        return pol
+        pass
 
     @paginate(PAGINATION_MODEL)
     def list_apps(self, app_arn: str, name: str, reverse_order: bool) -> list[App]:
         """
         The FromAssessmentTime/ToAssessmentTime-parameters are not yet implemented
         """
-        if name:
-            app_summaries = [a for a in self.apps.values() if a.name == name]
-        elif app_arn:
-            app_summaries = [self.apps[app_arn]]
-        else:
-            app_summaries = list(self.apps.values())
-        if reverse_order:
-            app_summaries.reverse()
-        return app_summaries
+        pass
 
     def list_app_assessments(self, request_identifier: str) -> list[dict[str, Any]]:
         """
@@ -291,30 +273,17 @@ class ResilienceHubBackend(BaseBackend):
             http://localhost:5000/moto-api/static/resilience-hub-assessments/response
 
         """
-        if request_identifier in self.app_assessments_results:
-            return self.app_assessments_results[request_identifier]
-        if self.app_assessments_queue:
-            self.app_assessments_results[request_identifier] = (
-                self.app_assessments_queue.pop(0)
-            )
-            return self.app_assessments_results[request_identifier]
-        return []
+        pass
 
     def describe_app(self, app_arn: str) -> App:
-        if app_arn not in self.apps:
-            raise AppNotFound(app_arn)
-        return self.apps[app_arn]
+        pass
 
     @paginate(pagination_model=PAGINATION_MODEL)
     def list_resiliency_policies(self, policy_name: str) -> list[Policy]:
-        if policy_name:
-            return [p for p in self.policies.values() if p.policy_name == policy_name]
-        return list(self.policies.values())
+        pass
 
     def describe_resiliency_policy(self, policy_arn: str) -> Policy:
-        if policy_arn not in self.policies:
-            raise ResiliencyPolicyNotFound(policy_arn)
-        return self.policies[policy_arn]
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(
@@ -322,7 +291,7 @@ class ResilienceHubBackend(BaseBackend):
         )
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)
@@ -334,38 +303,17 @@ class ResilienceHubBackend(BaseBackend):
         source_arns: list[str],
         terraform_sources: list[dict[str, str]],
     ) -> AppVersion:
-        app = self.describe_app(app_arn)
-        app_version = app.get_version("draft")
-
-        app_version.eks_sources.extend(eks_sources)
-        app_version.source_arns.extend(source_arns)
-        app_version.terraform_sources.extend(terraform_sources)
-
-        # Default AppComponent when importing data
-        # AWS seems to create other components as well, based on the provided sources
-        app_version.app_components.append(
-            AppComponent(
-                _id="appcommon",
-                name="appcommon",
-                _type="AWS::ResilienceHub::AppCommonAppComponent",
-            )
-        )
-        return app_version
+        pass
 
     def create_app_version_app_component(
         self, app_arn: str, name: str, _type: str
     ) -> AppComponent:
-        app = self.describe_app(app_arn)
-        app_version = app.get_version("draft")
-        component = AppComponent(_id=name, name=name, _type=_type)
-        app_version.app_components.append(component)
-        return component
+        pass
 
     def list_app_version_app_components(
         self, app_arn: str, app_version: str
     ) -> list[AppComponent]:
-        app = self.describe_app(app_arn)
-        return app.get_version(app_version).app_components
+        pass
 
     def create_app_version_resource(
         self,
@@ -375,40 +323,18 @@ class ResilienceHubBackend(BaseBackend):
         physical_resource_id: str,
         resource_type: str,
     ) -> Resource:
-        app = self.describe_app(app_arn)
-        app_version = app.get_version("draft")
-
-        components = [c for c in app_version.app_components if c.id in app_components]
-
-        resource = Resource(
-            logical_resource_id=logical_resource_id,
-            physical_resource_id=physical_resource_id,
-            resource_type=resource_type,
-            components=components,
-        )
-        app_version.resources.append(resource)
-        return resource
+        pass
 
     def list_app_version_resources(
         self, app_arn: str, app_version: str
     ) -> list[Resource]:
-        app = self.describe_app(app_arn)
-        return app.get_version(app_version).resources
+        pass
 
     def list_app_versions(self, app_arn: str) -> list[AppVersion]:
-        app = self.describe_app(app_arn)
-        return app.app_versions
+        pass
 
     def publish_app_version(self, app_arn: str, version_name: str) -> AppVersion:
-        app = self.describe_app(app_arn)
-        version = AppVersion(
-            app_arn=app_arn, version_name=version_name, identifier=len(app.app_versions)
-        )
-        for old_version in app.app_versions:
-            if old_version.app_version == "release":
-                old_version.app_version = str(old_version.identifier)
-        app.app_versions.append(version)
-        return version
+        pass
 
 
 resiliencehub_backends = BackendDict(ResilienceHubBackend, "resiliencehub")

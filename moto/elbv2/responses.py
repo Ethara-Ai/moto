@@ -10,12 +10,11 @@ from .ssl_policies import SSL_POLICIES, build_policy
 
 
 def transform_dict(data: dict[str, str]) -> list[dict[str, str]]:
-    transformed = [{"Key": key, "Value": value} for key, value in data.items()]
-    return transformed
+    pass
 
 
 def transform_certificates(data: list[str]) -> Optional[list[dict[str, str]]]:
-    return [{"CertificateArn": cert} for cert in data] or None
+    pass
 
 
 class ELBV2Response(BaseResponse):
@@ -39,7 +38,7 @@ class ELBV2Response(BaseResponse):
 
     @property
     def elbv2_backend(self) -> ELBv2Backend:
-        return elbv2_backends[self.current_account][self.region]
+        pass
 
     def create_load_balancer(self) -> ActionResult:
         params = self._get_params()
@@ -200,12 +199,7 @@ class ELBV2Response(BaseResponse):
         return ActionResult(result)
 
     def describe_target_group_attributes(self) -> ActionResult:
-        target_group_arn = self._get_param("TargetGroupArn")
-        target_group = self.elbv2_backend.target_groups.get(target_group_arn)
-        if not target_group:
-            raise TargetGroupNotFoundError()
-        result = {"Attributes": target_group.attributes}
-        return ActionResult(result)
+        pass
 
     def describe_listeners(self) -> ActionResult:
         load_balancer_arn = self._get_param("LoadBalancerArn")
@@ -230,14 +224,10 @@ class ELBV2Response(BaseResponse):
         return EmptyResult()
 
     def delete_target_group(self) -> ActionResult:
-        arn = self._get_param("TargetGroupArn")
-        self.elbv2_backend.delete_target_group(arn)
-        return EmptyResult()
+        pass
 
     def delete_listener(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        self.elbv2_backend.delete_listener(arn)
-        return EmptyResult()
+        pass
 
     def modify_rule(self) -> ActionResult:
         rule_arn = self._get_param("RuleArn")
@@ -251,12 +241,7 @@ class ELBV2Response(BaseResponse):
         return ActionResult(result)
 
     def modify_target_group_attributes(self) -> ActionResult:
-        target_group_arn = self._get_param("TargetGroupArn")
-        attrs = self._get_param("Attributes", [])
-        attributes = {attr["Key"]: attr["Value"] for attr in attrs}
-        self.elbv2_backend.modify_target_group_attributes(target_group_arn, attributes)
-        result = {"Attributes": attributes}
-        return ActionResult(result)
+        pass
 
     def register_targets(self) -> ActionResult:
         target_group_arn = self._get_param("TargetGroupArn")
@@ -265,25 +250,13 @@ class ELBV2Response(BaseResponse):
         return EmptyResult()
 
     def deregister_targets(self) -> ActionResult:
-        target_group_arn = self._get_param("TargetGroupArn")
-        targets = self._get_param("Targets", [])
-        self.elbv2_backend.deregister_targets(target_group_arn, targets)
-        return EmptyResult()
+        pass
 
     def describe_target_health(self) -> ActionResult:
-        target_group_arn = self._get_param("TargetGroupArn")
-        targets = self._get_param("Targets", [])
-        target_health_descriptions = self.elbv2_backend.describe_target_health(
-            target_group_arn, targets
-        )
-        result = {"TargetHealthDescriptions": target_health_descriptions}
-        return ActionResult(result)
+        pass
 
     def set_rule_priorities(self) -> ActionResult:
-        rule_priorities = self._get_param("RulePriorities", [])
-        rules = self.elbv2_backend.set_rule_priorities(rule_priorities)
-        result = {"Rules": rules}
-        return ActionResult(result)
+        pass
 
     def add_tags(self) -> ActionResult:
         resource_arns = self._get_param("ResourceArns", [])
@@ -292,10 +265,7 @@ class ELBV2Response(BaseResponse):
         return EmptyResult()
 
     def remove_tags(self) -> ActionResult:
-        resource_arns = self._get_param("ResourceArns", [])
-        tag_keys = self._get_param("TagKeys", [])
-        self.elbv2_backend.remove_tags(resource_arns, tag_keys)
-        return EmptyResult()
+        pass
 
     def describe_tags(self) -> ActionResult:
         resource_arns = self._get_param("ResourceArns", [])
@@ -313,106 +283,28 @@ class ELBV2Response(BaseResponse):
         # marker = self._get_param('Marker')
         # page_size = self._get_int_param('PageSize')
 
-        limit_data = {
-            "application-load-balancers": 20,
-            "target-groups": 3000,
-            "targets-per-application-load-balancer": 30,
-            "listeners-per-application-load-balancer": 50,
-            "rules-per-application-load-balancer": 100,
-            "network-load-balancers": 20,
-            "targets-per-network-load-balancer": 200,
-            "listeners-per-network-load-balancer": 50,
-            "certificates-per-application-load-balancer": 25,
-        }
-        limits = [{"Name": k, "Max": v} for k, v in limit_data.items()]
-        result = {"Limits": limits}
-        return ActionResult(result)
+        pass
 
     def describe_ssl_policies(self) -> ActionResult:
-        names = self._get_param("Names", [])
-        # Supports paging but not worth implementing yet
-        # marker = self._get_param('Marker')
-        # page_size = self._get_int_param('PageSize')
-
-        policies = []
-        seen = set()
-
-        if names:
-            for name in names:
-                if name in SSL_POLICIES and name not in seen:
-                    policies.append(build_policy(name, SSL_POLICIES[name]))
-                    seen.add(name)
-        else:
-            for name, data in SSL_POLICIES.items():
-                policies.append(build_policy(name, data))
-
-        result = {"SslPolicies": policies}
-        return ActionResult(result)
+        pass
 
     def set_ip_address_type(self) -> ActionResult:
-        arn = self._get_param("LoadBalancerArn")
-        ip_type = self._get_param("IpAddressType")
-        self.elbv2_backend.set_ip_address_type(arn, ip_type)
-        result = {"IpAddressType": ip_type}
-        return ActionResult(result)
+        pass
 
     def set_security_groups(self) -> ActionResult:
-        arn = self._get_param("LoadBalancerArn")
-        sec_groups = self._get_param("SecurityGroups", [])
-        self.elbv2_backend.set_security_groups(arn, sec_groups)
-        result = {"SecurityGroups": sec_groups}
-        return ActionResult(result)
+        pass
 
     def set_subnets(self) -> ActionResult:
-        arn = self._get_param("LoadBalancerArn")
-        subnets = self._get_param("Subnets", [])
-        subnet_mappings = self._get_param("SubnetMappings", [])
-        subnet_zone_list = self.elbv2_backend.set_subnets(arn, subnets, subnet_mappings)
-        result = {"AvailabilityZones": subnet_zone_list}
-        return ActionResult(result)
+        pass
 
     def modify_load_balancer_attributes(self) -> ActionResult:
-        arn = self._get_param("LoadBalancerArn")
-        attrs = self._get_param("Attributes", [])
-        attrs = {attr["Key"]: attr["Value"] for attr in attrs}
-        all_attrs = self.elbv2_backend.modify_load_balancer_attributes(arn, attrs)
-        result = {"Attributes": all_attrs}
-        return ActionResult(result)
+        pass
 
     def describe_load_balancer_attributes(self) -> ActionResult:
-        arn = self._get_param("LoadBalancerArn")
-        attrs = self.elbv2_backend.describe_load_balancer_attributes(arn)
-        result = {"Attributes": attrs}
-        return ActionResult(result)
+        pass
 
     def modify_target_group(self) -> ActionResult:
-        arn = self._get_param("TargetGroupArn")
-
-        health_check_proto = self._get_param(
-            "HealthCheckProtocol"
-        )  # 'HTTP' | 'HTTPS' | 'TCP',
-        health_check_port = self._get_param("HealthCheckPort")
-        health_check_path = self._get_param("HealthCheckPath")
-        health_check_interval = self._get_int_param("HealthCheckIntervalSeconds")
-        health_check_timeout = self._get_int_param("HealthCheckTimeoutSeconds")
-        health_check_enabled = self._get_param("HealthCheckEnabled")
-        healthy_threshold_count = self._get_param("HealthyThresholdCount")
-        unhealthy_threshold_count = self._get_param("UnhealthyThresholdCount")
-        http_codes = self._get_param("Matcher.HttpCode")
-        target_group = self.elbv2_backend.modify_target_group(
-            arn,
-            health_check_proto,
-            health_check_port,
-            health_check_path,
-            health_check_interval,
-            health_check_timeout,
-            healthy_threshold_count,
-            unhealthy_threshold_count,
-            http_codes,
-            health_check_enabled=health_check_enabled,
-        )
-        result = {"TargetGroups": [target_group]}
-        return ActionResult(result)
+        pass
 
     def modify_listener(self) -> ActionResult:
         arn = self._get_param("ListenerArn")
@@ -433,47 +325,19 @@ class ELBV2Response(BaseResponse):
         return ActionResult(result)
 
     def add_listener_certificates(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        certificates = self._get_param("Certificates", [])
-        certificate_arns = self.elbv2_backend.add_listener_certificates(
-            arn, certificates
-        )
-        result = {"Certificates": [{"CertificateArn": arn} for arn in certificate_arns]}
-        return ActionResult(result)
+        pass
 
     def describe_listener_certificates(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        certificates = self.elbv2_backend.describe_listener_certificates(arn)
-        # The first certificate is the default, others are SNI certificates
-        result = {
-            "Certificates": [
-                {"CertificateArn": cert_arn, "IsDefault": idx == 0}
-                for idx, cert_arn in enumerate(certificates)
-            ]
-        }
-        return ActionResult(result)
+        pass
 
     def remove_listener_certificates(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        certificates = self._get_param("Certificates", [])
-        self.elbv2_backend.remove_listener_certificates(arn, certificates)
-        return EmptyResult()
+        pass
 
     def describe_listener_attributes(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        attrs = self.elbv2_backend.describe_listener_attributes(arn)
-        result = {"Attributes": attrs}
-        return ActionResult(result)
+        pass
 
     def modify_listener_attributes(self) -> ActionResult:
-        arn = self._get_param("ListenerArn")
-        attrs = self._get_params()["Attributes"]
-        updated_attrs = self.elbv2_backend.modify_listener_attributes(
-            listener_arn=arn, attrs=attrs
-        )
-        result = {"Attributes": updated_attrs}
-        return ActionResult(result)
+        pass
 
     def describe_capacity_reservation(self) -> ActionResult:
-        result = {"CapacityReservationState": [{"State": {"Code": "provisioned"}}]}
-        return ActionResult(result)
+        pass

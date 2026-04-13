@@ -112,15 +112,7 @@ class AgentRuntime(BaseModel, ManagedState):
         self._snapshot_version()
 
     def to_summary(self) -> dict[str, Any]:
-        return {
-            "agentRuntimeArn": self.agent_runtime_arn,
-            "agentRuntimeId": self.agent_runtime_id,
-            "agentRuntimeVersion": self.agent_runtime_version,
-            "agentRuntimeName": self.agent_runtime_name,
-            "description": self.description,
-            "lastUpdatedAt": self.last_updated_at,
-            "status": self.status,
-        }
+        pass
 
 
 class AgentRuntimeEndpoint(BaseModel, ManagedState):
@@ -170,16 +162,7 @@ class AgentRuntimeEndpoint(BaseModel, ManagedState):
         self.status = "UPDATING"
 
     def to_summary(self) -> dict[str, Any]:
-        return {
-            "name": self.name,
-            "agentRuntimeEndpointArn": self.agent_runtime_endpoint_arn,
-            "agentRuntimeArn": self.agent_runtime_arn,
-            "status": self.status,
-            "id": self.endpoint_id,
-            "description": self.description,
-            "createdAt": self.created_at,
-            "lastUpdatedAt": self.last_updated_at,
-        }
+        pass
 
 
 class Gateway(BaseModel, ManagedState):
@@ -292,18 +275,7 @@ class Gateway(BaseModel, ManagedState):
         return result
 
     def to_summary(self) -> dict[str, Any]:
-        result: dict[str, Any] = {
-            "gatewayId": self.gateway_id,
-            "name": self.name,
-            "status": self.status,
-            "createdAt": self.created_at,
-            "updatedAt": self.updated_at,
-            "authorizerType": self.authorizer_type,
-            "protocolType": self.protocol_type,
-        }
-        if self.description:
-            result["description"] = self.description
-        return result
+        pass
 
 
 class GatewayTarget(BaseModel, ManagedState):
@@ -376,16 +348,7 @@ class GatewayTarget(BaseModel, ManagedState):
         return result
 
     def to_summary(self) -> dict[str, Any]:
-        result: dict[str, Any] = {
-            "targetId": self.target_id,
-            "name": self.name,
-            "status": self.status,
-            "createdAt": self.created_at,
-            "updatedAt": self.updated_at,
-        }
-        if self.description:
-            result["description"] = self.description
-        return result
+        pass
 
 
 class Memory(BaseModel, ManagedState):
@@ -504,13 +467,7 @@ class Memory(BaseModel, ManagedState):
         return result
 
     def to_summary(self) -> dict[str, Any]:
-        return {
-            "arn": self.memory_arn,
-            "id": self.memory_id,
-            "status": self.status,
-            "createdAt": self.created_at,
-            "updatedAt": self.updated_at,
-        }
+        pass
 
 
 class BedrockAgentCoreControlBackend(BaseBackend):
@@ -527,11 +484,7 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         self.tagger = TaggingService()
 
     def _get_runtime(self, agent_runtime_id: str) -> AgentRuntime:
-        if agent_runtime_id not in self.agent_runtimes:
-            raise ResourceNotFoundException(
-                f"Could not find Agent Runtime with ID {agent_runtime_id}"
-            )
-        return self.agent_runtimes[agent_runtime_id]
+        pass
 
     def create_agent_runtime(
         self,
@@ -547,32 +500,10 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         environment_variables: Optional[dict[str, str]],
         tags: Optional[dict[str, str]],
     ) -> AgentRuntime:
-        runtime = AgentRuntime(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            agent_runtime_name=agent_runtime_name,
-            agent_runtime_artifact=agent_runtime_artifact,
-            role_arn=role_arn,
-            network_configuration=network_configuration,
-            description=description,
-            authorizer_configuration=authorizer_configuration,
-            request_header_configuration=request_header_configuration,
-            protocol_configuration=protocol_configuration,
-            lifecycle_configuration=lifecycle_configuration,
-            environment_variables=environment_variables,
-        )
-        self.agent_runtimes[runtime.agent_runtime_id] = runtime
-        if tags:
-            self.tagger.tag_resource(
-                runtime.agent_runtime_arn,
-                [{"Key": k, "Value": v} for k, v in tags.items()],
-            )
-        return runtime
+        pass
 
     def get_agent_runtime(self, agent_runtime_id: str) -> AgentRuntime:
-        runtime = self._get_runtime(agent_runtime_id)
-        runtime.advance()
-        return runtime
+        pass
 
     def update_agent_runtime(
         self,
@@ -587,39 +518,18 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         lifecycle_configuration: Optional[dict[str, Any]],
         environment_variables: Optional[dict[str, str]],
     ) -> AgentRuntime:
-        runtime = self._get_runtime(agent_runtime_id)
-        runtime.update(
-            agent_runtime_artifact=agent_runtime_artifact,
-            role_arn=role_arn,
-            network_configuration=network_configuration,
-            description=description,
-            authorizer_configuration=authorizer_configuration,
-            request_header_configuration=request_header_configuration,
-            protocol_configuration=protocol_configuration,
-            lifecycle_configuration=lifecycle_configuration,
-            environment_variables=environment_variables,
-        )
-        return runtime
+        pass
 
     def delete_agent_runtime(self, agent_runtime_id: str) -> AgentRuntime:
-        runtime = self._get_runtime(agent_runtime_id)
-        # Remove all endpoints for this runtime
-        keys_to_remove = [
-            k for k in self.agent_runtime_endpoints if k[0] == agent_runtime_id
-        ]
-        for key in keys_to_remove:
-            self.agent_runtime_endpoints.pop(key)
-        self.agent_runtimes.pop(agent_runtime_id)
-        return runtime
+        pass
 
     def list_agent_runtimes(self) -> list[AgentRuntime]:
-        return list(self.agent_runtimes.values())
+        pass
 
     def list_agent_runtime_versions(
         self, agent_runtime_id: str
     ) -> list[dict[str, Any]]:
-        runtime = self._get_runtime(agent_runtime_id)
-        return list(reversed(runtime.versions))
+        pass
 
     def create_agent_runtime_endpoint(
         self,
@@ -629,39 +539,12 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         description: Optional[str],
         tags: Optional[dict[str, str]],
     ) -> AgentRuntimeEndpoint:
-        runtime = self._get_runtime(agent_runtime_id)
-        key = (agent_runtime_id, name)
-        if key in self.agent_runtime_endpoints:
-            raise ConflictException(
-                f"Endpoint {name} already exists for Agent Runtime {agent_runtime_id}"
-            )
-        endpoint = AgentRuntimeEndpoint(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            agent_runtime=runtime,
-            name=name,
-            agent_runtime_version=agent_runtime_version,
-            description=description,
-        )
-        self.agent_runtime_endpoints[key] = endpoint
-        if tags:
-            self.tagger.tag_resource(
-                endpoint.agent_runtime_endpoint_arn,
-                [{"Key": k, "Value": v} for k, v in tags.items()],
-            )
-        return endpoint
+        pass
 
     def get_agent_runtime_endpoint(
         self, agent_runtime_id: str, endpoint_name: str
     ) -> AgentRuntimeEndpoint:
-        key = (agent_runtime_id, endpoint_name)
-        if key not in self.agent_runtime_endpoints:
-            raise ResourceNotFoundException(
-                f"Could not find endpoint {endpoint_name} for Agent Runtime {agent_runtime_id}"
-            )
-        endpoint = self.agent_runtime_endpoints[key]
-        endpoint.advance()
-        return endpoint
+        pass
 
     def update_agent_runtime_endpoint(
         self,
@@ -670,37 +553,20 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         agent_runtime_version: Optional[str],
         description: Optional[str],
     ) -> AgentRuntimeEndpoint:
-        endpoint = self.get_agent_runtime_endpoint(agent_runtime_id, endpoint_name)
-        endpoint.update(
-            agent_runtime_version=agent_runtime_version,
-            description=description,
-        )
-        return endpoint
+        pass
 
     def delete_agent_runtime_endpoint(
         self, agent_runtime_id: str, endpoint_name: str
     ) -> AgentRuntimeEndpoint:
-        endpoint = self.get_agent_runtime_endpoint(agent_runtime_id, endpoint_name)
-        key = (agent_runtime_id, endpoint_name)
-        self.agent_runtime_endpoints.pop(key)
-        return endpoint
+        pass
 
     def list_agent_runtime_endpoints(
         self, agent_runtime_id: str
     ) -> list[AgentRuntimeEndpoint]:
-        self._get_runtime(agent_runtime_id)
-        return [
-            ep
-            for (rid, _), ep in self.agent_runtime_endpoints.items()
-            if rid == agent_runtime_id
-        ]
+        pass
 
     def _get_gateway(self, gateway_identifier: str) -> Gateway:
-        if gateway_identifier not in self.gateways:
-            raise ResourceNotFoundException(
-                f"Could not find Gateway with ID {gateway_identifier}"
-            )
-        return self.gateways[gateway_identifier]
+        pass
 
     def create_gateway(
         self,
@@ -717,33 +583,10 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         exception_level: Optional[str],
         tags: Optional[dict[str, str]],
     ) -> Gateway:
-        gateway = Gateway(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            name=name,
-            role_arn=role_arn,
-            protocol_type=protocol_type,
-            authorizer_type=authorizer_type,
-            description=description,
-            protocol_configuration=protocol_configuration,
-            authorizer_configuration=authorizer_configuration,
-            kms_key_arn=kms_key_arn,
-            interceptor_configurations=interceptor_configurations,
-            policy_engine_configuration=policy_engine_configuration,
-            exception_level=exception_level,
-        )
-        self.gateways[gateway.gateway_id] = gateway
-        if tags:
-            self.tagger.tag_resource(
-                gateway.gateway_arn,
-                [{"Key": k, "Value": v} for k, v in tags.items()],
-            )
-        return gateway
+        pass
 
     def get_gateway(self, gateway_identifier: str) -> Gateway:
-        gateway = self._get_gateway(gateway_identifier)
-        gateway.advance()
-        return gateway
+        pass
 
     def update_gateway(
         self,
@@ -760,40 +603,16 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         policy_engine_configuration: Optional[dict[str, Any]],
         exception_level: Optional[str],
     ) -> Gateway:
-        gateway = self._get_gateway(gateway_identifier)
-        gateway.update(
-            name=name,
-            role_arn=role_arn,
-            protocol_type=protocol_type,
-            authorizer_type=authorizer_type,
-            description=description,
-            protocol_configuration=protocol_configuration,
-            authorizer_configuration=authorizer_configuration,
-            kms_key_arn=kms_key_arn,
-            interceptor_configurations=interceptor_configurations,
-            policy_engine_configuration=policy_engine_configuration,
-            exception_level=exception_level,
-        )
-        return gateway
+        pass
 
     def delete_gateway(self, gateway_identifier: str) -> Gateway:
-        gateway = self._get_gateway(gateway_identifier)
-        keys_to_remove = [k for k in self.gateway_targets if k[0] == gateway.gateway_id]
-        for key in keys_to_remove:
-            self.gateway_targets.pop(key)
-        self.gateways.pop(gateway.gateway_id)
-        return gateway
+        pass
 
     def list_gateways(self) -> list[Gateway]:
-        return list(self.gateways.values())
+        pass
 
     def _get_gateway_target(self, gateway_id: str, target_id: str) -> GatewayTarget:
-        key = (gateway_id, target_id)
-        if key not in self.gateway_targets:
-            raise ResourceNotFoundException(
-                f"Could not find Target {target_id} for Gateway {gateway_id}"
-            )
-        return self.gateway_targets[key]
+        pass
 
     def create_gateway_target(
         self,
@@ -804,27 +623,12 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         credential_provider_configurations: Optional[list[dict[str, Any]]],
         metadata_configuration: Optional[dict[str, Any]],
     ) -> GatewayTarget:
-        gateway = self._get_gateway(gateway_identifier)
-        target = GatewayTarget(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            gateway=gateway,
-            name=name,
-            target_configuration=target_configuration,
-            description=description,
-            credential_provider_configurations=credential_provider_configurations,
-            metadata_configuration=metadata_configuration,
-        )
-        self.gateway_targets[(gateway.gateway_id, target.target_id)] = target
-        return target
+        pass
 
     def get_gateway_target(
         self, gateway_identifier: str, target_id: str
     ) -> GatewayTarget:
-        gateway = self._get_gateway(gateway_identifier)
-        target = self._get_gateway_target(gateway.gateway_id, target_id)
-        target.advance()
-        return target
+        pass
 
     def update_gateway_target(
         self,
@@ -836,39 +640,18 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         credential_provider_configurations: Optional[list[dict[str, Any]]],
         metadata_configuration: Optional[dict[str, Any]],
     ) -> GatewayTarget:
-        gateway = self._get_gateway(gateway_identifier)
-        target = self._get_gateway_target(gateway.gateway_id, target_id)
-        target.update(
-            name=name,
-            target_configuration=target_configuration,
-            description=description,
-            credential_provider_configurations=credential_provider_configurations,
-            metadata_configuration=metadata_configuration,
-        )
-        return target
+        pass
 
     def delete_gateway_target(
         self, gateway_identifier: str, target_id: str
     ) -> GatewayTarget:
-        gateway = self._get_gateway(gateway_identifier)
-        target = self._get_gateway_target(gateway.gateway_id, target_id)
-        self.gateway_targets.pop((gateway.gateway_id, target_id))
-        return target
+        pass
 
     def list_gateway_targets(self, gateway_identifier: str) -> list[GatewayTarget]:
-        gateway = self._get_gateway(gateway_identifier)
-        return [
-            t
-            for (gid, _), t in self.gateway_targets.items()
-            if gid == gateway.gateway_id
-        ]
+        pass
 
     def _get_memory(self, memory_id: str) -> Memory:
-        if memory_id not in self.memories:
-            raise ResourceNotFoundException(
-                f"Could not find Memory with ID {memory_id}"
-            )
-        return self.memories[memory_id]
+        pass
 
     def create_memory(
         self,
@@ -880,28 +663,10 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         memory_strategies: Optional[list[dict[str, Any]]],
         tags: Optional[dict[str, str]],
     ) -> Memory:
-        memory = Memory(
-            region_name=self.region_name,
-            account_id=self.account_id,
-            name=name,
-            event_expiry_duration=event_expiry_duration,
-            description=description,
-            encryption_key_arn=encryption_key_arn,
-            memory_execution_role_arn=memory_execution_role_arn,
-            memory_strategies=memory_strategies,
-        )
-        self.memories[memory.memory_id] = memory
-        if tags:
-            self.tagger.tag_resource(
-                memory.memory_arn,
-                [{"Key": k, "Value": v} for k, v in tags.items()],
-            )
-        return memory
+        pass
 
     def get_memory(self, memory_id: str) -> Memory:
-        memory = self._get_memory(memory_id)
-        memory.advance()
-        return memory
+        pass
 
     def update_memory(
         self,
@@ -911,22 +676,13 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         memory_execution_role_arn: Optional[str],
         memory_strategies: Optional[dict[str, Any]],
     ) -> Memory:
-        memory = self._get_memory(memory_id)
-        memory.update(
-            description=description,
-            event_expiry_duration=event_expiry_duration,
-            memory_execution_role_arn=memory_execution_role_arn,
-            memory_strategies=memory_strategies,
-        )
-        return memory
+        pass
 
     def delete_memory(self, memory_id: str) -> Memory:
-        memory = self._get_memory(memory_id)
-        self.memories.pop(memory_id)
-        return memory
+        pass
 
     def list_memories(self) -> list[Memory]:
-        return list(self.memories.values())
+        pass
 
     def tag_resource(self, resource_arn: str, tags: dict[str, str]) -> None:
         self.tagger.tag_resource(
@@ -934,7 +690,7 @@ class BedrockAgentCoreControlBackend(BaseBackend):
         )
 
     def untag_resource(self, resource_arn: str, tag_keys: list[str]) -> None:
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         return self.tagger.get_tag_dict_for_resource(resource_arn)

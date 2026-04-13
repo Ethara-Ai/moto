@@ -14,7 +14,7 @@ class MotoRandom(Random):
     """
 
     def uuid1(self) -> UUID:
-        return UUID(int=self.getrandbits(128), version=1)
+        pass
 
     def uuid4(self) -> UUID:
         return UUID(int=self.getrandbits(128), version=4)
@@ -33,5 +33,4 @@ class MotoRandom(Random):
 
     # Based on https://github.com/python/cpython/blob/main/Lib/secrets.py
     def token_urlsafe(self, nbytes: int) -> str:
-        randbytes = self.getrandbits(nbytes * 8).to_bytes(nbytes, "little")
-        return urlsafe_b64encode(randbytes).rstrip(b"=").decode("ascii")
+        pass

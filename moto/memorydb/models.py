@@ -252,7 +252,7 @@ class MemoryDBSubnetGroup(BaseModel):
 
     @property
     def vpc_id(self) -> str:
-        return self.subnets[0].vpc_id
+        pass
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -506,61 +506,12 @@ class MemoryDBBackend(BaseBackend):
         snapshot_name: Optional[str] = None,
         source: Optional[str] = None,
     ) -> list[MemoryDBSnapshot]:
-        sources = ["automated", "manual"] if source is None else [source]
-
-        if cluster_name and snapshot_name:
-            for snapshot in list(self.snapshots.values()):
-                if (
-                    snapshot.cluster_name == cluster_name
-                    and snapshot.snapshot_name == snapshot_name
-                    and snapshot.source in sources
-                ):
-                    return [snapshot]
-                raise SnapshotNotFoundFault(
-                    msg=f"Snapshot with name {snapshot_name} not found"
-                )
-
-        if cluster_name:
-            snapshots = [
-                snapshot
-                for snapshot in self.snapshots.values()
-                if (snapshot.cluster_name == cluster_name)
-                and (snapshot.source in sources)
-            ]
-            return snapshots
-
-        if snapshot_name:
-            snapshots = [
-                snapshot
-                for snapshot in self.snapshots.values()
-                if (snapshot.snapshot_name == snapshot_name)
-                and (snapshot.source in sources)
-            ]
-            if snapshots:
-                return snapshots
-            raise SnapshotNotFoundFault(
-                msg=f"Snapshot with name {snapshot_name} not found"
-            )
-
-        snapshots = [
-            snapshot
-            for snapshot in self.snapshots.values()
-            if snapshot.source in sources
-        ]
-        return snapshots
+        pass
 
     def describe_subnet_groups(
         self, subnet_group_name: str
     ) -> list[MemoryDBSubnetGroup]:
-        if subnet_group_name:
-            if subnet_group_name in self.subnet_groups:
-                return [self.subnet_groups[subnet_group_name]]
-            raise SubnetGroupNotFoundFault(
-                msg=f"Subnet group {subnet_group_name} not found."
-            )
-
-        subnet_groups = list(self.subnet_groups.values())
-        return subnet_groups
+        pass
 
     def list_tags(self, resource_arn: str) -> list[dict[str, str]]:
         if resource_arn not in self._list_arns():
@@ -591,21 +542,7 @@ class MemoryDBBackend(BaseBackend):
     def untag_resource(
         self, resource_arn: str, tag_keys: list[str]
     ) -> list[dict[str, str]]:
-        if resource_arn not in self._list_arns():
-            resource_name = resource_arn.split("/")[-1]
-            if "subnetgroup" in resource_arn:
-                raise SubnetGroupNotFoundFault(f"{resource_name} is not present")
-            elif "snapshot" in resource_arn:
-                raise SnapshotNotFoundFault(f"{resource_name} is not present")
-            else:
-                raise ClusterNotFoundFault(f"{resource_name} is not present")
-        list_tags = self.list_tags(resource_arn=resource_arn)
-        list_keys = [i["Key"] for i in list_tags]
-        invalid_keys = [key for key in tag_keys if key not in list_keys]
-        if invalid_keys:
-            raise TagNotFoundFault(msg=f"These tags are not present : {[invalid_keys]}")
-        self.tagger.untag_resource_using_names(resource_arn, tag_keys)
-        return self.tagger.list_tags_for_resource(arn=resource_arn)["Tags"]
+        pass
 
     def update_cluster(
         self,
@@ -624,25 +561,7 @@ class MemoryDBBackend(BaseBackend):
         shard_configuration: Optional[dict[str, int]],
         acl_name: Optional[str],
     ) -> MemoryDBCluster:
-        if cluster_name in self.clusters:
-            cluster = self.clusters[cluster_name]
-            cluster.update(
-                description,
-                security_group_ids,
-                maintenance_window,
-                sns_topic_arn,
-                sns_topic_status,
-                parameter_group_name,
-                snapshot_window,
-                snapshot_retention_limit,
-                node_type,
-                engine_version,
-                replica_configuration,
-                shard_configuration,
-                acl_name,
-            )
-            return cluster
-        raise ClusterNotFoundFault(msg="Cluster not found.")
+        pass
 
     def delete_cluster(
         self, cluster_name: str, final_snapshot_name: Optional[str]
@@ -660,11 +579,7 @@ class MemoryDBBackend(BaseBackend):
         raise ClusterNotFoundFault(cluster_name)
 
     def delete_snapshot(self, snapshot_name: str) -> MemoryDBSnapshot:
-        if snapshot_name in self.snapshots:
-            snapshot = self.snapshots[snapshot_name]
-            snapshot.status = "deleting"
-            return self.snapshots.pop(snapshot_name)
-        raise SnapshotNotFoundFault(snapshot_name)
+        pass
 
     def delete_subnet_group(self, subnet_group_name: str) -> MemoryDBSubnetGroup:
         if subnet_group_name in self.subnet_groups:

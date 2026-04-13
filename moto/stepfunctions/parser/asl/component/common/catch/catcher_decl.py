@@ -59,24 +59,7 @@ class CatcherDecl(EvalComponent):
 
     @classmethod
     def from_catcher_props(cls, props: CatcherProps) -> CatcherDecl:
-        return cls(
-            error_equals=props.get(
-                typ=ErrorEqualsDecl,
-                raise_on_missing=ValueError(
-                    f"Missing ErrorEquals declaration for Catcher declaration, in props '{props}'."
-                ),
-            ),
-            next_decl=props.get(
-                typ=Next,
-                raise_on_missing=ValueError(
-                    f"Missing Next declaration for Catcher declaration, in props '{props}'."
-                ),
-            ),
-            result_path=props.get(typ=ResultPath),
-            assign=props.get(typ=AssignDecl),
-            output=props.get(typ=Output),
-            comment=props.get(typ=Comment),
-        )
+        pass
 
     def _eval_body(self, env: Environment) -> None:
         failure_event: FailureEvent = env.stack.pop()

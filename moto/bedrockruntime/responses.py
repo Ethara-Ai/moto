@@ -19,30 +19,7 @@ class BedrockRuntimeResponse(BaseResponse):
     @property
     def bedrockruntime_backend(self) -> BedrockRuntimeBackend:
         """Return backend instance specific for this region."""
-        return bedrockruntime_backends[self.current_account][self.region]
+        pass
 
     def invoke_model(self) -> ActionResult:
-        payload = self._get_param("body")
-        content_type = self._get_param("contentType", APPLICATION_JSON)
-        if content_type == APPLICATION_JSON:
-            payload = json.loads(payload)
-        accept = self._get_param("accept", APPLICATION_JSON)
-        model_id = self._get_param("modelId")
-        performance_config_latency = self._get_param(
-            "performanceConfigLatency", "standard"
-        )
-        service_tier = self._get_param("serviceTier", "default")
-        inference_result = self.bedrockruntime_backend.invoke_model(
-            payload=payload,
-            model_id=model_id,
-        )
-        body: Any = inference_result
-        if accept == APPLICATION_JSON:
-            body = json.dumps(inference_result)
-        result = {
-            "body": body,
-            "contentType": "application/json",
-            "performanceConfigLatency": performance_config_latency,
-            "serviceTier": service_tier,
-        }
-        return ActionResult(result)
+        pass

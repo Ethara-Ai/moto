@@ -152,19 +152,12 @@ class ServiceCatalogBackend(BaseBackend):
     ) -> list[dict[str, str]]:
         # TODO: Implement organization_parent_id and accept_language
 
-        account_ids = self.portfolio_access.get(portfolio_id, [])
-        return [{"account_id": account_id} for account_id in account_ids]
+        pass
 
     def delete_portfolio(self, accept_language: Optional[str], id: str) -> None:
         # TODO: Implement accept_language
 
-        if id in self.portfolio_access:
-            del self.portfolio_access[id]
-
-        if id in self.portfolios:
-            del self.portfolios[id]
-
-        return None
+        pass
 
     def delete_portfolio_share(
         self,
@@ -175,32 +168,7 @@ class ServiceCatalogBackend(BaseBackend):
     ) -> Optional[str]:
         # TODO: Implement accept_language
 
-        if (
-            portfolio_id in self.portfolio_access
-            and account_id in self.portfolio_access[portfolio_id]
-        ):
-            self.portfolio_access[portfolio_id].remove(account_id)
-
-        portfolio_share_token = None
-        if organization_node:
-            org_type = organization_node.get("Type", "")
-            org_value = organization_node.get("Value", "")
-
-            # Arbitrary naming for the portfolio share token
-            portfolio_share_token = f"share-{portfolio_id}-{org_type}-{org_value}"
-
-            if portfolio_id in self.portfolio_share_tokens:
-                tokens_to_remove = []
-
-                for token in self.portfolio_share_tokens[portfolio_id]:
-                    if org_type in token and org_value in token:
-                        tokens_to_remove.append(token)
-
-                for token in tokens_to_remove:
-                    if token in self.portfolio_share_tokens[portfolio_id]:
-                        self.portfolio_share_tokens[portfolio_id].remove(token)
-
-        return portfolio_share_token
+        pass
 
     def create_portfolio(
         self,
@@ -213,32 +181,7 @@ class ServiceCatalogBackend(BaseBackend):
     ) -> tuple[dict[str, str], list[dict[str, str]]]:
         # TODO: Implement accept_language
 
-        if idempotency_token and idempotency_token in self.idempotency_tokens:
-            portfolio_id = self.idempotency_tokens[idempotency_token]
-            portfolio = self.portfolios[portfolio_id]
-            return portfolio.to_dict(), portfolio.tags
-
-        portfolio_id = str(uuid.uuid4())
-
-        portfolio = Portfolio(
-            portfolio_id=portfolio_id,
-            display_name=display_name,
-            description=description or "",
-            provider_name=provider_name,
-            tags=tags or [],
-            region_name=self.region_name,
-            account_id=self.account_id,
-            backend=self,
-        )
-
-        self.portfolios[portfolio_id] = portfolio
-
-        if idempotency_token:
-            self.idempotency_tokens[idempotency_token] = portfolio_id
-
-        self.portfolio_access[portfolio_id] = []
-
-        return portfolio.to_dict(), portfolio.tags
+        pass
 
     def create_portfolio_share(
         self,
@@ -251,38 +194,7 @@ class ServiceCatalogBackend(BaseBackend):
     ) -> Optional[str]:
         # TODO: Implement accept_language
 
-        if portfolio_id not in self.portfolios:
-            return None
-
-        if account_id:
-            if portfolio_id not in self.portfolio_access:
-                self.portfolio_access[portfolio_id] = []
-
-            if account_id not in self.portfolio_access[portfolio_id]:
-                self.portfolio_access[portfolio_id].append(account_id)
-
-            return None
-
-        portfolio_share_token = None
-        if organization_node:
-            org_type = organization_node.get("Type", "")
-            org_value = organization_node.get("Value", "")
-
-            # Arbitrary org for the portfolio share token
-            portfolio_share_token = f"share-{portfolio_id}-{org_type}-{org_value}"
-
-            if share_tag_options:
-                portfolio_share_token += "-tags"
-            if share_principals:
-                portfolio_share_token += "-principals"
-
-            if portfolio_id not in self.portfolio_share_tokens:
-                self.portfolio_share_tokens[portfolio_id] = []
-
-            if portfolio_share_token not in self.portfolio_share_tokens[portfolio_id]:
-                self.portfolio_share_tokens[portfolio_id].append(portfolio_share_token)
-
-        return portfolio_share_token
+        pass
 
     def list_portfolios(
         self,
@@ -291,10 +203,7 @@ class ServiceCatalogBackend(BaseBackend):
         page_size: Optional[int] = None,
     ) -> tuple[list[dict[str, str]], Optional[str]]:
         """TODO: Implement pagination and accept_language"""
-        portfolio_details = [
-            portfolio.to_dict() for portfolio in self.portfolios.values()
-        ]
-        return portfolio_details, None
+        pass
 
     def describe_portfolio_shares(
         self,
@@ -304,52 +213,7 @@ class ServiceCatalogBackend(BaseBackend):
         page_size: Optional[int] = None,
     ) -> tuple[Optional[str], list[dict[str, Any]]]:
         """TODO: Implement pagination"""
-
-        portfolio_share_details = []
-
-        if portfolio_id not in self.portfolios:
-            return None, []
-
-        if type == "ACCOUNT":
-            account_ids = self.portfolio_access.get(portfolio_id, [])
-            for account_id in account_ids:
-                portfolio_share_details.append(
-                    {
-                        "PrincipalId": account_id,
-                        "Type": "ACCOUNT",
-                        "Accepted": True,
-                        "ShareTagOptions": False,
-                        "SharePrincipals": False,
-                    }
-                )
-
-        elif type == "ORGANIZATION":
-            tokens = self.portfolio_share_tokens.get(portfolio_id, [])
-
-            for token in tokens:
-                if "ORGANIZATION" in token and "-o-" in token:
-                    org_id_start = token.find("-ORGANIZATION-") + len("-ORGANIZATION-")
-
-                    if "-tags" in token:
-                        org_id_end = token.find("-tags", org_id_start)
-                    elif "-principals" in token:
-                        org_id_end = token.find("-principals", org_id_start)
-                    else:
-                        org_id_end = len(token)
-
-                    org_id = token[org_id_start:org_id_end]
-
-                    portfolio_share_details.append(
-                        {
-                            "PrincipalId": org_id,
-                            "Type": "ORGANIZATION",
-                            "Accepted": True,
-                            "ShareTagOptions": "tags" in token,
-                            "SharePrincipals": "principals" in token,
-                        }
-                    )
-
-        return None, portfolio_share_details
+        pass
 
     def describe_portfolio(
         self, accept_language: Optional[str], id: str
@@ -358,18 +222,7 @@ class ServiceCatalogBackend(BaseBackend):
     ]:
         # TODO: Implement accept_language
 
-        if id not in self.portfolios:
-            return {}, [], [], []
-
-        portfolio = self.portfolios[id]
-        portfolio_detail = portfolio.to_dict()
-
-        tags = portfolio.tags
-
-        tag_options: list[dict[str, Any]] = []
-        budgets: list[dict[str, Any]] = []
-
-        return portfolio_detail, tags, tag_options, budgets
+        pass
 
     def create_product(
         self,
@@ -387,73 +240,24 @@ class ServiceCatalogBackend(BaseBackend):
         source_connection: Optional[dict[str, Any]] = None,
         accept_language: Optional[str] = None,
     ) -> Product:
-        token = idempotency_token or str(uuid.uuid4())
-        existing_id = self.idempotency_tokens.get(token)
-        if existing_id:
-            return self.products[existing_id]
-
-        product = Product(
-            name=name,
-            owner=owner,
-            description=description,
-            distributor=distributor,
-            support_description=support_description,
-            support_email=support_email,
-            support_url=support_url,
-            product_type=product_type,
-            tags=tags,
-            provisioning_artifact_parameters=provisioning_artifact_parameters,
-            source_connection=source_connection,
-            accept_language=accept_language,
-            region_name=self.region_name,
-            account_id=self.account_id,
-            backend=self,
-        )
-
-        self.products[product.id] = product
-        self.idempotency_tokens[token] = product.id
-
-        return product
+        pass
 
     def describe_product(
         self, accept_language: Optional[str], id: str, name: str
     ) -> Product:
-        if not id and not name:
-            raise InvalidParametersException("Either Id or Name must be specified.")
-
-        if id:
-            product = self.products.get(id)
-            if not product:
-                raise ResourceNotFoundException(f"Product with Id '{id}' not found.")
-        else:
-            product = self.lookup_by_name(name)
-            if not product:
-                raise ResourceNotFoundException(
-                    f"Product with Name '{name}' not found."
-                )
-
-        return product
+        pass
 
     def lookup_by_name(self, name: str) -> Optional[Product]:
-        for product in self.products.values():
-            if name == product.name:
-                return product
-
-        return None
+        pass
 
     def delete_product(self, accept_language: Optional[str], id: str) -> None:
-        if id in self.products:
-            del self.products[id]
-
-        return None
+        pass
 
     def _tag_resource(self, resource_arn: str, tags: list[dict[str, str]]) -> None:
         self.tagger.tag_resource(resource_arn, tags)
 
     def _list_tags_for_resource(self, resource_arn: str) -> list[dict[str, str]]:
-        if self.tagger.has_tags(resource_arn):
-            return self.tagger.list_tags_for_resource(resource_arn)["Tags"]
-        return []
+        pass
 
 
 servicecatalog_backends = BackendDict(ServiceCatalogBackend, "servicecatalog")

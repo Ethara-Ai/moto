@@ -9,31 +9,15 @@ from .policies import Policy
 
 
 def transform_dict(data: dict[str, str]) -> list[dict[str, str]]:
-    transformed = [{"Key": key, "Value": value} for key, value in data.items()]
-    return transformed
+    pass
 
 
 def transform_tuple_list(data: list[tuple[str, str]]) -> list[dict[str, str]]:
-    transformed = [{"Key": t[0], "Value": t[1]} for t in data]
-    return transformed
+    pass
 
 
 def transform_policies(policies: list[Policy]) -> dict[str, Any]:
-    segmented_policies = defaultdict(list)
-    for policy in policies:
-        if policy.policy_type_name in [
-            "AppCookieStickinessPolicy",
-            "LbCookieStickinessPolicy",
-        ]:
-            segmented_policies[policy.policy_type_name].append(policy)
-        else:
-            segmented_policies["OtherPolicy"].append(policy)
-    transformed = {
-        "AppCookieStickinessPolicies": segmented_policies["AppCookieStickinessPolicy"],
-        "LBCookieStickinessPolicies": segmented_policies["LbCookieStickinessPolicy"],
-        "OtherPolicies": [p.policy_name for p in segmented_policies["OtherPolicy"]],
-    }
-    return transformed
+    pass
 
 
 class ELBResponse(BaseResponse):
@@ -50,7 +34,7 @@ class ELBResponse(BaseResponse):
 
     @property
     def elb_backend(self) -> ELBBackend:
-        return elb_backends[self.current_account][self.region]
+        pass
 
     def create_load_balancer(self) -> ActionResult:
         load_balancer_name = self._get_param("LoadBalancerName")
@@ -73,13 +57,7 @@ class ELBResponse(BaseResponse):
         return ActionResult(result)
 
     def create_load_balancer_listeners(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        ports = self._get_param("Listeners", [])
-
-        self.elb_backend.create_load_balancer_listeners(
-            name=load_balancer_name, ports=ports
-        )
-        return EmptyResult()
+        pass
 
     def describe_load_balancers(self) -> ActionResult:
         names = self._get_param("LoadBalancerNames", [])
@@ -105,12 +83,7 @@ class ELBResponse(BaseResponse):
         return ActionResult(result)
 
     def delete_load_balancer_listeners(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        ports = self._get_param("LoadBalancerPorts", [])
-        ports = [int(port) for port in ports]
-
-        self.elb_backend.delete_load_balancer_listeners(load_balancer_name, ports)
-        return EmptyResult()
+        pass
 
     def delete_load_balancer(self) -> ActionResult:
         load_balancer_name = self._get_param("LoadBalancerName")
@@ -118,21 +91,10 @@ class ELBResponse(BaseResponse):
         return EmptyResult()
 
     def delete_load_balancer_policy(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        names = self._get_param("PolicyName")
-        self.elb_backend.delete_load_balancer_policy(
-            lb_name=load_balancer_name, policy_name=names
-        )
-        return EmptyResult()
+        pass
 
     def apply_security_groups_to_load_balancer(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        security_group_ids = self._get_param("SecurityGroups", [])
-        self.elb_backend.apply_security_groups_to_load_balancer(
-            load_balancer_name, security_group_ids
-        )
-        result = {"SecurityGroups": security_group_ids}
-        return ActionResult(result)
+        pass
 
     def configure_health_check(self) -> ActionResult:
         check = self.elb_backend.configure_health_check(
@@ -147,93 +109,19 @@ class ELBResponse(BaseResponse):
         return ActionResult(result)
 
     def register_instances_with_load_balancer(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        instances = self._get_param("Instances", [])
-        instance_ids = [i["InstanceId"] for i in instances]
-        load_balancer = self.elb_backend.register_instances(
-            load_balancer_name, instance_ids
-        )
-        result = {"Instances": [load_balancer.instance_ids]}
-        return ActionResult(result)
+        pass
 
     def set_load_balancer_listener_ssl_certificate(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        ssl_certificate_id = self._get_param("SSLCertificateId")
-        lb_port = self._get_param("LoadBalancerPort")
-
-        self.elb_backend.set_load_balancer_listener_ssl_certificate(
-            load_balancer_name, lb_port, ssl_certificate_id
-        )
-        return EmptyResult()
+        pass
 
     def deregister_instances_from_load_balancer(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        instances = self._get_param("Instances", [])
-        instance_ids = [i["InstanceId"] for i in instances]
-        load_balancer = self.elb_backend.deregister_instances(
-            load_balancer_name, instance_ids
-        )
-        result = {"Instances": [load_balancer.instance_ids]}
-        return ActionResult(result)
+        pass
 
     def describe_load_balancer_attributes(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        load_balancer = self.elb_backend.get_load_balancer(load_balancer_name)
-        result = {"LoadBalancerAttributes": load_balancer.attributes}
-        return ActionResult(result)
+        pass
 
     def modify_load_balancer_attributes(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        load_balancer = self.elb_backend.get_load_balancer(load_balancer_name)
-
-        cross_zone = self._get_param(
-            "LoadBalancerAttributes.CrossZoneLoadBalancing", {}
-        )
-        if cross_zone:
-            self.elb_backend.modify_load_balancer_attributes(
-                load_balancer_name, cross_zone=cross_zone
-            )
-
-        access_log = self._get_param("LoadBalancerAttributes.AccessLog", {})
-        if access_log:
-            self.elb_backend.modify_load_balancer_attributes(
-                load_balancer_name, access_log=access_log
-            )
-
-        connection_draining = self._get_param(
-            "LoadBalancerAttributes.ConnectionDraining", {}
-        )
-        if connection_draining:
-            self.elb_backend.modify_load_balancer_attributes(
-                load_balancer_name, connection_draining=connection_draining
-            )
-
-        connection_settings = self._get_param(
-            "LoadBalancerAttributes.ConnectionSettings", {}
-        )
-        if connection_settings:
-            self.elb_backend.modify_load_balancer_attributes(
-                load_balancer_name, connection_settings=connection_settings
-            )
-
-        additional_attributes_raw = self._get_param(
-            "LoadBalancerAttributes.AdditionalAttributes", []
-        )
-        additional_attributes = []
-        for attr in additional_attributes_raw:
-            key = attr.get("Key")
-            value = attr.get("Value")
-            additional_attributes.append({"Key": key, "Value": value})
-
-        if additional_attributes:
-            self.elb_backend.modify_load_balancer_attributes(
-                load_balancer_name, additional_attributes=additional_attributes
-            )
-        result = {
-            "LoadBalancerName": load_balancer.name,
-            "LoadBalancerAttributes": load_balancer.attributes,
-        }
-        return ActionResult(result)
+        pass
 
     def create_load_balancer_policy(self) -> ActionResult:
         load_balancer_name = self._get_param("LoadBalancerName")
@@ -248,48 +136,13 @@ class ELBResponse(BaseResponse):
         return EmptyResult()
 
     def create_app_cookie_stickiness_policy(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-
-        policy_name = self._get_param("PolicyName")
-        cookie_name = self._get_param("CookieName")
-
-        self.elb_backend.create_app_cookie_stickiness_policy(
-            load_balancer_name, policy_name, cookie_name
-        )
-        return EmptyResult()
+        pass
 
     def create_lb_cookie_stickiness_policy(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-
-        policy_name = self._get_param("PolicyName")
-        cookie_expirations = self._get_param("CookieExpirationPeriod")
-        if cookie_expirations:
-            cookie_expiration_period = int(cookie_expirations)
-        else:
-            cookie_expiration_period = None
-
-        self.elb_backend.create_lb_cookie_stickiness_policy(
-            load_balancer_name, policy_name, cookie_expiration_period
-        )
-        return EmptyResult()
+        pass
 
     def set_load_balancer_policies_of_listener(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        load_balancer = self.elb_backend.get_load_balancer(load_balancer_name)
-        load_balancer_port = int(self._get_param("LoadBalancerPort"))
-
-        mb_listener = [
-            listner
-            for listner in load_balancer.listeners
-            if int(listner.load_balancer_port) == load_balancer_port
-        ]
-        if mb_listener:
-            policies = self._get_param("PolicyNames", [])
-            self.elb_backend.set_load_balancer_policies_of_listener(
-                load_balancer_name, load_balancer_port, policies
-            )
-        # else: explode?
-        return EmptyResult()
+        pass
 
     def set_load_balancer_policies_for_backend_server(self) -> ActionResult:
         load_balancer_name = self._get_param("LoadBalancerName")
@@ -309,30 +162,10 @@ class ELBResponse(BaseResponse):
         return EmptyResult()
 
     def describe_load_balancer_policies(self) -> ActionResult:
-        load_balancer_name = self._get_param("LoadBalancerName")
-        names = self._get_param("PolicyNames", [])
-        policies = self.elb_backend.describe_load_balancer_policies(
-            lb_name=load_balancer_name, policy_names=names
-        )
-        result = {"PolicyDescriptions": policies}
-        return ActionResult(result)
+        pass
 
     def describe_instance_health(self) -> ActionResult:
-        lb_name = self._get_param("LoadBalancerName")
-        instances = self._get_param("Instances", [])
-        instances = self.elb_backend.describe_instance_health(lb_name, instances)
-        result = {
-            "InstanceStates": [
-                {
-                    "Description": "N/A",
-                    "InstanceId": instance["InstanceId"],
-                    "State": instance["State"],
-                    "ReasonCode": "N/A",
-                }
-                for instance in instances
-            ]
-        }
-        return ActionResult(result)
+        pass
 
     def add_tags(self) -> ActionResult:
         load_balancer_names = self._get_param("LoadBalancerNames", [])
@@ -345,15 +178,7 @@ class ELBResponse(BaseResponse):
         return EmptyResult()
 
     def remove_tags(self) -> ActionResult:
-        load_balancer_names = self._get_param("LoadBalancerNames", [])
-        tags = self._get_param("Tags", [])
-        for load_balancer_name in load_balancer_names:
-            elb = self.elb_backend.get_load_balancer(load_balancer_name)
-            if not elb:
-                raise LoadBalancerNotFoundError(load_balancer_name)
-            for tag in tags:
-                elb.remove_tag(tag["Key"])
-        return EmptyResult()
+        pass
 
     def describe_tags(self) -> ActionResult:
         load_balancer_names = self._get_param("LoadBalancerNames", [])
@@ -386,51 +211,13 @@ class ELBResponse(BaseResponse):
             elb.add_tag(tag["Key"], tag["Value"])
 
     def enable_availability_zones_for_load_balancer(self) -> ActionResult:
-        params = self._get_params()
-        load_balancer_name = params.get("LoadBalancerName")
-        availability_zones = params.get("AvailabilityZones")
-        availability_zones = (
-            self.elb_backend.enable_availability_zones_for_load_balancer(
-                load_balancer_name=load_balancer_name,  # type: ignore[arg-type]
-                availability_zones=availability_zones,  # type: ignore[arg-type]
-            )
-        )
-        result = {"AvailabilityZones": availability_zones}
-        return ActionResult(result)
+        pass
 
     def disable_availability_zones_for_load_balancer(self) -> ActionResult:
-        params = self._get_params()
-        load_balancer_name = params.get("LoadBalancerName")
-        availability_zones = params.get("AvailabilityZones")
-        availability_zones = (
-            self.elb_backend.disable_availability_zones_for_load_balancer(
-                load_balancer_name=load_balancer_name,  # type: ignore[arg-type]
-                availability_zones=availability_zones,  # type: ignore[arg-type]
-            )
-        )
-        result = {"AvailabilityZones": availability_zones}
-        return ActionResult(result)
+        pass
 
     def attach_load_balancer_to_subnets(self) -> ActionResult:
-        params = self._get_params()
-        load_balancer_name = params.get("LoadBalancerName")
-        subnets = params.get("Subnets")
-
-        all_subnets = self.elb_backend.attach_load_balancer_to_subnets(
-            load_balancer_name,  # type: ignore[arg-type]
-            subnets,  # type: ignore[arg-type]
-        )
-        result = {"Subnets": all_subnets}
-        return ActionResult(result)
+        pass
 
     def detach_load_balancer_from_subnets(self) -> ActionResult:
-        params = self._get_params()
-        load_balancer_name = params.get("LoadBalancerName")
-        subnets = params.get("Subnets")
-
-        all_subnets = self.elb_backend.detach_load_balancer_from_subnets(
-            load_balancer_name,  # type: ignore[arg-type]
-            subnets,  # type: ignore[arg-type]
-        )
-        result = {"Subnets": all_subnets}
-        return ActionResult(result)
+        pass

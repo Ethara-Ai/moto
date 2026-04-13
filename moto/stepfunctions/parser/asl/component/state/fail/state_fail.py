@@ -26,9 +26,7 @@ class StateFail(CommonStateField):
         self.error: Optional[ErrorDecl] = None
 
     def from_state_props(self, state_props: StateProps) -> None:
-        super().from_state_props(state_props)
-        self.cause = state_props.get(CauseDecl)
-        self.error = state_props.get(ErrorDecl)
+        pass
 
     def _eval_state(self, env: Environment) -> None:
         task_failed_event_details = TaskFailedEventDetails()

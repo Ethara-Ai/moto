@@ -22,23 +22,7 @@ class DynamoDBStreamsHandler(BaseResponse):
         return ActionResult({"Streams": streams})
 
     def get_shard_iterator(self) -> ActionResult:
-        arn = self._get_param("StreamArn")
-        shard_id = self._get_param("ShardId")
-        shard_iterator_type = self._get_param("ShardIteratorType")
-        sequence_number = self._get_param("SequenceNumber")
-        # according to documentation sequence_number param should be string
-        if isinstance(sequence_number, str):
-            sequence_number = int(sequence_number)
-
-        iterator = self.backend.get_shard_iterator(
-            arn, shard_id, shard_iterator_type, sequence_number
-        )
-        return ActionResult({"ShardIterator": iterator.arn})
+        pass
 
     def get_records(self) -> ActionResult:
-        arn = self._get_param("ShardIterator")
-        limit = self._get_param("Limit")
-        if limit is None:
-            limit = 1000
-        result = self.backend.get_records(arn, limit)
-        return ActionResult(result)
+        pass

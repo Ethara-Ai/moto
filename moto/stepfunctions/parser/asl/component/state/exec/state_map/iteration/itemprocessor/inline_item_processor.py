@@ -32,18 +32,7 @@ class InlineItemProcessorEvalInput(InlineIterationComponentEvalInput):
 class InlineItemProcessor(InlineIterationComponent):
     @classmethod
     def from_props(cls, props: TypedProps) -> InlineItemProcessor:
-        if not props.get(States):
-            raise ValueError(f"Missing States declaration in props '{props}'.")
-        if not props.get(StartAt):
-            raise ValueError(f"Missing StartAt declaration in props '{props}'.")
-        item_processor = cls(
-            query_language=props.get(QueryLanguage) or QueryLanguage(),
-            start_at=props.get(StartAt),
-            states=props.get(States),
-            comment=props.get(Comment),
-            processor_config=props.get(ProcessorConfig) or ProcessorConfig(),
-        )
-        return item_processor
+        pass
 
     def _create_worker(
         self,

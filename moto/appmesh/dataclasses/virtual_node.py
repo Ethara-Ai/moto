@@ -521,16 +521,7 @@ class VirtualNodeMetadata(Metadata):
             raise TypeError("__init__ missing 1 required argument: 'virtual_node_name'")
 
     def formatted_for_list_api(self) -> dict[str, Any]:  # type: ignore
-        return {
-            "arn": self.arn,
-            "createdAt": self.created_at.strftime("%d/%m/%Y, %H:%M:%S"),
-            "lastUpdatedAt": self.last_updated_at.strftime("%d/%m/%Y, %H:%M:%S"),
-            "meshName": self.mesh_name,
-            "meshOwner": self.mesh_owner,
-            "resourceOwner": self.resource_owner,
-            "version": self.version,
-            "virtualNodeName": self.virtual_node_name,
-        }
+        pass
 
     def formatted_for_crud_apis(self) -> dict[str, Any]:  # type: ignore
         return {

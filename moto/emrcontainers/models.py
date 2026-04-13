@@ -109,42 +109,13 @@ class EMRContainersBackend(BaseBackend):
         client_token: str,
         tags: Optional[dict[str, str]] = None,
     ) -> VirtualCluster:
-        occupied_namespaces = [
-            virtual_cluster.namespace
-            for virtual_cluster in self.virtual_clusters.values()
-        ]
-
-        if container_provider["info"]["eksInfo"]["namespace"] in occupied_namespaces:
-            raise ValidationException(
-                "A virtual cluster already exists in the given namespace"
-            )
-
-        virtual_cluster = VirtualCluster(
-            name=name,
-            container_provider=container_provider,
-            client_token=client_token,
-            tags=tags,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            aws_partition=self.partition,
-        )
-
-        self.virtual_clusters[virtual_cluster.id] = virtual_cluster
-        self.virtual_cluster_count += 1
-        return virtual_cluster
+        pass
 
     def delete_virtual_cluster(self, cluster_id: str) -> VirtualCluster:
-        if cluster_id not in self.virtual_clusters:
-            raise ValidationException("VirtualCluster does not exist")
-
-        self.virtual_clusters[cluster_id].state = "TERMINATED"
-        return self.virtual_clusters[cluster_id]
+        pass
 
     def describe_virtual_cluster(self, cluster_id: str) -> VirtualCluster:
-        if cluster_id not in self.virtual_clusters:
-            raise ValidationException(f"Virtual cluster {cluster_id} doesn't exist.")
-
-        return self.virtual_clusters[cluster_id]
+        pass
 
     def list_virtual_clusters(
         self,
@@ -154,43 +125,7 @@ class EMRContainersBackend(BaseBackend):
         created_before: datetime,
         states: Optional[list[str]],
     ) -> list[VirtualCluster]:
-        virtual_clusters = list(self.virtual_clusters.values())
-
-        if container_provider_id:
-            virtual_clusters = [
-                virtual_cluster
-                for virtual_cluster in virtual_clusters
-                if virtual_cluster.container_provider["id"] == container_provider_id
-            ]
-
-        if container_provider_type:
-            virtual_clusters = [
-                virtual_cluster
-                for virtual_cluster in virtual_clusters
-                if virtual_cluster.container_provider["type"] == container_provider_type
-            ]
-
-        if created_after:
-            virtual_clusters = [
-                virtual_cluster
-                for virtual_cluster in virtual_clusters
-                if virtual_cluster.created_at >= created_after
-            ]
-
-        if created_before:
-            virtual_clusters = [
-                virtual_cluster
-                for virtual_cluster in virtual_clusters
-                if virtual_cluster.created_at <= created_before
-            ]
-
-        if states:
-            virtual_clusters = [
-                virtual_cluster
-                for virtual_cluster in virtual_clusters
-                if virtual_cluster.state in states
-            ]
-        return virtual_clusters
+        pass
 
     def start_job_run(
         self,
@@ -203,62 +138,10 @@ class EMRContainersBackend(BaseBackend):
         configuration_overrides: dict[str, Any],
         tags: dict[str, str],
     ) -> JobRun:
-        if virtual_cluster_id not in self.virtual_clusters.keys():
-            raise ResourceNotFoundException(
-                f"Virtual cluster {virtual_cluster_id} doesn't exist."
-            )
-
-        if not re.match(
-            r"emr-[0-9]{1}\.[0-9]{1,2}\.0-(latest|[0-9]{8})", release_label
-        ):
-            raise ResourceNotFoundException(f"Release {release_label} doesn't exist.")
-
-        job_run = JobRun(
-            name=name,
-            virtual_cluster_id=virtual_cluster_id,
-            client_token=client_token,
-            execution_role_arn=execution_role_arn,
-            release_label=release_label,
-            job_driver=job_driver,
-            configuration_overrides=configuration_overrides,
-            tags=tags,
-            account_id=self.account_id,
-            region_name=self.region_name,
-            aws_partition=self.partition,
-        )
-
-        self.job_runs[job_run.id] = job_run
-        self.job_count += 1
-        return job_run
+        pass
 
     def cancel_job_run(self, job_run_id: str, virtual_cluster_id: str) -> JobRun:
-        if not re.match(r"[a-z,A-Z,0-9]{19}", job_run_id):
-            raise ValidationException("Invalid job run short id")
-
-        if job_run_id not in self.job_runs.keys():
-            raise ResourceNotFoundException(f"Job run {job_run_id} doesn't exist.")
-
-        if virtual_cluster_id != self.job_runs[job_run_id].virtual_cluster_id:
-            raise ResourceNotFoundException(f"Job run {job_run_id} doesn't exist.")
-
-        if self.job_runs[job_run_id].state in [
-            "FAILED",
-            "CANCELLED",
-            "CANCEL_PENDING",
-            "COMPLETED",
-        ]:
-            raise ValidationException(
-                f"Job run {job_run_id} is not in a cancellable state"
-            )
-
-        job_run = self.job_runs[job_run_id]
-        job_run.state = "CANCELLED"
-        job_run.finished_at = utcnow().replace(
-            hour=0, minute=1, second=0, microsecond=0
-        )
-        job_run.state_details = "JobRun CANCELLED successfully."
-
-        return job_run
+        pass
 
     def list_job_runs(
         self,
@@ -268,35 +151,10 @@ class EMRContainersBackend(BaseBackend):
         name: str,
         states: Optional[list[str]],
     ) -> list[JobRun]:
-        jobs = list(self.job_runs.values())
-
-        jobs = [job for job in jobs if job.virtual_cluster_id == virtual_cluster_id]
-
-        if created_after:
-            jobs = [job for job in jobs if job.created_at >= created_after]
-
-        if created_before:
-            jobs = [job for job in jobs if job.created_at <= created_before]
-
-        if states:
-            jobs = [job for job in jobs if job.state in states]
-
-        if name:
-            jobs = [job for job in jobs if job.name in name]
-
-        return jobs
+        pass
 
     def describe_job_run(self, job_run_id: str, virtual_cluster_id: str) -> JobRun:
-        if not re.match(r"[a-z,A-Z,0-9]{19}", job_run_id):
-            raise ValidationException("Invalid job run short id")
-
-        if job_run_id not in self.job_runs.keys():
-            raise ResourceNotFoundException(f"Job run {job_run_id} doesn't exist.")
-
-        if virtual_cluster_id != self.job_runs[job_run_id].virtual_cluster_id:
-            raise ResourceNotFoundException(f"Job run {job_run_id} doesn't exist.")
-
-        return self.job_runs[job_run_id]
+        pass
 
 
 emrcontainers_backends = BackendDict(EMRContainersBackend, "emr-containers")

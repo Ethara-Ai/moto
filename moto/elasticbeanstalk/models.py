@@ -46,22 +46,19 @@ class Environment(BaseModel):
 
     @property
     def application_name(self) -> str:
-        return self.application.application_name
+        pass
 
     @property
     def environment_arn(self) -> str:
-        resource_path = f"{self.application_name}/{self.environment_name}"
-        return make_arn(
-            self.region, self.application.account_id, "environment", resource_path
-        )
+        pass
 
     @property
     def platform_arn(self) -> str:
-        return "TODO"  # TODO
+        pass
 
     @property
     def region(self) -> str:
-        return self.application.region
+        pass
 
 
 class Application(BaseModel):
@@ -82,18 +79,7 @@ class Application(BaseModel):
     def create_environment(
         self, environment_name: str, solution_stack_name: str, tags: dict[str, str]
     ) -> Environment:
-        if environment_name in self.environments:
-            raise InvalidParameterValueError(message="")
-
-        env = Environment(
-            application=self,
-            environment_name=environment_name,
-            solution_stack_name=solution_stack_name,
-            tags=tags,
-        )
-        self.environments[environment_name] = env
-
-        return env
+        pass
 
 
 class EBBackend(BaseBackend):
@@ -102,13 +88,7 @@ class EBBackend(BaseBackend):
         self.applications: dict[str, Application] = {}
 
     def create_application(self, application_name: str) -> Application:
-        if application_name in self.applications:
-            raise InvalidParameterValueError(
-                f"Application {application_name} already exists."
-            )
-        new_app = Application(backend=self, application_name=application_name)
-        self.applications[application_name] = new_app
-        return new_app
+        pass
 
     def create_environment(
         self,
@@ -117,16 +97,10 @@ class EBBackend(BaseBackend):
         stack_name: str,
         tags: dict[str, str],
     ) -> Environment:
-        return app.create_environment(
-            environment_name=environment_name, solution_stack_name=stack_name, tags=tags
-        )
+        pass
 
     def describe_environments(self) -> list[Environment]:
-        envs = []
-        for app in self.applications.values():
-            for env in app.environments.values():
-                envs.append(env)
-        return envs
+        pass
 
     def list_available_solution_stacks(self) -> None:
         # Implemented in response.py
@@ -135,18 +109,7 @@ class EBBackend(BaseBackend):
     def update_tags_for_resource(
         self, resource_arn: str, tags_to_add: dict[str, str], tags_to_remove: list[str]
     ) -> None:
-        try:
-            res = self._find_environment_by_arn(resource_arn)
-        except KeyError:
-            raise ResourceNotFoundException(
-                f"Resource not found for ARN '{resource_arn}'."
-            )
-
-        for key, value in tags_to_add.items():
-            res.tags[key] = value
-
-        for key in tags_to_remove:
-            del res.tags[key]
+        pass
 
     def list_tags_for_resource(self, resource_arn: str) -> dict[str, str]:
         try:
@@ -168,8 +131,7 @@ class EBBackend(BaseBackend):
         self,
         application_name: str,
     ) -> None:
-        if application_name in self.applications:
-            self.applications.pop(application_name)
+        pass
 
 
 eb_backends = BackendDict(EBBackend, "elasticbeanstalk")

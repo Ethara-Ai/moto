@@ -1196,7 +1196,7 @@ class FuncContains(Func):
 
 
 def FuncNotContains(attribute: Operand, operand: Operand) -> OpNot:
-    return OpNot(FuncContains(attribute, operand))
+    pass
 
 
 class FuncSize(Func):

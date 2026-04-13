@@ -109,28 +109,12 @@ class Shard(BaseModel):
 
     @property
     def shard_id(self) -> str:
-        return f"shardId-{str(self._shard_id).zfill(12)}"
+        pass
 
     def get_records(
         self, last_sequence_id: str, limit: Optional[int]
     ) -> tuple[list[Record], int, int]:
-        last_sequence_int = int(last_sequence_id)
-        results = []
-        secs_behind_latest = 0.0
-
-        for sequence_number, record in self.records.items():
-            if sequence_number > last_sequence_int:
-                results.append(record)
-                last_sequence_int = sequence_number
-
-                very_last_record = self.records[next(reversed(self.records))]
-                secs_behind_latest = very_last_record.created_at - record.created_at
-
-            if len(results) == limit:
-                break
-
-        millis_behind_latest = int(secs_behind_latest * 1000)
-        return results, last_sequence_int, millis_behind_latest
+        pass
 
     def put_record(self, partition_key: str, data: str, explicit_hash_key: str) -> str:
         # Note: this function is not safe for concurrency
@@ -155,23 +139,7 @@ class Shard(BaseModel):
         return 0
 
     def get_sequence_number_at(self, at_timestamp: float) -> int:
-        if (
-            not self.records
-            or at_timestamp <= list(self.records.values())[0].created_at
-        ):
-            return 0
-        else:
-            # find the last item in the list that was created before
-            # at_timestamp
-            r = next(
-                (
-                    r
-                    for r in reversed(self.records.values())
-                    if r.created_at < at_timestamp
-                ),
-                None,
-            )
-            return r.sequence_number  # type: ignore
+        pass
 
     def to_json(self) -> dict[str, Any]:
         response: dict[str, Any] = {
@@ -226,10 +194,10 @@ class Stream(CloudFormationModel):
         self.lambda_event_source_mappings: dict[str, EventSourceMapping] = {}
 
     def delete_consumer(self, consumer_arn: str) -> None:
-        self.consumers = [c for c in self.consumers if c.consumer_arn != consumer_arn]
+        pass
 
     def get_consumer_by_arn(self, consumer_arn: str) -> Optional[Consumer]:
-        return next((c for c in self.consumers if c.consumer_arn == consumer_arn), None)
+        pass
 
     def init_shards(self, shard_count: int) -> None:
         self.shard_count = shard_count
@@ -377,10 +345,7 @@ class Stream(CloudFormationModel):
         self.shard_count = target_shard_count
 
     def get_shard(self, shard_id: str) -> Shard:
-        if shard_id in self.shards:
-            return self.shards[shard_id]
-        else:
-            raise ShardNotFoundError(shard_id, stream="", account_id=self.account_id)
+        pass
 
     def get_shard_for_key(
         self, partition_key: str, explicit_hash_key: str
@@ -576,7 +541,7 @@ class Stream(CloudFormationModel):
 
     @property
     def physical_resource_id(self) -> str:
-        return self.stream_name
+        pass
 
 
 class KinesisBackend(BaseBackend):
@@ -590,9 +555,7 @@ class KinesisBackend(BaseBackend):
         service_region: str, zones: list[str]
     ) -> list[dict[str, str]]:
         """Default VPC endpoint service."""
-        return BaseBackend.default_vpc_endpoint_service_factory(
-            service_region, zones, "kinesis", special_service_name="kinesis-streams"
-        )
+        pass
 
     def create_stream(
         self,
@@ -630,7 +593,7 @@ class KinesisBackend(BaseBackend):
     def describe_stream_summary(
         self, stream_arn: Optional[str], stream_name: Optional[str]
     ) -> Stream:
-        return self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
+        pass
 
     def list_streams(self) -> Iterable[Stream]:
         return self.streams.values()
@@ -651,43 +614,12 @@ class KinesisBackend(BaseBackend):
         at_timestamp: datetime.datetime,
     ) -> str:
         # Validate params
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        try:
-            shard = stream.get_shard(shard_id)
-        except ShardNotFoundError:
-            raise ResourceNotFoundError(
-                message=f"Shard {shard_id} in stream {stream.stream_name} under account {self.account_id} does not exist"
-            )
-
-        shard_iterator = compose_new_shard_iterator(
-            stream_name,
-            shard,
-            shard_iterator_type,
-            starting_sequence_number,
-            at_timestamp,
-        )
-        return shard_iterator
+        pass
 
     def get_records(
         self, stream_arn: Optional[str], shard_iterator: str, limit: Optional[int]
     ) -> tuple[str, list[Record], int]:
-        decomposed = decompose_shard_iterator(shard_iterator)
-        stream_name, shard_id, last_sequence_id = decomposed
-
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        shard = stream.get_shard(shard_id)
-
-        records, last_sequence_id, millis_behind_latest = shard.get_records(  # type: ignore
-            last_sequence_id, limit
-        )
-
-        next_shard_iterator = compose_shard_iterator(
-            stream_name,
-            shard,
-            last_sequence_id,  # type: ignore
-        )
-
-        return next_shard_iterator, records, millis_behind_latest
+        pass
 
     def put_record(
         self,
@@ -708,40 +640,7 @@ class KinesisBackend(BaseBackend):
     def put_records(
         self, stream_arn: str, stream_name: str, records: list[dict[str, Any]]
     ) -> dict[str, Any]:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-
-        response: dict[str, Any] = {"FailedRecordCount": 0, "Records": []}
-
-        if len(records) > 500:
-            raise TooManyRecords
-
-        data_sizes = [
-            len(b64decode(r.get("Data", ""))) + len(r.get("PartitionKey", ""))
-            for r in records
-        ]
-        if sum(data_sizes) > 5242880:
-            raise TotalRecordsSizeExceedsLimit
-        idx_over_limit = next(
-            (idx for idx, x in enumerate(data_sizes) if x > 1048576), None
-        )
-        if idx_over_limit is not None:
-            raise RecordSizeExceedsLimit(position=idx_over_limit + 1)
-
-        for record in records:
-            partition_key = record.get("PartitionKey")
-            explicit_hash_key = record.get("ExplicitHashKey")
-            data = record.get("Data")
-
-            sequence_number, shard_id = stream.put_record(
-                partition_key,  # type: ignore[arg-type]
-                explicit_hash_key,  # type: ignore[arg-type]
-                data,  # type: ignore[arg-type]
-            )
-            response["Records"].append(
-                {"SequenceNumber": sequence_number, "ShardId": shard_id}
-            )
-
-        return response
+        pass
 
     def split_shard(
         self,
@@ -810,8 +709,7 @@ class KinesisBackend(BaseBackend):
     def list_shards(
         self, stream_arn: Optional[str], stream_name: Optional[str]
     ) -> list[Shard]:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        return sorted(stream.shards.values(), key=lambda x: x.shard_id)
+        pass
 
     def increase_stream_retention_period(
         self,
@@ -819,18 +717,7 @@ class KinesisBackend(BaseBackend):
         stream_name: Optional[str],
         retention_period_hours: int,
     ) -> None:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        if retention_period_hours < 24:
-            raise InvalidRetentionPeriod(retention_period_hours, too_short=True)
-        if retention_period_hours > 8760:
-            raise InvalidRetentionPeriod(retention_period_hours, too_short=False)
-        if retention_period_hours < stream.retention_period_hours:
-            raise InvalidIncreaseRetention(
-                name=stream_name,
-                requested=retention_period_hours,
-                existing=stream.retention_period_hours,
-            )
-        stream.retention_period_hours = retention_period_hours
+        pass
 
     def decrease_stream_retention_period(
         self,
@@ -838,18 +725,7 @@ class KinesisBackend(BaseBackend):
         stream_name: Optional[str],
         retention_period_hours: int,
     ) -> None:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        if retention_period_hours < 24:
-            raise InvalidRetentionPeriod(retention_period_hours, too_short=True)
-        if retention_period_hours > 8760:
-            raise InvalidRetentionPeriod(retention_period_hours, too_short=False)
-        if retention_period_hours > stream.retention_period_hours:
-            raise InvalidDecreaseRetention(
-                name=stream_name,
-                requested=retention_period_hours,
-                existing=stream.retention_period_hours,
-            )
-        stream.retention_period_hours = retention_period_hours
+        pass
 
     def list_tags_for_stream(
         self,
@@ -858,20 +734,7 @@ class KinesisBackend(BaseBackend):
         exclusive_start_tag_key: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> dict[str, Any]:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-
-        tags: list[dict[str, str]] = []
-        result: dict[str, Any] = {"HasMoreTags": False, "Tags": tags}
-        for key, val in sorted(stream.tags.items(), key=lambda x: x[0]):
-            if limit and len(tags) >= limit:
-                result["HasMoreTags"] = True
-                break
-            if exclusive_start_tag_key and key < exclusive_start_tag_key:
-                continue
-
-            tags.append({"Key": key, "Value": val})
-
-        return result
+        pass
 
     def add_tags_to_stream(
         self,
@@ -885,10 +748,7 @@ class KinesisBackend(BaseBackend):
     def remove_tags_from_stream(
         self, stream_arn: Optional[str], stream_name: Optional[str], tag_keys: list[str]
     ) -> None:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        for key in tag_keys:
-            if key in stream.tags:
-                del stream.tags[key]
+        pass
 
     def enable_enhanced_monitoring(
         self,
@@ -896,16 +756,7 @@ class KinesisBackend(BaseBackend):
         stream_name: Optional[str],
         shard_level_metrics: list[str],
     ) -> tuple[str, str, list[str], list[str]]:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        current_shard_level_metrics = stream.shard_level_metrics
-        desired_metrics = list(set(current_shard_level_metrics + shard_level_metrics))
-        stream.shard_level_metrics = desired_metrics
-        return (
-            stream.arn,
-            stream.stream_name,
-            current_shard_level_metrics,
-            desired_metrics,
-        )
+        pass
 
     def disable_enhanced_monitoring(
         self,
@@ -913,83 +764,40 @@ class KinesisBackend(BaseBackend):
         stream_name: Optional[str],
         to_be_disabled: list[str],
     ) -> tuple[str, str, list[str], list[str]]:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        current_metrics = stream.shard_level_metrics
-        if "ALL" in to_be_disabled:
-            desired_metrics = []
-        else:
-            desired_metrics = [
-                metric for metric in current_metrics if metric not in to_be_disabled
-            ]
-        stream.shard_level_metrics = desired_metrics
-        return stream.arn, stream.stream_name, current_metrics, desired_metrics
+        pass
 
     def _find_stream_by_arn(self, stream_arn: str) -> Stream:  # type: ignore[return]
-        for stream in self.streams.values():
-            if stream.arn == stream_arn:
-                return stream
+        pass
 
     def list_stream_consumers(self, stream_arn: str) -> list[Consumer]:
         """
         Pagination is not yet implemented
         """
-        stream = self._find_stream_by_arn(stream_arn)
-        return stream.consumers
+        pass
 
     def register_stream_consumer(self, stream_arn: str, consumer_name: str) -> Consumer:
-        consumer = Consumer(
-            consumer_name, self.account_id, self.region_name, stream_arn
-        )
-        stream = self._find_stream_by_arn(stream_arn)
-        stream.consumers.append(consumer)
-        return consumer
+        pass
 
     def describe_stream_consumer(
         self, stream_arn: str, consumer_name: str, consumer_arn: str
     ) -> Consumer:
-        if stream_arn:
-            stream = self._find_stream_by_arn(stream_arn)
-            for consumer in stream.consumers:
-                if consumer_name and consumer.consumer_name == consumer_name:
-                    return consumer
-        if consumer_arn:
-            for stream in self.streams.values():
-                _consumer = stream.get_consumer_by_arn(consumer_arn)
-                if _consumer:
-                    return _consumer
-        raise ConsumerNotFound(
-            consumer=consumer_name or consumer_arn, account_id=self.account_id
-        )
+        pass
 
     def deregister_stream_consumer(
         self, stream_arn: str, consumer_name: str, consumer_arn: str
     ) -> None:
-        if stream_arn:
-            stream = self._find_stream_by_arn(stream_arn)
-            stream.consumers = [
-                c for c in stream.consumers if c.consumer_name == consumer_name
-            ]
-        if consumer_arn:
-            for stream in self.streams.values():
-                # Only one stream will actually have this consumer
-                # It will be a noop for other streams
-                stream.delete_consumer(consumer_arn)
+        pass
 
     def start_stream_encryption(
         self, stream_arn: str, stream_name: str, encryption_type: str, key_id: str
     ) -> None:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        stream.encryption_type = encryption_type
-        stream.key_id = key_id
+        pass
 
     def stop_stream_encryption(self, stream_arn: str, stream_name: str) -> None:
-        stream = self.describe_stream(stream_arn=stream_arn, stream_name=stream_name)
-        stream.encryption_type = "NONE"
-        stream.key_id = None
+        pass
 
     def update_stream_mode(self, stream_arn: str, stream_mode: dict[str, str]) -> None:
-        stream = self._find_stream_by_arn(stream_arn)
-        stream.stream_mode = stream_mode
+        pass
 
     """Send log events to a Stream after encoding and gzipping it."""
 
@@ -1055,12 +863,7 @@ class KinesisBackend(BaseBackend):
 
     def describe_limits(self) -> dict[str, int]:
         """Return fixed Kinesis limits."""
-        return {
-            "ShardLimit": 6000,
-            "OpenShardCount": 0,
-            "OnDemandStreamCount": 0,
-            "OnDemandStreamCountLimit": 50,
-        }
+        pass
 
 
 kinesis_backends = BackendDict(KinesisBackend, "kinesis")

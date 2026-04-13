@@ -26,25 +26,7 @@ class GuardDutyBackend(BaseBackend):
         tags: dict[str, str],
         features: list[dict[str, Any]],
     ) -> str:
-        if finding_publishing_frequency not in [
-            "FIFTEEN_MINUTES",
-            "ONE_HOUR",
-            "SIX_HOURS",
-        ]:
-            finding_publishing_frequency = "SIX_HOURS"
-
-        detector = Detector(
-            account_id=self.account_id,
-            region_name=self.region_name,
-            created_at=datetime.now(),
-            finding_publish_freq=finding_publishing_frequency,
-            enabled=enable,
-            datasources=data_sources,
-            tags=tags,
-            features=features,
-        )
-        self.detectors[detector.id] = detector
-        return detector.id
+        pass
 
     def create_filter(
         self,
@@ -55,57 +37,38 @@ class GuardDutyBackend(BaseBackend):
         finding_criteria: dict[str, Any],
         rank: int,
     ) -> None:
-        detector = self.get_detector(detector_id)
-        _filter = Filter(name, action, description, finding_criteria, rank)
-        detector.add_filter(_filter)
+        pass
 
     def delete_detector(self, detector_id: str) -> None:
-        self.detectors.pop(detector_id, None)
+        pass
 
     def delete_filter(self, detector_id: str, filter_name: str) -> None:
-        detector = self.get_detector(detector_id)
-        detector.delete_filter(filter_name)
+        pass
 
     def enable_organization_admin_account(self, admin_account_id: str) -> None:
-        self.admin_account_ids.append(admin_account_id)
+        pass
 
     def list_organization_admin_accounts(self) -> list[str]:
         """
         Pagination is not yet implemented
         """
-        return self.admin_account_ids
+        pass
 
     def list_detectors(self) -> list[str]:
         """
         The MaxResults and NextToken-parameter have not yet been implemented.
         """
-        detectorids = []
-        for detector in self.detectors:
-            detectorids.append(self.detectors[detector].id)
-        return detectorids
+        pass
 
     def get_detector(self, detector_id: str) -> "Detector":
-        if detector_id not in self.detectors:
-            raise DetectorNotFoundException
-        return self.detectors[detector_id]
+        pass
 
     def get_administrator_account(self, detector_id: str) -> dict[str, Any]:
         """Get administrator account details."""
-        self.get_detector(detector_id)
-
-        if not self.admin_account_ids:
-            return {}
-
-        return {
-            "Administrator": {
-                "AccountId": self.admin_account_ids[0],
-                "RelationshipStatus": "ENABLED",
-            }
-        }
+        pass
 
     def get_filter(self, detector_id: str, filter_name: str) -> "Filter":
-        detector = self.get_detector(detector_id)
-        return detector.get_filter(filter_name)
+        pass
 
     def update_detector(
         self,
@@ -115,8 +78,7 @@ class GuardDutyBackend(BaseBackend):
         data_sources: dict[str, Any],
         features: list[dict[str, Any]],
     ) -> None:
-        detector = self.get_detector(detector_id)
-        detector.update(enable, finding_publishing_frequency, data_sources, features)
+        pass
 
     def update_filter(
         self,
@@ -127,14 +89,7 @@ class GuardDutyBackend(BaseBackend):
         finding_criteria: dict[str, Any],
         rank: int,
     ) -> None:
-        detector = self.get_detector(detector_id)
-        detector.update_filter(
-            filter_name,
-            action=action,
-            description=description,
-            finding_criteria=finding_criteria,
-            rank=rank,
-        )
+        pass
 
 
 class Filter(BaseModel):
@@ -205,15 +160,13 @@ class Detector(BaseModel):
         self.filters: dict[str, Filter] = {}
 
     def add_filter(self, _filter: Filter) -> None:
-        self.filters[_filter.name] = _filter
+        pass
 
     def delete_filter(self, filter_name: str) -> None:
-        self.filters.pop(filter_name, None)
+        pass
 
     def get_filter(self, filter_name: str) -> Filter:
-        if filter_name not in self.filters:
-            raise FilterNotFoundException
-        return self.filters[filter_name]
+        pass
 
     def update_filter(
         self,
@@ -223,13 +176,7 @@ class Detector(BaseModel):
         finding_criteria: dict[str, Any],
         rank: int,
     ) -> None:
-        _filter = self.get_filter(filter_name)
-        _filter.update(
-            action=action,
-            description=description,
-            finding_criteria=finding_criteria,
-            rank=rank,
-        )
+        pass
 
     def update(
         self,

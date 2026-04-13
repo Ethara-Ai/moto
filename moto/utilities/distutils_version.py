@@ -219,15 +219,7 @@ class LooseVersion(Version):
         return f"LooseVersion ('{self}')"
 
     def _cmp(self, other: Any) -> int:  # type: ignore[return]
-        if isinstance(other, str):
-            other = LooseVersion(other)
-
-        if self.version == other.version:
-            return 0
-        if self.version < other.version:
-            return -1
-        if self.version > other.version:
-            return 1
+        pass
 
 
 # end class LooseVersion

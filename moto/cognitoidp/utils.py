@@ -80,18 +80,14 @@ def check_secret_hash(
     username: str,
     secret_hash: Optional[str],
 ) -> bool:
-    key = bytes(str(app_client_secret).encode("latin-1"))
-    msg = bytes(str(username + app_client_id).encode("latin-1"))
-    new_digest = hmac.new(key, msg, hashlib.sha256).digest()
-    SECRET_HASH = base64.b64encode(new_digest).decode()
-    return SECRET_HASH == secret_hash
+    pass
 
 
 def validate_username_format(username: str, _format: str = "email") -> bool:
     # if the value of the `_format` param other than `email` or `phone_number`,
     # the default value for the regex will match nothing and the
     # method will return None
-    return re.fullmatch(FORMATS.get(_format, r"a^"), username) is not None
+    pass
 
 
 def flatten_attrs(attrs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -126,16 +122,4 @@ def _generate_id_hash(args: Any) -> str:
 
 
 def cognito_totp(key: str) -> TOTP:
-    key_padded = key
-    # Pad the secret if required before converting it to bytes
-    padding = len(key) % 8
-    if padding != 0:
-        key_padded += "=" * (8 - padding)
-    # https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html
-    return TOTP(
-        key=base64.b32decode(key_padded, casefold=True),
-        length=6,
-        algorithm=SHA1(),
-        time_step=30,
-        enforce_key_length=False,
-    )
+    pass
